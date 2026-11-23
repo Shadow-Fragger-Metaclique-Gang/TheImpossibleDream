@@ -1,0 +1,86 @@
+/turf/proc/liquid_terrain()
+	var/code = 0
+	if(density)
+		code |= LIQUID_TERRAIN_BLOCKS
+	if(isopenspace(src))
+		code |= LIQUID_TERRAIN_OPENSPACE
+	for(var/obj/O in contents)
+		if(!O.density)
+			continue
+		if(istype(O, /obj/structure/roguewindow))
+			var/obj/structure/roguewindow/W = O
+			if(W.climbable)
+				continue
+			code |= LIQUID_TERRAIN_BLOCKS
+		else if(istype(O, /obj/structure/mineral_door))
+			code |= LIQUID_TERRAIN_BLOCKS
+		if(O.dir == NORTH || O.dir == SOUTH || O.dir == EAST || O.dir == WEST)
+			code |= O.dir
+	return code
+
+/proc/liquid_terrain_changed(turf/T)
+	if(!SSliquid.live || !isturf(T))
+		return
+	liquid_edit(LIQUID_OP_SET_TERRAIN, T, T.liquid_terrain())
+
+/turf/ChangeTurf(path, list/new_baseturfs, flags)
+	var/datum/liquid_cell/carried = liquid_cell
+	var/obj/effect/liquid/old_overlay = liquid_overlay
+	. = ..()
+	var/turf/changed = .
+	if(!changed)
+		return
+	if(old_overlay && changed.liquid_overlay != old_overlay)
+		qdel(old_overlay)
+	if(carried && changed.liquid_cell != carried)
+		changed.adopt_liquid_cell(carried)
+	liquid_terrain_changed(changed)
+
+/turf/proc/adopt_liquid_cell(datum/liquid_cell/carried)
+	var/datum/liquid_cell/cell = get_liquid_cell()
+	cell.depth = carried.depth
+	cell.band = carried.band
+	cell.band_mat = carried.band_mat
+	cell.band_color = carried.band_color
+	if(carried.source_rate && !cell.source_rate)
+		liquid_edit(LIQUID_OP_CLEAR_SOURCE, src)
+	if(carried.sink_rate && !cell.sink_rate)
+		liquid_edit(LIQUID_OP_CLEAR_SINK, src)
+	if(carried.flow_dir && !cell.flow_dir)
+		liquid_edit(LIQUID_OP_SET_FLOW_DIR, src, 0)
+	if(cell.depth >= MIN_FLUID_VOLUME)
+		SSliquid.wet_turfs[src] = TRUE
+		SSliquid.update_cell_image(src)
+
+/obj/structure/Initialize(mapload)
+	. = ..()
+	if(density)
+		liquid_terrain_changed(loc)
+
+/obj/structure/Destroy()
+	var/turf/old_loc = density ? loc : null
+	. = ..()
+	liquid_terrain_changed(old_loc)
+
+/obj/structure/Moved(atom/OldLoc, Dir)
+	. = ..()
+	if(density)
+		liquid_terrain_changed(OldLoc)
+		liquid_terrain_changed(loc)
+
+/obj/structure/set_climbable(new_climbable)
+	. = ..()
+	if(istype(src, /obj/structure/roguewindow))
+		liquid_terrain_changed(loc)
+
+/obj/structure/mineral_door/Open(silent = FALSE)
+	. = ..()
+	liquid_terrain_changed(loc)
+
+/obj/structure/mineral_door/Close(silent = FALSE, autobump = FALSE)
+	. = ..()
+	liquid_terrain_changed(loc)
+
+/obj/structure/mineral_door/obj_break(damage_flag, mapload)
+	. = ..()
+	liquid_terrain_changed(loc)

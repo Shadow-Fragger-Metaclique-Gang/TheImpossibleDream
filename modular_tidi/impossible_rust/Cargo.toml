@@ -1,0 +1,21 @@
+[package]
+name = "impossible_rust"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "ImpossibleRust"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+debug = true
+
+[profile.test]
+opt-level = 2
+
+[features]
+parity = []

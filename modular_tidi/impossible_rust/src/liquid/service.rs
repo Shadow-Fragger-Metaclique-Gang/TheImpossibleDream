@@ -1,0 +1,292 @@
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{channel, Sender};
+use std::sync::{LazyLock, Mutex, MutexGuard, TryLockError};
+
+use super::engine::{self, key, Engine, MAX, OP_PUT, OP_TAKE};
+use super::grid::Grid;
+
+pub const BUSY: &str = "busy:liquid tick running";
+const POISONED: &str = "state:engine failed during a tick, call liquid_init again";
+const UNINITIALIZED: &str = "state:liquids not initialized";
+
+#[derive(Default)]
+struct Staged {
+    edits: Vec<f32>,
+    escrow: HashMap<(u32, u8), i32>,
+}
+
+type CellTypes = (i32, Vec<(u8, i16)>);
+
+#[derive(Default)]
+struct Snapshot {
+    cells: HashMap<u32, CellTypes>,
+}
+
+struct Shared {
+    engine: Mutex<Option<Engine>>,
+    staged: Mutex<Staged>,
+    snapshot: Mutex<Snapshot>,
+    result: Mutex<Option<Result<Vec<f32>, String>>>,
+    busy: AtomicBool,
+    worker: Mutex<Option<Sender<()>>>,
+}
+
+static SHARED: LazyLock<Shared> = LazyLock::new(|| Shared {
+    engine: Mutex::new(None),
+    staged: Mutex::new(Staged::default()),
+    snapshot: Mutex::new(Snapshot::default()),
+    result: Mutex::new(None),
+    busy: AtomicBool::new(false),
+    worker: Mutex::new(None),
+});
+
+fn relock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+fn publish(engine: &mut Engine) {
+    let updates: Vec<(u32, CellTypes)> = engine
+        .take_dirty()
+        .into_iter()
+        .map(|k| (k, engine.cell_snapshot(k)))
+        .collect();
+    if updates.is_empty() {
+        return;
+    }
+    let mut snapshot = relock(&SHARED.snapshot);
+    for (k, entry) in updates {
+        if entry.0 == 0 && entry.1.is_empty() {
+            snapshot.cells.remove(&k);
+        } else {
+            snapshot.cells.insert(k, entry);
+        }
+    }
+}
+
+fn drain_staged(engine: &mut Engine) {
+    let mut staged = relock(&SHARED.staged);
+    if !staged.edits.is_empty() {
+        let edits = std::mem::take(&mut staged.edits);
+        engine.apply_edits(&edits);
+    }
+    publish(engine);
+    staged.escrow.clear();
+}
+
+fn idle_engine() -> Result<MutexGuard<'static, Option<Engine>>, String> {
+    match SHARED.engine.try_lock() {
+        Ok(guard) => Ok(guard),
+        Err(TryLockError::WouldBlock) => Err(BUSY.into()),
+        Err(TryLockError::Poisoned(_)) => Err(POISONED.into()),
+    }
+}
+
+pub fn with_idle_engine<T>(body: impl FnOnce(&mut Engine) -> Result<T, String>) -> Result<T, String> {
+    let mut guard = idle_engine()?;
+    let engine = guard.as_mut().ok_or(UNINITIALIZED)?;
+    drain_staged(engine);
+    let out = body(engine);
+    publish(engine);
+    out
+}
+
+pub fn init(w: i32, h: i32, zn: i32, links: &[f32]) -> Result<(), String> {
+    let mut grid = Grid::new(w, h, zn).ok_or_else(|| format!("args:bad world size {w}x{h}x{zn}"))?;
+    for link in links.as_chunks::<3>().0 {
+        if !grid.set_z_link(link[0] as i32, link[1] as i32, link[2] as i32) {
+            return Err(format!("args:bad z link {} {} {}", link[0], link[1], link[2]));
+        }
+    }
+    let engine = Engine::new(grid);
+    let mut guard = match SHARED.engine.try_lock() {
+        Ok(guard) => guard,
+        Err(TryLockError::Poisoned(poisoned)) => {
+            SHARED.engine.clear_poison();
+            poisoned.into_inner()
+        }
+        Err(TryLockError::WouldBlock) => return Err(BUSY.into()),
+    };
+    *guard = Some(engine);
+    *relock(&SHARED.staged) = Staged::default();
+    *relock(&SHARED.snapshot) = Snapshot::default();
+    *relock(&SHARED.result) = None;
+    Ok(())
+}
+
+pub fn edit(flat: &[f32]) -> Result<usize, String> {
+    if !flat.len().is_multiple_of(6) {
+        return Err("args:list length not a multiple of 6".into());
+    }
+    match with_idle_engine(|engine| Ok(engine.apply_edits(flat))) {
+        Err(e) if e == BUSY => {
+            relock(&SHARED.staged).edits.extend_from_slice(flat);
+            Ok(flat.len() / 6)
+        }
+        other => other,
+    }
+}
+
+fn adjusted_amount(staged: &Staged, snapshot: &Snapshot, k: u32, mat: u8) -> (i32, i32) {
+    let (total, types) = snapshot
+        .cells
+        .get(&k)
+        .map(|(t, v)| (*t, v.as_slice()))
+        .unwrap_or((0, &[]));
+    let base = types.iter().find(|(m, _)| *m == mat).map_or(0, |(_, a)| *a as i32);
+    let pending: i32 = staged
+        .escrow
+        .iter()
+        .filter(|((ek, _), _)| *ek == k)
+        .map(|(_, d)| *d)
+        .sum();
+    let mine = staged.escrow.get(&(k, mat)).copied().unwrap_or(0);
+    (base + mine, total + pending)
+}
+
+pub fn change(op: i32, x: i32, y: i32, z: i32, mat: i32, amount: i32) -> Result<i32, String> {
+    if op != OP_TAKE && op != OP_PUT {
+        return Err("args:liquid_change takes the take or put op".into());
+    }
+    if amount <= 0 || !(1..engine::MATS as i32).contains(&mat) {
+        return Ok(0);
+    }
+    let idle = with_idle_engine(|engine| {
+        if !engine.ready() || !engine.grid.in_bounds(x, y, z) {
+            return Ok(0);
+        }
+        let moved = if op == OP_TAKE {
+            amount.min(engine.amount(x, y, z, mat as usize))
+        } else {
+            amount.min(MAX - engine.total(x, y, z))
+        };
+        if moved > 0 {
+            engine.apply_edits(&[op as f32, x as f32, y as f32, z as f32, mat as f32, moved as f32]);
+        }
+        Ok(moved.max(0))
+    });
+    match idle {
+        Err(e) if e == BUSY => {}
+        other => return other,
+    }
+    let k = key(x, y, z);
+    let mut staged = relock(&SHARED.staged);
+    let snapshot = relock(&SHARED.snapshot);
+    let (have, total) = adjusted_amount(&staged, &snapshot, k, mat as u8);
+    drop(snapshot);
+    let moved = if op == OP_TAKE {
+        amount.min(have)
+    } else {
+        amount.min(MAX - total)
+    }
+    .max(0);
+    if moved > 0 {
+        staged
+            .edits
+            .extend_from_slice(&[op as f32, x as f32, y as f32, z as f32, mat as f32, moved as f32]);
+        *staged.escrow.entry((k, mat as u8)).or_insert(0) += if op == OP_TAKE { -moved } else { moved };
+    }
+    Ok(moved)
+}
+
+pub fn types_at(x: i32, y: i32, z: i32) -> Vec<f32> {
+    let k = key(x, y, z);
+    let staged = relock(&SHARED.staged);
+    let snapshot = relock(&SHARED.snapshot);
+    let mut amounts: Vec<(u8, i32)> = snapshot
+        .cells
+        .get(&k)
+        .map(|(_, types)| types.iter().map(|(m, a)| (*m, *a as i32)).collect())
+        .unwrap_or_default();
+    for ((ek, m), delta) in staged.escrow.iter() {
+        if *ek != k {
+            continue;
+        }
+        match amounts.iter_mut().find(|(am, _)| am == m) {
+            Some(entry) => entry.1 += delta,
+            None => amounts.push((*m, *delta)),
+        }
+    }
+    amounts.sort();
+    amounts
+        .into_iter()
+        .filter(|(_, a)| *a > 0)
+        .flat_map(|(m, a)| [m as f32, a as f32])
+        .collect()
+}
+
+pub fn total(x: i32, y: i32, z: i32) -> i32 {
+    let k = key(x, y, z);
+    let staged = relock(&SHARED.staged);
+    let snapshot = relock(&SHARED.snapshot);
+    adjusted_amount(&staged, &snapshot, k, 0).1
+}
+
+fn run_tick() {
+    let outcome = std::panic::catch_unwind(|| -> Result<Vec<f32>, String> {
+        let mut guard = SHARED.engine.lock().map_err(|_| POISONED.to_string())?;
+        let engine = guard.as_mut().ok_or(UNINITIALIZED)?;
+        drain_staged(engine);
+        let mut out = Vec::new();
+        engine.tick(&mut out);
+        publish(engine);
+        Ok(out)
+    });
+    let result = outcome.unwrap_or_else(|_| Err("panic:liquid tick panicked".into()));
+    *relock(&SHARED.result) = Some(result);
+    SHARED.busy.store(false, Ordering::Release);
+}
+
+fn worker() -> Result<Sender<()>, String> {
+    let mut slot = relock(&SHARED.worker);
+    if let Some(sender) = slot.as_ref() {
+        return Ok(sender.clone());
+    }
+    let (sender, receiver) = channel::<()>();
+    std::thread::Builder::new()
+        .name("liquid-sim".into())
+        .spawn(move || {
+            while receiver.recv().is_ok() {
+                run_tick();
+            }
+        })
+        .map_err(|e| format!("thread:{e}"))?;
+    *slot = Some(sender.clone());
+    Ok(sender)
+}
+
+pub fn tick_begin() -> Result<&'static str, String> {
+    if SHARED.busy.load(Ordering::Acquire) {
+        return Ok("pending");
+    }
+    match idle_engine() {
+        Ok(guard) if guard.is_none() => return Err(UNINITIALIZED.into()),
+        Ok(_) => {}
+        Err(e) if e == BUSY => return Ok("pending"),
+        Err(e) => return Err(e),
+    }
+    let sender = worker()?;
+    SHARED.busy.store(true, Ordering::Release);
+    if sender.send(()).is_err() {
+        SHARED.busy.store(false, Ordering::Release);
+        *relock(&SHARED.worker) = None;
+        return Err("thread:liquid worker stopped".into());
+    }
+    Ok("ok")
+}
+
+pub fn tick_collect() -> Option<Result<Vec<f32>, String>> {
+    relock(&SHARED.result).take()
+}
+
+#[cfg(feature = "parity")]
+pub fn wait_idle_for_tests() {
+    while SHARED.busy.load(Ordering::Acquire) {
+        std::thread::yield_now();
+    }
+}
+
+#[cfg(feature = "parity")]
+pub fn hold_engine_for_tests() -> MutexGuard<'static, Option<Engine>> {
+    relock(&SHARED.engine)
+}

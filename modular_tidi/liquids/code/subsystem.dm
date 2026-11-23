@@ -1,0 +1,249 @@
+SUBSYSTEM_DEF(liquid)
+	name = "Liquids"
+	init_order = INIT_ORDER_LIQUID
+	priority = FIRE_PRIORITY_LIQUID
+	wait = 1
+	flags = SS_KEEP_TIMING
+	runlevels = RUNLEVELS_DEFAULT
+	var/live = FALSE
+	var/list/pending_edits = list()
+	var/list/wet_turfs = list()
+	var/list/overlay_appearance_cache = list()
+	var/list/result_queue = list()
+	var/result_cursor = 0
+	var/result_deltas_left = -1
+	var/delta_backlog = 0
+	var/engine_zn = 0
+	var/tick_in_flight = FALSE
+	var/list/redraw_queue = list()
+
+/datum/controller/subsystem/liquid/Initialize()
+	if(!impossible_rust_load() || !start_engine())
+		can_fire = FALSE
+		pending_edits = list()
+	return ..()
+
+/datum/controller/subsystem/liquid/stat_entry(msg)
+	if(!live)
+		msg += "OFF"
+	else
+		msg += "wet:[length(wet_turfs)]|backlog:[delta_backlog]"
+	return ..()
+
+/datum/controller/subsystem/liquid/proc/z_links()
+	var/list/links = list()
+	for(var/z in 1 to world.maxz)
+		var/up = 0
+		var/down = 0
+		if(z <= length(SSmapping.multiz_levels))
+			var/turf/corner = locate(1, 1, z)
+			var/turf/above = get_step_multiz(corner, UP)
+			var/turf/below = get_step_multiz(corner, DOWN)
+			up = above ? above.z : 0
+			down = below ? below.z : 0
+		links += list(z, up, down)
+	return links
+
+/datum/controller/subsystem/liquid/proc/load_plane(z)
+	var/list/codes = new /list(world.maxx * world.maxy)
+	var/i = 0
+	for(var/turf/T as anything in block(locate(1, 1, z), locate(world.maxx, world.maxy, z)))
+		codes[++i] = T.liquid_terrain()
+	return liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_load_plane")(z, codes), "liquid_load_plane [z]")
+
+/datum/controller/subsystem/liquid/proc/sync_z_levels()
+	if(world.maxz <= engine_zn)
+		return
+	if(!liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_grow")(world.maxz, z_links()), "liquid_grow"))
+		return
+	for(var/z in engine_zn + 1 to world.maxz)
+		if(!load_plane(z))
+			return
+	engine_zn = world.maxz
+	if(length(pending_edits))
+		var/list/edits = pending_edits
+		pending_edits = list()
+		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_edit")(edits), "liquid_edit grown levels")
+
+/datum/controller/subsystem/liquid/proc/start_engine()
+	if(!liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_init")(world.maxx, world.maxy, world.maxz, z_links()), "liquid_init"))
+		return FALSE
+	for(var/z in 1 to world.maxz)
+		if(!load_plane(z))
+			return FALSE
+		CHECK_TICK
+	engine_zn = world.maxz
+	GLOB.liquid_mat_ids = list()
+	GLOB.liquid_mat_paths = list()
+	for(var/path in GLOB.liquid_types)
+		var/id = call_ext(IMPOSSIBLE_RUST, "byond:liquid_register_mat")("[path]")
+		if(!isnum(id))
+			liquid_check(id, "liquid_register_mat")
+			return FALSE
+		var/datum/liquid/fluid = GLOB.liquid_types[path]
+		GLOB.liquid_mat_ids[path] = id
+		if(length(GLOB.liquid_mat_paths) < id)
+			GLOB.liquid_mat_paths.len = id
+		GLOB.liquid_mat_paths[id] = path
+		if(fluid.color)
+			liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_color")(id, hex2num(copytext(fluid.color, 2, 8))), "liquid_mat_color")
+		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_flow")(id, fluid.flow_permille), "liquid_mat_flow")
+	var/list/config = list(
+		"edge_drain" = TRUE,
+		"evap_threshold" = 0,
+		"ubend" = TRUE,
+		"ubend_rate" = LIQUID_UBEND_RATE,
+		"band1" = FLUID_BAND_EDGE_1,
+		"band2" = FLUID_BAND_EDGE_2,
+		"band3" = FLUID_BAND_EDGE_3,
+		"band4" = FLUID_BAND_EDGE_4,
+		"band5" = FLUID_BAND_EDGE_5,
+		"band6" = FLUID_BAND_EDGE_6,
+		"vis_hold_ticks" = LIQUID_VIS_HOLD_TICKS,
+	)
+	for(var/key in config)
+		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_config")(key, config[key]), "liquid_config [key]")
+	live = TRUE
+	if(length(pending_edits))
+		var/list/edits = pending_edits
+		pending_edits = list()
+		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_edit")(edits), "liquid_edit startup")
+	log_world("Liquids: engine live ([length(GLOB.liquid_mat_ids)] liquids, [world.maxx]x[world.maxy]x[world.maxz])")
+	return TRUE
+
+/datum/controller/subsystem/liquid/fire(resumed = FALSE)
+	if(tick_in_flight)
+		var/list/res = call_ext(IMPOSSIBLE_RUST, "byond:liquid_tick_collect")()
+		if(!islist(res))
+			liquid_check(res, "liquid_tick_collect")
+			tick_in_flight = FALSE
+			return
+		if(!length(res))
+			return
+		tick_in_flight = FALSE
+		result_queue += list(res)
+		delta_backlog += res[1]
+		apply_tail(res, 2 + res[1] * 4)
+	if(length(result_queue))
+		drain_deltas()
+	if(length(redraw_queue))
+		var/list/redraws = redraw_queue
+		redraw_queue = list()
+		for(var/turf/T as anything in redraws)
+			update_cell_image(T)
+	sync_z_levels()
+	run_passes()
+	var/begun = call_ext(IMPOSSIBLE_RUST, "byond:liquid_tick_begin")()
+	if(begun == "ok" || begun == "pending")
+		tick_in_flight = TRUE
+	else
+		liquid_check(begun, "liquid_tick_begin")
+
+/datum/controller/subsystem/liquid/proc/drain_deltas()
+	var/budget = max(LIQUID_APPLY_DELTAS_PER_FIRE, round(delta_backlog / 4) + 1)
+	while(length(result_queue))
+		var/list/res = result_queue[1]
+		if(result_deltas_left < 0)
+			result_deltas_left = res[1]
+			result_cursor = 2
+		while(result_deltas_left > 0)
+			if(budget-- <= 0)
+				return
+			var/turf/T = locate(res[result_cursor], res[result_cursor + 1], res[result_cursor + 2])
+			if(T)
+				apply_total(T, res[result_cursor + 3])
+			result_cursor += 4
+			result_deltas_left--
+			delta_backlog--
+		result_queue.Cut(1, 2)
+		result_deltas_left = -1
+		result_cursor = 0
+
+/datum/controller/subsystem/liquid/proc/apply_total(turf/T, sum)
+	var/datum/liquid_cell/cell = T.get_liquid_cell()
+	var/old_level = FLUID_LEVEL_FROM_SUM(cell.depth)
+	cell.depth = sum
+	if(sum >= MIN_FLUID_VOLUME)
+		wet_turfs[T] = TRUE
+	else
+		wet_turfs -= T
+	if(sum < LIQUID_DOUSE_THRESHOLD)
+		cell.doused = FALSE
+	else if(!cell.doused)
+		cell.doused = T.douse_contents()
+	if(FLUID_LEVEL_FROM_SUM(sum) != old_level && (cell.band <= FLUID_EMPTY || !T.liquid_overlay))
+		update_cell_image(T)
+
+/datum/controller/subsystem/liquid/proc/apply_tail(list/res, cur)
+	var/n_event = res[cur++]
+	for(var/i in 1 to n_event)
+		var/turf/source = locate(res[cur], res[cur + 1], res[cur + 2])
+		var/turf/target = locate(res[cur + 3], res[cur + 4], res[cur + 5])
+		var/amount = res[cur + 6]
+		cur += 7
+		if(source && target)
+			pressure_surge(source, target, amount)
+	var/n_fall = res[cur++]
+	for(var/i in 1 to n_fall)
+		var/turf/landing = locate(res[cur], res[cur + 1], res[cur + 2])
+		var/amount = res[cur + 3]
+		cur += 4
+		landing?.liquid_fall_landed(amount)
+	var/n_band = res[cur++]
+	for(var/i in 1 to n_band)
+		var/turf/T = locate(res[cur], res[cur + 1], res[cur + 2])
+		var/band = res[cur + 3]
+		var/mat = res[cur + 4]
+		var/rgb = res[cur + 5]
+		cur += 6
+		if(T)
+			apply_band(T, band, mat, rgb)
+
+/datum/controller/subsystem/liquid/proc/apply_band(turf/T, band, mat, rgb)
+	var/datum/liquid_cell/cell = T.get_liquid_cell()
+	var/color = rgb ? "#[num2hex(rgb, 6)]" : null
+	if(cell.band == band && cell.band_mat == mat && cell.band_color == color)
+		return
+	var/was_surface = cell.band >= FLUID_FULL
+	var/old_color = cell.band_color
+	cell.band = band
+	cell.band_mat = mat
+	cell.band_color = color
+	update_cell_image(T)
+	var/is_surface = band >= FLUID_FULL
+	if(was_surface != is_surface || (is_surface && old_color != color))
+		update_surface_above(T)
+	update_surface_sink(T)
+
+/datum/controller/subsystem/liquid/proc/update_surface_sink(turf/bed)
+	var/turf/above = get_step_multiz(bed, UP)
+	if(!above || !isopenspace(above))
+		return
+	var/feeding = bed.liquid_cell?.source_rate && get_vis_fluid_level(bed) >= FLUID_FULL
+	if(feeding && !above.liquid_cell?.sink_rate)
+		above.make_liquid_sink(LIQUID_SURFACE_SINK_RATE)
+	else if(!feeding && above.liquid_cell?.sink_rate == LIQUID_SURFACE_SINK_RATE)
+		above.remove_liquid_sink()
+
+/datum/controller/subsystem/liquid/proc/pressure_surge(turf/source, turf/target, amount)
+	var/flow_dir = get_dir(source, target)
+	if(!flow_dir)
+		return
+	var/throw_range = clamp(round(amount / 15), 1, 4)
+	var/throw_speed = clamp(round(amount / 10), 1, 4)
+	for(var/atom/movable/AM in target)
+		if(AM.anchored || (!ismob(AM) && !isitem(AM)))
+			continue
+		var/throw_dir = prob(20) ? turn(flow_dir, pick(45, -45)) : flow_dir
+		if(isliving(AM))
+			var/mob/living/L = AM
+			if(amount >= 20)
+				L.Knockdown(30)
+				to_chat(L, span_danger("A surge of pressurized liquid blasts into you with tremendous force!"))
+			else if(amount >= 15)
+				L.Knockdown(10)
+				to_chat(L, span_warning("The pressurized liquid strikes you with considerable force!"))
+			else
+				L.Knockdown(5)
+				to_chat(L, span_notice("The flowing liquid pushes against you!"))
+		AM.throw_at(get_edge_target_turf(target, throw_dir), throw_range, throw_speed)
