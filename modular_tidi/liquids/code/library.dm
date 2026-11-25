@@ -1,8 +1,12 @@
 GLOBAL_VAR_INIT(impossible_rust_version, null)
+GLOBAL_VAR_INIT(impossible_rust_unavailable, FALSE)
 
 /proc/impossible_rust_load()
 	if(GLOB.impossible_rust_version)
 		return TRUE
+	if(GLOB.impossible_rust_unavailable)
+		return FALSE
+	GLOB.impossible_rust_unavailable = TRUE
 	if(world.system_type != MS_WINDOWS || !fexists("[IMPOSSIBLE_RUST].dll"))
 		log_world("ImpossibleRust: library not present, liquids disabled")
 		return FALSE
@@ -16,6 +20,7 @@ GLOBAL_VAR_INIT(impossible_rust_version, null)
 		log_world("ImpossibleRust: bad handshake ([version]), liquids disabled")
 		return FALSE
 	GLOB.impossible_rust_version = version
+	GLOB.impossible_rust_unavailable = FALSE
 	log_world("ImpossibleRust: loaded [version]")
 	return TRUE
 

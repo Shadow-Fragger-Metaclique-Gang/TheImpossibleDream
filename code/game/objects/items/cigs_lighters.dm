@@ -317,10 +317,17 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 		handle_reagents()
 
 /obj/item/clothing/mask/cigarette/proc/soaked()
-	var/turf/open/water/W = get_turf(src)
-	if(!istype(W) || W.platform_atom_count)
+	// [SURREALIS-EDIT] - LIQUIDS
+	// var/turf/open/water/W = get_turf(src) // SURREALIS-EDIT - ORIGINAL
+	// if(!istype(W) || W.platform_atom_count) // SURREALIS-EDIT - ORIGINAL
+	// 	return FALSE // SURREALIS-EDIT - ORIGINAL
+	// if(W.water_level >= 3 || !isliving(loc)) // SURREALIS-EDIT - ORIGINAL
+	var/turf/W = get_turf(src)
+	var/tier = W?.water_tier()
+	if(!tier || W.platform_atom_count)
 		return FALSE
-	if(W.water_level >= 3 || !isliving(loc))
+	if(tier >= 3 || !isliving(loc))
+	// [/SURREALIS-EDIT]
 		return TRUE
 	var/mob/living/L = loc
 	return !(L.mobility_flags & MOBILITY_STAND)

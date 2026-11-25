@@ -26,6 +26,7 @@
 /turf/ChangeTurf(path, list/new_baseturfs, flags)
 	var/datum/liquid_cell/carried = liquid_cell
 	var/obj/effect/liquid/old_overlay = liquid_overlay
+	var/was_dense = density
 	. = ..()
 	var/turf/changed = .
 	if(!changed)
@@ -35,6 +36,8 @@
 	if(carried && changed.liquid_cell != carried)
 		changed.adopt_liquid_cell(carried)
 	liquid_terrain_changed(changed)
+	if(was_dense && !changed.density)
+		changed.check_rim_breach()
 
 /turf/proc/adopt_liquid_cell(datum/liquid_cell/carried)
 	var/datum/liquid_cell/cell = get_liquid_cell()
@@ -48,6 +51,12 @@
 		liquid_edit(LIQUID_OP_CLEAR_SINK, src)
 	if(carried.flow_dir && !cell.flow_dir)
 		liquid_edit(LIQUID_OP_SET_FLOW_DIR, src, 0)
+	if(carried.basin_level && !cell.basin_level)
+		liquid_edit(LIQUID_OP_SET_BASIN, src, 0, 0)
+		liquid_edit(LIQUID_OP_CLEAR, src)
+		cell.depth = 0
+	else if(carried.basin_type && cell.basin_type && carried.basin_type != cell.basin_type)
+		liquid_edit(LIQUID_OP_CLEAR, src)
 	if(cell.depth >= MIN_FLUID_VOLUME)
 		SSliquid.wet_turfs[src] = TRUE
 		SSliquid.update_cell_image(src)

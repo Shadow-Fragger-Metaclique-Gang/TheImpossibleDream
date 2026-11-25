@@ -138,6 +138,8 @@
 	overlay.plane = nplane
 
 /datum/controller/subsystem/liquid/proc/update_cell_image(turf/T)
+	if(istype(T, /turf/open/water))
+		return
 	var/datum/liquid_cell/cell = T.liquid_cell
 	var/live_level = LIQUID_LEVEL(T)
 	if(!T.liquid_overlay && live_level == FLUID_EMPTY && !isopenspace(T))

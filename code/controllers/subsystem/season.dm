@@ -406,7 +406,10 @@ SUBSYSTEM_DEF(season)
 	GLOB.seasonal_icon_turfs |= new_turf
 	if(old_dirt && istype(new_turf, /turf/open/floor/rogue/dirt))
 		var/turf/open/floor/rogue/dirt/new_dirt = new_turf
-		new_dirt.water_level = old_dirt.water_level
+		// [SURREALIS-EDIT] - LIQUIDS
+		// new_dirt.water_level = old_dirt.water_level // SURREALIS-EDIT - ORIGINAL
+		new_dirt.wetness = old_dirt.wetness
+		// [/SURREALIS-EDIT]
 		new_dirt.muddy = old_dirt.muddy
 		new_dirt.bloodiness = old_dirt.bloodiness
 		new_dirt.dirt_amt = old_dirt.dirt_amt

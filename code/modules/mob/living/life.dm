@@ -146,7 +146,11 @@
 	#undef MIN_PASSIVE_BLOOD_HEAL
 
 /mob/living/proc/check_drowning()
-	if(istype(loc, /turf/open/water))
+	// [SURREALIS-EDIT] - LIQUIDS
+	// if(istype(loc, /turf/open/water)) // SURREALIS-EDIT - ORIGINAL
+	var/turf/here = loc
+	if(isturf(here) && here.water_tier())
+	// [/SURREALIS-EDIT]
 		handle_inwater(loc)
 
 /mob/living/carbon/human/check_drowning()
@@ -157,9 +161,15 @@
 			var/obj/item/bodypart/head/dullahan/drownrelay = dullahan.my_head
 			if(!drownrelay)
 				return
-			if(istype(drownrelay.loc, /turf/open/water))
+			// [SURREALIS-EDIT] - LIQUIDS
+			// if(istype(drownrelay.loc, /turf/open/water)) // SURREALIS-EDIT - ORIGINAL
+			var/turf/head_turf = drownrelay.loc
+			if(isturf(head_turf) && head_turf.water_tier())
 				handle_inwater(drownrelay.loc, extinguish = FALSE, force_drown = TRUE)
-			if(istype(loc, /turf/open/water)) // Extinguish ourselves if our body is in water.
+			// if(istype(loc, /turf/open/water)) // SURREALIS-EDIT - ORIGINAL
+			var/turf/body_turf = loc
+			if(isturf(body_turf) && body_turf.water_tier()) // Extinguish ourselves if our body is in water.
+			// [/SURREALIS-EDIT]
 				extinguish_mob()
 			return
 	. =..()

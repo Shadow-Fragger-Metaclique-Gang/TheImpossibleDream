@@ -16,10 +16,10 @@ SUBSYSTEM_DEF(liquid)
 	var/engine_zn = 0
 	var/tick_in_flight = FALSE
 	var/list/redraw_queue = list()
+	var/list/pending_mats = list()
 
 /datum/controller/subsystem/liquid/Initialize()
 	if(!impossible_rust_load() || !start_engine())
-		can_fire = FALSE
 		pending_edits = list()
 	return ..()
 
@@ -60,10 +60,6 @@ SUBSYSTEM_DEF(liquid)
 		if(!load_plane(z))
 			return
 	engine_zn = world.maxz
-	if(length(pending_edits))
-		var/list/edits = pending_edits
-		pending_edits = list()
-		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_edit")(edits), "liquid_edit grown levels")
 
 /datum/controller/subsystem/liquid/proc/start_engine()
 	if(!liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_init")(world.maxx, world.maxy, world.maxz, z_links()), "liquid_init"))
@@ -73,21 +69,9 @@ SUBSYSTEM_DEF(liquid)
 			return FALSE
 		CHECK_TICK
 	engine_zn = world.maxz
-	GLOB.liquid_mat_ids = list()
-	GLOB.liquid_mat_paths = list()
-	for(var/path in GLOB.liquid_types)
-		var/id = call_ext(IMPOSSIBLE_RUST, "byond:liquid_register_mat")("[path]")
-		if(!isnum(id))
-			liquid_check(id, "liquid_register_mat")
+	for(var/path in GLOB.liquid_mat_paths)
+		if(!register_mat(path))
 			return FALSE
-		var/datum/liquid/fluid = GLOB.liquid_types[path]
-		GLOB.liquid_mat_ids[path] = id
-		if(length(GLOB.liquid_mat_paths) < id)
-			GLOB.liquid_mat_paths.len = id
-		GLOB.liquid_mat_paths[id] = path
-		if(fluid.color)
-			liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_color")(id, hex2num(copytext(fluid.color, 2, 8))), "liquid_mat_color")
-		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_flow")(id, fluid.flow_permille), "liquid_mat_flow")
 	var/list/config = list(
 		"edge_drain" = TRUE,
 		"evap_threshold" = 0,
@@ -100,18 +84,47 @@ SUBSYSTEM_DEF(liquid)
 		"band5" = FLUID_BAND_EDGE_5,
 		"band6" = FLUID_BAND_EDGE_6,
 		"vis_hold_ticks" = LIQUID_VIS_HOLD_TICKS,
+		"fixed_mats" = length(subtypesof(/datum/liquid)),
 	)
 	for(var/key in config)
 		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_config")(key, config[key]), "liquid_config [key]")
 	live = TRUE
+	pending_mats.Cut()
 	if(length(pending_edits))
-		var/list/edits = pending_edits
-		pending_edits = list()
-		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_edit")(edits), "liquid_edit startup")
+		flush_pending_edits("liquid_edit startup")
 	log_world("Liquids: engine live ([length(GLOB.liquid_mat_ids)] liquids, [world.maxx]x[world.maxy]x[world.maxz])")
 	return TRUE
 
+/datum/controller/subsystem/liquid/proc/register_mat(path)
+	var/id = call_ext(IMPOSSIBLE_RUST, "byond:liquid_register_mat")("[path]")
+	if(id != GLOB.liquid_mat_ids[path])
+		liquid_check(id, "liquid_register_mat")
+		log_world("ImpossibleRust: [path] registered as [id], expected [GLOB.liquid_mat_ids[path]]")
+		return FALSE
+	var/datum/liquid/fluid = GLOB.liquid_types[path]
+	if(fluid.color)
+		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_color")(id, hex2num(copytext(fluid.color, 2, 8))), "liquid_mat_color")
+	liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_flow")(id, fluid.flow_permille), "liquid_mat_flow")
+	return TRUE
+
+/datum/controller/subsystem/liquid/proc/register_pending_mats()
+	for(var/path in GLOB.liquid_mat_paths)
+		if(!pending_mats[path])
+			continue
+		if(!register_mat(path))
+			return
+		pending_mats -= path
+
+/datum/controller/subsystem/liquid/proc/flush_pending_edits(context)
+	var/list/edits = pending_edits
+	pending_edits = list()
+	liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_edit")(edits), context)
+
 /datum/controller/subsystem/liquid/fire(resumed = FALSE)
+	if(world.time >= next_wetness)
+		dry_ground()
+	if(!live)
+		return
 	if(tick_in_flight)
 		var/list/res = call_ext(IMPOSSIBLE_RUST, "byond:liquid_tick_collect")()
 		if(!islist(res))
@@ -132,6 +145,10 @@ SUBSYSTEM_DEF(liquid)
 		for(var/turf/T as anything in redraws)
 			update_cell_image(T)
 	sync_z_levels()
+	if(length(pending_mats))
+		register_pending_mats()
+	if(length(pending_edits) && !length(pending_mats) && engine_zn >= world.maxz)
+		flush_pending_edits("liquid_edit buffered")
 	run_passes()
 	var/begun = call_ext(IMPOSSIBLE_RUST, "byond:liquid_tick_begin")()
 	if(begun == "ok" || begun == "pending")
@@ -161,12 +178,22 @@ SUBSYSTEM_DEF(liquid)
 
 /datum/controller/subsystem/liquid/proc/apply_total(turf/T, sum)
 	var/datum/liquid_cell/cell = T.get_liquid_cell()
-	var/old_level = FLUID_LEVEL_FROM_SUM(cell.depth)
+	var/old_sum = cell.depth
+	var/old_level = FLUID_LEVEL_FROM_SUM(old_sum)
 	cell.depth = sum
+	cell.synced = TRUE
+	if(istype(T, /turf/open/water))
+		var/turf/open/water/W = T
+		W.sync_water_tier()
 	if(sum >= MIN_FLUID_VOLUME)
 		wet_turfs[T] = TRUE
 	else
 		wet_turfs -= T
+	if(old_sum != sum && (old_sum > SUBMERSION_PRONE_FLUID_THRESHOLD || sum > SUBMERSION_PRONE_FLUID_THRESHOLD))
+		T.refresh_submersion()
+		var/turf/above = GET_TURF_ABOVE(T)
+		if(above && isopenspace(above))
+			above.refresh_submersion()
 	if(sum < LIQUID_DOUSE_THRESHOLD)
 		cell.doused = FALSE
 	else if(!cell.doused)
@@ -209,6 +236,7 @@ SUBSYSTEM_DEF(liquid)
 	cell.band = band
 	cell.band_mat = mat
 	cell.band_color = color
+	track_reactive(T, mat)
 	update_cell_image(T)
 	var/is_surface = band >= FLUID_FULL
 	if(was_surface != is_surface || (is_surface && old_color != color))

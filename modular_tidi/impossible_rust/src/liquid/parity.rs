@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use super::{key, Engine, MATS};
+use super::{key, Engine};
 
 impl Engine {
     pub fn parity_dump(&self) -> String {
@@ -20,7 +20,7 @@ impl Engine {
                         || c.vis_mat != 0
                         || c.production != 0
                         || c.absorption != 0
-                        || (1..MATS).any(|m| c.vol[m] != 0 || c.buf[m] != 0);
+                        || !c.mix.is_empty();
                     if !any {
                         continue;
                     }
@@ -40,10 +40,8 @@ impl Engine {
                         c.vis_band,
                         c.vis_mat
                     );
-                    for m in 1..MATS {
-                        if c.vol[m] != 0 || c.buf[m] != 0 {
-                            let _ = write!(s, " {m}:{}:{}", c.vol[m], c.buf[m]);
-                        }
+                    for (m, vol, buf) in c.mix.entries() {
+                        let _ = write!(s, " {m}:{vol}:{buf}");
                     }
                     s.push('\n');
                 }

@@ -18,9 +18,27 @@ This module is a grid-based liquid simulation that runs over a bridge to a custo
 - `code/terrain.dm`: handles turfs that block liquid movement and hooks that report changes (mining, doors or windows breaking/opening, dense structures being built, etc.)
 - `code/render.dm`: appearance handling
 - `code/effects.dm`: an attempt to create an effect that splashes mist around falling liquid
+- `code/water.dm`: mapped water as basins (each water turf holds its liquid at its tier's depth and never spills; breaching the ground under a basin's edge releases it), water tiers from liquid depth for soaking/drowning/swimming, and the ground wetness pass that replaced SSwaterlevel
+- `code/submersion.dm`: submersion levels and depth for mobs, waterline masks for mobs and objects in liquid, bobbing in water
+- `code/breath.dm`: the breath pool, drowning while fully submerged, the breath meter and hold-breath button on the HUD
+- `code/swimming.dm`: swimming on openspace above deep water (no sinking while conscious, stamina cost, AI path cost)
+- `code/shock.dm`: shocks spread through connected conductive liquid
 - `code/ground.dm`: douses fires, lets grass/dirt/sand absorb shallow puddles into their wetness, evaporates puddles in the sun or by fires, and rains puddles onto exposed outdoor turfs
+- `code/hazards.dm`: liquid behaviours: lava and acid burn what they touch, water quenches lava into obsidian, acid eats obsidian, murk attaches leeches (the same roll swamps use), flammable liquids catch fire from nearby flames, and permeating liquids soak into mobs standing in them
+- `code/content.dm`: obsidian floor and wall, aquifer springs and damp rock, hazard pools (lava, acid, blood, murk), water beds, and carved rivers/lakes that dig a bed on the level below and leave open water above, with a current that carries swimmers
+- `code/spills.dm`: spilled reagents become liquids (each reagent registers its own liquid the first time it spills; strong spirits and lamp oil are flammable)
 - `code/subsystem.dm`: `SSliquid`, the actual subsystem engine.
 
 ## Core files changed
 
-- `roguetown.dme`: ADD include of `modular_tidi\liquids\_liquids_defines.dm` after `modular_tidi\verdant_combat\_verdant_combat_defines.dm`.
+- `code/controllers/subsystem/rogue/water_level.dm`: REMOVE near `file scope`
+- `code/controllers/subsystem/season.dm`: EDIT near `/datum/controller/subsystem/season/proc/swap_path_turf`
+- `code/datums/components/footstep.dm`: ADD near `/datum/component/footstep/proc/play_humanstep`
+- `code/game/objects/items/cigs_lighters.dm`: EDIT near `/obj/item/clothing/mask/cigarette/proc/soaked`
+- `code/game/sound.dm`: ADD near `/mob/proc/playsound_local`
+- `code/game/turfs/open/floor/roguefloor.dm`: EDIT near `/turf/open/floor/rogue/dirt/proc/become_muddy`, EDIT near `/turf/open/floor/rogue/dirt/road/update_water`, EDIT near `/turf/open/floor/rogue/dirt/update_water`, REMOVE near `/turf/open/floor/rogue/dirt/Crossed`, REMOVE near `/turf/open/floor/rogue/dirt/road/update_water`, REMOVE near `/turf/open/floor/rogue/snow/Crossed`
+- `code/game/turfs/open/water.dm`: ADD near `/turf/open/water/swamp/Entered`, ADD near `/turf/open/water/swamp/deep/Entered`, EDIT near `/turf/open/water/Entered`, EDIT near `/turf/open/water/bath`, EDIT near `/turf/open/water/bloody`, EDIT near `/turf/open/water/cleanshallow/deep`, EDIT near `/turf/open/water/cleanshallow`, EDIT near `/turf/open/water/ocean/abyssal`, EDIT near `/turf/open/water/ocean/deep`, EDIT near `/turf/open/water/ocean`, EDIT near `/turf/open/water/pond`, EDIT near `/turf/open/water/river/flow/deep`, EDIT near `/turf/open/water/river/flow/murk/deep`, EDIT near `/turf/open/water/river/flow/murk`, EDIT near `/turf/open/water/river`, EDIT near `/turf/open/water/sewer`, EDIT near `/turf/open/water/swamp/deep`, EDIT near `/turf/open/water/swamp`, EDIT near `/turf/open/water/update_icon`, EDIT near `/turf/open/water`, REMOVE near `/turf/open/water/Entered`, REMOVE near `/turf/open/water/Exited`, REMOVE near `/turf/open/water/swamp/Entered`, REMOVE near `/turf/open/water/swamp/deep/Entered`
+- `code/modules/mob/living/carbon/life.dm`: EDIT near `/mob/living/carbon/human/handle_inwater`
+- `code/modules/mob/living/life.dm`: EDIT near `/mob/living/carbon/human/check_drowning`, EDIT near `/mob/living/proc/check_drowning`
+- `code/modules/mob/living/living.dm`: EDIT near `/mob/living/verb/succumb`
+- `code/modules/reagents/chemistry/reagents/other_reagents.dm`: EDIT near `/turf/open/proc/add_water`, EDIT near `/turf/open`

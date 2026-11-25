@@ -1,8 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
 use super::grid::{step, Grid, CARDINALS};
+use super::mix::Mix;
 
-pub const MATS: usize = 64;
+pub const MATS: usize = 1 << 16;
 pub const MAX: i32 = 100;
 pub const PRESSURE_THRESHOLD: i32 = 60;
 const MAX_EVENTS: usize = 200;
@@ -23,48 +24,25 @@ pub const OP_SET_FLOW_DIR: i32 = 9;
 pub const OP_SET_TERRAIN: i32 = 10;
 pub const OP_TAKE: i32 = 11;
 pub const OP_PUT: i32 = 12;
+pub const OP_SET_BASIN: i32 = 13;
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 struct Cell {
-    vol: [i16; MATS],
-    buf: [i16; MATS],
+    mix: Mix,
     fluidsum: i32,
     buf_sum: i32,
     flow_dir: u8,
     pressure_mask: u8,
     vis_band: u8,
-    vis_mat: u8,
+    vis_mat: u16,
     moved: bool,
     is_source: bool,
-    source_mat: u8,
+    source_mat: u16,
     production: i16,
     is_sink: bool,
     absorption: i16,
-}
-
-impl Default for Cell {
-    fn default() -> Self {
-        Cell {
-            vol: [0; MATS],
-            buf: [0; MATS],
-            fluidsum: 0,
-            buf_sum: 0,
-            flow_dir: 0,
-            pressure_mask: 0,
-            vis_band: 0,
-            vis_mat: 0,
-            moved: false,
-            is_source: false,
-            source_mat: 0,
-            production: 0,
-            is_sink: false,
-            absorption: 0,
-        }
-    }
-}
-
-fn add16(v: &mut i16, d: i32) {
-    *v = (*v as i32 + d) as i16;
+    basin_level: i16,
+    basin_mat: u16,
 }
 
 pub fn key(x: i32, y: i32, z: i32) -> u32 {
@@ -99,6 +77,7 @@ pub struct Engine {
     last_fall_tick: HashMap<u32, u32>,
     sources: BTreeSet<u32>,
     sinks: BTreeSet<u32>,
+    basins: BTreeSet<u32>,
     dsu_parent: HashMap<u32, u32>,
     dsu_size: HashMap<u32, u32>,
     wet: BTreeSet<u32>,
@@ -107,6 +86,7 @@ pub struct Engine {
     report_queue: VecDeque<u32>,
     report_queued: HashSet<u32>,
     mats: Vec<String>,
+    mat_ids: HashMap<String, usize>,
     mat_rgb: Vec<u32>,
     mat_flow: Vec<u16>,
     tick_count: u32,
@@ -123,6 +103,7 @@ pub struct Engine {
     max_deltas: i32,
     dirty: BTreeSet<u32>,
     deficit: i64,
+    fixed_mats: usize,
 }
 
 impl Engine {
@@ -132,8 +113,8 @@ impl Engine {
             grid,
             cells: vec![Cell::default(); size],
             mats: vec![String::new()],
-            mat_rgb: vec![0; MATS],
-            mat_flow: vec![1000; MATS],
+            mat_rgb: vec![0],
+            mat_flow: vec![1000],
             evap_rate: 1,
             fall_min_amt: 10,
             fall_cooldown_ticks: 20,
@@ -161,18 +142,25 @@ impl Engine {
         if !self.ready() {
             return None;
         }
-        if let Some(i) = self.mats.iter().skip(1).position(|m| m == name) {
-            return Some(i + 1);
+        if let Some(&i) = self.mat_ids.get(name) {
+            return Some(i);
         }
         if self.mats.len() >= MATS {
             return None;
         }
+        self.mat_ids.insert(name.to_string(), self.mats.len());
         self.mats.push(name.to_string());
+        self.mat_rgb.push(0);
+        self.mat_flow.push(1000);
         Some(self.mats.len() - 1)
     }
 
     pub fn mat_count(&self) -> usize {
         self.mats.len() - 1
+    }
+
+    pub fn has_mat(&self, id: i32) -> bool {
+        self.valid_mat(id)
     }
 
     fn valid_mat(&self, id: i32) -> bool {
@@ -207,6 +195,7 @@ impl Engine {
             "ubend_rate" => self.ubend_rate = v,
             "vis_hold_ticks" => self.vis_hold_ticks = v,
             "max_deltas" => self.max_deltas = v,
+            "fixed_mats" => self.fixed_mats = v.max(0) as usize,
             _ => match name.strip_prefix("band").and_then(|n| n.parse::<usize>().ok()) {
                 Some(n @ 1..=6) if name.len() == 5 => self.band_edges[n - 1] = v,
                 _ => return false,
@@ -255,8 +244,8 @@ impl Engine {
 
     fn blend_rgb(&self, c: &Cell) -> u32 {
         let (mut r, mut g, mut b, mut w) = (0u32, 0u32, 0u32, 0u32);
-        for (amt, rgb) in c.vol.iter().zip(&self.mat_rgb).skip(1) {
-            let (amt, rgb) = (*amt as i32, *rgb);
+        for (m, amt, _) in c.mix.entries() {
+            let (amt, rgb) = (amt as i32, self.mat_rgb[m]);
             if amt <= 0 || rgb == 0 {
                 continue;
             }
@@ -295,7 +284,7 @@ impl Engine {
 
     fn recompute_sum(&mut self, k: u32) {
         let c = self.cell_mut(k);
-        c.fluidsum = c.vol[1..].iter().map(|v| *v as i32).sum();
+        c.fluidsum = c.mix.vol_sum();
         self.dirty.insert(k);
     }
 
@@ -303,15 +292,13 @@ impl Engine {
         std::mem::take(&mut self.dirty).into_iter().collect()
     }
 
-    pub fn cell_snapshot(&self, k: u32) -> (i32, Vec<(u8, i16)>) {
+    pub fn cell_snapshot(&self, k: u32) -> (i32, Vec<(u16, i16)>) {
         let c = self.cell(k);
         let types = c
-            .vol
-            .iter()
-            .enumerate()
-            .skip(1)
-            .filter(|(_, amt)| **amt > 0)
-            .map(|(m, amt)| (m as u8, *amt))
+            .mix
+            .entries()
+            .filter(|(_, amt, _)| *amt > 0)
+            .map(|(m, amt, _)| (m as u16, amt))
             .collect();
         (c.fluidsum, types)
     }
@@ -321,8 +308,8 @@ impl Engine {
     }
 
     fn take_from_pool(&mut self, k: u32, m: usize, amount: i32) {
-        let here = amount.min(self.cell(k).vol[m] as i32).max(0);
-        add16(&mut self.cell_mut(k).vol[m], -here);
+        let here = amount.min(self.cell(k).mix.vol(m) as i32).max(0);
+        self.cell_mut(k).mix.add_vol(m, -here);
         let mut remaining = amount - here;
         if remaining > 0 {
             let root = self.dsu_find(k);
@@ -335,11 +322,11 @@ impl Engine {
                     if self.dsu_find(member) != root {
                         continue;
                     }
-                    let take = remaining.min(self.cell(member).vol[m] as i32);
+                    let take = remaining.min(self.cell(member).mix.vol(m) as i32);
                     if take <= 0 {
                         continue;
                     }
-                    add16(&mut self.cell_mut(member).vol[m], -take);
+                    self.cell_mut(member).mix.add_vol(m, -take);
                     remaining -= take;
                     self.recompute_sum(member);
                     self.activate(member);
@@ -368,17 +355,18 @@ impl Engine {
 
     fn evaporate(&mut self, k: u32) {
         let c = self.cell(k);
-        let mut best = 0usize;
-        for (m, amt) in c.vol.iter().enumerate().skip(1) {
-            if *amt > 0 && (best == 0 || *amt > c.vol[best]) {
+        let (mut best, mut best_amt) = (0usize, 0i16);
+        for (m, amt, _) in c.mix.entries() {
+            if amt > 0 && (best == 0 || amt > best_amt) {
                 best = m;
+                best_amt = amt;
             }
         }
         if best == 0 {
             return;
         }
-        let amt = self.evap_rate.min(c.vol[best] as i32);
-        add16(&mut self.cell_mut(k).vol[best], -amt);
+        let amt = self.evap_rate.min(best_amt as i32);
+        self.cell_mut(k).mix.add_vol(best, -amt);
         self.drained_mass += amt as i64;
         self.recompute_sum(k);
         self.touch(k);
@@ -409,26 +397,27 @@ impl Engine {
                     let c = self.cell_mut(k);
                     let room = MAX - (c.fluidsum + c.buf_sum);
                     let amt = b.clamp(0, room.max(0));
-                    add16(&mut c.vol[a as usize], amt);
+                    c.mix.add_vol(a as usize, amt);
                     true
                 }
                 OP_SET if valid_a && b >= 0 => {
-                    self.cell_mut(k).vol[a as usize] = b as i16;
+                    self.cell_mut(k).mix.set_vol(a as usize, b);
                     true
                 }
                 OP_REMOVE if valid_a && b > 0 => {
                     let c = self.cell_mut(k);
-                    c.vol[a as usize] = (c.vol[a as usize] as i32 - b).max(0) as i16;
+                    let left = (c.mix.vol(a as usize) as i32 - b).max(0);
+                    c.mix.set_vol(a as usize, left);
                     true
                 }
                 OP_CLEAR => {
-                    self.cell_mut(k).vol[1..].fill(0);
+                    self.cell_mut(k).mix.clear_vol();
                     true
                 }
                 OP_SET_SOURCE if valid_a => {
                     let c = self.cell_mut(k);
                     c.is_source = true;
-                    c.source_mat = a as u8;
+                    c.source_mat = a as u16;
                     c.production = b as i16;
                     self.sources.insert(k);
                     true
@@ -463,7 +452,20 @@ impl Engine {
                     true
                 }
                 OP_PUT if valid_a && b > 0 => {
-                    add16(&mut self.cell_mut(k).vol[a as usize], b);
+                    self.cell_mut(k).mix.add_vol(a as usize, b);
+                    true
+                }
+                OP_SET_BASIN => {
+                    let c = self.cell_mut(k);
+                    if valid_a && b > 0 {
+                        c.basin_mat = a as u16;
+                        c.basin_level = b.min(MAX) as i16;
+                        self.basins.insert(k);
+                    } else {
+                        c.basin_mat = 0;
+                        c.basin_level = 0;
+                        self.basins.remove(&k);
+                    }
                     true
                 }
                 OP_TAKE if valid_a && b > 0 => {
@@ -488,10 +490,10 @@ impl Engine {
 
     fn transfer_buffered(&mut self, from: u32, to: u32, m: usize, amt: i32) {
         let src = self.cell_mut(from);
-        add16(&mut src.buf[m], -amt);
+        src.mix.add_buf(m, -amt);
         src.buf_sum -= amt;
         let dst = self.cell_mut(to);
-        add16(&mut dst.buf[m], amt);
+        dst.mix.add_buf(m, amt);
         dst.buf_sum += amt;
     }
 
@@ -505,9 +507,11 @@ impl Engine {
         let (x, y, z) = unkey(k);
         let mut did_move = false;
 
-        for m in 1..self.mats.len() {
+        let mut next = self.cell(k).mix.next_with_vol(0);
+        while let Some(m) = next {
+            next = self.cell(k).mix.next_with_vol(m);
             let c = self.cell(k);
-            let mut cur = c.vol[m] as i32 + (c.buf[m] as i32).min(0);
+            let mut cur = c.mix.vol(m) as i32 + (c.mix.buf(m) as i32).min(0);
             if cur <= 0 {
                 continue;
             }
@@ -518,6 +522,7 @@ impl Engine {
                 && self.in_bounds(x, y, bz)
                 && !self.grid.blocks_flow(x, y, bz)
                 && self.grid.is_openspace(x, y, z)
+                && !self.leaks(k, key(x, y, bz))
             {
                 let bk = key(x, y, bz);
                 let below = self.cell(bk);
@@ -557,6 +562,7 @@ impl Engine {
                     && !self.grid.blocks_flow(fx, fy, z)
                     && !self.grid.edge_blocked(x, y, z, fx, fy, z)
                     && self.cell(key(fx, fy, z)).fluidsum < cur
+                    && !self.leaks(k, key(fx, fy, z))
                 {
                     preferred = Some(key(fx, fy, z));
                 }
@@ -567,7 +573,7 @@ impl Engine {
                 let (dx, dy) = step(dir);
                 let (nx, ny) = (x + dx, y + dy);
                 if !self.in_bounds(nx, ny, z) {
-                    if self.edge_drain && !self.grid.edge_blocked(x, y, z, nx, ny, z) {
+                    if self.edge_drain && !self.grid.edge_blocked(x, y, z, nx, ny, z) && !self.is_basin(k) {
                         low.push((None, dir));
                     }
                     continue;
@@ -576,7 +582,7 @@ impl Engine {
                     continue;
                 }
                 let nk = key(nx, ny, z);
-                if self.cell(nk).fluidsum < cur {
+                if self.cell(nk).fluidsum < cur && !self.leaks(k, nk) {
                     low.push((Some(nk), dir));
                 }
             }
@@ -632,7 +638,7 @@ impl Engine {
                         }
                         None => {
                             let c = self.cell_mut(k);
-                            add16(&mut c.buf[m], -flow);
+                            c.mix.add_buf(m, -flow);
                             c.buf_sum -= flow;
                             self.drained_mass += flow as i64;
                         }
@@ -671,7 +677,7 @@ impl Engine {
 
         let c = self.cell(k);
         let projected = c.fluidsum + c.buf_sum;
-        if projected > MAX {
+        if projected > MAX && !self.is_basin(k) {
             let az = self.grid.z_above(z);
             if az != 0
                 && self.in_bounds(x, y, az)
@@ -684,12 +690,14 @@ impl Engine {
                 let push = (projected - MAX).min(room);
                 if push > 0 {
                     let mut transferred = 0;
-                    for m in 1..self.mats.len() {
+                    let mut next = self.cell(k).mix.next_with_mass(0);
+                    while let Some(m) = next {
+                        next = self.cell(k).mix.next_with_mass(m);
                         if self.mat_flow[m] == 0 {
                             continue;
                         }
                         let c = self.cell(k);
-                        let amt = c.vol[m] as i32 + c.buf[m] as i32;
+                        let amt = c.mix.vol(m) as i32 + c.mix.buf(m) as i32;
                         if amt <= 0 {
                             continue;
                         }
@@ -700,7 +708,9 @@ impl Engine {
                         }
                     }
                     let mut remainder = push - transferred;
-                    for m in 1..self.mats.len() {
+                    let mut next = self.cell(k).mix.next_with_mass(0);
+                    while let Some(m) = next {
+                        next = self.cell(k).mix.next_with_mass(m);
                         if remainder <= 0 {
                             break;
                         }
@@ -708,7 +718,7 @@ impl Engine {
                             continue;
                         }
                         let c = self.cell(k);
-                        let left = c.vol[m] as i32 + c.buf[m] as i32;
+                        let left = c.mix.vol(m) as i32 + c.mix.buf(m) as i32;
                         if left <= 0 {
                             continue;
                         }
@@ -741,12 +751,7 @@ impl Engine {
                 continue;
             }
             let c = self.cell_mut(k);
-            for (vol, buf) in c.vol.iter_mut().zip(c.buf.iter_mut()).skip(1) {
-                if *buf != 0 {
-                    add16(vol, *buf as i32);
-                    *buf = 0;
-                }
-            }
+            c.mix.commit();
             c.buf_sum = 0;
             self.recompute_sum(k);
             self.touch(k);
@@ -755,8 +760,8 @@ impl Engine {
     }
 
     fn move_committed(&mut self, from: u32, to: u32, m: usize, amt: i32) {
-        add16(&mut self.cell_mut(from).vol[m], -amt);
-        add16(&mut self.cell_mut(to).vol[m], amt);
+        self.cell_mut(from).mix.add_vol(m, -amt);
+        self.cell_mut(to).mix.add_vol(m, amt);
     }
 
     fn process_pressure(&mut self, order: &[u32], events: &mut Vec<f32>) {
@@ -794,6 +799,9 @@ impl Engine {
                     continue;
                 }
                 let tk = key(tx, ty, tz);
+                if self.leaks(k, tk) {
+                    continue;
+                }
                 let dst = self.cell(tk);
                 if dst.fluidsum >= PRESSURE_THRESHOLD {
                     continue;
@@ -806,11 +814,13 @@ impl Engine {
                 }
 
                 let mut transferred = 0;
-                for m in 1..self.mats.len() {
+                let mut next = self.cell(k).mix.next_with_vol(0);
+                while let Some(m) = next {
+                    next = self.cell(k).mix.next_with_vol(m);
                     if self.mat_flow[m] == 0 {
                         continue;
                     }
-                    let amt = self.cell(k).vol[m] as i32;
+                    let amt = self.cell(k).mix.vol(m) as i32;
                     if amt <= 0 {
                         continue;
                     }
@@ -821,14 +831,16 @@ impl Engine {
                     }
                 }
                 let mut remainder = amount - transferred;
-                for m in 1..self.mats.len() {
+                let mut next = self.cell(k).mix.next_with_vol(0);
+                while let Some(m) = next {
+                    next = self.cell(k).mix.next_with_vol(m);
                     if remainder <= 0 {
                         break;
                     }
                     if self.mat_flow[m] == 0 {
                         continue;
                     }
-                    let left = self.cell(k).vol[m] as i32;
+                    let left = self.cell(k).mix.vol(m) as i32;
                     if left <= 0 {
                         continue;
                     }
@@ -888,11 +900,72 @@ impl Engine {
                 continue;
             }
             let mat = c.source_mat as usize;
-            add16(&mut self.cell_mut(k).vol[mat], amt);
+            self.cell_mut(k).mix.add_vol(mat, amt);
             self.recompute_sum(k);
             self.activate(k);
             self.touch(k);
             self.update_cell(k);
+        }
+    }
+
+    fn sink_mats(&self, k: u32) -> Vec<usize> {
+        let fixed = if self.fixed_mats > 0 { self.fixed_mats.min(self.mats.len() - 1) } else { self.mats.len() - 1 };
+        let mut passes: Vec<usize> = (1..=fixed).collect();
+        passes.extend(self.cell(k).mix.entries().filter(|e| e.0 > fixed && e.1 > 0).map(|e| e.0));
+        passes
+    }
+
+    fn is_basin(&self, k: u32) -> bool {
+        self.cell(k).basin_level > 0
+    }
+
+    fn leaks(&self, from: u32, to: u32) -> bool {
+        let level = self.cell(from).basin_level;
+        level > 0 && self.cell(to).basin_level != level
+    }
+
+    fn process_basins(&mut self) {
+        let keys: Vec<u32> = self.basins.iter().copied().collect();
+        for k in keys {
+            let c = self.cell(k);
+            let level = c.basin_level as i32;
+            let total = c.fluidsum;
+            if total == level || level <= 0 {
+                continue;
+            }
+            if total < level {
+                let mat = c.basin_mat as usize;
+                self.cell_mut(k).mix.add_vol(mat, level - total);
+            } else {
+                let excess = total - level;
+                let mut removed = 0;
+                let mut next = self.cell(k).mix.next_with_vol(0);
+                while let Some(m) = next {
+                    next = self.cell(k).mix.next_with_vol(m);
+                    let t = (excess * self.cell(k).mix.vol(m) as i32) / total;
+                    if t > 0 {
+                        self.cell_mut(k).mix.add_vol(m, -t);
+                        removed += t;
+                    }
+                }
+                let mut next = self.cell(k).mix.next_with_vol(0);
+                while let Some(m) = next {
+                    next = self.cell(k).mix.next_with_vol(m);
+                    if removed >= excess {
+                        break;
+                    }
+                    let take = (excess - removed).min(self.cell(k).mix.vol(m) as i32);
+                    if take > 0 {
+                        self.cell_mut(k).mix.add_vol(m, -take);
+                        removed += take;
+                    }
+                }
+                self.drained_mass += removed as i64;
+            }
+            self.recompute_sum(k);
+            self.activate(k);
+            self.touch(k);
+            self.wake_neighbors(k);
         }
     }
 
@@ -902,9 +975,10 @@ impl Engine {
             if !self.cell(k).is_sink {
                 continue;
             }
-            for m in 1..self.mats.len() {
+            for m in self.sink_mats(k) {
                 let c = self.cell_mut(k);
-                c.vol[m] = (c.vol[m] as i32 - c.absorption as i32).max(0) as i16;
+                let left = (c.mix.vol(m) as i32 - c.absorption as i32).max(0);
+                c.mix.set_vol(m, left);
                 self.recompute_sum(k);
                 self.update_cell(k);
             }
@@ -997,7 +1071,7 @@ impl Engine {
             let mut seen: HashSet<u32> = HashSet::new();
             for &k in members {
                 let c = self.cell(k);
-                if c.is_source {
+                if c.is_source || c.basin_level > 0 {
                     continue;
                 }
                 if c.fluidsum > 0 && c.fluidsum < MAX && seen.insert(k) {
@@ -1006,14 +1080,14 @@ impl Engine {
             }
             for &k in members {
                 let c = self.cell(k);
-                if c.is_source || c.fluidsum < MAX {
+                if c.is_source || c.basin_level > 0 || c.fluidsum < MAX {
                     continue;
                 }
                 let (x, y, z) = unkey(k);
                 let Some(ak) = self.open_above(x, y, z) else {
                     continue;
                 };
-                if self.cell(ak).is_source {
+                if self.cell(ak).is_source || self.cell(ak).basin_level > 0 {
                     continue;
                 }
                 if self.cell(ak).fluidsum < MAX && seen.insert(ak) {
@@ -1022,7 +1096,7 @@ impl Engine {
             }
             for &k in members {
                 let c = self.cell(k);
-                if c.is_source {
+                if c.is_source || c.basin_level > 0 {
                     continue;
                 }
                 let (x, y, z) = unkey(k);
@@ -1078,8 +1152,10 @@ impl Engine {
                 }
 
                 let mut transferred = 0;
-                for m in 1..self.mats.len() {
-                    let amt = self.cell(dk).vol[m] as i32;
+                let mut next = self.cell(dk).mix.next_with_vol(0);
+                while let Some(m) = next {
+                    next = self.cell(dk).mix.next_with_vol(m);
+                    let amt = self.cell(dk).mix.vol(m) as i32;
                     if amt <= 0 {
                         continue;
                     }
@@ -1090,11 +1166,13 @@ impl Engine {
                     }
                 }
                 let mut remainder = k - transferred;
-                for m in 1..self.mats.len() {
+                let mut next = self.cell(dk).mix.next_with_vol(0);
+                while let Some(m) = next {
+                    next = self.cell(dk).mix.next_with_vol(m);
                     if remainder <= 0 {
                         break;
                     }
-                    let left = self.cell(dk).vol[m] as i32;
+                    let left = self.cell(dk).mix.vol(m) as i32;
                     if left <= 0 {
                         continue;
                     }
@@ -1265,9 +1343,9 @@ impl Engine {
             let live = self.band_for(c.fluidsum);
             let (mut dom, mut dom_amt) = (0usize, 0i32);
             if live > 0 {
-                for (m, amt) in c.vol.iter().enumerate().skip(1) {
-                    if *amt as i32 > dom_amt {
-                        dom_amt = *amt as i32;
+                for (m, amt, _) in c.mix.entries() {
+                    if amt as i32 > dom_amt {
+                        dom_amt = amt as i32;
                         dom = m;
                     }
                 }
@@ -1288,7 +1366,7 @@ impl Engine {
             }
             let c = self.cell_mut(k);
             c.vis_band = live as u8;
-            c.vis_mat = dom as u8;
+            c.vis_mat = dom as u16;
             bands.extend_from_slice(&[
                 key_x(k) as f32,
                 key_y(k) as f32,
@@ -1337,6 +1415,7 @@ impl Engine {
         self.process_pressure(&pressure_order, &mut events);
         self.process_sources();
         self.process_sinks();
+        self.process_basins();
         self.equalize_columns();
 
         let pool_order: Vec<u32> = self.active.iter().copied().collect();
@@ -1397,10 +1476,10 @@ impl Engine {
     }
 
     pub fn amount(&self, x: i32, y: i32, z: i32, mat: usize) -> i32 {
-        if !self.ready() || !self.in_bounds(x, y, z) || mat == 0 || mat >= MATS {
+        if !self.ready() || !self.in_bounds(x, y, z) || mat == 0 {
             return 0;
         }
-        self.cell(key(x, y, z)).vol[mat] as i32
+        self.cell(key(x, y, z)).mix.vol(mat) as i32
     }
 
     pub fn types_at(&self, x: i32, y: i32, z: i32, out: &mut Vec<f32>) {
@@ -1409,10 +1488,10 @@ impl Engine {
             return;
         }
         let c = self.cell(key(x, y, z));
-        for (m, amt) in c.vol.iter().enumerate().skip(1) {
-            if *amt > 0 {
+        for (m, amt, _) in c.mix.entries() {
+            if amt > 0 {
                 out.push(m as f32);
-                out.push(*amt as f32);
+                out.push(amt as f32);
             }
         }
     }
@@ -1467,13 +1546,7 @@ impl Engine {
     pub fn total_mass(&self) -> i64 {
         self.cells
             .iter()
-            .map(|c| {
-                c.vol[1..]
-                    .iter()
-                    .zip(&c.buf[1..])
-                    .map(|(v, b)| *v as i64 + *b as i64)
-                    .sum::<i64>()
-            })
+            .map(|c| c.mix.mass())
             .sum()
     }
 }

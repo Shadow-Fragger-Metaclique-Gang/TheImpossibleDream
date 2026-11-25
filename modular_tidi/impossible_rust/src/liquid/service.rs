@@ -13,10 +13,10 @@ const UNINITIALIZED: &str = "state:liquids not initialized";
 #[derive(Default)]
 struct Staged {
     edits: Vec<f32>,
-    escrow: HashMap<(u32, u8), i32>,
+    escrow: HashMap<(u32, u16), i32>,
 }
 
-type CellTypes = (i32, Vec<(u8, i16)>);
+type CellTypes = (i32, Vec<(u16, i16)>);
 
 #[derive(Default)]
 struct Snapshot {
@@ -127,7 +127,7 @@ pub fn edit(flat: &[f32]) -> Result<usize, String> {
     }
 }
 
-fn adjusted_amount(staged: &Staged, snapshot: &Snapshot, k: u32, mat: u8) -> (i32, i32) {
+fn adjusted_amount(staged: &Staged, snapshot: &Snapshot, k: u32, mat: u16) -> (i32, i32) {
     let (total, types) = snapshot
         .cells
         .get(&k)
@@ -152,7 +152,7 @@ pub fn change(op: i32, x: i32, y: i32, z: i32, mat: i32, amount: i32) -> Result<
         return Ok(0);
     }
     let idle = with_idle_engine(|engine| {
-        if !engine.ready() || !engine.grid.in_bounds(x, y, z) {
+        if !engine.ready() || !engine.grid.in_bounds(x, y, z) || !engine.has_mat(mat) {
             return Ok(0);
         }
         let moved = if op == OP_TAKE {
@@ -172,7 +172,7 @@ pub fn change(op: i32, x: i32, y: i32, z: i32, mat: i32, amount: i32) -> Result<
     let k = key(x, y, z);
     let mut staged = relock(&SHARED.staged);
     let snapshot = relock(&SHARED.snapshot);
-    let (have, total) = adjusted_amount(&staged, &snapshot, k, mat as u8);
+    let (have, total) = adjusted_amount(&staged, &snapshot, k, mat as u16);
     drop(snapshot);
     let moved = if op == OP_TAKE {
         amount.min(have)
@@ -184,7 +184,7 @@ pub fn change(op: i32, x: i32, y: i32, z: i32, mat: i32, amount: i32) -> Result<
         staged
             .edits
             .extend_from_slice(&[op as f32, x as f32, y as f32, z as f32, mat as f32, moved as f32]);
-        *staged.escrow.entry((k, mat as u8)).or_insert(0) += if op == OP_TAKE { -moved } else { moved };
+        *staged.escrow.entry((k, mat as u16)).or_insert(0) += if op == OP_TAKE { -moved } else { moved };
     }
     Ok(moved)
 }
@@ -193,7 +193,7 @@ pub fn types_at(x: i32, y: i32, z: i32) -> Vec<f32> {
     let k = key(x, y, z);
     let staged = relock(&SHARED.staged);
     let snapshot = relock(&SHARED.snapshot);
-    let mut amounts: Vec<(u8, i32)> = snapshot
+    let mut amounts: Vec<(u16, i32)> = snapshot
         .cells
         .get(&k)
         .map(|(_, types)| types.iter().map(|(m, a)| (*m, *a as i32)).collect())

@@ -755,7 +755,10 @@
 	if (InCritical() || health <= 0 || (blood_volume < BLOOD_VOLUME_SURVIVE))
 		log_message("Has [whispered ? "whispered his final words" : "succumbed to death"] while in [InFullCritical() ? "hard":"soft"] critical with [round(health, 0.1)] points of health!", LOG_ATTACK)
 
-		if(istype(src.loc, /turf/open/water) && !HAS_TRAIT(src, TRAIT_NOBREATH) && lying && client)
+		// [SURREALIS-EDIT] - LIQUIDS
+		// if(istype(src.loc, /turf/open/water) && !HAS_TRAIT(src, TRAIT_NOBREATH) && lying && client) // SURREALIS-EDIT - ORIGINAL
+		if((istype(src.loc, /turf/open/water) || is_submerged()) && !HAS_TRAIT(src, TRAIT_NOBREATH) && lying && client)
+		// [/SURREALIS-EDIT]
 			record_round_statistic(STATS_PEOPLE_DROWNED)
 
 		adjustOxyLoss(201)

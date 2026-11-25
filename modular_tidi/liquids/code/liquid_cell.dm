@@ -8,6 +8,9 @@
 	var/source_rate = 0
 	var/sink_rate = 0
 	var/doused = FALSE
+	var/basin_level = 0
+	var/basin_type
+	var/synced = FALSE
 
 /turf
 	var/datum/liquid_cell/liquid_cell
@@ -25,7 +28,7 @@
 		if(!SSliquid.initialized)
 			SSliquid.pending_edits += list(op, T.x, T.y, T.z, a, b)
 		return
-	if(T.z > SSliquid.engine_zn)
+	if(T.z > SSliquid.engine_zn || length(SSliquid.pending_mats))
 		SSliquid.pending_edits += list(op, T.x, T.y, T.z, a, b)
 		return
 	liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_edit")(list(op, T.x, T.y, T.z, a, b)), "liquid_edit")
@@ -34,7 +37,7 @@
 	if(!T || !SSliquid.live)
 		return 0
 	var/mat = GLOB.liquid_mat_ids[liquid_type]
-	if(!mat || T.z > SSliquid.engine_zn)
+	if(!mat || T.z > SSliquid.engine_zn || SSliquid.pending_mats[liquid_type])
 		return 0
 	var/changed = call_ext(IMPOSSIBLE_RUST, "byond:liquid_change")(op, T.x, T.y, T.z, mat, round(amount))
 	if(!liquid_check(changed, "liquid_change"))
@@ -47,10 +50,13 @@
 	if(!mat || amount <= 0)
 		return 0
 	liquid_edit(LIQUID_OP_ADD, src, mat, amount)
+	SSliquid.track_liquid(src, liquid_type)
 	return amount
 
 /turf/proc/put_liquid(liquid_type, amount)
-	return liquid_change(LIQUID_OP_PUT, src, liquid_type, amount)
+	. = liquid_change(LIQUID_OP_PUT, src, liquid_type, amount)
+	if(.)
+		SSliquid.track_liquid(src, liquid_type)
 
 /turf/proc/take_liquid(liquid_type, amount)
 	return liquid_change(LIQUID_OP_TAKE, src, liquid_type, amount)
@@ -59,6 +65,7 @@
 	var/mat = GLOB.liquid_mat_ids[liquid_type]
 	if(mat)
 		liquid_edit(LIQUID_OP_SET, src, mat, max(round(amount), 0))
+		SSliquid.track_liquid(src, liquid_type)
 
 /turf/proc/clear_liquids()
 	liquid_edit(LIQUID_OP_CLEAR, src)
@@ -122,3 +129,20 @@
 		return
 	get_liquid_cell().flow_dir = new_dir
 	liquid_edit(LIQUID_OP_SET_FLOW_DIR, src, new_dir)
+
+/turf/proc/set_liquid_basin(liquid_type, level)
+	var/mat = GLOB.liquid_mat_ids[liquid_type]
+	if(!mat)
+		return
+	var/datum/liquid_cell/cell = get_liquid_cell()
+	cell.basin_level = level
+	cell.basin_type = liquid_type
+	liquid_edit(LIQUID_OP_SET_BASIN, src, mat, level)
+	SSliquid.track_liquid(src, liquid_type)
+
+/turf/proc/clear_liquid_basin()
+	if(!liquid_cell?.basin_level)
+		return
+	liquid_cell.basin_level = 0
+	liquid_cell.basin_type = null
+	liquid_edit(LIQUID_OP_SET_BASIN, src, 0, 0)

@@ -128,6 +128,11 @@
 	// decide between normal or bare step sounds based on shoe and armor coverage
 	var/list/used_step_list = feet_covered ? GLOB.footstep : GLOB.barefootstep
 	var/turf_used_step = feet_covered ? step_location.footstep : step_location.barefootstep
+	// [SURREALIS-ADD] - LIQUIDS
+	var/liquid_level = LIQUID_LEVEL(step_location)
+	if(liquid_level > FLUID_EMPTY)
+		turf_used_step = liquid_level > FLUID_VERY_HIGH ? FOOTSTEP_WATER : FOOTSTEP_SHALLOW
+	// [/SURREALIS-ADD]
 	var/list/step_data = used_step_list[turf_used_step]
 	//SANITY CHECK, WILL NOT PLAY A SOUND IF THE LIST IS INVALID
 	if((LAZYLEN(step_data) < 3))

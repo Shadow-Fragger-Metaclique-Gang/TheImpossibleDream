@@ -41,7 +41,10 @@
 	var/mapped = TRUE // infinite source of water
 	var/water_volume = 100 // 100 is 1 bucket
 	var/water_maximum = 100
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	var/water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	var/wash_in = TRUE
 	var/swim_skill = FALSE
 	nomouseover = FALSE
@@ -134,12 +137,24 @@
 	return F
 
 /turf/open/water/update_icon()
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	if(water_overlay)
 		water_overlay.color = water_color
 		water_overlay.icon_state = "bottom[water_level]"
 	if(water_top_overlay)
 		water_top_overlay.color = water_color
 		water_top_overlay.icon_state = "top[water_level]"
+	*/
+	var/tier = water_tier()
+	if(water_overlay)
+		water_overlay.color = water_color
+		water_overlay.icon_state = "bottom[tier]"
+	if(water_top_overlay)
+		water_top_overlay.color = water_color
+		water_top_overlay.icon_state = "top[tier]"
+	// [/SURREALIS-EDIT]
 
 /turf/open/water/Exited(atom/movable/AM, atom/newloc)
 	. = ..()
@@ -148,6 +163,8 @@
 		if(isliving(user) && !user.is_floor_hazard_immune())
 			if(platform_atom_count > 0)
 				return
+			// [SURREALIS-REMOVE] - LIQUIDS
+			/*
 			if(water_overlay)
 				if((get_dir(src, newloc) == SOUTH))
 					water_overlay.layer = BELOW_MOB_LAYER
@@ -157,6 +174,8 @@
 						if(!locate(/mob/living) in src)
 							water_overlay.layer = BELOW_MOB_LAYER
 							water_overlay.plane = GAME_PLANE
+			*/
+			// [/SURREALIS-REMOVE]
 			var/drained = get_stamina_drain(user, get_dir(src, newloc))
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// if(drained && !user.stamina_add(drained)) // SURREALIS-EDIT - ORIGINAL
@@ -269,6 +288,9 @@
 		if (istype(src,/turf/open/water/bloody))
 			L.add_mob_blood(L)
 
+		// [SURREALIS-EDIT] - LIQUIDS
+		// SURREALIS-EDIT - ORIGINAL
+		/*
 		if(!(L.mobility_flags & MOBILITY_STAND) || water_level == 3)
 			L.SoakMob(FULL_BODY)
 		else
@@ -276,9 +298,21 @@
 				L.SoakMob(BELOW_CHEST)
 		if(water_overlay)
 			if(water_level > 1 && !istype(oldLoc, type))
+		*/
+		var/tier = water_tier()
+		if(!(L.mobility_flags & MOBILITY_STAND) || tier == 3)
+			L.SoakMob(FULL_BODY)
+		else
+			if(tier == 2)
+				L.SoakMob(BELOW_CHEST)
+		if(water_overlay)
+			if(tier > 1 && !istype(oldLoc, type))
+		// [/SURREALIS-EDIT]
 				playsound(AM, 'sound/foley/waterenter.ogg', 100, FALSE)
 			else
 				playsound(AM, pick('sound/foley/watermove (1).ogg','sound/foley/watermove (2).ogg'), 100, FALSE)
+			// [SURREALIS-REMOVE] - LIQUIDS
+			/*
 			if(istype(oldLoc, type) && (get_dir(src, oldLoc) != SOUTH))
 				water_overlay.layer = ABOVE_MOB_LAYER
 				water_overlay.plane = GAME_PLANE_HIGHEST
@@ -287,6 +321,8 @@
 					if(AM.loc == src)
 						water_overlay.layer = ABOVE_MOB_LAYER
 						water_overlay.plane = GAME_PLANE_HIGHEST
+			*/
+			// [/SURREALIS-REMOVE]
 		if(!istype(L, /mob/living/carbon/human/species/skeleton))
 			return
 		if(!istype(src, /turf/open/water/sewer))
@@ -443,7 +479,10 @@
 	desc = "Soothing water, with soapy bubbles on the surface."
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "bathtileW"
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#FFFFFF"
 	slowdown = 3
 	water_reagent = /datum/reagent/water/bathwater
@@ -459,7 +498,10 @@
 	desc = "This dark water smells like dead rats and sulphur!"
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "pavingW"
-	water_level = 1
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 1 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_1_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#705a43"
 	slowdown = 3
 	wash_in = FALSE
@@ -477,7 +519,10 @@
 	desc = "Weeds and algae cover the surface of the water."
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "dirtW2"
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#705a43"
 	slowdown = 3
 	wash_in = TRUE
@@ -490,7 +535,10 @@
 	desc = "Is that... a river of blood? EVIL!"
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "dirtW2"
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#941010"
 	slowdown = 3
 	wash_in = FALSE
@@ -521,6 +569,13 @@
 	. = ..()
 	if(!oldLoc)
 		return
+	// [SURREALIS-ADD] - LIQUIDS
+	if(ishuman(AM) && !AM.throwing)
+		var/mob/living/carbon/human/H = AM
+		H.try_attach_leech(FALSE)
+	// [/SURREALIS-ADD]
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE) || HAS_TRAIT(AM, TRAIT_BOGWALKER))
 		return
 	if(isliving(AM) && !AM.throwing)
@@ -560,12 +615,17 @@
 				var/obj/item/natural/worms/leech/I = new(C)
 				BP.add_embedded_object(I, silent = TRUE)
 				return .
+	*/
+	// [/SURREALIS-REMOVE]
 
 /turf/open/water/swamp/deep
 	name = "murk"
 	desc = "Deep water with several weeds and algae on the surface."
 	icon_state = "dirtW"
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#705a43"
 	slowdown = 5
 	swim_skill = TRUE
@@ -579,6 +639,13 @@
 	. = ..()
 	if(!oldLoc)
 		return .
+	// [SURREALIS-ADD] - LIQUIDS
+	if(ishuman(AM) && !AM.throwing)
+		var/mob/living/carbon/human/H = AM
+		H.try_attach_leech(TRUE)
+	// [/SURREALIS-ADD]
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 
 	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE) ||	HAS_TRAIT(AM, TRAIT_BOGWALKER))
 		return .
@@ -623,13 +690,18 @@
 				var/obj/item/natural/worms/leech/I = new(C)
 				BP.add_embedded_object(I, silent = TRUE)
 				return .
+	*/
+	// [/SURREALIS-REMOVE]
 
 /turf/open/water/cleanshallow
 	name = "water"
 	desc = "Clear and shallow water, what a blessing!"
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "rockw3"
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	slowdown = 3
 	wash_in = TRUE
 	water_reagent = /datum/reagent/water
@@ -648,7 +720,10 @@
 	desc = "Clear and deep water, beautiful but dangerous should you not know how to swim."
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "rockw4"
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	slowdown = 5
 	swim_skill = TRUE
 	water_color = "#5d7e84"
@@ -667,7 +742,10 @@
 	desc = "A river of crystal clear water flows swiftly along the contours of the land."
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "rivermove"
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	slowdown = 5
 	wash_in = TRUE
 	swim_skill = TRUE
@@ -682,7 +760,10 @@
 	name = "deep river"
 	desc = "A deep and flowing river of crystal clear water."
 	icon_state = "rockwd"
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	slowdown = 5
 	swim_skill = TRUE
 	water_color = "#5a7a80"
@@ -705,7 +786,10 @@
 	name = "murk river"
 	desc = "A foul river of weeds and algae."
 	icon_state = "dirtwd2"
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#705a43"
 	slowdown = 3
 	wash_in = TRUE
@@ -831,7 +915,10 @@
 	desc = "The waves lap at the coast, hungry to swallow the land. Doesn't look too deep."
 	icon_state = "ash"
 	icon = 'icons/turf/roguefloor.dmi'
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#3e7459"
 	slowdown = 4
 	swim_skill = TRUE
@@ -848,7 +935,10 @@
 	desc = "Deceptively deep, be careful not to find yourself this far out."
 	icon_state = "water"
 	icon = 'icons/turf/roguefloor.dmi'
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#3e7459"
 	slowdown = 8
 	swim_skill = TRUE
@@ -867,7 +957,10 @@
 	desc = "Water from another realm, it's impossibly deep, like everything below the surface isn't fully within this plane."
 	icon_state = "water"
 	icon = 'icons/turf/roguefloor.dmi'
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#000211"
 	slowdown = 8
 	swim_skill = TRUE
@@ -880,7 +973,10 @@
 	desc = "Still and alarmingly idyllic water. Covered in concerning overgrowth of duckweed."
 	icon_state = "pond"
 	icon = 'icons/turf/roguefloor.dmi'
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#367e94"
 	slowdown = 3
 	swim_skill = TRUE
@@ -896,7 +992,10 @@
 	name = "deep murk river"
 	desc = "A deep and foul river of weeds and algae."
 	icon_state = "dirtwd"
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#705a43"
 	slowdown = 5
 	swim_skill = TRUE

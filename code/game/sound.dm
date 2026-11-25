@@ -161,6 +161,12 @@
 	if(A)
 		if(A.soundenv != -1)
 			S.environment = A.soundenv
+	// [SURREALIS-ADD] - LIQUIDS
+	if(isliving(src))
+		var/mob/living/listener = src
+		if(listener.submersion_level == SUBMERSION_FULL)
+			S.environment = ENV_UNDERWATER
+	// [/SURREALIS-ADD]
 
 	if(vary)
 		S.frequency = get_rand_frequency()

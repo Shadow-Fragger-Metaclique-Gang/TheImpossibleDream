@@ -314,8 +314,12 @@
 	if(HAS_TRAIT(H, TRAIT_LIGHT_STEP))
 		return
 	update_icon()
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	if(water_level)
 		START_PROCESSING(SSwaterlevel, src)
+	*/
+	// [/SURREALIS-REMOVE]
 
 /turf/open/floor/rogue/snowrough
 	name = "rough snow"
@@ -607,8 +611,12 @@
 			S.blood_state = BLOOD_STATE_MUD
 			update_icon()
 			H.update_inv_shoes()
+		// [SURREALIS-REMOVE] - LIQUIDS
+		/*
 		if(water_level)
 			START_PROCESSING(SSwaterlevel, src)
+		*/
+		// [/SURREALIS-REMOVE]
 
 /turf/open/floor/rogue/dirt/cardinal_smooth(adjacencies)
 	roguesmooth(adjacencies)
@@ -619,30 +627,45 @@
 	update_water()
 
 /turf/open/floor/rogue/dirt/update_water()
-	water_level = max(water_level-10,0)
-	if(water_level > 10) //this would be a switch on normal tiles
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = max(water_level-10,0) // SURREALIS-EDIT - ORIGINAL
+	// if(water_level > 10) //this would be a switch on normal tiles // SURREALIS-EDIT - ORIGINAL
+	if(wetness > 10) //this would be a switch on normal tiles
+	// [/SURREALIS-EDIT]
 		color = "#95776a"
 	else
 		color = null
 	return TRUE
 
 /turf/open/floor/rogue/dirt/road/update_water()
-	water_level = max(water_level-10,0)
+	// [SURREALIS-REMOVE] - LIQUIDS
+	// water_level = max(water_level-10,0)
+	// [/SURREALIS-REMOVE]
 	for(var/D in GLOB.cardinals)
 		var/turf/TU = get_step(src, D)
 		if(istype(TU, /turf/open/water))
 			if(!muddy)
 				become_muddy()
 			return TRUE //stop processing
-	if(water_level > 10) //this would be a switch on normal tiles
+	// [SURREALIS-EDIT] - LIQUIDS
+	// if(water_level > 10) //this would be a switch on normal tiles // SURREALIS-EDIT - ORIGINAL
+	if(wetness > 10) //this would be a switch on normal tiles
+	// [/SURREALIS-EDIT]
 		if(!muddy)
 			become_muddy()
 //flood process goes here to spread to other turfs etc
 //	if(water_level > 250)
 //		return FALSE
 	if(muddy)
+		// [SURREALIS-EDIT] - LIQUIDS
+		// SURREALIS-EDIT - ORIGINAL
+		/*
 		if(water_level <= 0)
 			water_level = 0
+		*/
+		if(wetness <= 0)
+			wetness = 0
+		// [/SURREALIS-EDIT]
 			muddy = FALSE
 			slowdown = initial(slowdown)
 			icon_state = initial(icon_state)
@@ -656,7 +679,10 @@
 
 /turf/open/floor/rogue/dirt/proc/become_muddy()
 	if(!muddy)
-		water_level = max(water_level-100,0)
+		// [SURREALIS-EDIT] - LIQUIDS
+		// water_level = max(water_level-100,0) // SURREALIS-EDIT - ORIGINAL
+		wetness = max(wetness-100,0)
+		// [/SURREALIS-EDIT]
 		muddy = TRUE
 		icon_state = "mud[rand (1,3)]"
 		name = "mud"
