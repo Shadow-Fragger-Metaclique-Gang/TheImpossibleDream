@@ -28,6 +28,7 @@
 		if(!SSliquid.initialized)
 			SSliquid.pending_edits += list(op, T.x, T.y, T.z, a, b)
 		return
+	SSliquid.woken = TRUE
 	if(T.z > SSliquid.engine_zn || length(SSliquid.pending_mats))
 		SSliquid.pending_edits += list(op, T.x, T.y, T.z, a, b)
 		return
@@ -39,6 +40,7 @@
 	var/mat = GLOB.liquid_mat_ids[liquid_type]
 	if(!mat || T.z > SSliquid.engine_zn || SSliquid.pending_mats[liquid_type])
 		return 0
+	SSliquid.woken = TRUE
 	var/changed = call_ext(IMPOSSIBLE_RUST, "byond:liquid_change")(op, T.x, T.y, T.z, mat, round(amount))
 	if(!liquid_check(changed, "liquid_change"))
 		return 0

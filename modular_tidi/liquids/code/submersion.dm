@@ -9,6 +9,8 @@
 /obj
 	var/submersion_tiled = FALSE
 	var/submersion_cut = FALSE
+	var/submersion_waterline
+	var/submersion_simple
 
 /obj/structure/table
 	submersion_tiled = TRUE
@@ -160,9 +162,14 @@
 			half = I.Height() / 2
 			SSliquid.icon_half_heights[key] = half
 	var/waterline = submersion_mask_offset(depth) + 16 - half - pixel_y
-	submersion_cut = TRUE
 	var/matrix/M = transform
-	if(!M || (!M.b && !M.d && M.e > 0))
+	var/simple = !M || (!M.b && !M.d && M.e > 0)
+	if(submersion_cut && submersion_waterline == waterline && submersion_simple == simple)
+		return
+	submersion_cut = TRUE
+	submersion_waterline = waterline
+	submersion_simple = simple
+	if(simple)
 		clear_waterline()
 		add_filter(SUBMERSION_FILTER_ID, 1, alpha_mask_filter(0, waterline, cutter, null, MASK_INVERSE))
 		return
@@ -181,6 +188,8 @@
 	if(!submersion_cut)
 		return
 	submersion_cut = FALSE
+	submersion_waterline = null
+	submersion_simple = null
 	clear_waterline()
 	remove_filter(SUBMERSION_FILTER_ID)
 

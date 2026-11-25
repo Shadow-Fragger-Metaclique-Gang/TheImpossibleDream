@@ -1097,7 +1097,10 @@
 			if(!L.mind || (!L.key && !L.get_ghost(FALSE, TRUE)))
 				addtimer(CALLBACK(L, TYPE_PROC_REF(/mob/living, dust)), 2 SECONDS)
 
-	new /obj/effect/hotspot(damage_turf) // This is the actual scary part
+	// [SURREALIS-EDIT] - FIRE
+	// new /obj/effect/hotspot(damage_turf) // This is the actual scary part // SURREALIS-EDIT - ORIGINAL
+	new /obj/effect/hotspot/magic/matthios(damage_turf) // This is the actual scary part
+	// [/SURREALIS-EDIT]
 
 /obj/effect/temp_visual/telegraph/firebreath
 	icon = 'icons/effects/effects.dmi'

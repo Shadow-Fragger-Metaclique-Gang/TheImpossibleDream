@@ -61,6 +61,8 @@
 		liquid_edit(LIQUID_OP_CLEAR, src)
 	if(cell.depth >= MIN_FLUID_VOLUME)
 		SSliquid.wet_turfs[src] = TRUE
+		if(!liquid_art)
+			SSliquid.puddles[src] = TRUE
 		SSliquid.update_cell_image(src)
 
 /obj/structure/Initialize(mapload)

@@ -1,4 +1,6 @@
+#ifndef IMPOSSIBLE_RUST
 #define IMPOSSIBLE_RUST "ImpossibleRust"
+#endif
 
 #define INIT_ORDER_LIQUID 25
 #define FIRE_PRIORITY_LIQUID 9

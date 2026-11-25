@@ -104,6 +104,8 @@ pub struct Engine {
     dirty: BTreeSet<u32>,
     deficit: i64,
     fixed_mats: usize,
+    ubend_dirty: bool,
+    newly_sleeping: Vec<u32>,
 }
 
 impl Engine {
@@ -121,6 +123,7 @@ impl Engine {
             ubend_rate: 10,
             band_edges: DEFAULT_BAND_EDGES,
             vis_hold_ticks: 4,
+            ubend_dirty: true,
             ..Engine::default()
         }
     }
@@ -131,6 +134,7 @@ impl Engine {
         }
         self.cells
             .resize((self.grid.w * self.grid.h * self.grid.zn) as usize, Cell::default());
+        self.ubend_dirty = true;
         true
     }
 
@@ -191,7 +195,10 @@ impl Engine {
             "evap_rate" => self.evap_rate = v,
             "fall_min_amt" => self.fall_min_amt = v,
             "fall_cooldown_ticks" => self.fall_cooldown_ticks = v,
-            "ubend" => self.ubend = value != 0.0,
+            "ubend" => {
+                self.ubend = value != 0.0;
+                self.ubend_dirty = true;
+            }
             "ubend_rate" => self.ubend_rate = v,
             "vis_hold_ticks" => self.vis_hold_ticks = v,
             "max_deltas" => self.max_deltas = v,
@@ -284,7 +291,10 @@ impl Engine {
 
     fn recompute_sum(&mut self, k: u32) {
         let c = self.cell_mut(k);
-        c.fluidsum = c.mix.vol_sum();
+        let sum = c.mix.vol_sum();
+        let changed = sum != c.fluidsum;
+        c.fluidsum = sum;
+        self.ubend_dirty |= changed;
         self.dirty.insert(k);
     }
 
@@ -375,6 +385,7 @@ impl Engine {
             self.active.remove(&k);
             self.sleeping.remove(&k);
             self.wet.remove(&k);
+            self.ubend_dirty = true;
         }
     }
 
@@ -480,6 +491,7 @@ impl Engine {
             self.recompute_sum(k);
             self.activate(k);
             self.edited.insert(k);
+            self.ubend_dirty = true;
             if (OP_ADD..=OP_CLEAR).contains(&op) || op >= OP_SET_TERRAIN {
                 self.wake_neighbors(k);
             }
@@ -925,7 +937,15 @@ impl Engine {
     }
 
     fn process_basins(&mut self) {
-        let keys: Vec<u32> = self.basins.iter().copied().collect();
+        let mut keys: Vec<u32> = self
+            .active
+            .iter()
+            .chain(self.touched.iter())
+            .copied()
+            .filter(|&k| self.is_basin(k))
+            .collect();
+        keys.sort_unstable();
+        keys.dedup();
         for k in keys {
             let c = self.cell(k);
             let level = c.basin_level as i32;
@@ -1002,9 +1022,10 @@ impl Engine {
     }
 
     fn equalize_columns(&mut self) {
-        if !self.ubend {
+        if !self.ubend || !self.ubend_dirty {
             return;
         }
+        self.ubend_dirty = false;
         let cells: Vec<u32> = self.wet.iter().copied().collect();
         let mut parent: HashMap<u32, u32> = HashMap::new();
         fn find(parent: &mut HashMap<u32, u32>, k: u32) -> u32 {
@@ -1272,16 +1293,26 @@ impl Engine {
             let tracked = self.wet.contains(&k);
             if !has && tracked {
                 self.wet.remove(&k);
+                self.ubend_dirty = true;
             }
             if has && !tracked {
                 self.wet.insert(k);
+                self.ubend_dirty = true;
                 self.dsu_reset(k);
             }
             if has {
                 self.dsu_add_and_connect(k);
             }
         }
-        let sleeping: Vec<u32> = self.sleeping.iter().copied().collect();
+        let newly = std::mem::take(&mut self.newly_sleeping);
+        let sleeping: Vec<u32> = if self.evap_threshold > 0 {
+            self.sleeping.iter().copied().collect()
+        } else {
+            let mut keys: Vec<u32> = newly.into_iter().filter(|k| self.sleeping.contains(k)).collect();
+            keys.sort_unstable();
+            keys.dedup();
+            keys
+        };
         let mut to_evaporate: Vec<u32> = Vec::new();
         for k in sleeping {
             if self.evap_threshold > 0 {
@@ -1292,6 +1323,7 @@ impl Engine {
             }
             if self.has_liquid(k) && !self.wet.contains(&k) {
                 self.wet.insert(k);
+                self.ubend_dirty = true;
                 self.dsu_reset(k);
                 self.dsu_add_and_connect(k);
             }
@@ -1319,11 +1351,13 @@ impl Engine {
             self.active.remove(&k);
             if self.cell(k).fluidsum > 0 {
                 self.sleeping.insert(k);
+                self.newly_sleeping.push(k);
             }
         }
         let dry: Vec<u32> = self.wet.iter().copied().filter(|&k| !self.has_liquid(k)).collect();
         for k in dry {
             self.wet.remove(&k);
+            self.ubend_dirty = true;
         }
     }
 
@@ -1576,11 +1610,16 @@ impl Engine {
         }
     }
 
+    pub fn is_idle(&self) -> bool {
+        self.active.is_empty()
+            && self.edited.is_empty()
+            && self.report_queue.is_empty()
+            && self.band_pending.is_empty()
+            && (!self.ubend || !self.ubend_dirty)
+    }
+
     pub fn total_mass(&self) -> i64 {
-        self.cells
-            .iter()
-            .map(|c| c.mix.mass())
-            .sum()
+        self.cells.iter().map(|c| c.mix.mass()).sum()
     }
 }
 

@@ -230,6 +230,7 @@ fn run_tick() {
         let mut out = Vec::new();
         engine.tick(&mut out);
         publish(engine);
+        out.push(if engine.is_idle() { 1.0 } else { 0.0 });
         Ok(out)
     });
     let result = outcome.unwrap_or_else(|_| Err("panic:liquid tick panicked".into()));

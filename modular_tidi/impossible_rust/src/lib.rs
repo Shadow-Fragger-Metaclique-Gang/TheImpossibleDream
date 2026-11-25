@@ -2,6 +2,7 @@
 #![allow(clippy::missing_safety_doc)]
 
 pub mod byond;
+pub mod fire;
 pub mod liquid;
 
 use byond::{Args, Value};

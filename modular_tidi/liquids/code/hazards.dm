@@ -242,13 +242,13 @@
 
 /turf/proc/fire_nearby(list/burning)
 	var/turf/open/here = src
-	if(burning[src] || (istype(here) && here.active_hotspot))
+	if(burning[src] || (istype(here) && here.active_hotspot?.engine_managed))
 		return TRUE
 	for(var/direction in GLOB.cardinals)
 		var/turf/open/neighbor = get_step(src, direction)
 		if(!istype(neighbor))
 			continue
-		if(neighbor.active_hotspot || istype(neighbor, /turf/open/lava) || neighbor.liquid_cell?.band_mat == GLOB.liquid_mat_ids[/datum/liquid/lava])
+		if(neighbor.active_hotspot?.engine_managed || istype(neighbor, /turf/open/lava) || neighbor.liquid_cell?.band_mat == GLOB.liquid_mat_ids[/datum/liquid/lava])
 			return TRUE
 	return FALSE
 
@@ -256,6 +256,7 @@
 	if(amount < LIQUID_FLAMMABLE_MIN || !fire_nearby(burning))
 		return
 	var/turf/open/here = src
+	fire_add_fuel(src, LIQUID_BURN_RATE)
 	if(istype(here) && !here.active_hotspot)
 		new /obj/effect/hotspot(src)
 	take_liquid(path, LIQUID_BURN_RATE)
@@ -321,23 +322,31 @@
 		reactive_turfs[T] = TRUE
 
 /datum/controller/subsystem/liquid/proc/soak_mobs()
-	for(var/mob/living/carbon/M as anything in GLOB.alive_mob_list)
-		if(!iscarbon(M) || !M.reagents)
-			continue
-		var/turf/T = M.loc
-		if(!isturf(T) || T.liquid_art || LIQUID_DEPTH(T) < MIN_FLUID_VOLUME)
-			continue
+	for(var/turf/T as anything in puddles)
 		var/depth = LIQUID_DEPTH(T)
-		var/list/amounts = T.liquid_amounts()
-		for(var/path in amounts)
-			var/datum/liquid/fluid = GLOB.liquid_types[path]
-			fluid?.touch(M, amounts[path], depth)
+		if(depth < MIN_FLUID_VOLUME || T.liquid_art)
+			continue
+		var/list/amounts
+		for(var/mob/living/carbon/M in T)
+			if(M.stat == DEAD || !M.reagents)
+				continue
+			if(isnull(amounts))
+				amounts = T.liquid_amounts()
+			for(var/path in amounts)
+				var/datum/liquid/fluid = GLOB.liquid_types[path]
+				fluid?.touch(M, amounts[path], depth)
 
 /turf/open/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
 	if(!AM.anchored && !AM.throwing && current_dir())
 		SSliquid.currents[src] = TRUE
-	if(!liquid_cell || liquid_cell.depth < MIN_FLUID_VOLUME || liquid_art || AM.throwing || QDELETED(AM))
+	if(!liquid_cell || liquid_cell.depth < MIN_FLUID_VOLUME || AM.throwing || QDELETED(AM))
+		return
+	if(AM.is_burning())
+		var/douse = liquid_douse_depth()
+		if(douse)
+			AM.liquid_douse(douse)
+	if(liquid_art)
 		return
 	var/depth = liquid_cell.depth
 	var/list/amounts = liquid_amounts()

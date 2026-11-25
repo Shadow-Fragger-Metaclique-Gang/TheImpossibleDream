@@ -59,6 +59,56 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 			depth += amounts[path]
 	return depth
 
+/turf/proc/liquid_douse_depth()
+	if(liquid_cell?.depth < LIQUID_DOUSE_THRESHOLD || istype(src, /turf/open/water))
+		return 0
+	var/depth = dousing_depth()
+	return depth >= LIQUID_DOUSE_THRESHOLD ? depth : 0
+
+/atom/movable/proc/is_burning()
+	return FALSE
+
+/obj/is_burning()
+	return resistance_flags & ON_FIRE
+
+/obj/machinery/light/is_burning()
+	return on || (resistance_flags & ON_FIRE)
+
+/mob/living/is_burning()
+	return on_fire
+
+/atom/movable/proc/liquid_douse(depth)
+	return
+
+/obj/liquid_douse(depth)
+	water_douse(depth)
+
+/mob/living/liquid_douse(depth)
+	extinguish_mob()
+
+/obj/machinery/light/update(trigger = TRUE)
+	. = ..()
+	if(on && isturf(loc))
+		var/turf/T = loc
+		var/depth = T.liquid_douse_depth()
+		if(depth)
+			water_douse(depth)
+
+/obj/fire_act(added, maxstacks)
+	. = ..()
+	if((resistance_flags & ON_FIRE) && isturf(loc))
+		var/turf/T = loc
+		var/depth = T.liquid_douse_depth()
+		if(depth)
+			water_douse(depth)
+
+/mob/living/ignite_mob(silent)
+	. = ..()
+	if(on_fire && isturf(loc))
+		var/turf/T = loc
+		if(T.liquid_douse_depth())
+			extinguish_mob()
+
 /turf/proc/douse_contents()
 	var/depth = dousing_depth()
 	if(depth < LIQUID_DOUSE_THRESHOLD)
@@ -82,7 +132,6 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 /datum/controller/subsystem/liquid/proc/run_passes()
 	if(world.time >= next_behaviors)
 		next_behaviors = world.time + LIQUID_BEHAVIOR_INTERVAL
-		douse_burning()
 		soak_mobs()
 	if(world.time >= next_reaction && length(reactive_turfs))
 		react_liquids()
@@ -99,7 +148,11 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 
 /datum/controller/subsystem/liquid/proc/fire_turfs()
 	var/list/turfs = list()
+	for(var/turf/T as anything in SSfire.active_fire_turfs)
+		turfs[T] = TRUE
 	for(var/obj/effect/hotspot/H as anything in SShotspots.hotspots)
+		if(!H.engine_managed)
+			continue
 		var/turf/T = get_turf(H)
 		if(T)
 			turfs[T] = TRUE
@@ -114,13 +167,8 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 			turfs[T] = TRUE
 	return turfs
 
-/datum/controller/subsystem/liquid/proc/douse_burning()
-	for(var/turf/T as anything in fire_turfs())
-		if(LIQUID_DEPTH(T) >= LIQUID_DOUSE_THRESHOLD && !istype(T, /turf/open/water))
-			T.douse_contents()
-
 /datum/controller/subsystem/liquid/proc/absorb_puddles()
-	var/total = length(wet_turfs)
+	var/total = length(puddles)
 	if(!total)
 		next_absorption = world.time + LIQUID_ABSORPTION_INTERVAL
 		return
@@ -128,7 +176,7 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 		absorption_cursor = 1
 	var/last = min(absorption_cursor + LIQUID_SWEEP_SLICE - 1, total)
 	for(var/i in absorption_cursor to last)
-		var/turf/open/T = wet_turfs[i]
+		var/turf/open/T = puddles[i]
 		if(!istype(T) || istype(T, /turf/open/water) || !T.liquid_absorption)
 			continue
 		var/depth = LIQUID_DEPTH(T)
@@ -146,7 +194,7 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 /datum/controller/subsystem/liquid/proc/evaporate_puddles()
 	var/is_day = GLOB.tod == "day"
 	var/list/burning
-	for(var/turf/open/T as anything in wet_turfs)
+	for(var/turf/open/T as anything in puddles)
 		if(!istype(T) || istype(T, /turf/open/water))
 			continue
 		var/depth = LIQUID_DEPTH(T)

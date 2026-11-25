@@ -8,6 +8,7 @@ SUBSYSTEM_DEF(liquid)
 	var/live = FALSE
 	var/list/pending_edits = list()
 	var/list/wet_turfs = list()
+	var/list/puddles = list()
 	var/list/overlay_appearance_cache = list()
 	var/list/result_queue = list()
 	var/result_cursor = 0
@@ -18,6 +19,8 @@ SUBSYSTEM_DEF(liquid)
 	var/list/redraw_queue = list()
 	var/list/pending_mats = list()
 	var/list/idle_queries = list()
+	var/engine_idle = FALSE
+	var/woken = TRUE
 	var/list/sources = list()
 	var/list/sinks = list()
 
@@ -63,6 +66,7 @@ SUBSYSTEM_DEF(liquid)
 		if(!load_plane(z))
 			return
 	engine_zn = world.maxz
+	woken = TRUE
 
 /datum/controller/subsystem/liquid/proc/start_engine()
 	if(!liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_init")(world.maxx, world.maxy, world.maxz, z_links()), "liquid_init"))
@@ -119,6 +123,7 @@ SUBSYSTEM_DEF(liquid)
 		pending_mats -= path
 
 /datum/controller/subsystem/liquid/proc/flush_pending_edits(context)
+	woken = TRUE
 	var/list/edits = pending_edits
 	pending_edits = list()
 	liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_edit")(edits), context)
@@ -137,6 +142,7 @@ SUBSYSTEM_DEF(liquid)
 		if(!length(res))
 			return
 		tick_in_flight = FALSE
+		engine_idle = res[length(res)] == 1
 		result_queue += list(res)
 		delta_backlog += res[1]
 		apply_tail(res, 2 + res[1] * 4)
@@ -155,9 +161,13 @@ SUBSYSTEM_DEF(liquid)
 	if(length(idle_queries))
 		run_idle_queries()
 	run_passes()
+	if(engine_idle && !woken)
+		return
 	var/begun = call_ext(IMPOSSIBLE_RUST, "byond:liquid_tick_begin")()
 	if(begun == "ok" || begun == "pending")
 		tick_in_flight = TRUE
+		engine_idle = FALSE
+		woken = FALSE
 	else
 		liquid_check(begun, "liquid_tick_begin")
 
@@ -210,8 +220,11 @@ SUBSYSTEM_DEF(liquid)
 		W.sync_water_tier()
 	if(sum >= MIN_FLUID_VOLUME)
 		wet_turfs[T] = TRUE
+		if(!T.liquid_art)
+			puddles[T] = TRUE
 	else
 		wet_turfs -= T
+		puddles -= T
 	if(sum > old_sum && (cell.basin_level || sum >= LIQUID_TIER_2_DEPTH))
 		wake_art_basins(T, cell, sum)
 	if(old_sum != sum && (old_sum > SUBMERSION_PRONE_FLUID_THRESHOLD || sum > SUBMERSION_PRONE_FLUID_THRESHOLD))
