@@ -16,7 +16,7 @@
 	var/datum/liquid_cell/liquid_cell
 	var/obj/effect/liquid/liquid_overlay
 
-/turf/proc/get_liquid_cell()
+/turf/proc/get_liquid_cell() as /datum/liquid_cell
 	if(!liquid_cell)
 		liquid_cell = new
 	return liquid_cell
