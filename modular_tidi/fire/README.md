@@ -5,16 +5,15 @@
 **Created in:** fluids
 
 **Major changes:**
-Fire spread from Verdant Retreat, run by the fire engine in `ImpossibleRust.dll` (`modular_tidi/impossible_rust/src/fire/`). Turfs carry fuel (`burn_power`), spread chance (`spread_chance`) and an outdoor flag; burning tiles burn fuel, spread to fuelled neighbours, slow down in rain outdoors and go out in liquid. Hotspots are the visible fire. Without the library, hotspots behave as before.
+Fire spreading mechanic ported from Verdant Retreat. This is run by an engine in `ImpossibleRust.dll` (`modular_tidi/impossible_rust/src/fire/`). Turfs have `burn_power` based on fuel and an outdoor flag to slow or douse fires during downpours. Burning tiles spread fires to neighbours with fuel.
 
 ## Layout
 
 - `_fire.dme`: local includes.
 - `_fire_defines.dm`: fire defines.
-- `code/subsystem.dm`: `SSfire`, the engine bridge.
-- `code/hooks.dm`: hotspots, burning objects, heat exposure and turf changes feeding the engine.
-- `code/fuel.dm`: which floors burn (wood, hay, carpet, grass); other rogue floors carry no fuel.
-
+- `code/subsystem.dm`: `SSfire` engine bridge.
+- `code/hooks.dm`: hotspots, burning objects, heat exposure and turf changes.
+- `code/fuel.dm`: which floors burn.
 
 ## Core files changed
 
