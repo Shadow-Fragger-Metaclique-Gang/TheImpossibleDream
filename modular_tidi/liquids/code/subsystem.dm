@@ -17,6 +17,9 @@ SUBSYSTEM_DEF(liquid)
 	var/tick_in_flight = FALSE
 	var/list/redraw_queue = list()
 	var/list/pending_mats = list()
+	var/list/idle_queries = list()
+	var/list/sources = list()
+	var/list/sinks = list()
 
 /datum/controller/subsystem/liquid/Initialize()
 	if(!impossible_rust_load() || !start_engine())
@@ -149,12 +152,32 @@ SUBSYSTEM_DEF(liquid)
 		register_pending_mats()
 	if(length(pending_edits) && !length(pending_mats) && engine_zn >= world.maxz)
 		flush_pending_edits("liquid_edit buffered")
+	if(length(idle_queries))
+		run_idle_queries()
 	run_passes()
 	var/begun = call_ext(IMPOSSIBLE_RUST, "byond:liquid_tick_begin")()
 	if(begun == "ok" || begun == "pending")
 		tick_in_flight = TRUE
 	else
 		liquid_check(begun, "liquid_tick_begin")
+
+/datum/controller/subsystem/liquid/proc/query_engine(func, list/arguments, datum/callback/reply)
+	if(!live)
+		reply.Invoke(null)
+		return
+	var/result = call_ext(IMPOSSIBLE_RUST, "byond:[func]")(arglist(arguments))
+	if(liquid_busy(result))
+		idle_queries += list(list(func, arguments, reply))
+		return
+	if(!liquid_check(result, func))
+		result = null
+	reply.Invoke(result)
+
+/datum/controller/subsystem/liquid/proc/run_idle_queries()
+	var/list/queries = idle_queries
+	idle_queries = list()
+	for(var/list/query as anything in queries)
+		query_engine(query[1], query[2], query[3])
 
 /datum/controller/subsystem/liquid/proc/drain_deltas()
 	var/budget = max(LIQUID_APPLY_DELTAS_PER_FIRE, round(delta_backlog / 4) + 1)
@@ -189,6 +212,8 @@ SUBSYSTEM_DEF(liquid)
 		wet_turfs[T] = TRUE
 	else
 		wet_turfs -= T
+	if(sum > old_sum && (cell.basin_level || sum >= LIQUID_TIER_2_DEPTH))
+		wake_art_basins(T, cell, sum)
 	if(old_sum != sum && (old_sum > SUBMERSION_PRONE_FLUID_THRESHOLD || sum > SUBMERSION_PRONE_FLUID_THRESHOLD))
 		T.refresh_submersion()
 		var/turf/above = GET_TURF_ABOVE(T)

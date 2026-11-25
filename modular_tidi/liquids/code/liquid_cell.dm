@@ -105,6 +105,7 @@
 	var/datum/liquid_cell/cell = get_liquid_cell()
 	cell.source_type = liquid_type
 	cell.source_rate = rate
+	SSliquid.sources[src] = TRUE
 	liquid_edit(LIQUID_OP_SET_SOURCE, src, mat, rate)
 
 /turf/proc/remove_liquid_source()
@@ -112,16 +113,19 @@
 		return
 	liquid_cell.source_type = null
 	liquid_cell.source_rate = 0
+	SSliquid.sources -= src
 	liquid_edit(LIQUID_OP_CLEAR_SOURCE, src)
 
 /turf/proc/make_liquid_sink(rate = 1)
 	get_liquid_cell().sink_rate = rate
+	SSliquid.sinks[src] = TRUE
 	liquid_edit(LIQUID_OP_SET_SINK, src, 0, rate)
 
 /turf/proc/remove_liquid_sink()
 	if(!liquid_cell?.sink_rate)
 		return
 	liquid_cell.sink_rate = 0
+	SSliquid.sinks -= src
 	liquid_edit(LIQUID_OP_CLEAR_SINK, src)
 
 /turf/proc/set_liquid_flow(new_dir)

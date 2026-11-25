@@ -28,7 +28,11 @@
 /turf/open/lava/Initialize(mapload)
 	. = ..()
 	dir = pick(GLOB.cardinals)
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	AddElement(/datum/element/mob_overlay_effect, 2, -2,100)
+	*/
+	// [/SURREALIS-REMOVE]
 /turf/open/lava/can_traverse_safely(atom/movable/traveler)
 	return FALSE
 

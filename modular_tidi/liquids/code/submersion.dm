@@ -145,10 +145,10 @@
 	if(depth <= SUBMERSION_PRONE_FLUID_THRESHOLD)
 		clear_submersion_cut()
 		return
-	if(smooth || submersion_tiled)
+	if((smoothing_flags & USES_SMOOTHING) || submersion_tiled)
 		var/turf/S = get_step(src, SOUTH)
 		for(var/obj/O in S)
-			if((O.smooth || O.submersion_tiled) && (istype(O, type) || istype(src, O.type)))
+			if(((O.smoothing_flags & USES_SMOOTHING) || O.submersion_tiled) && (istype(O, type) || istype(src, O.type)))
 				clear_submersion_cut()
 				return
 	var/half = 16

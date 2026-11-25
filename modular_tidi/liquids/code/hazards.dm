@@ -147,6 +147,8 @@
 /datum/liquid/lava/react(turf/T, amount, list/amounts)
 	if(quench_lava(T, amount, amounts))
 		return FALSE
+	if(T.liquid_art)
+		return FALSE
 	if(lava_bridged(T))
 		return TRUE
 	for(var/atom/movable/thing as anything in T)
@@ -268,13 +270,13 @@
 
 /datum/controller/subsystem/liquid/proc/track_liquid(turf/T, path)
 	var/datum/liquid/fluid = GLOB.liquid_types[path]
-	if(T && fluid?.is_reactive())
+	if(T && !T.liquid_art && fluid?.is_reactive())
 		reactive_turfs[T] = TRUE
 
 /datum/controller/subsystem/liquid/proc/reactive_neighbors(turf/T, list/found)
 	for(var/direction in GLOB.cardinals)
 		var/turf/neighbor = get_step(T, direction)
-		if(!neighbor || reactive_turfs[neighbor] || LIQUID_DEPTH(neighbor) < MIN_FLUID_VOLUME)
+		if(!neighbor || neighbor.liquid_art || reactive_turfs[neighbor] || LIQUID_DEPTH(neighbor) < MIN_FLUID_VOLUME)
 			continue
 		var/list/amounts = neighbor.liquid_amounts()
 		for(var/path in amounts)
@@ -323,7 +325,7 @@
 		if(!iscarbon(M) || !M.reagents)
 			continue
 		var/turf/T = M.loc
-		if(!isturf(T) || istype(T, /turf/open/water) || LIQUID_DEPTH(T) < MIN_FLUID_VOLUME)
+		if(!isturf(T) || T.liquid_art || LIQUID_DEPTH(T) < MIN_FLUID_VOLUME)
 			continue
 		var/depth = LIQUID_DEPTH(T)
 		var/list/amounts = T.liquid_amounts()
@@ -335,7 +337,7 @@
 	. = ..()
 	if(!AM.anchored && !AM.throwing && current_dir())
 		SSliquid.currents[src] = TRUE
-	if(!liquid_cell || liquid_cell.depth < MIN_FLUID_VOLUME || istype(src, /turf/open/water) || AM.throwing || QDELETED(AM))
+	if(!liquid_cell || liquid_cell.depth < MIN_FLUID_VOLUME || liquid_art || AM.throwing || QDELETED(AM))
 		return
 	var/depth = liquid_cell.depth
 	var/list/amounts = liquid_amounts()

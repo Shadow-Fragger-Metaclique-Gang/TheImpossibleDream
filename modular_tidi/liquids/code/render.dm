@@ -138,7 +138,7 @@
 	overlay.plane = nplane
 
 /datum/controller/subsystem/liquid/proc/update_cell_image(turf/T)
-	if(istype(T, /turf/open/water))
+	if(T.liquid_art)
 		return
 	var/datum/liquid_cell/cell = T.liquid_cell
 	var/live_level = LIQUID_LEVEL(T)
@@ -199,33 +199,3 @@
 	for(var/direction in GLOB.cardinals)
 		var/turf/neighbor = get_step(above, direction)
 		neighbor?.liquid_overlay?.update_icon()
-
-/datum/controller/subsystem/liquid/proc/get_pool(turf/T)
-	if(LIQUID_DEPTH(T) < MIN_FLUID_VOLUME || !live)
-		return list(T)
-	var/list/raw = call_ext(IMPOSSIBLE_RUST, "byond:liquid_pool_cells")(T.x, T.y, T.z)
-	if(!islist(raw))
-		liquid_check(raw, "liquid_pool_cells")
-		return list(T)
-	var/list/pool = list()
-	for(var/i = 1, i + 2 <= length(raw), i += 3)
-		var/turf/member = locate(raw[i], raw[i + 1], raw[i + 2])
-		if(member)
-			pool += member
-	return length(pool) ? pool : list(T)
-
-/datum/controller/subsystem/liquid/proc/get_pool_average(list/pool)
-	if(!length(pool))
-		return 0
-	var/total = 0
-	for(var/turf/T as anything in pool)
-		total += LIQUID_DEPTH(T)
-	return total / length(pool)
-
-/datum/controller/subsystem/liquid/proc/get_pool_size(turf/T)
-	if(LIQUID_DEPTH(T) < MIN_FLUID_VOLUME || !live)
-		return 1
-	var/list/stats = call_ext(IMPOSSIBLE_RUST, "byond:liquid_pool_stats")(T.x, T.y, T.z)
-	if(islist(stats) && length(stats))
-		return stats[1]
-	return 1

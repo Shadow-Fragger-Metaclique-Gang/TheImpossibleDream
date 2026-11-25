@@ -14,3 +14,5 @@
 #include "code\content.dm"
 #include "code\spills.dm"
 #include "code\subsystem.dm"
+#include "code\debug.dm"
+#include "code\basins.dm"

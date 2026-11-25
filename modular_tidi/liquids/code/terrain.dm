@@ -46,8 +46,10 @@
 	cell.band_mat = carried.band_mat
 	cell.band_color = carried.band_color
 	if(carried.source_rate && !cell.source_rate)
+		SSliquid.sources -= src
 		liquid_edit(LIQUID_OP_CLEAR_SOURCE, src)
 	if(carried.sink_rate && !cell.sink_rate)
+		SSliquid.sinks -= src
 		liquid_edit(LIQUID_OP_CLEAR_SINK, src)
 	if(carried.flow_dir && !cell.flow_dir)
 		liquid_edit(LIQUID_OP_SET_FLOW_DIR, src, 0)

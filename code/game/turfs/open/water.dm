@@ -1,10 +1,24 @@
 ///////////// OVERLAY EFFECTS /////////////
 /obj/effect/overlay/water
 	icon = 'icons/turf/newwater.dmi'
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	icon_state = "together"
 	density = 0
 	mouse_opacity = 0
 	anchored = TRUE
+	*/
+	icon_state = "bottom"
+	density = 0
+	mouse_opacity = 0
+	layer = BELOW_MOB_LAYER
+	anchored = TRUE
+
+/obj/effect/overlay/water/top
+	icon_state = "top"
+	layer = BELOW_MOB_LAYER
+	// [/SURREALIS-EDIT]
 
 
 /turf/open/water
@@ -15,7 +29,11 @@
 	icon_state = "together"
 	baseturfs = /turf/open/water
 	slowdown = 5
-	var/image/water_overlay
+	// [SURREALIS-EDIT] - LIQUIDS
+	// var/image/water_overlay // SURREALIS-EDIT - ORIGINAL
+	var/obj/effect/overlay/water/water_overlay
+	var/obj/effect/overlay/water/top/water_top_overlay
+	// [/SURREALIS-EDIT]
 	bullet_sizzle = TRUE
 	bullet_bounce_sound = null //needs a splashing sound one day.
 	smoothing_flags = SMOOTH_EDGE
@@ -29,7 +47,11 @@
 	landsound = 'sound/foley/jumpland/waterland.wav'
 	neighborlay_self = "edge"
 	var/water_color = "#6a9295"
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	var/water_icon_state = "together"
+	*/
+	// [/SURREALIS-REMOVE]
 	var/water_reagent = /datum/reagent/water
 	var/water_reagent_purified = /datum/reagent/water // If put through a water filtration device, provides this reagent instead
 	var/mapped = TRUE // infinite source of water
@@ -52,6 +74,9 @@
 	var/datum/fish_source/fishing_datum = /datum/fish_source/water
 	var/fishable_in_town = FALSE
 
+// [SURREALIS-EDIT] - LIQUIDS
+// SURREALIS-EDIT - ORIGINAL
+/*
 	var/list/water_params = list( 2, -2, 100) //_y_offset = 0, _mask_y_offset = 0, _effect_alpha = 0
 /turf/open/water/Initialize(mapload)
 
@@ -59,6 +84,14 @@
 	water_overlay.icon = 'icons/turf/newwater.dmi'
 	AddElement(/datum/element/mob_overlay_effect, water_params[1],water_params[2],water_params[3])
 	.= ..()
+*/
+
+/turf/open/water/Initialize(mapload)
+	. = ..()
+	water_overlay = new(src)
+	water_top_overlay = new(src)
+	update_icon()
+// [/SURREALIS-EDIT]
 	if(!isnull(fishing_datum) && is_fishable())
 		add_lazy_fishing(fishing_datum)
 	if(freeze_type)
@@ -67,9 +100,14 @@
 		// and re-freezing it on the spot would close the hole the moment it was made. Tracked
 		// only, so the next season change picks it up.
 		GLOB.seasonal_water_turfs |= src
+// [SURREALIS-REMOVE] - LIQUIDS
+/*
 /turf/open/water/smooth()
 	update_icon()
 	..()
+*/
+
+// [/SURREALIS-REMOVE]
 /turf/open/water/examine(mob/user)
 	. = ..()
 	var/datum/fish_source/source = get_fish_source()
@@ -131,7 +169,11 @@
 	if(!istype(F))
 		return null
 	F.baseturfs = water_stack
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	RemoveElement(/datum/element/mob_overlay_effect)
+	*/
+	// [/SURREALIS-REMOVE]
 	F.seasonal_freeze = TRUE
 	return F
 
@@ -143,10 +185,10 @@
 		water_overlay.dir = dir
 		water_overlay.icon_state = water_icon_state
 		water_overlay.color = water_color
-		water_overlay.icon_state = "bottom[water_level]"
-	if(water_top_overlay)
-		water_top_overlay.color = water_color
-		water_top_overlay.icon_state = "top[water_level]"
+		water_overlay.alpha = 255
+		overlays.Insert(1, water_overlay)
+		overlays.Insert(1, water_overlay)
+	..()
 	*/
 	var/tier = water_tier()
 	if(water_overlay)
@@ -155,8 +197,8 @@
 	if(water_top_overlay)
 		water_top_overlay.color = water_color
 		water_top_overlay.icon_state = "top[tier]"
-	// [/SURREALIS-EDIT]
 
+	// [/SURREALIS-EDIT]
 /turf/open/water/Exited(atom/movable/AM, atom/newloc)
 	. = ..()
 	if(isliving(AM) && !AM.throwing)
@@ -264,6 +306,16 @@
 
 /turf/open/water/set_neighborlays(new_junction, use_corner)
 	..()
+	// [SURREALIS-ADD] - LIQUIDS
+	var/list/edges
+	for(var/image/edge as anything in neighborlay_list)
+		LAZYADD(edges, edge.icon_state)
+	water_overlay?.cut_overlays(TRUE)
+	water_top_overlay?.cut_overlays(TRUE)
+	if(edges)
+		water_overlay?.add_overlay(edges)
+		water_top_overlay?.add_overlay(edges)
+	// [/SURREALIS-ADD]
 
 /turf/open/water/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
@@ -441,7 +493,10 @@
 	. = ..()
 	if(water_overlay)
 		QDEL_NULL(water_overlay)
-
+	// [SURREALIS-ADD] - LIQUIDS
+	if(water_top_overlay)
+		QDEL_NULL(water_top_overlay)
+	// [/SURREALIS-ADD]
 
 /turf/open/water/get_slowdown(mob/user)
 	var/returned = slowdown
@@ -722,6 +777,10 @@
 /turf/open/water/cleanshallow/deep/Initialize(mapload)
 	. = ..()
 	icon_state = "rock"
+	// [SURREALIS-ADD] - LIQUIDS
+	water_color = "#5d7e84"
+	update_icon()
+	// [/SURREALIS-ADD]
 
 /turf/open/water/cleanshallow/deep/nofish
 	fishing_datum = null
@@ -741,7 +800,11 @@
 	swimdir = TRUE
 	freeze_type = null // moving water; freezing it would also stall the SSrivers conveyor
 	fishing_datum = /datum/fish_source/river
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	water_params = list( 2, -8, 100) //_y_offset = 0, _mask_y_offset = 0, _effect_alpha = 0
+	*/
+	// [/SURREALIS-REMOVE]
 
 /turf/open/water/river/flow
 	icon_state = "rockwd2"
@@ -761,6 +824,9 @@
 /turf/open/water/river/flow/deep/Initialize(mapload)
 	. = ..()
 	icon_state = "rock"
+	// [SURREALIS-ADD] - LIQUIDS
+	update_icon()
+	// [/SURREALIS-ADD]
 
 /turf/open/water/river/flow/deep/west
 	dir = 8
@@ -788,6 +854,9 @@
 /turf/open/water/river/flow/murk/Initialize(mapload)
 	. = ..()
 	icon_state = "rock"
+	// [SURREALIS-ADD] - LIQUIDS
+	update_icon()
+	// [/SURREALIS-ADD]
 
 /turf/open/water/river/flow/murk/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
@@ -840,7 +909,17 @@
 	dir = 1
 
 /turf/open/water/river/update_icon()
-	..()
+	// [SURREALIS-EDIT] - LIQUIDS
+	// ..() // SURREALIS-EDIT - ORIGINAL
+	if(water_overlay)
+		water_overlay.color = water_color
+		water_overlay.icon_state = "riverbot"
+		water_overlay.dir = dir
+	if(water_top_overlay)
+		water_top_overlay.color = water_color
+		water_top_overlay.icon_state = "rivertop"
+		water_top_overlay.dir = dir
+	// [/SURREALIS-EDIT]
 
 
 
@@ -909,7 +988,12 @@
 	water_reagent = /datum/reagent/water/salty
 	freeze_type = null // salt water, and tidal - subtypes inherit the exemption
 	fishing_datum = /datum/fish_source/ocean
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	water_params = list( 2, -2, 100) //_y_offset = 0, _mask_y_offset = 0, _effect_alpha = 0
+	*/
+
+	// [/SURREALIS-REMOVE]
 /turf/open/water/ocean/nofish
 	fishing_datum = null
 
@@ -988,6 +1072,9 @@
 /turf/open/water/river/flow/murk/deep/Initialize(mapload)
 	. = ..()
 	icon_state = "rock"
+	// [SURREALIS-ADD] - LIQUIDS
+	update_icon()
+	// [/SURREALIS-ADD]
 
 /turf/open/water/river/flow/murk/west
 	dir = 8

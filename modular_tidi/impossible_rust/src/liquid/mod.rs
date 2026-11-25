@@ -161,6 +161,16 @@ export!(liquid_pool_stats, |args| {
     byond::list_of_nums(&stats)
 });
 
+export!(liquid_pools, |args| {
+    let limit = args.num(0)?.max(0.0) as usize;
+    let mut out = Vec::new();
+    service::with_idle_engine(|engine| {
+        engine.pools(limit, &mut out);
+        Ok(())
+    })?;
+    byond::list_of_nums(&out)
+});
+
 export!(liquid_status, |args| {
     let _ = args.len();
     let text = service::with_idle_engine(|engine| {

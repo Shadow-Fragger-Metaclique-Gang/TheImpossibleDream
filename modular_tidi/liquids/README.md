@@ -28,6 +28,8 @@ This module is a grid-based liquid simulation that runs over a bridge to a custo
 - `code/content.dm`: obsidian floor and wall, aquifer springs and damp rock, hazard pools (lava, acid, blood, murk), water beds, and carved rivers/lakes that dig a bed on the level below and leave open water above, with a current that carries swimmers
 - `code/spills.dm`: spilled reagents become liquids (each reagent registers its own liquid the first time it spills; strong spirits and lamp oil are flammable)
 - `code/subsystem.dm`: `SSliquid`, the actual subsystem engine.
+- `code/basins.dm`: lava turfs and hot springs as live basins.
+- `code/debug.dm`: admin tools in the Debug tab.
 
 ## Core files changed
 
@@ -42,3 +44,6 @@ This module is a grid-based liquid simulation that runs over a bridge to a custo
 - `code/modules/mob/living/life.dm`: EDIT near `/mob/living/carbon/human/check_drowning`, EDIT near `/mob/living/proc/check_drowning`
 - `code/modules/mob/living/living.dm`: EDIT near `/mob/living/verb/succumb`
 - `code/modules/reagents/chemistry/reagents/other_reagents.dm`: EDIT near `/turf/open/proc/add_water`, EDIT near `/turf/open`
+- `tgui/packages/tgui/interfaces/LiquidDebug.tsx`: ADD near `file scope`
+- `code/game/turfs/open/lava.dm`: REMOVE near `/turf/open/lava/Initialize`
+- `code/modules/hotspring/hotspring.dm`: REMOVE near `/obj/structure/hotspring/Initialize`

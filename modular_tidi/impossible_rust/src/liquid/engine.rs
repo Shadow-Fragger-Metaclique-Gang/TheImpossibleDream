@@ -1290,11 +1290,9 @@ impl Engine {
                     to_evaporate.push(k);
                 }
             }
-            if self.has_liquid(k) {
-                if !self.wet.contains(&k) {
-                    self.wet.insert(k);
-                    self.dsu_reset(k);
-                }
+            if self.has_liquid(k) && !self.wet.contains(&k) {
+                self.wet.insert(k);
+                self.dsu_reset(k);
                 self.dsu_add_and_connect(k);
             }
         }
@@ -1541,6 +1539,41 @@ impl Engine {
         out[1] = sum as f32 / count as f32;
         out[2] = sum as f32;
         out
+    }
+
+    pub fn pools(&mut self, limit: usize, out: &mut Vec<f32>) {
+        out.clear();
+        if !self.ready() {
+            out.push(0.0);
+            return;
+        }
+        let mut groups: HashMap<u32, (u32, i64, i64)> = HashMap::new();
+        let wet: Vec<u32> = self.wet.iter().copied().collect();
+        for k in wet {
+            if !self.has_liquid(k) {
+                continue;
+            }
+            let root = match self.dsu_find(k) {
+                0 => k,
+                root => root,
+            };
+            let sum = self.cell(k).fluidsum as i64;
+            let group = groups.entry(root).or_insert((k, 0, 0));
+            group.1 += 1;
+            group.2 += sum;
+        }
+        let mut rows: Vec<(u32, i64, i64)> = groups.into_values().collect();
+        rows.sort_by(|a, b| b.2.cmp(&a.2).then(a.0.cmp(&b.0)));
+        out.push(rows.len() as f32);
+        for (first, count, sum) in rows.into_iter().take(limit) {
+            out.extend_from_slice(&[
+                key_x(first) as f32,
+                key_y(first) as f32,
+                key_z(first) as f32,
+                count as f32,
+                sum as f32,
+            ]);
+        }
     }
 
     pub fn total_mass(&self) -> i64 {
