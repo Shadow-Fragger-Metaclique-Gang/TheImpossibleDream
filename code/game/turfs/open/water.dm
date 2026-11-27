@@ -91,6 +91,7 @@
 	water_overlay = new(src)
 	water_top_overlay = new(src)
 	update_icon()
+	copy_edges_to_overlays()
 // [/SURREALIS-EDIT]
 	if(!isnull(fishing_datum) && is_fishable())
 		add_lazy_fishing(fishing_datum)
@@ -307,14 +308,7 @@
 /turf/open/water/set_neighborlays(new_junction, use_corner)
 	..()
 	// [SURREALIS-ADD] - LIQUIDS
-	var/list/edges
-	for(var/image/edge as anything in neighborlay_list)
-		LAZYADD(edges, edge.icon_state)
-	water_overlay?.cut_overlays(TRUE)
-	water_top_overlay?.cut_overlays(TRUE)
-	if(edges)
-		water_overlay?.add_overlay(edges)
-		water_top_overlay?.add_overlay(edges)
+	copy_edges_to_overlays()
 	// [/SURREALIS-ADD]
 
 /turf/open/water/Entered(atom/movable/AM, atom/oldLoc)

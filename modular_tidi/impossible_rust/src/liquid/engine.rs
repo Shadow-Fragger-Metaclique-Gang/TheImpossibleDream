@@ -10,6 +10,7 @@ const MAX_EVENTS: usize = 200;
 const MAX_FALL_EVENTS: usize = 200;
 const UBEND_EPSILON: i32 = 10;
 const CLEANUP_INTERVAL: u32 = 50;
+const VIS_REGION_INTERVAL: u32 = 4;
 const DEFAULT_BAND_EDGES: [i32; 6] = [20, 30, 40, 55, 60, 95];
 
 pub const OP_ADD: i32 = 1;
@@ -106,6 +107,14 @@ pub struct Engine {
     fixed_mats: usize,
     ubend_dirty: bool,
     newly_sleeping: Vec<u32>,
+    vis_regions: bool,
+    vis_region_of: HashMap<u32, u32>,
+    vis_region_members: HashMap<u32, Vec<u32>>,
+    vis_region_depth: HashMap<u32, i32>,
+    vis_region_next: u32,
+    vis_region_seeds: Vec<u32>,
+    vis_region_dissolve: Vec<u32>,
+    vis_sent: HashMap<u32, i32>,
 }
 
 impl Engine {
@@ -201,6 +210,12 @@ impl Engine {
             }
             "ubend_rate" => self.ubend_rate = v,
             "vis_hold_ticks" => self.vis_hold_ticks = v,
+            "vis_regions" => {
+                self.vis_regions = value != 0.0;
+                if !self.vis_regions {
+                    self.clear_vis_regions();
+                }
+            }
             "max_deltas" => self.max_deltas = v,
             "fixed_mats" => self.fixed_mats = v.max(0) as usize,
             _ => match name.strip_prefix("band").and_then(|n| n.parse::<usize>().ok()) {
@@ -1352,12 +1367,116 @@ impl Engine {
             if self.cell(k).fluidsum > 0 {
                 self.sleeping.insert(k);
                 self.newly_sleeping.push(k);
+                if self.vis_regions {
+                    self.vis_region_seeds.push(k);
+                }
             }
         }
         let dry: Vec<u32> = self.wet.iter().copied().filter(|&k| !self.has_liquid(k)).collect();
         for k in dry {
             self.wet.remove(&k);
             self.ubend_dirty = true;
+        }
+    }
+
+    fn clear_vis_regions(&mut self) {
+        for k in self.vis_sent.keys().copied().collect::<Vec<u32>>() {
+            self.band_pending.entry(k).or_insert(0);
+        }
+        self.vis_region_of.clear();
+        self.vis_region_members.clear();
+        self.vis_region_depth.clear();
+        self.vis_region_seeds.clear();
+        self.vis_region_dissolve.clear();
+    }
+
+    fn vis_override(&self, k: u32) -> Option<i32> {
+        self.vis_region_of.get(&k).and_then(|r| self.vis_region_depth.get(r).copied())
+    }
+
+    fn vis_region_eligible(&self, k: u32) -> bool {
+        self.sleeping.contains(&k) && self.cell(k).fluidsum > 0 && !self.is_basin(k)
+    }
+
+    /// Settled cells joined with their settled neighbours share one visual depth, so seams between them vanish while moving water keeps its real slope.
+    fn refresh_vis_regions(&mut self) {
+        if !self.vis_regions {
+            return;
+        }
+        for &k in self.active.iter().chain(self.touched.iter()) {
+            if let Some(&r) = self.vis_region_of.get(&k) {
+                self.vis_region_dissolve.push(r);
+            }
+        }
+        if !self.tick_count.is_multiple_of(VIS_REGION_INTERVAL) {
+            return;
+        }
+        let mut dissolve = std::mem::take(&mut self.vis_region_dissolve);
+        dissolve.sort_unstable();
+        dissolve.dedup();
+        let mut seeds = std::mem::take(&mut self.vis_region_seeds);
+        for r in dissolve {
+            if let Some(members) = self.vis_region_members.remove(&r) {
+                self.vis_region_depth.remove(&r);
+                for m in members {
+                    self.vis_region_of.remove(&m);
+                    self.band_pending.entry(m).or_insert(0);
+                    seeds.push(m);
+                }
+            }
+        }
+        let mut stack: Vec<u32> = Vec::new();
+        for seed in seeds {
+            if self.vis_region_of.contains_key(&seed) || !self.vis_region_eligible(seed) {
+                continue;
+            }
+            let id = self.vis_region_next;
+            self.vis_region_next = self.vis_region_next.wrapping_add(1);
+            let mut members: Vec<u32> = Vec::new();
+            let mut sum: i64 = 0;
+            self.vis_region_of.insert(seed, id);
+            stack.push(seed);
+            while let Some(k) = stack.pop() {
+                members.push(k);
+                sum += self.cell(k).fluidsum as i64;
+                let (x, y, z) = unkey(k);
+                for dir in CARDINALS {
+                    let (dx, dy) = step(dir);
+                    let (nx, ny) = (x + dx, y + dy);
+                    if !self.in_bounds(nx, ny, z) || self.grid.blocks_flow(nx, ny, z) || self.grid.edge_blocked(x, y, z, nx, ny, z) {
+                        continue;
+                    }
+                    let nk = key(nx, ny, z);
+                    match self.vis_region_of.get(&nk).copied() {
+                        Some(other) if other == id => {}
+                        Some(other) => {
+                            if let Some(absorbed) = self.vis_region_members.remove(&other) {
+                                self.vis_region_depth.remove(&other);
+                                for m in absorbed {
+                                    self.vis_region_of.insert(m, id);
+                                    stack.push(m);
+                                }
+                            }
+                        }
+                        None => {
+                            if self.vis_region_eligible(nk) {
+                                self.vis_region_of.insert(nk, id);
+                                stack.push(nk);
+                            }
+                        }
+                    }
+                }
+            }
+            if members.len() < 2 {
+                self.vis_region_of.remove(&seed);
+                continue;
+            }
+            let depth = ((sum as f64) / (members.len() as f64)).round() as i32;
+            for &m in &members {
+                self.band_pending.entry(m).or_insert(0);
+            }
+            self.vis_region_members.insert(id, members);
+            self.vis_region_depth.insert(id, depth);
         }
     }
 
@@ -1371,8 +1490,9 @@ impl Engine {
             if budget == 0 {
                 break;
             }
+            let over = if self.vis_regions { self.vis_override(k) } else { None };
             let c = self.cell(k);
-            let live = self.band_for(c.fluidsum);
+            let live = self.band_for(over.unwrap_or(c.fluidsum));
             let (mut dom, mut dom_amt) = (0usize, 0i32);
             if live > 0 {
                 for (m, amt, _) in c.mix.entries() {
@@ -1384,7 +1504,9 @@ impl Engine {
             }
             let (vis_band, vis_mat) = (c.vis_band as i32, c.vis_mat as usize);
             let rgb = self.blend_rgb(c);
-            if live == vis_band && dom == vis_mat {
+            let sent = self.vis_sent.get(&k).copied().unwrap_or(-1);
+            let wanted = over.unwrap_or(-1);
+            if live == vis_band && dom == vis_mat && sent == wanted {
                 self.band_pending.remove(&k);
                 continue;
             }
@@ -1407,6 +1529,14 @@ impl Engine {
                 dom as f32,
                 rgb as f32,
             ]);
+            if self.vis_regions {
+                bands.push(wanted as f32);
+                if wanted >= 0 {
+                    self.vis_sent.insert(k, wanted);
+                } else {
+                    self.vis_sent.remove(&k);
+                }
+            }
             if budget > 0 {
                 budget -= 1;
             }
@@ -1487,6 +1617,7 @@ impl Engine {
             }
             reported.extend_from_slice(&[key_x(k) as f32, key_y(k) as f32, key_z(k) as f32, sum as f32]);
         }
+        self.refresh_vis_regions();
         let mut bands: Vec<f32> = Vec::new();
         self.update_vis_bands(&mut bands);
 
@@ -1496,7 +1627,7 @@ impl Engine {
         out.extend_from_slice(&events);
         out.push((self.falls.len() / 4) as f32);
         out.extend_from_slice(&self.falls);
-        out.push((bands.len() / 6) as f32);
+        out.push((bands.len() / if self.vis_regions { 7 } else { 6 }) as f32);
         out.extend_from_slice(&bands);
     }
 
@@ -1616,6 +1747,8 @@ impl Engine {
             && self.report_queue.is_empty()
             && self.band_pending.is_empty()
             && (!self.ubend || !self.ubend_dirty)
+            && self.vis_region_seeds.is_empty()
+            && self.vis_region_dissolve.is_empty()
     }
 
     pub fn total_mass(&self) -> i64 {

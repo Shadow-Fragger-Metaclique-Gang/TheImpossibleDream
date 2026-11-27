@@ -4,7 +4,10 @@
 	if(!ispath(reagent_type, /datum/reagent/consumable/ethanol))
 		return FALSE
 	var/datum/reagent/consumable/ethanol/booze = reagent_type
-	return initial(booze.boozepwr) >= LIQUID_FLAMMABLE_BOOZEPWR
+	var/strength = initial(booze.boozepwr)
+	if(strength >= LIQUID_FLAMMABLE_LIQUOR_BOOZEPWR)
+		return TRUE
+	return (initial(booze.drink_type) & DRINKTYPE_SPIRIT) && strength >= LIQUID_FLAMMABLE_BOOZEPWR
 
 /proc/liquid_for_reagent(reagent_type)
 	var/path = GLOB.liquid_by_reagent[reagent_type]

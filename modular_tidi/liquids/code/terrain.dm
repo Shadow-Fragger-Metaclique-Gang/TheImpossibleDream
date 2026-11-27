@@ -38,6 +38,10 @@
 	liquid_terrain_changed(changed)
 	if(was_dense && !changed.density)
 		changed.check_rim_breach()
+	changed.refresh_submersion()
+	var/turf/above = GET_TURF_ABOVE(changed)
+	if(above && isopenspace(above))
+		above.refresh_submersion()
 
 /turf/proc/adopt_liquid_cell(datum/liquid_cell/carried)
 	var/datum/liquid_cell/cell = get_liquid_cell()
@@ -69,14 +73,26 @@
 	. = ..()
 	if(density)
 		liquid_terrain_changed(loc)
+	if(!mapload && isturf(loc))
+		var/turf/T = loc
+		T.refresh_submersion()
 
 /obj/structure/Destroy()
-	var/turf/old_loc = density ? loc : null
+	var/turf/old_turf = isturf(loc) ? loc : null
 	. = ..()
-	liquid_terrain_changed(old_loc)
+	if(density)
+		liquid_terrain_changed(old_turf)
+	old_turf?.refresh_submersion()
 
 /obj/structure/Moved(atom/OldLoc, Dir)
 	. = ..()
+	if(obj_flags & BLOCK_Z_OUT_DOWN)
+		var/turf/old_turf = OldLoc
+		if(isturf(old_turf))
+			old_turf.refresh_submersion()
+		var/turf/new_turf = loc
+		if(isturf(new_turf))
+			new_turf.refresh_submersion()
 	if(density)
 		liquid_terrain_changed(OldLoc)
 		liquid_terrain_changed(loc)

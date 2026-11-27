@@ -3,6 +3,7 @@
 	var/band = -1
 	var/band_mat = 0
 	var/band_color
+	var/band_rgb = 0
 	var/flow_dir = 0
 	var/source_type
 	var/source_rate = 0
@@ -11,6 +12,7 @@
 	var/basin_level = 0
 	var/basin_type
 	var/synced = FALSE
+	var/vis_depth = -1
 
 /turf
 	var/datum/liquid_cell/liquid_cell
@@ -29,7 +31,7 @@
 			SSliquid.pending_edits += list(op, T.x, T.y, T.z, a, b)
 		return
 	SSliquid.woken = TRUE
-	if(T.z > SSliquid.engine_zn || length(SSliquid.pending_mats))
+	if(SSliquid.batching_edits || T.z > SSliquid.engine_zn || length(SSliquid.pending_mats))
 		SSliquid.pending_edits += list(op, T.x, T.y, T.z, a, b)
 		return
 	liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_edit")(list(op, T.x, T.y, T.z, a, b)), "liquid_edit")

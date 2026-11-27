@@ -59,7 +59,10 @@
 	name = "fyrmenty"
 	description = "An exotic herbal grain alcohol. It seems to retain the warmth of the fyritius, but lacks the hostile burn. Good for sleeping away a harsh winter night. Very, very flammable."
 	color = "#e4a171"
-	boozepwr = 100 // This shit is basically everclear, and very small amounts can be made at a time.
+	// [SURREALIS-EDIT] - LIQUIDS
+	// boozepwr = 100 // This shit is basically everclear, and very small amounts can be made at a time. // SURREALIS-EDIT - ORIGINAL
+	boozepwr = 90
+	// [/SURREALIS-EDIT]
 	taste_description = "a light sweetness, quickly overwhelmed by warmth and an inability to taste"
 	quality = DRINK_VERYGOOD
 
@@ -67,7 +70,10 @@
 	cuisine = CUISINE_OTAVAIS|CUISINE_ETRUSCAN
 	drink_type = DRINKTYPE_CIDER
 	name = "apple cider"
-	boozepwr = 40
+	// [SURREALIS-EDIT] - LIQUIDS
+	// boozepwr = 40 // SURREALIS-EDIT - ORIGINAL
+	boozepwr = 25
+	// [/SURREALIS-EDIT]
 	taste_description = "crisp freshness of apple"
 	glass_name = "glass of cider"
 	color = "#6aa945"
@@ -75,7 +81,10 @@
 
 /datum/reagent/consumable/ethanol/cider/pear
 	name = "pear cider"
-	boozepwr = 40
+	// [SURREALIS-EDIT] - LIQUIDS
+	// boozepwr = 40 // SURREALIS-EDIT - ORIGINAL
+	boozepwr = 25
+	// [/SURREALIS-EDIT]
 	taste_description = "sweet subtle delights of pear"
 	glass_name = "glass of pear cider"
 	color = "fffc6c"
@@ -83,7 +92,10 @@
 
 /datum/reagent/consumable/ethanol/cider/strawberry
 	name = "strawberry cider"
-	boozepwr = 40
+	// [SURREALIS-EDIT] - LIQUIDS
+	// boozepwr = 40 // SURREALIS-EDIT - ORIGINAL
+	boozepwr = 25
+	// [/SURREALIS-EDIT]
 	taste_description = "a subtle hint of strawberry sweetness"
 	color = "#da4d4d"
 	taste_description = "strawberry cider"
@@ -93,7 +105,10 @@
 	cuisine = CUISINE_NORTH_IMPERIAL
 	drink_type = DRINKTYPE_SPIRIT
 	name = "aqua vitae"
-	boozepwr = 150
+	// [SURREALIS-EDIT] - LIQUIDS
+	// boozepwr = 150 // SURREALIS-EDIT - ORIGINAL
+	boozepwr = 95
+	// [/SURREALIS-EDIT]
 	taste_description = "death"
 	color = "#6e6e6e"
 	quality = DRINK_NICE
@@ -484,7 +499,10 @@
 /datum/reagent/consumable/ethanol/cider/ambrosia
 	cuisine = CUISINE_SOUTH_IMPERIAL
 	name = "Ambrosia"
-	boozepwr = 100 //Strong Lifeblood, in essence, that'll also leave you completely sloshed. In jubilation, of course!
+	// [SURREALIS-EDIT] - LIQUIDS
+	// boozepwr = 100 //Strong Lifeblood, in essence, that'll also leave you completely sloshed. In jubilation, of course! // SURREALIS-EDIT - ORIGINAL
+	boozepwr = 50
+	// [/SURREALIS-EDIT]
 	taste_description = "divine bliss with hints of appled crispness, followed by what feels like a greatmaul to the forehead"
 	color = "#FFD700"
 	quality = DRINK_FANTASTIC
@@ -542,7 +560,10 @@
 	cuisine = CUISINE_NORTH_IMPERIAL
 	drink_type = DRINKTYPE_CIDER
 	name = "Appelheimer"
-	boozepwr = 45
+	// [SURREALIS-EDIT] - LIQUIDS
+	// boozepwr = 45 // SURREALIS-EDIT - ORIGINAL
+	boozepwr = 30
+	// [/SURREALIS-EDIT]
 	taste_description = "tart crispness and mellow sweetness"
 	color = "#e0cb55"
 	quality = DRINK_NICE
@@ -550,7 +571,10 @@
 /datum/reagent/consumable/ethanol/rtoper
 	drink_type = DRINKTYPE_CIDER
 	name = "Lirvas Toper"
-	boozepwr = 40
+	// [SURREALIS-EDIT] - LIQUIDS
+	// boozepwr = 40 // SURREALIS-EDIT - ORIGINAL
+	boozepwr = 30
+	// [/SURREALIS-EDIT]
 	taste_description = "overwhelming tartness"
 	color = "#e0a400"
 	quality = DRINK_NICE
@@ -823,7 +847,10 @@
 	description = "A very natural and very alcoholic mixture for a blessing from Dendor instead of a curse."
 	color = "#628C58"
 	quality = DRINK_FANTASTIC
-	boozepwr = 40
+	// [SURREALIS-EDIT] - LIQUIDS
+	// boozepwr = 40 // SURREALIS-EDIT - ORIGINAL
+	boozepwr = 30
+	// [/SURREALIS-EDIT]
 	taste_description = "sweet taste of nature."
 	metabolization_rate = 0.5 * REAGENTS_METABOLISM
 	overdose_threshold = null

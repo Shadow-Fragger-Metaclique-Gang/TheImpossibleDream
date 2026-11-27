@@ -54,10 +54,14 @@
 
 	/// List for handling persistent filters.
 	var/list/filter_data
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	/// An accursed beast of a list that contains our filters. Why? Because var/list/filters on atoms/images isn't actually a list
 	/// but a snowflaked skinwalker pretending to be one, which doesn't support half the list procs/operations and the other half behaves weirdly
 	/// so we cut down on filter creation and appearance update costs by editing *this* list, and then assigning ours to it
 	var/list/filter_cache
+	*/
+	// [/SURREALIS-REMOVE]
 
 #ifdef TESTING
 	var/running_find_references
@@ -323,10 +327,17 @@
 	ASSERT(isatom(src) || isimage(src))
 	var/atom/atom_cast = src // filters only work with images or atoms.
 	LAZYINITLIST(filter_data)
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	LAZYINITLIST(filter_cache)
+	*/
+	// [/SURREALIS-REMOVE]
 	var/list/copied_parameters = params.Copy()
 	copied_parameters["name"] = name
 	copied_parameters["priority"] = priority
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	for(var/list/filter_info as anything in filter_data)
 		if(filter_info["name"] == name)
 			filter_data -= filter_info
@@ -334,32 +345,103 @@
 			break
 
 	BINARY_INSERT_DEFINE(list(copied_parameters), filter_data, SORT_VAR_NO_TYPE, copied_parameters, SORT_PRIORITY_INDEX, COMPARE_KEY)
-
+	*/
+	var/replaced = FALSE
+	var/list/old_info
+	// [/SURREALIS-EDIT]
 	for(var/index in 1 to length(filter_data))
 		var/list/filter_info = filter_data[index]
 		if(filter_info["name"] != name)
 			continue
-		var/list/arguments = filter_info.Copy()
-		arguments -= "priority"
+		// [SURREALIS-EDIT] - LIQUIDS
+		// SURREALIS-EDIT - ORIGINAL
+		/*
+	var/list/arguments = filter_info.Copy()
+	arguments -= "priority"
 		filter_cache.Insert(index, filter(arglist(arguments)))
 		break
 
 	if(update)
 		atom_cast.filters = filter_cache
+		*/
+		if(filter_info["priority"] == priority)
+			old_info = filter_info
+			filter_data[index] = copied_parameters
+			replaced = TRUE
+		else
+			filter_data.Cut(index, index + 1)
+		break
+	if(!replaced)
+		BINARY_INSERT_DEFINE(list(copied_parameters), filter_data, SORT_VAR_NO_TYPE, copied_parameters, SORT_PRIORITY_INDEX, COMPARE_KEY)
+	if(!update)
+		return
+	if(replaced)
+		set_attached_filter(name, old_info, copied_parameters)
+		return
+	var/list/last = filter_data[length(filter_data)]
+	if(!replaced && last["name"] == name && !atom_cast.filters[name] && length(atom_cast.filters) == length(filter_data) - 1)
+		atom_cast.filters += filter_from_data(copied_parameters)
+		return
+	update_filters()
+
+/// Builds a BYOND filter from one filter_data entry.
+/proc/filter_from_data(list/filter_info)
+	var/list/arguments = filter_info.Copy()
+	arguments -= "priority"
+	return filter(arglist(arguments))
+
+/// Writes new values onto the attached filter in place, since only attached filters update the display without a list rebuild.
+/datum/proc/set_attached_filter(name, list/old_info, list/new_info)
+	var/atom/atom_cast = src // filters only work with images or atoms.
+	var/attached = atom_cast.filters[name]
+	if(!attached || old_info["type"] != new_info["type"])
+		update_filters()
+		return
+	for(var/key in old_info)
+		if(isnull(new_info[key]))
+			update_filters()
+			return
+	var/list/values = list()
+	for(var/key in new_info)
+		if(key == "type" || key == "name" || key == "priority")
+			continue
+		var/value = new_info[key]
+		if(value == old_info[key])
+			continue
+		if(key == "icon")
+			attached:icon = value
+			continue
+		if(!isnum(value))
+			update_filters()
+			return
+		values[key] = value
+	if(length(values))
+		animate(attached, values, time = 0)
+		// [/SURREALIS-EDIT]
 
 /// A version of add_filter that takes a list of filters to add rather than being individual, to limit appearance updates
 /datum/proc/add_filters(list/list/filters, update = TRUE)
 	ASSERT(isatom(src) || isimage(src))
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	var/atom/atom_cast = src // filters only work with images or atoms.
+	*/
+	// [/SURREALIS-REMOVE]
 	for(var/list/individual_filter as anything in filters)
 		add_filter(individual_filter["name"], individual_filter["priority"], individual_filter["params"], update = FALSE)
 	if(update)
-		atom_cast.filters = filter_cache
+		// [SURREALIS-EDIT] - LIQUIDS
+		// atom_cast.filters = filter_cache // SURREALIS-EDIT - ORIGINAL
+		update_filters()
+		// [/SURREALIS-EDIT]
 
 /// Reapplies all the filters. If start_index is passed, only a portion of all filters are reapplied starting from said index
 /datum/proc/update_filters(start_index = null)
 	ASSERT(isatom(src) || isimage(src))
 	var/atom/atom_cast = src // filters only work with images or atoms.
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	if(start_index)
 		filter_cache.Cut(start_index)
 	else
@@ -375,6 +457,12 @@
 		filter_cache += filter(arglist(arguments)) // And the machine is bleeding to death
 
 	atom_cast.filters = filter_cache
+	*/
+	var/list/built = list()
+	for(var/list/filter_info as anything in filter_data)
+		built += filter_from_data(filter_info)
+	atom_cast.filters = built
+	// [/SURREALIS-EDIT]
 	UNSETEMPTY(filter_data)
 
 /** Update a filter's parameter to the new one. If the filter doesn't exist we won't do anything.
@@ -387,24 +475,46 @@
  */
 /datum/proc/modify_filter(name, list/new_params, overwrite = FALSE, update = TRUE)
 	ASSERT(isatom(src) || isimage(src))
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	var/atom/atom_cast = src // filters only work with images or atoms.
+	*/
+	// [/SURREALIS-REMOVE]
 	for(var/index in 1 to length(filter_data))
 		var/list/filter_info = filter_data[index]
 		if(filter_info["name"] != name)
 			continue
-
+		// [SURREALIS-EDIT] - LIQUIDS
+		// SURREALIS-EDIT - ORIGINAL
+		/*
 		if(overwrite)
 			filter_data[index] = new_params
+		*/
+		var/list/old_info = filter_info.Copy()
+		if(overwrite)
+			var/old_priority = filter_info["priority"]
+			filter_info = new_params.Copy()
+			filter_info["name"] = name
+			if(isnull(filter_info["priority"]))
+				filter_info["priority"] = old_priority
+			filter_data[index] = filter_info
+		// [/SURREALIS-EDIT]
 		else
 			for(var/thing in new_params)
 				filter_info[thing] = new_params[thing]
-
+		// [SURREALIS-EDIT] - LIQUIDS
+		// SURREALIS-EDIT - ORIGINAL
+		/*
 		var/list/arguments = filter_info.Copy()
 		arguments -= "priority"
 		filter_cache[index] = filter(arglist(arguments))
 
 		if(update)
 			atom_cast.filters = filter_cache
+		*/
+		if(update)
+			set_attached_filter(name, old_info, filter_info)
+		// [/SURREALIS-EDIT]
 		return
 
 /** Update a filter's parameter and animate this change. If the filter doesn't exist we won't do anything.
@@ -424,7 +534,10 @@
 	// This can get injected by the filter procs, we want to support them so bye byeeeee
 	new_params -= "type"
 	animate(filter, new_params, time = time, easing = easing, loop = loop)
-	modify_filter(name, new_params)
+	// [SURREALIS-EDIT] - LIQUIDS
+	// modify_filter(name, new_params) // SURREALIS-EDIT - ORIGINAL
+	modify_filter(name, new_params, update = FALSE)
+	// [/SURREALIS-EDIT]
 
 /** Keeps the steps in the correct order.
 * Arguments:
@@ -489,6 +602,9 @@
 	var/atom/atom_cast = src // filters only work with images or atoms.
 	var/list/names = islist(name_or_names) ? name_or_names : list(name_or_names)
 	. = FALSE
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	var/list/new_data = list()
 	var/list/new_cache = list()
 	for(var/index in 1 to length(filter_data))
@@ -500,11 +616,27 @@
 	filter_cache = new_cache
 	if(update)
 		atom_cast.filters = filter_cache
+	*/
+	for(var/index in length(filter_data) to 1 step -1)
+		var/list/filter_info = filter_data[index]
+		if(filter_info["name"] in names)
+			filter_data.Cut(index, index + 1)
+			. = TRUE
+	if(!update)
+		return .
+	for(var/filter_name in names)
+		if(atom_cast.filters[filter_name])
+			atom_cast.filters -= filter_name
+	// [/SURREALIS-EDIT]
 	return .
 
 /datum/proc/clear_filters()
 	ASSERT(isatom(src) || isimage(src))
 	var/atom/atom_cast = src // filters only work with images or atoms.
 	filter_data = null
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	filter_cache = null
+	*/
+	// [/SURREALIS-REMOVE]
 	atom_cast.filters = null

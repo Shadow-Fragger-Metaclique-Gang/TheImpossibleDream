@@ -49,6 +49,18 @@
 	var/liquid = basin_liquid || GLOB.liquid_by_reagent[water_reagent] || WATER
 	set_liquid_basin(liquid, water_depth)
 
+/turf/open/water/proc/copy_edges_to_overlays()
+	water_overlay?.cut_overlays(TRUE)
+	water_top_overlay?.cut_overlays(TRUE)
+	if(!water_overlay || !length(neighborlay_list))
+		return
+	var/list/edges = list()
+	for(var/image/edge as anything in neighborlay_list)
+		var/image/blended = image(water_overlay.icon, edge.icon_state)
+		blended.alpha = LIQUID_TRIM_ALPHA
+		edges += blended
+	water_overlay.add_overlay(edges)
+
 /turf/open/water/proc/sync_water_tier()
 	var/tier = water_tier()
 	if(tier == drawn_tier)

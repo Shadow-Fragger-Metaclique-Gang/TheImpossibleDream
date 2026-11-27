@@ -322,23 +322,27 @@
 		reactive_turfs[T] = TRUE
 
 /datum/controller/subsystem/liquid/proc/soak_mobs()
-	for(var/turf/T as anything in puddles)
+	for(var/mob/living/carbon/M as anything in GLOB.carbon_list)
+		if(M.stat == DEAD || !M.reagents)
+			continue
+		var/turf/T = M.loc
+		if(!isturf(T) || !puddles[T])
+			continue
 		var/depth = LIQUID_DEPTH(T)
 		if(depth < MIN_FLUID_VOLUME || T.liquid_art)
 			continue
-		var/list/amounts
-		for(var/mob/living/carbon/M in T)
-			if(M.stat == DEAD || !M.reagents)
-				continue
-			if(isnull(amounts))
-				amounts = T.liquid_amounts()
-			for(var/path in amounts)
-				var/datum/liquid/fluid = GLOB.liquid_types[path]
-				fluid?.touch(M, amounts[path], depth)
+		var/list/amounts = T.liquid_amounts()
+		for(var/path in amounts)
+			var/datum/liquid/fluid = GLOB.liquid_types[path]
+			fluid?.touch(M, amounts[path], depth)
 
 /turf/open/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
-	if(!AM.anchored && !AM.throwing && current_dir())
+	if(!liquid_cell && !isopenspace(src))
+		return
+	if(iseffect(AM) || istype(AM, /obj/projectile))
+		return
+	if(!AM.anchored && !AM.throwing && (liquid_cell?.flow_dir || isopenspace(src)) && current_dir())
 		SSliquid.currents[src] = TRUE
 	if(!liquid_cell || liquid_cell.depth < MIN_FLUID_VOLUME || AM.throwing || QDELETED(AM))
 		return

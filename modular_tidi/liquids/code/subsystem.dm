@@ -9,6 +9,10 @@ SUBSYSTEM_DEF(liquid)
 	var/list/pending_edits = list()
 	var/list/wet_turfs = list()
 	var/list/puddles = list()
+	var/list/dried_turfs = list()
+	var/next_dry_flush = 0
+	var/list/submersion_dirty = list()
+	var/batching_edits = FALSE
 	var/list/overlay_appearance_cache = list()
 	var/list/result_queue = list()
 	var/result_cursor = 0
@@ -91,6 +95,7 @@ SUBSYSTEM_DEF(liquid)
 		"band5" = FLUID_BAND_EDGE_5,
 		"band6" = FLUID_BAND_EDGE_6,
 		"vis_hold_ticks" = LIQUID_VIS_HOLD_TICKS,
+		"vis_regions" = TRUE,
 		"fixed_mats" = length(subtypesof(/datum/liquid)),
 	)
 	for(var/key in config)
@@ -148,6 +153,11 @@ SUBSYSTEM_DEF(liquid)
 		apply_tail(res, 2 + res[1] * 4)
 	if(length(result_queue))
 		drain_deltas()
+		if(state != SS_RUNNING)
+			return
+	if(length(submersion_dirty))
+		flush_submersion()
+	flush_dried()
 	if(length(redraw_queue))
 		var/list/redraws = redraw_queue
 		redraw_queue = list()
@@ -199,6 +209,8 @@ SUBSYSTEM_DEF(liquid)
 		while(result_deltas_left > 0)
 			if(budget-- <= 0)
 				return
+			if(!(budget % LIQUID_DELTA_TICK_CHECK) && MC_TICK_CHECK)
+				return
 			var/turf/T = locate(res[result_cursor], res[result_cursor + 1], res[result_cursor + 2])
 			if(T)
 				apply_total(T, res[result_cursor + 3])
@@ -219,24 +231,27 @@ SUBSYSTEM_DEF(liquid)
 		var/turf/open/water/W = T
 		W.sync_water_tier()
 	if(sum >= MIN_FLUID_VOLUME)
-		wet_turfs[T] = TRUE
-		if(!T.liquid_art)
-			puddles[T] = TRUE
-	else
-		wet_turfs -= T
-		puddles -= T
+		if(old_sum < MIN_FLUID_VOLUME)
+			wet_turfs[T] = TRUE
+			if(!T.liquid_art)
+				puddles[T] = TRUE
+	else if(old_sum >= MIN_FLUID_VOLUME)
+		dried_turfs[T] = TRUE
 	if(sum > old_sum && (cell.basin_level || sum >= LIQUID_TIER_2_DEPTH))
 		wake_art_basins(T, cell, sum)
-	if(old_sum != sum && (old_sum > SUBMERSION_PRONE_FLUID_THRESHOLD || sum > SUBMERSION_PRONE_FLUID_THRESHOLD))
-		T.refresh_submersion()
-		var/turf/above = GET_TURF_ABOVE(T)
-		if(above && isopenspace(above))
-			above.refresh_submersion()
+	if(max(old_sum, sum, cell.vis_depth) > SUBMERSION_PRONE_FLUID_THRESHOLD)
+		var/old_visual = cell.vis_depth >= 0 ? cell.vis_depth : old_sum
+		var/new_visual = cell.vis_depth >= 0 ? cell.vis_depth : sum
+		if(SUBMERSION_SIGNATURE(old_sum) != SUBMERSION_SIGNATURE(sum) || SUBMERSION_SIGNATURE(old_visual) != SUBMERSION_SIGNATURE(new_visual))
+			refresh_submersion_around(T, submersion_level_time(old_visual, new_visual))
 	if(sum < LIQUID_DOUSE_THRESHOLD)
 		cell.doused = FALSE
 	else if(!cell.doused)
-		cell.doused = T.douse_contents()
+		cell.doused = TRUE
+		T.douse_contents()
 	if(FLUID_LEVEL_FROM_SUM(sum) != old_level && (cell.band <= FLUID_EMPTY || !T.liquid_overlay))
+		update_cell_image(T)
+	else if((old_sum >= MAX_FLUID_VOLUME) != (sum >= MAX_FLUID_VOLUME) && T.liquid_overlay)
 		update_cell_image(T)
 
 /datum/controller/subsystem/liquid/proc/apply_tail(list/res, cur)
@@ -260,26 +275,83 @@ SUBSYSTEM_DEF(liquid)
 		var/band = res[cur + 3]
 		var/mat = res[cur + 4]
 		var/rgb = res[cur + 5]
-		cur += 6
+		var/vis = res[cur + 6]
+		cur += 7
 		if(T)
-			apply_band(T, band, mat, rgb)
+			apply_band(T, band, mat, rgb, vis)
 
-/datum/controller/subsystem/liquid/proc/apply_band(turf/T, band, mat, rgb)
+/datum/controller/subsystem/liquid/proc/refresh_submersion_around(turf/T, level_time)
+	submersion_dirty[T] = max(submersion_dirty[T], level_time)
+	var/turf/above = GET_TURF_ABOVE(T)
+	if(above && isopenspace(above))
+		submersion_dirty[above] = max(submersion_dirty[above], level_time)
+
+/// Waterline refreshes are deduplicated per fire so a mob next to several changed tiles updates once, with all its tiles easing together.
+/datum/controller/subsystem/liquid/proc/flush_submersion()
+	var/list/dirty = submersion_dirty
+	submersion_dirty = list()
+	var/list/on_turf = list()
+	var/list/beside = list()
+	for(var/turf/T as anything in dirty)
+		var/level_time = dirty[T]
+		for(var/obj/O in T)
+			O.update_submersion_cut(level_time)
+		for(var/mob/living/L in T)
+			on_turf[L] = max(on_turf[L], level_time)
+		for(var/step_dir in GLOB.submersion_watcher_dirs)
+			var/turf/N = get_step(T, step_dir)
+			for(var/mob/living/L in N)
+				beside[L] = max(beside[L], level_time)
+	for(var/mob/living/L as anything in on_turf)
+		if(!L.update_submersion(level_time = on_turf[L]) && beside[L])
+			L.update_submersion_filter(max(on_turf[L], beside[L]))
+		beside -= L
+	for(var/mob/living/L as anything in beside)
+		L.update_submersion_filter(beside[L])
+
+/// Dried turfs leave the wet lists in one linear pass, since removing assoc keys one by one is linear per removal.
+/datum/controller/subsystem/liquid/proc/flush_dried()
+	if(!length(dried_turfs) || world.time < next_dry_flush)
+		return
+	next_dry_flush = world.time + LIQUID_DRY_FLUSH_INTERVAL
+	var/list/kept_wet = list()
+	for(var/turf/T as anything in wet_turfs)
+		if(!dried_turfs[T] || LIQUID_DEPTH(T) >= MIN_FLUID_VOLUME)
+			kept_wet[T] = TRUE
+	var/list/kept_puddles = list()
+	for(var/turf/T as anything in puddles)
+		if(!dried_turfs[T] || LIQUID_DEPTH(T) >= MIN_FLUID_VOLUME)
+			kept_puddles[T] = TRUE
+	wet_turfs = kept_wet
+	puddles = kept_puddles
+	dried_turfs = list()
+
+/datum/controller/subsystem/liquid/proc/apply_band(turf/T, band, mat, rgb, vis = -1)
 	var/datum/liquid_cell/cell = T.get_liquid_cell()
-	var/color = rgb ? "#[num2hex(rgb, 6)]" : null
-	if(cell.band == band && cell.band_mat == mat && cell.band_color == color)
+	if(cell.vis_depth != vis)
+		var/old_visual = cell.vis_depth >= 0 ? cell.vis_depth : cell.depth
+		cell.vis_depth = vis
+		var/new_visual = vis >= 0 ? vis : cell.depth
+		if(SUBMERSION_SIGNATURE(old_visual) != SUBMERSION_SIGNATURE(new_visual))
+			refresh_submersion_around(T, submersion_level_time(old_visual, new_visual))
+	if(cell.band == band && cell.band_mat == mat && cell.band_rgb == rgb)
 		return
 	var/was_surface = cell.band >= FLUID_FULL
-	var/old_color = cell.band_color
+	var/old_rgb = cell.band_rgb
+	var/band_changed = cell.band != band
+	var/mat_changed = cell.band_mat != mat
 	cell.band = band
 	cell.band_mat = mat
-	cell.band_color = color
-	track_reactive(T, mat)
+	cell.band_rgb = rgb
+	cell.band_color = rgb ? "#[num2hex(rgb, 6)]" : null
+	if(mat_changed)
+		track_reactive(T, mat)
 	update_cell_image(T)
 	var/is_surface = band >= FLUID_FULL
-	if(was_surface != is_surface || (is_surface && old_color != color))
+	if(was_surface != is_surface || (is_surface && old_rgb != rgb))
 		update_surface_above(T)
-	update_surface_sink(T)
+	if(band_changed || mat_changed)
+		update_surface_sink(T)
 
 /datum/controller/subsystem/liquid/proc/update_surface_sink(turf/bed)
 	var/turf/above = get_step_multiz(bed, UP)

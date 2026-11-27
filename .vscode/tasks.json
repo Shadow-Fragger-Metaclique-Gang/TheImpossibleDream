@@ -2,6 +2,28 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
+			"type": "process",
+			"command": "powershell",
+			"args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "& (Get-ChildItem '${env:USERPROFILE}\\.vscode\\extensions\\sohpea.auxtools-*\\bin\\win32\\auxtools.exe' | Sort-Object FullName | Select-Object -Last 1).FullName launch roguetown.dmb --dme roguetown.dme -D CBT --server dreamdaemon-gui"],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": [],
+			"dependsOn": "Build All",
+			"label": "Run (auxtools hot reload)"
+		},
+		{
+			"type": "process",
+			"command": "powershell",
+			"args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "& (Get-ChildItem '${env:USERPROFILE}\\.vscode\\extensions\\sohpea.auxtools-*\\bin\\win32\\auxtools.exe' | Sort-Object FullName | Select-Object -Last 1).FullName launch roguetown.dmb --dme roguetown.dme -D CBT -D LOCALTEST --server dreamdaemon-gui"],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": [],
+			"dependsOn": "Build All (Local Testing)",
+			"label": "Run (auxtools hot reload, Local Testing)"
+		},
+		{
 			"command": "${command:dreammaker.reparse}",
 			"group": "build",
 			"label": "dm: reparse"

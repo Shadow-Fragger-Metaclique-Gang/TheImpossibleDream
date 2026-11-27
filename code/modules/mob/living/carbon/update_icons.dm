@@ -22,11 +22,18 @@
 				H.update_inv_armor_special()
 		else
 			ntransform.TurnTo(lying_prev , lying)
+		// [SURREALIS-EDIT] - LIQUIDS
+		// lying_prev = lying // SURREALIS-EDIT - ORIGINAL
+		var/was_standing = !lying_prev
 		lying_prev = lying
+		// [/SURREALIS-EDIT]
 		if(!lying) //Lying to standing
 			final_pixel_y = get_standard_pixel_y_offset()
 		else //if(lying != 0)
-			if(lying_prev == 0) //Standing to lying
+			// [SURREALIS-EDIT] - LIQUIDS
+			// if(lying_prev == 0) //Standing to lying // SURREALIS-EDIT - ORIGINAL
+			if(was_standing)
+			// [/SURREALIS-EDIT]
 				pixel_y = get_standard_pixel_y_offset()
 				final_pixel_y = get_standard_pixel_y_offset(lying)
 				if(dir & (EAST|WEST)) //Facing east or west

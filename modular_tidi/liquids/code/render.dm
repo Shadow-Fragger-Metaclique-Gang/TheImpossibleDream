@@ -1,5 +1,6 @@
 /obj/effect/liquid
 	icon = 'modular_tidi/liquids/icons/liquid.dmi'
+	vis_flags = VIS_INHERIT_PLANE
 	icon_state = "together"
 	plane = FLOOR_PLANE
 	layer = BELOW_MOB_LAYER
@@ -7,6 +8,7 @@
 	anchored = TRUE
 	var/list/trims
 	var/list/current_trim_dirs
+	var/shown_key
 
 /obj/effect/liquid/Initialize(mapload)
 	. = ..()
@@ -57,8 +59,10 @@
 
 /obj/effect/liquid_trim
 	icon = 'modular_tidi/liquids/icons/liquid.dmi'
-	plane = GAME_PLANE_HIGHEST
-	layer = ABOVE_MOB_LAYER
+	vis_flags = VIS_INHERIT_PLANE
+	plane = FLOOR_PLANE
+	layer = LIQUID_TRIM_LAYER
+	alpha = LIQUID_TRIM_ALPHA
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	anchored = TRUE
 
@@ -106,36 +110,46 @@
 	var/datum/liquid/fluid = GLOB.liquid_types[GLOB.liquid_mat_paths[cell.band_mat]]
 	return fluid?.color
 
-/datum/controller/subsystem/liquid/proc/overlay_appearance(state, ndir, ncolor, darken_band, nalpha)
-	var/key = "[state]|[ndir]|[ncolor]|[darken_band]|[nalpha]"
+/datum/controller/subsystem/liquid/proc/overlay_appearance(state, ndir, ncolor, darken_band, nalpha, nlayer = WATER_OVERLAY_LAYER, nplane = FLOOR_PLANE, key)
+	if(isnull(key))
+		key = "[state]|[ndir]|[ncolor]|[darken_band]|[nalpha]|[nlayer]|[nplane]"
 	var/cached = overlay_appearance_cache[key]
 	if(cached)
 		return cached
 	if(length(overlay_appearance_cache) > 512)
 		overlay_appearance_cache = list()
-	var/static/image/template
-	if(!template)
-		template = new()
-		template.icon = 'modular_tidi/liquids/icons/liquid.dmi'
-		template.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	template.icon_state = state
-	template.dir = ndir
+	var/static/mutable_appearance/overlay_template
+	if(!overlay_template)
+		overlay_template = new()
+		overlay_template.icon = 'modular_tidi/liquids/icons/liquid.dmi'
+		overlay_template.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+		overlay_template.vis_flags = VIS_INHERIT_PLANE
+	overlay_template.icon_state = state
+	overlay_template.dir = ndir
+	overlay_template.layer = nlayer
+	overlay_template.plane = nplane
 	if(istext(ncolor) && darken_band > 0)
-		template.color = color_matrix_multiply(color_hex2color_matrix(ncolor), color_matrix_lightness_mult(max(1 - (0.07 * darken_band), 0)))
+		overlay_template.color = color_matrix_multiply(color_hex2color_matrix(ncolor), color_matrix_lightness_mult(max(1 - (0.07 * darken_band), 0)))
 	else
-		template.color = ncolor
-	template.alpha = nalpha
-	cached = template.appearance
+		overlay_template.color = ncolor
+	overlay_template.alpha = nalpha
+	var/mutable_appearance/copy = new(overlay_template)
+	copy.plane = nplane
+	cached = copy
 	overlay_appearance_cache[key] = cached
 	return cached
 
 /datum/controller/subsystem/liquid/proc/apply_overlay_appearance(obj/effect/liquid/overlay, state, ndir, ncolor, darken_band, nalpha, nlayer, nplane)
 	if(nalpha <= 0)
-		overlay.alpha = 0
+		if(overlay.alpha)
+			overlay.alpha = 0
+		overlay.shown_key = null
 		return
-	overlay.appearance = overlay_appearance(state, ndir, ncolor, darken_band, nalpha)
-	overlay.layer = nlayer
-	overlay.plane = nplane
+	var/key = "[state]|[ndir]|[ncolor]|[darken_band]|[nalpha]|[nlayer]|[nplane]"
+	if(overlay.shown_key == key)
+		return
+	overlay.shown_key = key
+	overlay.appearance = overlay_appearance(state, ndir, ncolor, darken_band, nalpha, nlayer, nplane, key)
 
 /datum/controller/subsystem/liquid/proc/update_cell_image(turf/T)
 	if(T.liquid_art)
@@ -159,9 +173,9 @@
 			if(below.liquid_cell.flow_dir && below.is_liquid_bed())
 				state = "rivermove"
 				ndir = below.liquid_cell.flow_dir
-			apply_overlay_appearance(overlay, state, ndir, cell_vis_color(below.liquid_cell) || ncolor, 0, 205, overlay.layer, overlay.plane)
+			apply_overlay_appearance(overlay, state, ndir, cell_vis_color(below.liquid_cell) || ncolor, 0, 205, initial(overlay.layer), initial(overlay.plane))
 		else
-			apply_overlay_appearance(overlay, overlay.icon_state, overlay.dir, null, 0, 0, overlay.layer, overlay.plane)
+			apply_overlay_appearance(overlay, overlay.icon_state, overlay.dir, null, 0, 0, initial(overlay.layer), initial(overlay.plane))
 		overlay.update_icon()
 		return
 
@@ -172,21 +186,21 @@
 		ndir = cell.flow_dir
 	var/nlayer = WATER_OVERLAY_LAYER
 	var/nplane = FLOOR_PLANE
-	if((fluid_level >= FLUID_FULL && isopenspace(get_step_multiz(T, UP))) || T.is_liquid_bed())
+	if((LIQUID_DEPTH(T) >= MAX_FLUID_VOLUME && isopenspace(get_step_multiz(T, UP))) || T.is_liquid_bed())
 		nlayer = ABOVE_MOB_LAYER
 		nplane = GAME_PLANE_HIGHEST
 	var/nalpha = 0
 	switch(fluid_level)
 		if(FLUID_VERY_LOW)
-			nalpha = 200
+			nalpha = 140
 		if(FLUID_LOW)
-			nalpha = 211
+			nalpha = 160
 		if(FLUID_MEDIUM)
-			nalpha = 222
+			nalpha = 180
 		if(FLUID_HIGH)
-			nalpha = 233
+			nalpha = 205
 		if(FLUID_VERY_HIGH)
-			nalpha = 244
+			nalpha = 230
 		if(FLUID_FULL, FLUID_OVERFLOW)
 			nalpha = 255
 	apply_overlay_appearance(overlay, state, ndir, ncolor, fluid_level, nalpha, nlayer, nplane)

@@ -147,14 +147,20 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 			var/climber_armor_class = climber.highest_ac_worn()
 			var/hadflying = (user.movement_type & FLYING)
 			if((climber_armor_class <= ARMOR_CLASS_LIGHT) && !(ismob(pulling))) // if our armour is not light or none OR we are pulling someone OR we're a literal zombie we eat shit and die and can't climb vertically at all, except for 'vaulting' aka we got a sold turf we can walk on in front of us
-				user.movement_type |= FLYING
+				// [SURREALIS-EDIT] - LIQUIDS
+				// user.movement_type |= FLYING // SURREALIS-EDIT - ORIGINAL
+				user.setMovetype(user.movement_type | FLYING)
+				// [/SURREALIS-EDIT]
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// L.stamina_add(stamina_cost_final) // SURREALIS-EDIT - ORIGINAL
 			L.stamina_add(stamina_cost_final, skill_used = /datum/skill/misc/climbing)
 			// [/SURREALIS-EDIT]
 			user.forceMove(target)
 			if(!hadflying)
-				user.movement_type &= ~FLYING
+				// [SURREALIS-EDIT] - LIQUIDS
+				// user.movement_type &= ~FLYING // SURREALIS-EDIT - ORIGINAL
+				user.setMovetype(user.movement_type & ~FLYING)
+				// [/SURREALIS-EDIT]
 			if(istype(user.loc, /turf/open/transparent/openspace)) // basically only apply this slop after we moved. if we are hovering on the openspace turf, then good, we are doing an 'active climb' instead of the usual vaulting action
 				climber.wallpressed = climber2wall_dir
 				switch(climber2wall_dir)// we are pressed against the wall after all that shit and are facing it, also hugging it too bcoz sou
@@ -242,7 +248,10 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 					if(!(climber_armor_class <= ARMOR_CLASS_LIGHT))
 						climber.visible_message(span_danger("The armor weighs me down!")) // if you can actually shuffle along the wall but wearing heavy armor, you get a grip on it... but fall, as a little treat
 					else
-						climber.movement_type = FLYING // the way this works is that we only really ever fall if we enter the open space turf with GROUND move type, otherwise we can just hover over indefinetely
+						// [SURREALIS-EDIT] - LIQUIDS
+						// climber.movement_type = FLYING // the way this works is that we only really ever fall if we enter the open space turf with GROUND move type, otherwise we can just hover over indefinetely // SURREALIS-EDIT - ORIGINAL
+						climber.setMovetype(FLYING) // the way this works is that we only really ever fall if we enter the open space turf with GROUND move type, otherwise we can just hover over indefinetely
+						// [/SURREALIS-EDIT]
 					if((istype(climber.backr, /obj/item/clothing/climbing_gear)) || (istype(climber.backl, /obj/item/clothing/climbing_gear)))
 						climb_gear_bonus = 2
 					var/stamina_cost_final = round(((baseline_stamina_cost / climbing_skill) / climb_gear_bonus), 1)
@@ -252,7 +261,10 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 					// [/SURREALIS-EDIT]
 					climber.apply_status_effect(/datum/status_effect/debuff/climbing_lfwb) // continious drain of STAMINA and checks to remove the status effect if we are on solid stuff or branches
 					climber.forceMove(climb_target) // while our MOVEMENT TYPE is FLYING, we move onto next tile and can't fall cos of the flying
-					climber.movement_type = GROUND // if we move and it's an empty space tile, we fall. otherwise we either just walk into a wall along which we climb and don't fall, or walk onto a solid turf, like... floor or water
+					// [SURREALIS-EDIT] - LIQUIDS
+					// climber.movement_type = GROUND // if we move and it's an empty space tile, we fall. otherwise we either just walk into a wall along which we climb and don't fall, or walk onto a solid turf, like... floor or water // SURREALIS-EDIT - ORIGINAL
+					climber.setMovetype(GROUND) // if we move and it's an empty space tile, we fall. otherwise we either just walk into a wall along which we climb and don't fall, or walk onto a solid turf, like... floor or water
+					// [/SURREALIS-EDIT]
 					if(climber.m_intent != MOVE_INTENT_SNEAK)
 						playsound(climber, 'sound/foley/climb.ogg', sfx_vol)
 					else

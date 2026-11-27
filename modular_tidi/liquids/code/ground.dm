@@ -182,7 +182,7 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 		var/depth = LIQUID_DEPTH(T)
 		if(depth < MIN_FLUID_VOLUME || depth > LIQUID_ABSORPTION_MAX_DEPTH)
 			continue
-		var/datum/liquid/fluid = T.dominant_liquid()
+		var/datum/liquid/fluid = T.band_liquid()
 		if(!fluid)
 			continue
 		var/absorbed = T.take_liquid(fluid.key, T.liquid_absorption)
@@ -193,7 +193,7 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 
 /datum/controller/subsystem/liquid/proc/evaporate_puddles()
 	var/is_day = GLOB.tod == "day"
-	var/list/burning
+	var/list/heated
 	for(var/turf/open/T as anything in puddles)
 		if(!istype(T) || istype(T, /turf/open/water))
 			continue
@@ -201,30 +201,40 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 		if(depth < MIN_FLUID_VOLUME || depth >= LIQUID_EVAP_THRESHOLD)
 			continue
 		if(!is_day || !T.outdoor_effect || T.outdoor_effect.weatherproof)
-			if(isnull(burning))
-				burning = fire_turfs()
-			if(!near_fire(T, burning))
+			if(isnull(heated))
+				heated = heated_turfs()
+			if(!heated[T])
 				continue
-		var/datum/liquid/fluid = T.dominant_liquid()
+		var/datum/liquid/fluid = T.band_liquid()
 		if(fluid)
 			T.take_liquid(fluid.key, LIQUID_EVAP_AMOUNT)
 
-/datum/controller/subsystem/liquid/proc/near_fire(turf/T, list/burning)
-	if(!length(burning))
-		return FALSE
-	for(var/turf/N as anything in RANGE_TURFS(1, T))
-		if(burning[N])
-			return TRUE
-	return FALSE
+/// Every turf within one tile of a fire, built once per pass so puddles look themselves up instead of scanning their surroundings.
+/datum/controller/subsystem/liquid/proc/heated_turfs()
+	var/list/heated = list()
+	for(var/turf/B as anything in fire_turfs())
+		for(var/turf/N as anything in RANGE_TURFS(1, B))
+			heated[N] = TRUE
+	return heated
+
+/turf/proc/band_liquid()
+	var/mat = liquid_cell?.band_mat
+	if(mat >= 1 && mat <= length(GLOB.liquid_mat_paths))
+		return GLOB.liquid_types[GLOB.liquid_mat_paths[mat]]
+	return dominant_liquid()
 
 /datum/controller/subsystem/liquid/proc/inject_rain()
 	var/datum/particle_weather/W = SSParticleWeather.runningWeather
 	if(!W?.running || W.target_trait != PARTICLEWEATHER_RAIN || !length(GLOB.outdoor_effects))
 		return
 	var/hits = round(length(GLOB.outdoor_effects) * RAIN_INJECT_DENSITY * W.severityMod())
+	batching_edits = TRUE
 	for(var/i in 1 to hits)
 		var/atom/movable/outdoor_effect/E = pick(GLOB.outdoor_effects)
 		rain_hit(E.source_turf)
+	batching_edits = FALSE
+	if(length(pending_edits) && !length(pending_mats) && engine_zn >= world.maxz)
+		flush_pending_edits("rain")
 
 /datum/controller/subsystem/liquid/proc/rain_hit(turf/open/T)
 	if(!istype(T) || T.liquid_art || !T.outdoor_effect || T.outdoor_effect.weatherproof)

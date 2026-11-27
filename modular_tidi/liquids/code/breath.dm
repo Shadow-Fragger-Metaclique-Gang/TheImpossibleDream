@@ -2,6 +2,7 @@
 	var/breath_remaining = -1
 	var/holding_breath = FALSE
 	var/drowning_active = FALSE
+	var/breath_hold_auto = FALSE
 
 /mob/living/carbon/proc/get_breath_max()
 	return max(BREATH_FLOOR, BREATH_BASE_TIME + get_skill_level(/datum/skill/misc/swimming) * BREATH_PER_SWIM_LEVEL + (STAWIL - 10) * BREATH_PER_ENDURANCE)
@@ -25,14 +26,26 @@
 	handle_breath()
 
 /mob/living/carbon/human/proc/handle_breath()
+	var/max_breath = get_breath_max()
 	if(HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_WATERBREATHING))
-		breath_remaining = get_breath_max()
+		breath_remaining = max_breath
 		drowning_active = FALSE
 		hud_used?.shutdown_breath_meter()
 		return
 	if(breath_remaining < 0)
-		breath_remaining = get_breath_max()
+		breath_remaining = max_breath
 	var/underwater = submersion_level == SUBMERSION_FULL
+	var/awake = stat == CONSCIOUS && !IsSleeping() && !IsUnconscious()
+	if(holding_breath && !awake)
+		holding_breath = FALSE
+		breath_hold_auto = FALSE
+	else if(underwater && awake && !holding_breath && breath_remaining > 0)
+		holding_breath = TRUE
+		breath_hold_auto = TRUE
+		to_chat(src, span_notice("I hold my breath."))
+	else if(!underwater && holding_breath && breath_hold_auto)
+		holding_breath = FALSE
+		breath_hold_auto = FALSE
 	if(holding_breath)
 		var/had = breath_remaining
 		breath_remaining = max(0, breath_remaining - BREATH_DRAIN_PER_TICK)
@@ -51,13 +64,12 @@
 	else
 		drowning_active = FALSE
 	if(!holding_breath && !underwater)
-		breath_remaining = min(get_breath_max(), breath_remaining + BREATH_REGEN_PER_TICK)
-	update_breath_meter()
+		breath_remaining = min(max_breath, breath_remaining + BREATH_REGEN_PER_TICK)
+	update_breath_meter(max_breath)
 
-/mob/living/carbon/human/proc/update_breath_meter()
+/mob/living/carbon/human/proc/update_breath_meter(max_breath = get_breath_max())
 	if(!hud_used)
 		return
-	var/max_breath = get_breath_max()
 	if(submersion_level == SUBMERSION_NONE && !holding_breath && breath_remaining >= max_breath)
 		hud_used.shutdown_breath_meter()
 		return
@@ -130,4 +142,5 @@
 	if(C.breath_remaining < 0)
 		C.breath_remaining = C.get_breath_max()
 	C.holding_breath = TRUE
+	C.breath_hold_auto = FALSE
 	C.visible_message(span_notice("[C] begins to hold [C.p_their()] breath."), span_notice("I begin to hold my breath."))

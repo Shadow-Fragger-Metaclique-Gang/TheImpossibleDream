@@ -48,7 +48,7 @@
 		user.Immobilize(30)
 		addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living, Knockdown), 30), 1 SECONDS)
 
-/turf/open/transparent/openspace/proc/swim_stamina_drain(mob/living/swimmer, travel_dir, turf/bed)
+/turf/open/transparent/openspace/proc/swim_stamina_drain(mob/living/swimmer, travel_dir, turf/bed, grant_xp = TRUE)
 	var/const/BASE_STAM_DRAIN = 15
 	var/const/MIN_STAM_DRAIN = 1
 	var/const/STAM_PER_LEVEL = 5
@@ -62,7 +62,7 @@
 		return 0
 	var/abyssor_swim_bonus = HAS_TRAIT(swimmer, TRAIT_ABYSSOR_SWIM) ? 5 : 0
 	. = max(BASE_STAM_DRAIN - (swimmer.get_skill_level(/datum/skill/misc/swimming) * STAM_PER_LEVEL) - abyssor_swim_bonus, MIN_STAM_DRAIN)
-	if(swimmer.mind)
+	if(grant_xp && swimmer.mind)
 		swimmer.mind.add_sleep_experience(/datum/skill/misc/swimming, swimmer.STAINT * 0.5)
 	if(!swimmer.check_armor_skill())
 		. += UNSKILLED_ARMOR_PENALTY
@@ -77,5 +77,46 @@
 	if(!bed || !isliving(traverser) || HAS_TRAIT(traverser, TRAIT_INFINITE_STAMINA))
 		return
 	var/mob/living/L = traverser
-	if(L.max_stamina - L.stamina < swim_stamina_drain(L, travel_dir, bed))
+	if(L.max_stamina - L.stamina < swim_stamina_drain(L, travel_dir, bed, FALSE))
 		. += LOW_STAM_PENALTY
+
+/turf/proc/swim_surface_bed()
+	if(istype(src, /turf/open/water))
+		return null
+	var/turf/bed = src
+	if(isopenspace(src))
+		bed = GET_TURF_BELOW(src)
+		if(!bed?.surface_swimmable())
+			return null
+	else if(LIQUID_DEPTH(src) < SUBMERSION_FLUID_THRESHOLD || !surface_swimmable())
+		return null
+	if(holds_up_swimmers())
+		return null
+	return bed
+
+/proc/liquid_swim_slowdown(mob/user)
+	var/returned = initial(/turf/open/water/cleanshallow/deep::slowdown)
+	if(ishuman(user))
+		var/mob/living/carbon/human/H = user
+		switch(H.highest_ac_worn())
+			if(ARMOR_CLASS_HEAVY)
+				returned += 1.5
+			if(ARMOR_CLASS_MEDIUM)
+				returned += 1
+		if(HAS_TRAIT(user, TRAIT_ABYSSOR_SWIM))
+			returned -= 1
+	return max(returned, 0.5)
+
+/turf/open/get_slowdown(mob/user)
+	. = ..()
+	var/turf/bed = swim_surface_bed()
+	if(!bed)
+		return
+	. = max(., istype(bed, /turf/open/water) ? bed.get_slowdown(user) : liquid_swim_slowdown(user))
+
+/mob/living/jump_action(atom/A)
+	var/turf/T = get_turf(src)
+	if(T?.swim_surface_bed() && !is_floor_hazard_immune())
+		to_chat(src, span_warning("I can't jump while floating."))
+		return FALSE
+	return ..()
