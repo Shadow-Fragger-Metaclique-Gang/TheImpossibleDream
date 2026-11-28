@@ -13,6 +13,7 @@
 	plane = GAME_PLANE_UPPER
 	anchored = TRUE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	obj_flags = IGNORE_SINK
 	animate_movement = 0
 	var/amount = 4
 	var/lifetime = 5

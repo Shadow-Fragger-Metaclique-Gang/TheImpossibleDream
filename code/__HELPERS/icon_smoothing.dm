@@ -325,11 +325,9 @@ DEFINE_BITFIELD(smoothing_junction, list(
 
 
 		var/turf/neighbortest = get_step(src, testing_dir) //Neighbor we're testing.
-		if(iswallturf(neighbortest))//Can't neighbor onto a wall, otherwise we would need a LOT more assets.
+		if(iswallturf(neighbortest) || !neighbortest) //Can't neighbor onto a wall, otherwise we would need a LOT more assets. 	// A neighboring turf may not have completed Initialize().
+			adjacencies["[testing_dir]"] = FALSE
 			continue
-		if(!neighbortest)
-			continue
-		// A neighboring turf may not have completed Initialize().
 		if(type == neighbortest.type)
 			adjacencies["[testing_dir]"] = FALSE
 			continue
