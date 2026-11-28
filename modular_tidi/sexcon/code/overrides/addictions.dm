@@ -29,7 +29,6 @@
 	desc = "That accursed rune. It burns brightly across my flesh, searing my loins with a painful desire for release."
 	icon_state = "nymphomaniac"
 
-#define THRILLSEEKER_THRESHOLD 85
 
 /datum/sex_controller/proc/adjust_arousal_thrill(amount)
 	if(!user.has_flaw(/datum/charflaw/addiction/thrillseeker))
@@ -38,17 +37,15 @@
 		return
 	if(last_ejaculation_time > world.time - (3 MINUTES))
 		return
-	if(arousal >= THRILLSEEKER_THRESHOLD)
-		return
-	set_arousal(min(arousal + amount, THRILLSEEKER_THRESHOLD))
+	adjust_arousal(amount)
 
 /datum/sex_controller/proc/thrill_climax()
 	if(!user.has_flaw(/datum/charflaw/addiction/thrillseeker))
 		return
 	user.sate_addiction(/datum/charflaw/addiction/thrillseeker)
 	user.add_stress(/datum/stressevent/thrill)
-	last_ejaculation_time = world.time
-	if(prob(1))
+	set_arousal(MAX_AROUSAL)
+	if(prob(10))
 		user.emote("groan", forced = TRUE)
 
 
@@ -59,4 +56,13 @@
 	effectedstats = null
 	duration = -1
 	status_type = STATUS_EFFECT_REFRESH
-#undef THRILLSEEKER_THRESHOLD
+
+/datum/sex_controller/proc/adjust_arousal_maso(amount)
+	if(!user.has_flaw(/datum/charflaw/addiction/masochist))
+		return
+	if(arousal_frozen)
+		return
+	if(last_ejaculation_time > world.time - (3 MINUTES))
+		return
+	adjust_arousal(amount)
+
