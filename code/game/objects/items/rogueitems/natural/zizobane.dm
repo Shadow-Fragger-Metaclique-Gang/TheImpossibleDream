@@ -6,7 +6,6 @@
 	density = FALSE
 	anchored= TRUE
 	var/time_delay = 0
-	light_system = MOVABLE_LIGHT
 	max_integrity = 30
 	blade_dulling = DULLING_CUT
 	resistance_flags = FLAMMABLE
