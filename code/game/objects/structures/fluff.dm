@@ -128,9 +128,10 @@
 	density = FALSE
 	anchored = TRUE
 	deconstructible = FALSE
-	flags_1 = ON_BORDER_1
+	blocks_neighborlays = TRUE
 	climbable = TRUE
 	layer = ABOVE_MOB_LAYER
+	obj_flags = CAN_BE_HIT | IGNORE_SINK
 	/// Living mobs can lay down to go past
 	var/pass_crawl = TRUE
 	/// Projectiles can go past
