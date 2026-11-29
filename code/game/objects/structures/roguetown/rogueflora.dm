@@ -1237,4 +1237,126 @@
 	static_debris = list(/obj/item/grown/log/tree = 1)
 	stump_type = /obj/structure/flora/roguetree/stump
 
+
+
+
+
+// ausbush
+
+/obj/structure/flora/roguegrass/ausbushes
+	name = "bush"
+	desc = "A lively patch of greenery sits here."
+	icon = 'icons/obj/flora/ausflora.dmi'
+	icon_state = "firstbush_1"
+
+/obj/structure/flora/roguegrass/ausbushes/Initialize(mapload)
+	if(icon_state == "firstbush_1")
+		icon_state = "firstbush_[rand(1, 4)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/reedbush
+	icon_state = "reedbush_1"
+
+/obj/structure/flora/roguegrass/ausbushes/reedbush/Initialize(mapload)
+	icon_state = "reedbush_[rand(1, 4)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/leafybush
+	icon_state = "leafybush_1"
+
+/obj/structure/flora/roguegrass/ausbushes/leafybush/Initialize(mapload)
+	icon_state = "leafybush_[rand(1, 3)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/palebush
+	icon_state = "palebush_1"
+
+/obj/structure/flora/roguegrass/ausbushes/palebush/Initialize(mapload)
+	icon_state = "palebush_[rand(1, 4)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/stalkybush
+	icon_state = "stalkybush_1"
+
+/obj/structure/flora/roguegrass/ausbushes/stalkybush/Initialize(mapload)
+	icon_state = "stalkybush_[rand(1, 3)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/grassybush
+	icon_state = "grassybush_1"
+
+/obj/structure/flora/roguegrass/ausbushes/grassybush/Initialize(mapload)
+	icon_state = "grassybush_[rand(1, 4)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/fernybush
+	icon_state = "fernybush_1"
+
+/obj/structure/flora/roguegrass/ausbushes/fernybush/Initialize(mapload)
+	icon_state = "fernybush_[rand(1, 3)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/sunnybush
+	icon_state = "sunnybush_1"
+
+/obj/structure/flora/roguegrass/ausbushes/sunnybush/Initialize(mapload)
+	icon_state = "sunnybush_[rand(1, 3)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/genericbush
+	icon_state = "genericbush_1"
+
+/obj/structure/flora/roguegrass/ausbushes/genericbush/Initialize(mapload)
+	icon_state = "genericbush_[rand(1, 4)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/pointybush
+	icon_state = "pointybush_1"
+
+/obj/structure/flora/roguegrass/ausbushes/pointybush/Initialize(mapload)
+	icon_state = "pointybush_[rand(1, 4)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass
+	icon_state = "lavendergrass_1"
+
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass/Initialize(mapload)
+	icon_state = "lavendergrass_[rand(1, 4)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/ywflowers
+	icon_state = "ywflowers_1"
+
+/obj/structure/flora/roguegrass/ausbushes/ywflowers/Initialize(mapload)
+	icon_state = "ywflowers_[rand(1, 3)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/brflowers
+	icon_state = "brflowers_1"
+
+/obj/structure/flora/roguegrass/ausbushes/brflowers/Initialize(mapload)
+	icon_state = "brflowers_[rand(1, 3)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/ppflowers
+	icon_state = "ppflowers_1"
+
+/obj/structure/flora/roguegrass/ausbushes/ppflowers/Initialize(mapload)
+	icon_state = "ppflowers_[rand(1, 3)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass
+	icon_state = "sparsegrass_1"
+
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass/Initialize(mapload)
+	icon_state = "sparsegrass_[rand(1, 3)]"
+	. = ..()
+
+/obj/structure/flora/roguegrass/ausbushes/fullgrass
+	icon_state = "fullgrass_1"
+
+/obj/structure/flora/roguegrass/ausbushes/fullgrass/Initialize(mapload)
+	icon_state = "fullgrass_[rand(1, 3)]"
+	. = ..()
+
 #undef SEARCHTIME
