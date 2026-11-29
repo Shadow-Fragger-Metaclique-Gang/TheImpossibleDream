@@ -12,9 +12,6 @@
 	var/submersion_size_icon
 	var/list/submersion_size
 
-/atom/movable
-	var/obj/effect/waterline/waterline_overlay
-
 /obj
 	var/submersion_half_icon
 	var/submersion_half = 16
@@ -25,13 +22,6 @@
 
 /obj/structure/table
 	submersion_tiled = TRUE
-
-/obj/effect/waterline
-	name = ""
-	layer = FLOAT_LAYER
-	plane = FLOAT_PLANE
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	appearance_flags = RESET_COLOR|RESET_ALPHA|RESET_TRANSFORM
 
 GLOBAL_LIST_INIT(submersion_neighbor_dirs, list(SOUTH, EAST, WEST, SOUTHEAST, SOUTHWEST))
 GLOBAL_LIST_INIT(submersion_signatures, submersion_signature_table())
@@ -214,12 +204,25 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 			return TRUE
 	return FALSE
 
-/mob/living/proc/submersion_frame()
+/atom/movable/proc/submersion_frame()
 	var/matrix/M = transform
 	if(!M || (!M.b && M.e == 1 && M.a == 1))
 		return list(0, 1, FALSE)
 	var/scale = sqrt(M.b * M.b + M.e * M.e)
 	return list(round(90 - arctan(M.b, M.e), SUBMERSION_ANGLE_STEP), scale || 1, M.a * M.e - M.b * M.d < 0)
+
+/proc/submersion_turned_cutter(angle)
+	var/static/icon/cutter = icon('icons/effects/icon_cutter.dmi', "icon_cutter")
+	var/static/list/turned = list()
+	angle = ((round(angle) % 360) + 360) % 360
+	if(!angle)
+		return cutter
+	var/icon/mask = turned["[angle]"]
+	if(!mask)
+		mask = icon(cutter)
+		mask.Turn(-angle)
+		turned["[angle]"] = mask
+	return mask
 
 /proc/submersion_turned_mask(height, angle)
 	var/static/list/turned = list()
@@ -281,7 +284,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 /mob/living/proc/update_submersion_filter(level_time = 0)
 	submersion_clear_token++
 	submersion_slide_end = 0
-	clear_waterline()
 	if(!length(submersion_masks) && !submersion_wet_nearby())
 		return
 	var/list/frame = submersion_frame()
@@ -316,9 +318,9 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 		var/icon/mask = submersion_turned_mask(want[1], frame[1])
 		var/easing = level_time && have && have[1] != want[1] && have[2] == base_x && have[3] == base_y
 		if(easing)
-			var/list/from = submersion_to_icon(base_x, base_y - bob - (want[1] - have[1]), frame)
-			add_filter(name, 1, alpha_mask_filter(from[1], from[2], mask, null, MASK_INVERSE))
-			transition_filter(name, list("x" = at[1], "y" = at[2]), level_time)
+			add_filter(name, 1, alpha_mask_filter(at[1], at[2], submersion_turned_mask(have[1], frame[1]), null, MASK_INVERSE))
+			animate_submersion_level(get_filter(name), have[1], want[1], level_time, frame[1])
+			modify_filter(name, list("icon" = mask), update = FALSE)
 			if(underwater_bobbing)
 				addtimer(CALLBACK(src, PROC_REF(resume_submersion_bob), name, submersion_clear_token), level_time)
 		else
@@ -330,6 +332,16 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 		submersion_masks[name] = list(want[1], base_x, base_y, underwater_bobbing && !easing)
 	if(reshaped)
 		update_vision_cone()
+
+/// Steps the band icon one pixel at a time so the top edge climbs or falls while the mask never leaves its tile.
+/mob/living/proc/animate_submersion_level(mask, from_height, to_height, time, angle)
+	var/step = to_height > from_height ? 1 : -1
+	var/step_time = time / abs(to_height - from_height)
+	var/height = from_height + step
+	animate(mask, icon = submersion_turned_mask(height, angle), time = step_time)
+	while(height != to_height)
+		height += step
+		animate(icon = submersion_turned_mask(height, angle), time = step_time)
 
 /mob/living/proc/resume_submersion_bob(name, token)
 	if(token != submersion_clear_token || !underwater_bobbing)
@@ -369,7 +381,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	submersion_clear_token++
 	var/token = submersion_clear_token
 	submersion_slide_end = world.time + slide
-	clear_waterline()
 	if(frame[1] != submersion_mask_angle)
 		clear_submersion_masks()
 		submersion_mask_angle = frame[1]
@@ -406,15 +417,7 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 		return
 	update_submersion_filter()
 
-/atom/movable/proc/clear_waterline()
-	if(!waterline_overlay)
-		return
-	vis_contents -= waterline_overlay
-	QDEL_NULL(waterline_overlay)
-	render_target = null
-
 /obj/proc/update_submersion_cut(level_time = 0)
-	var/static/icon/cutter = icon('icons/effects/icon_cutter.dmi', "icon_cutter")
 	var/turf/T = loc
 	var/depth = isturf(T) ? T.visual_fluid_depth() : 0
 	if(depth <= SUBMERSION_PRONE_FLUID_THRESHOLD)
@@ -435,31 +438,19 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 				SSliquid.icon_half_heights[key] = submersion_half
 	var/half = submersion_half
 	var/waterline = submersion_waterline_px(depth) - half - pixel_y
-	var/matrix/M = transform
-	var/simple = !M || (!M.b && !M.d && M.e > 0)
-	if(submersion_cut && submersion_waterline == waterline && submersion_simple == simple)
+	var/list/frame = submersion_frame()
+	var/frame_key = frame[1] * 2 + (frame[3] ? 1 : 0)
+	if(submersion_cut && submersion_waterline == waterline && submersion_simple == frame_key)
 		return
-	if(level_time && simple && submersion_cut && submersion_simple && !isnull(get_filter(SUBMERSION_FILTER_ID)))
+	var/list/at = submersion_to_icon(0, waterline, frame)
+	if(level_time && submersion_cut && submersion_simple == frame_key && !isnull(get_filter(SUBMERSION_FILTER_ID)))
 		submersion_waterline = waterline
-		transition_filter(SUBMERSION_FILTER_ID, list("y" = waterline), level_time)
+		transition_filter(SUBMERSION_FILTER_ID, list("x" = at[1], "y" = at[2]), level_time)
 		return
 	submersion_cut = TRUE
 	submersion_waterline = waterline
-	submersion_simple = simple
-	if(simple)
-		clear_waterline()
-		add_filter(SUBMERSION_FILTER_ID, 1, alpha_mask_filter(0, waterline, cutter, null, MASK_INVERSE))
-		return
-	if(!waterline_overlay)
-		if(render_target)
-			add_filter(SUBMERSION_FILTER_ID, 1, alpha_mask_filter(0, waterline, cutter, null, MASK_INVERSE))
-			return
-		remove_filter(SUBMERSION_FILTER_ID)
-		render_target = "*[ref(src)]"
-		waterline_overlay = new
-		waterline_overlay.render_source = render_target
-		vis_contents += waterline_overlay
-	waterline_overlay.filters = alpha_mask_filter(0, waterline, cutter, null, MASK_INVERSE)
+	submersion_simple = frame_key
+	add_filter(SUBMERSION_FILTER_ID, 1, alpha_mask_filter(at[1], at[2], submersion_turned_cutter(frame[1]), null, MASK_INVERSE))
 
 /obj/proc/submersion_continues_south()
 	var/run_vertical = (flags_1 & ON_BORDER_1) && (dir == EAST || dir == WEST)
@@ -479,7 +470,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	submersion_cut = FALSE
 	submersion_waterline = null
 	submersion_simple = null
-	clear_waterline()
 	remove_filter(SUBMERSION_FILTER_ID)
 
 /obj/effect/update_submersion_cut(level_time = 0)
@@ -622,7 +612,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 		update_submersion_cut()
 
 /atom/movable/Destroy(force)
-	clear_waterline()
 	return ..()
 
 /mob/living/simple_animal/update_mobility(value_otherwise = TRUE)
