@@ -57,4 +57,6 @@ This module is a grid-based liquid simulation that runs over a bridge to a custo
 - `code/modules/spells/spell_types/classunique/spellblade/advance.dm`: ADD near `/datum/action/cooldown/spell/advance/cast`
 - `code/modules/spells/spell_types/classunique/spellfist/storm_of_psydon.dm`: ADD near `/datum/action/cooldown/spell/storm_of_psydon/cast`
 - `tgui/packages/tgui/interfaces/LiquidDebug.tsx`: changed
+- `code/datums/status_effects/rogue/roguebuff.dm`: EDIT near `/datum/status_effect/buff/vampire_float/on_apply`, EDIT near `/datum/status_effect/buff/vampire_float/on_remove`
+- `code/modules/mob/living/carbon/human/familiars/void.dm`: EDIT near `/mob/living/carbon/human/species/familiar/void/proc/grant_essence`, EDIT near `/mob/living/carbon/human/species/familiar/void/revive`
 

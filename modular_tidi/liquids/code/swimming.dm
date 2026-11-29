@@ -40,7 +40,7 @@
 	if(!bed)
 		return
 	var/mob/living/user = AM
-	if(user.is_floor_hazard_immune())
+	if(user.submersion_exempt)
 		return
 	var/drained = swim_stamina_drain(user, get_dir(src, newloc), bed)
 	if(drained && !user.stamina_add(drained, skill_used = /datum/skill/misc/swimming))
@@ -56,7 +56,7 @@
 	if(istype(bed, /turf/open/water))
 		var/turf/open/water/water_turf = bed
 		return water_turf.get_stamina_drain(swimmer, travel_dir)
-	if(!isliving(swimmer) || swimmer.is_floor_hazard_immune() || swimmer.buckled)
+	if(!isliving(swimmer) || swimmer.submersion_exempt || swimmer.buckled)
 		return 0
 	if(bed.liquid_cell?.flow_dir && travel_dir == bed.liquid_cell.flow_dir)
 		return 0
@@ -116,7 +116,7 @@
 
 /mob/living/jump_action(atom/A)
 	var/turf/T = get_turf(src)
-	if(T?.swim_surface_bed() && !is_floor_hazard_immune())
+	if(T?.swim_surface_bed() && !submersion_exempt)
 		to_chat(src, span_warning("I can't jump while floating."))
 		return FALSE
 	return ..()

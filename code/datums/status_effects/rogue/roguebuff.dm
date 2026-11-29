@@ -2254,14 +2254,20 @@
 /datum/status_effect/buff/vampire_float/on_apply()
 	. = ..()
 	to_chat(owner, span_warning("I am hovering off the ground."))
-	owner.movement_type = FLYING
+	// [SURREALIS-EDIT] - LIQUIDS
+	// owner.movement_type = FLYING // SURREALIS-EDIT - ORIGINAL
+	owner.setMovetype(FLYING)
+	// [/SURREALIS-EDIT]
 
 
 
 /datum/status_effect/buff/vampire_float/on_remove()
 	. = ..()
 	to_chat(owner, span_warning("I fall back to the ground."))
-	owner.movement_type = GROUND
+	// [SURREALIS-EDIT] - LIQUIDS
+	// owner.movement_type = GROUND // SURREALIS-EDIT - ORIGINAL
+	owner.setMovetype(GROUND)
+	// [/SURREALIS-EDIT]
 
 /datum/status_effect/buff/ravox_vow
 	id = "ravox_vow"

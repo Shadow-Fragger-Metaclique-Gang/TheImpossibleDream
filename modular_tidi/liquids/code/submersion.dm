@@ -3,6 +3,8 @@
 	var/submersion_depth = 0
 	var/submersion_clear_token = 0
 	var/underwater_bobbing = FALSE
+	var/submersion_exempt = NONE
+	var/submersion_boat = FALSE
 	var/submersion_bob_start = 0
 	var/submersion_slide_end = 0
 	var/list/submersion_masks
@@ -72,7 +74,7 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	return tier >= 3 ? MAX_FLUID_VOLUME : 85
 
 /mob/living/proc/compute_submersion_level(turf/T = loc)
-	if(!isturf(T) || is_floor_hazard_immune())
+	if(!isturf(T) || submersion_exempt)
 		return SUBMERSION_NONE
 	var/prone = !(mobility_flags & MOBILITY_STAND)
 	if(istype(T, /turf/open/water))
@@ -94,21 +96,21 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	return SUBMERSION_NONE
 
 /mob/living/proc/compute_submersion_depth(turf/T = loc)
-	if(!isturf(T) || is_floor_hazard_immune())
+	if(!isturf(T) || submersion_exempt)
 		return 0
 	if((istype(T, /turf/open/water) || isopenspace(T)) && T.holds_up_swimmers())
 		return 0
 	return T.visual_fluid_depth()
 
 /mob/living/proc/submersion_depth_at(turf/T)
-	if(istype(buckled, /obj/vehicle) && compute_submersion_level(T) != SUBMERSION_FULL)
+	if(submersion_boat && compute_submersion_level(T) != SUBMERSION_FULL)
 		return 0
 	return compute_submersion_depth(T)
 
 /mob/living/proc/update_submersion(slide = 0, turf/from, level_time = 0)
 	var/new_level = compute_submersion_level()
 	var/new_depth = compute_submersion_depth()
-	if(istype(buckled, /obj/vehicle) && new_level != SUBMERSION_FULL)
+	if(submersion_boat && new_level != SUBMERSION_FULL)
 		new_level = SUBMERSION_NONE
 		new_depth = 0
 	if(!slide && new_level == submersion_level && SUBMERSION_SIGNATURE(new_depth) == SUBMERSION_SIGNATURE(submersion_depth))
@@ -204,7 +206,7 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	if(submersion_depth > SUBMERSION_PRONE_FLUID_THRESHOLD)
 		return TRUE
 	var/turf/T = loc
-	if(!isturf(T))
+	if(!isturf(T) || submersion_exempt || (submersion_boat && submersion_level != SUBMERSION_FULL))
 		return FALSE
 	for(var/step_dir in GLOB.submersion_neighbor_dirs)
 		var/turf/N = get_step(T, step_dir)
@@ -253,7 +255,7 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 
 /mob/living/proc/submersion_mask_plan(turf/center, own_depth)
 	var/list/plan = list()
-	if(!isturf(center))
+	if(!isturf(center) || submersion_exempt || (submersion_boat && submersion_level != SUBMERSION_FULL))
 		return plan
 	if(own_depth > SUBMERSION_PRONE_FLUID_THRESHOLD)
 		plan[submersion_mask_name(0, 0)] = list(submersion_waterline_px(own_depth), 0, 0)
@@ -514,6 +516,40 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 /mob/living/refresh_own_submersion()
 	update_submersion()
 
+/mob/living/proc/set_submersion_exempt(flag, on)
+	var/was = submersion_exempt
+	if(on)
+		submersion_exempt |= flag
+	else
+		submersion_exempt &= ~flag
+	if(!was != !submersion_exempt)
+		update_submersion()
+
+/mob/living/proc/on_submersion_throw(datum/source, datum/thrownthing/thrown, spin)
+	SIGNAL_HANDLER
+	set_submersion_exempt(SUBMERSION_EXEMPT_THROWN, TRUE)
+
+/mob/living/proc/on_submersion_species(datum/source, datum/species/new_species, datum/species/old_species)
+	SIGNAL_HANDLER
+	set_submersion_exempt(SUBMERSION_EXEMPT_SPECIES, new_species?.is_floor_hazard_immune(src))
+
+/obj/vehicle/Initialize(mapload)
+	. = ..()
+	RegisterSignal(src, COMSIG_MOVABLE_BUCKLE, PROC_REF(on_submersion_buckle))
+	RegisterSignal(src, COMSIG_MOVABLE_UNBUCKLE, PROC_REF(on_submersion_unbuckle))
+
+/obj/vehicle/proc/on_submersion_buckle(datum/source, mob/living/rider, force)
+	SIGNAL_HANDLER
+	if(isliving(rider))
+		rider.submersion_boat = TRUE
+		rider.update_submersion()
+
+/obj/vehicle/proc/on_submersion_unbuckle(datum/source, mob/living/rider, force)
+	SIGNAL_HANDLER
+	if(isliving(rider))
+		rider.submersion_boat = FALSE
+		rider.update_submersion()
+
 /obj/refresh_own_submersion()
 	if(isturf(loc) || submersion_cut)
 		update_submersion_cut()
@@ -521,16 +557,34 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 /datum/thrownthing/finalize(hit = FALSE, target = null)
 	var/atom/movable/landed = thrownthing
 	. = ..()
-	if(!QDELETED(landed))
-		landed.refresh_own_submersion()
+	if(QDELETED(landed))
+		return
+	if(isliving(landed))
+		var/mob/living/L = landed
+		L.submersion_exempt &= ~SUBMERSION_EXEMPT_THROWN
+	landed.refresh_own_submersion()
 
 /atom/movable/setMovetype(newval)
 	. = ..()
 	refresh_own_submersion()
 
+/mob/living/setMovetype(newval)
+	if(newval & (FLYING|FLOATING))
+		submersion_exempt |= SUBMERSION_EXEMPT_FLIGHT
+	else
+		submersion_exempt &= ~SUBMERSION_EXEMPT_FLIGHT
+	return ..()
+
 /mob/living/Initialize(mapload)
 	. = ..()
 	if(. != INITIALIZE_HINT_QDEL)
+		if(movement_type & (FLYING|FLOATING))
+			submersion_exempt |= SUBMERSION_EXEMPT_FLIGHT
+		var/mob/living/carbon/human/H = src
+		if(ishuman(H) && H.dna?.species?.is_floor_hazard_immune(H))
+			submersion_exempt |= SUBMERSION_EXEMPT_SPECIES
+		RegisterSignal(src, COMSIG_MOVABLE_POST_THROW, PROC_REF(on_submersion_throw))
+		RegisterSignal(src, COMSIG_SPECIES_GAIN, PROC_REF(on_submersion_species))
 		update_submersion()
 
 /obj/Initialize(mapload)
