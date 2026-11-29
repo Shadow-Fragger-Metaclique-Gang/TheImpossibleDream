@@ -75,7 +75,7 @@
 /turf/open/floor/rogue/rooftop/green/east,
 /area/rogue/outdoors/town/roofs/grim)
 "aay" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /obj/structure/flora/roguegrass/herb/salvia{
 	pixel_y = 4
 	},
@@ -405,7 +405,7 @@
 /turf/open/floor/rogue/churchmarble,
 /area/rogue/under/underdark/north/grim)
 "acH" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/effect/wisp/prestidigitation,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/magiciantower/grim)
@@ -1108,7 +1108,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/cave/licharena/grim)
 "ahh" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
@@ -2654,7 +2654,7 @@
 	pixel_x = 0;
 	pixel_y = 10
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
@@ -3585,7 +3585,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/church/chapel/grim)
 "axk" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/rtfield/grim/south)
 "axl" = (
@@ -4448,7 +4448,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/outdoors/town/grim)
 "aCZ" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/town/grim)
 "aDa" = (
@@ -4492,7 +4492,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
 "aDn" = (
@@ -4647,7 +4647,7 @@
 /area/rogue/outdoors/exposed/under/sewer/grim)
 "aDZ" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "aEa" = (
@@ -4966,7 +4966,7 @@
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/outdoors/exposed/under/sewer/grim)
 "aFI" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass/herb/mentha,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
@@ -5732,7 +5732,7 @@
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors/town/grim)
 "aKQ" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
 "aKS" = (
@@ -5752,7 +5752,7 @@
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town/grim)
 "aLd" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/exposed/church/grim)
 "aLi" = (
@@ -6178,7 +6178,7 @@
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "aNR" = (
@@ -6195,7 +6195,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/town/basement/grim/townarenaview)
 "aNU" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/water/cleanshallow,
 /area/rogue/druidsgrove/grim)
 "aNV" = (
@@ -6641,7 +6641,7 @@
 /area/rogue/outdoors/town/roofs/grim)
 "aRt" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
@@ -6882,7 +6882,7 @@
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/outdoors/beach/south/grim)
 "aST" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
 "aSU" = (
@@ -7239,7 +7239,7 @@
 /turf/open/floor/rogue/twig,
 /area/rogue/under/town/basement/grim)
 "aVr" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/dirt,
 /area/rogue/druidsgrove/grim)
 "aVt" = (
@@ -8189,8 +8189,8 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cave/his_vault/four)
 "bbp" = (
-/obj/structure/flora/ausbushes/ywflowers,
-/obj/structure/flora/ausbushes/pointybush,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/pointybush,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
 "bbt" = (
@@ -8259,7 +8259,7 @@
 	dir = 8
 	},
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "bbQ" = (
@@ -8312,7 +8312,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -10071,7 +10071,7 @@
 	name = "Will-o'-the-wisp";
 	pixel_x = 0
 	},
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/under/cave/peace/grim)
 "bnc" = (
@@ -10082,7 +10082,7 @@
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -11030,7 +11030,7 @@
 /area/rogue/indoors/town/grim)
 "bsu" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "bsz" = (
@@ -11108,7 +11108,7 @@
 /turf/open/floor/carpet/purple,
 /area/rogue/indoors/town/bath/grim)
 "bsR" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/railing/border/east,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/shelter/town/grim)
@@ -11223,7 +11223,7 @@
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
 "btC" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/beach/north/grim)
 "btE" = (
@@ -11411,7 +11411,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/grim)
 "buO" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/druidsgrove/grim)
 "buP" = (
@@ -12574,8 +12574,8 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/shelter)
 "bCY" = (
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/railing/wood/east{
 	layer = 2.8;
 	pixel_x = 8
@@ -12643,7 +12643,7 @@
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "bDE" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/indoors/inq/embassy)
 "bDF" = (
@@ -13035,7 +13035,7 @@
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
 "bGy" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/indoors/cave/underhamlet)
 "bGC" = (
@@ -15080,7 +15080,7 @@
 "bUp" = (
 /obj/structure/flora/roguegrass,
 /obj/structure/fluff/railing/border,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass/bush/wall,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
@@ -16479,7 +16479,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/town/grim)
 "cdL" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/beach/north/grim)
 "cdM" = (
@@ -16519,7 +16519,7 @@
 /area/rogue/outdoors/town/grim)
 "cdU" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/statue/small{
 	pixel_x = 0;
 	pixel_y = 11
@@ -16636,7 +16636,7 @@
 "ceE" = (
 /obj/structure/flora/roguegrass,
 /obj/structure/fluff/railing/border,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "ceH" = (
@@ -17371,7 +17371,7 @@
 /turf/closed/wall/mineral/rogue/roofwall/innercorner,
 /area/rogue/indoors/town/grim)
 "cjA" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/scarymaze)
 "cjC" = (
@@ -17719,7 +17719,7 @@
 /turf/open/water/cleanshallow,
 /area/rogue/outdoors/beach/north/grim)
 "cmu" = (
-/obj/structure/flora/ausbushes/reedbush,
+/obj/structure/flora/roguegrass/ausbushes/reedbush,
 /turf/open/water/pond,
 /area/rogue/under/cavewet/bogcaves/west)
 "cmw" = (
@@ -18067,7 +18067,7 @@
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors/town/bath/grim)
 "coN" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/cave/peace/grim)
 "coO" = (
@@ -18743,7 +18743,7 @@
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/outdoors/rtfield/grim/south)
 "cub" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/rtfield/eora/grim)
 "cuc" = (
@@ -19042,7 +19042,7 @@
 /area/rogue/outdoors/rtfield/eora/grim)
 "cwt" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
 "cwu" = (
@@ -20067,7 +20067,7 @@
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -22402,7 +22402,7 @@
 	dir = 1
 	},
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/indoors/town/grim)
 "cRx" = (
@@ -24893,9 +24893,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/eora/grim)
 "dgY" = (
-/obj/structure/flora/ausbushes/reedbush{
-	pixel_y = -3
-	},
+/obj/structure/flora/roguegrass/ausbushes/reedbush,
 /turf/open/water/swamp/deep,
 /area/rogue/druidsgrove/grim)
 "dha" = (
@@ -25543,7 +25541,7 @@
 "dkF" = (
 /obj/structure/flora/roguegrass,
 /obj/structure/fluff/railing/border/north,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/manor/grim)
 "dkJ" = (
@@ -25610,7 +25608,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/grim/south)
 "dlf" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/under/cave/peace/grim)
 "dlh" = (
@@ -25842,7 +25840,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/outdoors/town/grim)
 "dmE" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/beach/north/grim)
 "dmF" = (
@@ -26121,7 +26119,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/grim)
 "doh" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/machinery/light/rogue/torchholder/c,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
@@ -26420,7 +26418,7 @@
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/indoors/inq/basement)
 "dpZ" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
@@ -26842,7 +26840,7 @@
 /turf/closed/wall/mineral/rogue/stone/window,
 /area/rogue/indoors/town/manor/grim)
 "dst" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -27541,7 +27539,7 @@
 /area/rogue/under/cave/grim/hamlet)
 "dxD" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/railing/border/east,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
@@ -27995,8 +27993,8 @@
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/mountains/decap/banditcamp)
 "dAz" = (
-/obj/structure/flora/ausbushes/sparsegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/druidsgrove/grim)
 "dAC" = (
@@ -28010,7 +28008,7 @@
 "dAG" = (
 /obj/structure/fluff/railing/border,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
 "dAJ" = (
@@ -29354,8 +29352,8 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/dukecourt/grim)
 "dJS" = (
-/obj/structure/flora/ausbushes/sparsegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
 "dJV" = (
@@ -29800,7 +29798,7 @@
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/rtfield/grim/south)
 "dMP" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass/herb/mentha,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/druidsgrove/grim)
@@ -30481,8 +30479,8 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/town/grim)
 "dRC" = (
-/obj/structure/flora/ausbushes/sparsegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
 "dRI" = (
@@ -30690,7 +30688,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cave/his_vault)
 "dTu" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/psycross{
 	color = "#e09dda"
 	},
@@ -30844,7 +30842,7 @@
 /turf/open/floor/rogue/herringbone,
 /area/rogue/outdoors/town/roofs/keep/grim)
 "dUH" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/church/grim)
 "dUI" = (
@@ -31895,7 +31893,7 @@
 /turf/open/water/river/flow/east,
 /area/rogue/outdoors/woods/grim/northeast)
 "ebH" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "ebI" = (
@@ -32785,7 +32783,7 @@
 /obj/structure/fluff/psycross/psycrucifix/stone{
 	pixel_y = 21
 	},
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/inq/embassy)
 "ehM" = (
@@ -33146,7 +33144,7 @@
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "ekf" = (
@@ -33725,7 +33723,7 @@
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/mountains/grim)
 "enR" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/inq/embassy)
@@ -34741,7 +34739,7 @@
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/under/cave/mazedungeon)
 "eug" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/rtfield/grim/south)
 "euh" = (
@@ -35921,7 +35919,7 @@
 /turf/open/water/river/flow/west,
 /area/rogue/outdoors/beach/south/grim)
 "eBC" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/underdark/north/grim)
 "eBD" = (
@@ -36270,7 +36268,7 @@
 /turf/open/floor/carpet/red,
 /area/rogue/indoors/town/magician/grim)
 "eDH" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "eDI" = (
@@ -36388,7 +36386,7 @@
 /area/rogue/under/cave/scarymaze)
 "eEE" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "eEF" = (
@@ -36657,7 +36655,7 @@
 	pixel_x = 13;
 	pixel_y = 1
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/cave/peace/grim)
 "eGy" = (
@@ -37353,7 +37351,7 @@
 /area/rogue/under/cave/his_vault)
 "eLj" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
@@ -37766,7 +37764,7 @@
 "eNI" = (
 /obj/structure/flora/roguegrass,
 /obj/structure/fluff/railing/border,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "eNK" = (
@@ -38630,8 +38628,8 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/town/church/grim/infirmary)
 "eTr" = (
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/railing/border{
 	dir = 8
 	},
@@ -39593,7 +39591,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "eZL" = (
@@ -41190,7 +41188,7 @@
 "fjK" = (
 /obj/structure/fluff/railing/corner/north_east,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/manor/grim)
@@ -41281,7 +41279,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -41306,7 +41304,7 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/cave/goblinfort)
 "fkJ" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/beach/south/grim)
 "fkN" = (
@@ -41471,7 +41469,7 @@
 /turf/closed/wall/mineral/rogue/pipe,
 /area/rogue/under/cave/water_temple/one)
 "flP" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
 "flQ" = (
@@ -41802,7 +41800,7 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/town/steward)
 "foF" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/railing/border{
 	dir = 5
 	},
@@ -42487,7 +42485,7 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/grimspyre)
 "ftq" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "ftr" = (
@@ -42641,8 +42639,8 @@
 /turf/open/floor/rogue/tile/bluebrick,
 /area/rogue/indoors/town/magician/grim)
 "fuw" = (
-/obj/structure/flora/ausbushes/brflowers,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
 	dir = 4
@@ -42971,7 +42969,7 @@
 /area/rogue/outdoors/town/roofs/grim)
 "fwp" = (
 /obj/machinery/light/rogue/candle/blue/r,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/mountains/grim)
 "fwv" = (
@@ -43844,7 +43842,7 @@
 "fCw" = (
 /obj/structure/fluff/railing/corner/north_east,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/manor/grim)
 "fCy" = (
@@ -44151,7 +44149,7 @@
 /area/rogue/under/cavewet/bogcaves/north)
 "fEq" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/town/grim)
 "fEs" = (
@@ -44421,7 +44419,7 @@
 /turf/open/floor/rogue/tile/brownbrick/browner,
 /area/rogue/indoors/town/bath/grim)
 "fGe" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/rtfield/eora/grim)
 "fGh" = (
@@ -44814,7 +44812,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town/grim)
 "fIQ" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/under/cave/peace/grim)
 "fIR" = (
@@ -44963,7 +44961,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/church/chapel/grim)
 "fJP" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/indoors/inq/embassy)
 "fJQ" = (
@@ -45047,7 +45045,7 @@
 	},
 /area/rogue/under/cave/scarymaze)
 "fKG" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/cave/peace/grim)
 "fKH" = (
@@ -45175,7 +45173,7 @@
 /turf/open/floor/rogue/carpet,
 /area/rogue/indoors/town/magician/grim)
 "fLx" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/mountains/grim)
 "fLy" = (
@@ -47078,8 +47076,8 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/his_vault)
 "fZC" = (
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/railing/border{
 	dir = 4
 	},
@@ -47349,8 +47347,8 @@
 "gby" = (
 /obj/structure/fluff/railing/corner,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/pointybush,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/pointybush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "gbz" = (
@@ -47743,7 +47741,7 @@
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/grim)
 "gdR" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/rtfield/eora/grim)
 "gdS" = (
@@ -47785,7 +47783,7 @@
 /area/rogue/under/cave/water_temple/one)
 "gel" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/border/east,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
@@ -48201,7 +48199,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/grim)
 "ghc" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -48296,7 +48294,7 @@
 /area/rogue/indoors/shelter)
 "ghN" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/curtain/black{
 	pixel_y = -32
 	},
@@ -49099,7 +49097,7 @@
 /area/rogue/indoors/town/grim)
 "gmO" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/grimspyre)
 "gmQ" = (
@@ -49609,7 +49607,7 @@
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/under/cave/grimspyre/depths/ancientforge)
 "gqm" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/indoors/cave/underhamlet)
 "gqs" = (
@@ -50907,7 +50905,7 @@
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/grim)
 "gzQ" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/beach/south/grim)
 "gzS" = (
@@ -51196,7 +51194,7 @@
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/under/cave/orcdungeon)
 "gBx" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/railing/corner/south_east,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/druidsgrove/grim)
@@ -51443,7 +51441,7 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/indoors/cave)
 "gDf" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "gDg" = (
@@ -51818,7 +51816,7 @@
 /area/rogue/under/cave/water_temple/two)
 "gFx" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/border/west,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
@@ -52016,7 +52014,7 @@
 /area/rogue/under/cave/his_vault/four)
 "gGB" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/machinery/light/rogue/candle/l,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/indoors/town/grim)
@@ -52112,7 +52110,7 @@
 /turf/open/floor/rogue/tile/bluebrick,
 /area/rogue/indoors/town/magician/grim)
 "gHx" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/beach/south/grim)
 "gHy" = (
@@ -52418,7 +52416,7 @@
 /turf/open/floor/rogue/herringbone,
 /area/rogue/outdoors/town/roofs/keep/grim)
 "gJw" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/underdark/grim)
 "gJx" = (
@@ -52797,7 +52795,7 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/cave/grimspyre/depths/ancientforge)
 "gMh" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
@@ -53853,7 +53851,7 @@
 "gTR" = (
 /obj/structure/fluff/railing/corner,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/manor/grim)
 "gTV" = (
@@ -53929,7 +53927,7 @@
 /area/rogue/under/cave/water_temple/three)
 "gUk" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/grim)
 "gUl" = (
@@ -54053,7 +54051,7 @@
 /turf/open/floor/rogue/carpet/lord/center,
 /area/rogue/under/cave/licharena/grim)
 "gVi" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "gVm" = (
@@ -54456,7 +54454,7 @@
 /area/rogue/under/cave/dukecourt/grim)
 "gXR" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/effect/falling_sakura,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
@@ -54500,7 +54498,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/mountains/grim)
 "gYh" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "gYi" = (
@@ -54760,7 +54758,7 @@
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -55035,7 +55033,7 @@
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -55667,7 +55665,7 @@
 /turf/open/floor/rogue/rooftop/green/west,
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "hgh" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/beach/south/grim)
 "hgi" = (
@@ -55855,7 +55853,7 @@
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "hhD" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/cave/peace/grim)
 "hhE" = (
@@ -56004,7 +56002,7 @@
 /area/rogue/under/cave/dukecourt/grim)
 "hiH" = (
 /obj/structure/fluff/railing/border,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "hiI" = (
@@ -56366,7 +56364,7 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/town/grim)
@@ -56895,7 +56893,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cave/his_vault/three)
 "hnV" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/grim/south)
 "hnW" = (
@@ -56980,7 +56978,7 @@
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/magician/grim)
 "hos" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/druidsgrove/grim)
 "hot" = (
@@ -57865,7 +57863,7 @@
 /area/rogue/under/cave/licharena/grim)
 "htI" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/grimspyre)
 "htJ" = (
@@ -58301,7 +58299,7 @@
 /area/rogue/indoors/shelter)
 "hxt" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "hxu" = (
@@ -60027,7 +60025,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods/grim/northeast)
 "hJb" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /obj/effect/wisp/prestidigitation{
 	desc = "A small, fiery ball of light made up of mystical energy.";
 	name = "Will-o'-the-wisp";
@@ -60340,7 +60338,7 @@
 /turf/open/floor/rogue/greenstone,
 /area/rogue/outdoors/beach/forest/south/grim)
 "hKm" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
 "hKn" = (
@@ -61836,7 +61834,7 @@
 /area/rogue/under/cave/dragonden)
 "hTO" = (
 /obj/structure/fluff/railing/border/north,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/effect/wisp/prestidigitation,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/magiciantower/grim)
@@ -62266,7 +62264,7 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/mountains/decap/gunduzirak)
 "hWn" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "hWv" = (
@@ -63149,7 +63147,7 @@
 /turf/open/floor/rogue/twig,
 /area/rogue/druidsgrove/grim/tree)
 "ibC" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
 "ibF" = (
@@ -63868,7 +63866,7 @@
 /area/rogue/outdoors/woods/grim/northeast)
 "igs" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/grimspyre)
 "igu" = (
@@ -65138,7 +65136,7 @@
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -65169,7 +65167,7 @@
 /area/rogue/outdoors/town/roofs/grim)
 "ioq" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/grim)
 "iow" = (
@@ -65513,7 +65511,7 @@
 	color = "#3f3f3f";
 	dir = 6
 	},
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "iqU" = (
@@ -66169,7 +66167,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement/grim/townarenaview)
 "ivw" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/grim/southwest)
 "ivx" = (
@@ -66181,7 +66179,7 @@
 /turf/open/floor/rogue/rooftop/green/corner1/dirfive,
 /area/rogue/outdoors/mountains/grim)
 "ivz" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/druidsgrove/grim)
 "ivB" = (
@@ -67184,7 +67182,7 @@
 /area/rogue/under/cave/dragonden)
 "iBF" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/machinery/light/rogue/torchholder/hotspring/standing{
 	pixel_x = 0;
 	pixel_y = 10
@@ -67265,7 +67263,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/outdoors/town/grim)
 "iCo" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "iCp" = (
@@ -67502,7 +67500,7 @@
 /turf/open/floor/rogue/tile/brownbrick/browner,
 /area/rogue/indoors/town/church/chapel/grim/almonry)
 "iEC" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/cave/underhamlet)
 "iED" = (
@@ -67658,7 +67656,7 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "iFz" = (
@@ -67989,7 +67987,7 @@
 /turf/open/transparent/openspace,
 /area/rogue/indoors/town/grim)
 "iHn" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/walldeco/customflag{
 	pixel_y = 32
 	},
@@ -68487,7 +68485,7 @@
 /area/rogue/outdoors/town/roofs/keep/grim)
 "iJw" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/border{
 	dir = 4
 	},
@@ -69084,7 +69082,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "iNn" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "iNp" = (
@@ -70561,7 +70559,7 @@
 /area/rogue/indoors/town/grim)
 "iXe" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/under/cave/peace/grim)
 "iXh" = (
@@ -70834,7 +70832,7 @@
 /area/rogue/outdoors/exposed/town/keep/grim)
 "iYM" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "iYN" = (
@@ -71129,7 +71127,7 @@
 /turf/open/floor/rogue/churchrough,
 /area/rogue/under/cave/water_temple/two)
 "jbb" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/druidsgrove/grim)
 "jbd" = (
@@ -71181,7 +71179,7 @@
 /area/rogue/under/cave/scarymaze)
 "jbt" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "jbu" = (
@@ -71255,7 +71253,7 @@
 /area/rogue/under/cave/licharena/bossroom/grim)
 "jbU" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/walldeco/vinez/offset,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
@@ -71865,7 +71863,7 @@
 /turf/closed/mineral/rogue/bedrock,
 /area/rogue/under/cave/spider)
 "jfV" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/druidsgrove/grim)
 "jfX" = (
@@ -72957,8 +72955,8 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/pointybush,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/pointybush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "jnm" = (
@@ -73117,7 +73115,7 @@
 /area/rogue/under/cavewet/bogcaves/north)
 "jnS" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
 "jnT" = (
@@ -73568,7 +73566,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/mountains/decap/grim)
 "jqA" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "jqD" = (
@@ -73785,7 +73783,7 @@
 "jrT" = (
 /obj/structure/fluff/railing/border,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
 "jrV" = (
@@ -74001,8 +73999,8 @@
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/shelter/woods/grim/northeast/wardenscheckpoint)
 "jtD" = (
-/obj/structure/flora/ausbushes/lavendergrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "jtE" = (
@@ -74166,7 +74164,7 @@
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/inq/basement)
 "juP" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
@@ -74958,7 +74956,7 @@
 /area/rogue/under/cave/grimspyre)
 "jzq" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "jzr" = (
@@ -75303,7 +75301,7 @@
 /area/rogue/indoors/town/bath/grim)
 "jBv" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/walldeco/customflag{
 	pixel_y = 32
 	},
@@ -76088,7 +76086,7 @@
 /area/rogue/indoors/town/magician/grim)
 "jHk" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /obj/structure/spider/stickyweb,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/under/cavewet/bogcaves/west)
@@ -77286,7 +77284,7 @@
 /area/rogue/outdoors/beach/grim)
 "jPp" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet/bogcaves/west)
 "jPq" = (
@@ -78153,7 +78151,7 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "jVD" = (
@@ -78479,7 +78477,7 @@
 /area/rogue/indoors/town/dwarfin/grim)
 "jXJ" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/railing/border/west,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
@@ -79108,7 +79106,7 @@
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/under/cave/grimspyre/depths/ancientforge)
 "kbX" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/mountains/grim)
 "kbZ" = (
@@ -79712,7 +79710,7 @@
 	pixel_x = 0;
 	pixel_y = 10
 	},
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
@@ -79936,7 +79934,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/shelter/bog/grim)
 "khw" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/mountains/grim)
 "khz" = (
@@ -79961,7 +79959,7 @@
 "khH" = (
 /obj/structure/hotspring/border/three,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "khI" = (
@@ -80941,7 +80939,7 @@
 /area/rogue/druidsgrove/grim)
 "kot" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/grim)
 "kov" = (
@@ -81462,8 +81460,8 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin)
 "ksg" = (
-/obj/structure/flora/ausbushes/sparsegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/druidsgrove/grim)
 "ksj" = (
@@ -82944,7 +82942,7 @@
 /area/rogue/indoors/inq/basement)
 "kBM" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
@@ -83220,7 +83218,7 @@
 /turf/open/floor/rogue/tile/brownbrick/browner,
 /area/rogue/indoors/town/pestra_sanctum/grim)
 "kDR" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /obj/structure/hotspring/border/two,
 /turf/open/floor/rogue/hotspring,
@@ -83315,7 +83313,7 @@
 /area/rogue/indoors/town/shop)
 "kEK" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "kEL" = (
@@ -83645,8 +83643,8 @@
 /area/rogue/outdoors/bog/south/grim)
 "kFF" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "kFH" = (
@@ -83782,7 +83780,7 @@
 /turf/open/floor/rogue/tile/checkeralt,
 /area/rogue/indoors/town/manor/grim)
 "kGD" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass/herb/random,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -83890,7 +83888,7 @@
 /turf/open/floor/rogue/church,
 /area/rogue/under/cave/spider/lost)
 "kHk" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/beach/grim)
 "kHn" = (
@@ -84088,7 +84086,7 @@
 /area/rogue/outdoors/town/roofs/keep/grim)
 "kIw" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "kIx" = (
@@ -84729,7 +84727,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/town/grim)
 "kNw" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/beach/south/grim)
 "kNx" = (
@@ -84999,7 +84997,7 @@
 /obj/structure/fluff/psycross{
 	color = "#e09dda"
 	},
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/rtfield/eora/grim)
 "kPo" = (
@@ -85326,7 +85324,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/town/pestra_sanctum/grim)
 "kRu" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/border/east,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/shelter/town/grim)
@@ -85642,7 +85640,7 @@
 /area/rogue/indoors/town/church/chapel/grim)
 "kUd" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/grim)
 "kUf" = (
@@ -85915,7 +85913,7 @@
 /turf/open/floor/rogue/twig,
 /area/rogue/under/cave/taricheamanor)
 "kVC" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/magiciantower/grim)
@@ -86013,7 +86011,7 @@
 /turf/open/floor/rogue/rooftop/green,
 /area/rogue/outdoors/town/roofs/keep/grim)
 "kWd" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /obj/structure/flora/roguegrass/bush/wall/tall,
 /turf/open/floor/rogue/grass,
@@ -86239,8 +86237,8 @@
 	dir = 1
 	},
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/grim)
 "kXv" = (
@@ -87327,7 +87325,7 @@
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/shelter/town/grim)
 "ler" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/rtfield/eora/grim)
 "les" = (
@@ -87463,7 +87461,7 @@
 /turf/open/floor/rogue/rooftop/green/north,
 /area/rogue/outdoors/town/roofs/grim)
 "lfa" = (
-/obj/structure/flora/ausbushes/reedbush,
+/obj/structure/flora/roguegrass/ausbushes/reedbush,
 /turf/open/water/pond,
 /area/rogue/druidsgrove/grim)
 "lfb" = (
@@ -87554,7 +87552,7 @@
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/shelter)
 "lfE" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/rtfield/eora/grim)
 "lfG" = (
@@ -87818,7 +87816,7 @@
 /area/rogue/outdoors/town/grim)
 "lhw" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "lhz" = (
@@ -88489,7 +88487,7 @@
 /area/rogue/indoors/town/magician/grim)
 "lms" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/indoors/cave/southern)
 "lmu" = (
@@ -88900,7 +88898,7 @@
 /area/rogue/outdoors/rtfield/grim)
 "loX" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/mountains/grim)
 "lpe" = (
@@ -90263,7 +90261,7 @@
 /area/rogue/under/cave/scarymaze)
 "lyv" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/manor/grim)
@@ -90402,8 +90400,8 @@
 /turf/open/floor/rogue/rooftop/green/north,
 /area/rogue/outdoors/town/roofs/grim)
 "lzh" = (
-/obj/structure/flora/ausbushes/brflowers,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
 	dir = 4
@@ -91837,7 +91835,7 @@
 /turf/open/floor/rogue/rooftop/green/east,
 /area/rogue/outdoors/town/roofs/grim)
 "lIi" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
@@ -91886,8 +91884,8 @@
 /turf/open/floor/rogue/blocks/stonered,
 /area/rogue/under/cave/licharena/grim)
 "lIx" = (
-/obj/structure/flora/ausbushes/sparsegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
 "lIA" = (
@@ -92478,7 +92476,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "lMY" = (
@@ -93806,7 +93804,7 @@
 "lWQ" = (
 /obj/structure/fluff/railing/wood/north,
 /obj/structure/fluff/railing/wood/west,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "lWX" = (
@@ -94332,7 +94330,7 @@
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/under/underdark/grim)
 "mbh" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/mountains/grim)
 "mbi" = (
@@ -95057,7 +95055,7 @@
 /turf/open/floor/rogue/carpet/lord/center,
 /area/rogue/indoors/town/manor/grim)
 "mfy" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town/grim)
 "mfC" = (
@@ -95595,8 +95593,8 @@
 /turf/open/floor/rogue/wood,
 /area/rogue/under/underdark/grim)
 "miW" = (
-/obj/structure/flora/ausbushes/brflowers,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "mjd" = (
@@ -96652,7 +96650,7 @@
 "mrb" = (
 /obj/structure/flora/roguegrass,
 /obj/structure/fluff/railing/border,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "mrd" = (
@@ -96686,7 +96684,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
@@ -97874,7 +97872,7 @@
 /obj/structure/fluff/railing/border{
 	dir = 1
 	},
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/indoors/inq/embassy)
 "myZ" = (
@@ -98212,7 +98210,7 @@
 /turf/open/floor/rogue/twig,
 /area/rogue/outdoors/woods/grim/southeast)
 "mBe" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
 "mBj" = (
@@ -98455,8 +98453,8 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/cave/central)
 "mDa" = (
-/obj/structure/flora/ausbushes/sparsegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/druidsgrove/grim)
 "mDb" = (
@@ -98628,7 +98626,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/town/pestra_sanctum/grim)
 "mDQ" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/mountains/grim)
 "mDS" = (
@@ -98654,7 +98652,7 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/bog/south/grim)
 "mDY" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
@@ -99287,7 +99285,7 @@
 /area/rogue/indoors/town/magician/grim)
 "mIi" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
@@ -99345,7 +99343,7 @@
 /turf/open/lava/acid,
 /area/rogue/under/cave/his_vault/puzzle)
 "mIy" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /obj/structure/flora/roguegrass/herb/salvia{
 	pixel_y = 4
 	},
@@ -99686,7 +99684,7 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/underdark/south/grim)
 "mKU" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/rtfield/eora/grim)
 "mKY" = (
@@ -100360,7 +100358,7 @@
 /turf/open/floor/rogue/twig,
 /area/rogue/outdoors/rtfield/grim/south)
 "mPe" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/railing/wood/west{
 	pixel_y = -1
 	},
@@ -100738,7 +100736,7 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet/bogcaves/west)
 "mSq" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/eora/grim)
 "mSr" = (
@@ -100967,8 +100965,8 @@
 	},
 /area/rogue/under/cave/dukecourt/grim)
 "mTL" = (
-/obj/structure/flora/ausbushes/brflowers,
-/obj/structure/flora/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
 /obj/machinery/light/rogue/candle/blue{
 	pixel_y = -32
 	},
@@ -101861,7 +101859,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cave/his_vault)
 "mZP" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/eora/grim)
 "mZS" = (
@@ -102304,7 +102302,7 @@
 /obj/structure/fluff/railing/border{
 	dir = 10
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/mountains/grim)
 "ncA" = (
@@ -103307,7 +103305,7 @@
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors/town/bath/grim)
 "njs" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "njt" = (
@@ -103560,7 +103558,7 @@
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/beach/forest/north/grim)
 "nlH" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/grim)
 "nlI" = (
@@ -103950,7 +103948,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods/grim/northeast/wardenscheckpoint)
 "noL" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass/bush,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
@@ -105278,7 +105276,7 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/under/town/basement/keep/grim)
 "nxe" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/corner,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
@@ -105515,8 +105513,8 @@
 /turf/open/water/cleanshallow/deep,
 /area/rogue/under/cave/water_temple/one)
 "nyx" = (
-/obj/structure/flora/ausbushes/ywflowers,
-/obj/structure/flora/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
 /turf/open/floor/rogue/dirt,
 /area/rogue/druidsgrove/grim)
 "nyy" = (
@@ -105823,7 +105821,7 @@
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/dwarfin)
 "nAv" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /obj/structure/flora/roguegrass,
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/grassred,
@@ -106453,7 +106451,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/underdark/grim)
 "nEE" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/woods/grim/southwest)
 "nEL" = (
@@ -107251,7 +107249,7 @@
 	color = "#3f3f3f"
 	},
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "nLc" = (
@@ -107552,7 +107550,7 @@
 /area/rogue/under/cave/grimspyre)
 "nNc" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/border/west,
 /obj/machinery/light/rogue/candle,
 /obj/structure/fluff/statue/small{
@@ -108068,7 +108066,7 @@
 /turf/open/lava/acid,
 /area/rogue/under/underdark/north/grim)
 "nQB" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
@@ -108650,7 +108648,7 @@
 	},
 /area/rogue/under/cave/water_temple/lootroom)
 "nUD" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/grim)
 "nUE" = (
@@ -109053,7 +109051,7 @@
 "nWR" = (
 /obj/structure/fluff/railing/border/north,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/manor/grim)
 "nWS" = (
@@ -109688,7 +109686,7 @@
 /turf/open/floor/rogue/tile/masonic/inverted,
 /area/rogue/under/cave/orcdungeon)
 "oaV" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/under/cavewet/bogcaves/west)
 "oaW" = (
@@ -109909,7 +109907,7 @@
 /area/rogue/indoors/shelter/mountains/decap/grim)
 "ocJ" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/under/cave/peace/grim)
 "ocL" = (
@@ -110728,7 +110726,7 @@
 /area/rogue/under/underdark/north/grim)
 "oih" = (
 /obj/structure/flora/roguegrass/bush/wall/tall,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/druidsgrove/grim)
 "oii" = (
@@ -111253,7 +111251,7 @@
 /area/rogue/under/town/basement/grim)
 "olN" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "olQ" = (
@@ -111437,7 +111435,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "omR" = (
@@ -112938,7 +112936,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/grim)
 "owR" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
 "owS" = (
@@ -113067,7 +113065,7 @@
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/steward)
 "oxH" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/beach/grim)
 "oxI" = (
@@ -113097,7 +113095,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/cave/grim/hamlet)
 "oxO" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/beach/south/grim)
 "oxP" = (
@@ -113909,7 +113907,7 @@
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/shelter)
 "oDw" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/roofs/grim)
 "oDx" = (
@@ -114138,7 +114136,7 @@
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/outdoors/town/grim)
 "oFh" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "oFk" = (
@@ -115154,7 +115152,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/grim)
 "oKR" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/under/cave/peace/grim)
 "oKS" = (
@@ -115487,7 +115485,7 @@
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "oMZ" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "oNa" = (
@@ -116136,7 +116134,7 @@
 /turf/open/floor/rogue/tile,
 /area/rogue/under/town/basement/keep/grim)
 "oQS" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/walldeco/vinez/l,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
@@ -116403,8 +116401,8 @@
 /turf/open/floor/rogue/rooftop/green/east,
 /area/rogue/outdoors/town/roofs/grim)
 "oSI" = (
-/obj/structure/flora/ausbushes/brflowers,
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/exposed/church/grim)
 "oSN" = (
@@ -116823,7 +116821,7 @@
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -117294,7 +117292,7 @@
 	},
 /area/rogue/under/cave/scarymaze)
 "oYX" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/grass,
@@ -118019,7 +118017,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave/grimspyre)
 "pdA" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/under/cave/peace/grim)
 "pdB" = (
@@ -118392,7 +118390,7 @@
 /turf/open/floor/rogue/tile,
 /area/rogue/under/cave/licharena/grim)
 "pgn" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
@@ -118426,7 +118424,7 @@
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town/grim)
 "pgC" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/underdark/north/grim)
 "pgF" = (
@@ -119304,7 +119302,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "plS" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/railing/border{
 	dir = 10
 	},
@@ -119681,7 +119679,7 @@
 /area/rogue/indoors/town/garrison/grim)
 "poi" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "poj" = (
@@ -120578,7 +120576,7 @@
 /area/rogue/outdoors/town/grim)
 "ptQ" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/border{
 	dir = 9
 	},
@@ -121244,7 +121242,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/cave/dukecourt/grim)
 "pyk" = (
-/obj/structure/flora/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/druidsgrove/grim)
 "pyp" = (
@@ -121263,7 +121261,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cave/his_vault)
 "pyz" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/walldeco/customflag{
 	pixel_y = 32
 	},
@@ -121708,7 +121706,7 @@
 /area/rogue/under/cave/scarymaze)
 "pAZ" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "pBb" = (
@@ -122187,7 +122185,7 @@
 /turf/open/water/swamp,
 /area/rogue/outdoors/woods/grim/southeast)
 "pEe" = (
-/obj/structure/flora/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
 /mob/living/simple_animal/hostile/retaliate/rogue/fae/sprite,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
@@ -122227,7 +122225,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/town/grim)
 "pEo" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/grim)
 "pEp" = (
@@ -122484,7 +122482,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)
 "pGg" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/rtfield/grim/south)
 "pGi" = (
@@ -122700,7 +122698,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave/dungeon1/gethsmane)
 "pHo" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/druidsgrove/grim)
 "pHp" = (
@@ -123023,7 +123021,7 @@
 /area/rogue/outdoors/mountains/decap/gunduzirak)
 "pJh" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
 "pJj" = (
@@ -123892,7 +123890,7 @@
 /area/rogue/outdoors/town/roofs/grim)
 "pOR" = (
 /obj/structure/fluff/railing/border/east,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "pOV" = (
@@ -123972,7 +123970,7 @@
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/dwarfin)
 "pPy" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet/bogcaves/west)
 "pPz" = (
@@ -124271,7 +124269,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/manor/grim)
 "pRh" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/beach/grim)
 "pRk" = (
@@ -124616,7 +124614,7 @@
 	},
 /area/rogue/outdoors/mountains/grim)
 "pTe" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/inq/embassy)
 "pTh" = (
@@ -124822,8 +124820,8 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/grim/south)
 "pUW" = (
-/obj/structure/flora/ausbushes/ywflowers,
-/obj/structure/flora/ausbushes/pointybush,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/pointybush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "pUZ" = (
@@ -125218,7 +125216,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/manor/grim)
 "pXo" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/roofs/grim)
@@ -126650,7 +126648,7 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/town/magician/grim)
 "qgB" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/grim/south)
 "qgD" = (
@@ -128167,7 +128165,7 @@
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/mountains/grim)
 "qqf" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
 "qqg" = (
@@ -128537,7 +128535,7 @@
 /turf/open/floor/rogue/churchrough,
 /area/rogue/under/cave/scarymaze)
 "qsp" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass,
 /obj/structure/flora/roguegrass/bush/wall/tall,
 /turf/open/floor/rogue/grass,
@@ -128710,7 +128708,7 @@
 /area/rogue/outdoors/mountains/decap/grim)
 "qtJ" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
@@ -129251,7 +129249,7 @@
 /area/rogue/outdoors/exposed/under/sewer/grim)
 "qxr" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/cave/peace/grim)
 "qxs" = (
@@ -129802,7 +129800,7 @@
 /area/rogue/under/cave/grim)
 "qBp" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
 "qBr" = (
@@ -131223,7 +131221,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/beach/grim)
 "qKQ" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
 	dir = 10
@@ -132039,7 +132037,7 @@
 /turf/closed/wall/mineral/rogue/wooddark/window,
 /area/rogue/outdoors/town/roofs/keep/grim)
 "qQJ" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -132433,7 +132431,7 @@
 "qTk" = (
 /obj/structure/fluff/railing/border/north,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/manor/grim)
 "qTl" = (
@@ -132753,7 +132751,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/bog/south/grim)
 "qVj" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/beach/south/grim)
 "qVl" = (
@@ -133079,8 +133077,8 @@
 /area/rogue/indoors/shelter)
 "qWT" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/grim)
 "qWV" = (
@@ -133340,7 +133338,7 @@
 /area/rogue/under/cave/water_temple/one)
 "qYN" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/mountains/grim)
 "qYO" = (
@@ -133528,7 +133526,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/garrison/grim)
 "qZZ" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/mountains/grim)
 "raa" = (
@@ -134066,8 +134064,8 @@
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/shelter/town/grim)
 "rdQ" = (
-/obj/structure/flora/ausbushes/brflowers,
-/obj/structure/flora/ausbushes/pointybush,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/pointybush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "rdT" = (
@@ -134616,7 +134614,7 @@
 /area/rogue/under/underdark/north/grim)
 "rie" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
 "rif" = (
@@ -134733,7 +134731,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/church/basement/grim)
 "riS" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/grim/south)
 "riW" = (
@@ -135358,7 +135356,7 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/underdark/grim)
 "rnv" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/cave/underhamlet)
 "rnw" = (
@@ -135876,7 +135874,7 @@
 /area/rogue/outdoors/town/grim)
 "rrc" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "rrf" = (
@@ -136346,7 +136344,7 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/rtfield/eora/grim)
 "rut" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
 "ruv" = (
@@ -136361,7 +136359,7 @@
 /turf/open/floor/rogue/rooftop/green/north,
 /area/rogue/outdoors/town/roofs/grim)
 "ruA" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/exposed/church/grim)
 "ruC" = (
@@ -136712,7 +136710,7 @@
 /area/rogue/under/cave/his_vault)
 "rwB" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "rwE" = (
@@ -137198,7 +137196,7 @@
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/shop)
 "rzg" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/rtfield/grim/south)
 "rzh" = (
@@ -137239,7 +137237,7 @@
 	dir = 8
 	},
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "rzp" = (
@@ -137552,7 +137550,7 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "rBq" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/druidsgrove/grim)
 "rBs" = (
@@ -137795,8 +137793,8 @@
 	color = "#3f3f3f";
 	dir = 1
 	},
-/obj/structure/flora/ausbushes/ywflowers,
-/obj/structure/flora/ausbushes/pointybush,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/pointybush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "rDs" = (
@@ -138585,7 +138583,7 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/cave/his_vault)
 "rJg" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/church/grim)
@@ -139396,7 +139394,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/garrison/grim)
 "rOE" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/indoors/cave/southern)
 "rOF" = (
@@ -140418,7 +140416,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/outdoors/exposed/under/sewer/grim)
 "rUR" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/under/cave/peace/grim)
@@ -140752,8 +140750,8 @@
 /turf/open/floor/rogue/carpet,
 /area/rogue/indoors/town/manor/grim)
 "rXj" = (
-/obj/structure/flora/ausbushes/sparsegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/druidsgrove/grim)
 "rXn" = (
@@ -141195,8 +141193,8 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/outdoors/town/roofs/grim)
 "sae" = (
-/obj/structure/flora/ausbushes/brflowers,
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/church/grim)
 "saf" = (
@@ -141719,7 +141717,7 @@
 	color = "#3f3f3f";
 	dir = 10
 	},
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "sdi" = (
@@ -141735,7 +141733,7 @@
 /area/rogue/indoors/shelter/bog/grim)
 "sdm" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "sdn" = (
@@ -142405,9 +142403,9 @@
 /turf/open/floor/rogue/churchrough,
 /area/rogue/under/cave/scarymaze)
 "shs" = (
-/obj/structure/flora/ausbushes/sparsegrass,
-/obj/structure/flora/ausbushes/brflowers,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
 "sht" = (
@@ -143023,7 +143021,7 @@
 /area/rogue/indoors/shelter/woods/grim/northeast/wardenscheckpoint)
 "slh" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "sli" = (
@@ -143138,7 +143136,7 @@
 /turf/open/floor/rogue/ruinedwood/neglected,
 /area/rogue/indoors/town/manor/grim)
 "slZ" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "smb" = (
@@ -143192,7 +143190,7 @@
 /turf/open/floor/rogue/blocks/flipped,
 /area/rogue/outdoors/exposed/under/sewer/grim)
 "smz" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/church/grim)
 "smA" = (
@@ -143406,8 +143404,8 @@
 /area/rogue/outdoors/exposed/under/sewer/grim)
 "snM" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/pointybush,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/pointybush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "snP" = (
@@ -143936,7 +143934,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/grim)
 "sqI" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
@@ -144089,7 +144087,7 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/beach/forest/south/grim)
 "srE" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "srF" = (
@@ -144816,7 +144814,7 @@
 /turf/open/floor/rogue/carpet,
 /area/rogue/indoors/town/magician/grim)
 "svI" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/inq/embassy)
 "svJ" = (
@@ -145191,7 +145189,7 @@
 /turf/open/water/swamp,
 /area/rogue/outdoors/beach/forest/south/grim)
 "syi" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/rtfield/grim/south)
 "syj" = (
@@ -145243,7 +145241,7 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/town/garrison/grim)
 "syo" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/town/grim)
@@ -145846,7 +145844,7 @@
 "sBS" = (
 /obj/structure/flora/roguegrass,
 /obj/structure/fluff/railing/border,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass/bush/wall,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
@@ -146686,7 +146684,7 @@
 "sHN" = (
 /obj/structure/fluff/railing/border,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
 "sHS" = (
@@ -146920,7 +146918,7 @@
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/shelter)
 "sJw" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/rtfield/grim/south)
 "sJx" = (
@@ -147114,7 +147112,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/outdoors/mountains/decap/stepbelow)
 "sKB" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
 	dir = 8
@@ -147376,7 +147374,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/grim)
 "sMH" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "sMI" = (
@@ -147632,13 +147630,13 @@
 /obj/structure/fluff/walldeco/customflag{
 	pixel_x = -32
 	},
-/obj/structure/flora/ausbushes/lavendergrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/under/cave/spider/grim)
 "sOb" = (
-/obj/structure/flora/ausbushes/ywflowers,
-/obj/structure/flora/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/indoors/town/magician/grim)
 "sOe" = (
@@ -148371,7 +148369,7 @@
 /obj/structure/chair/wood/rogue{
 	dir = 8
 	},
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/cave/underhamlet)
 "sSO" = (
@@ -148857,7 +148855,7 @@
 /area/rogue/indoors/town/magician/grim)
 "sVH" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
 	dir = 8
@@ -150287,7 +150285,7 @@
 /obj/structure/fluff/railing/border{
 	dir = 9
 	},
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/manor/grim)
 "tgq" = (
@@ -150547,7 +150545,7 @@
 /area/rogue/indoors/town/grim)
 "thN" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/exposed/town/keep/grim)
 "thR" = (
@@ -150790,7 +150788,7 @@
 /area/rogue/under/cave/dukecourt/grim)
 "tjz" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "tjC" = (
@@ -151083,7 +151081,7 @@
 /turf/closed/wall/mineral/rogue/decostone/mossy/blue,
 /area/rogue/under/cave/water_temple/one)
 "tlG" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/south/grim)
 "tlK" = (
@@ -152420,7 +152418,7 @@
 /area/rogue/indoors/town/grim)
 "tun" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
 "tuo" = (
@@ -152748,7 +152746,7 @@
 /turf/open/floor/rogue/churchrough,
 /area/rogue/under/cave/water_temple/three)
 "twl" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/newbranch/leafless{
 	dir = 4
 	},
@@ -153271,7 +153269,7 @@
 /area/rogue/under/cave/grimspyre/depths/ancientforge)
 "tzm" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/inq/embassy)
 "tzp" = (
@@ -154327,7 +154325,7 @@
 /turf/open/floor/rogue/blocks/flipped,
 /area/rogue/indoors/shelter/town/grim)
 "tGp" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "tGs" = (
@@ -155150,7 +155148,7 @@
 /turf/open/floor/rogue/rooftop/green/north,
 /area/rogue/outdoors/town/roofs/grim)
 "tLC" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/newbranch/leafless,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/rtfield/eora/grim)
@@ -155355,7 +155353,7 @@
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/manor/grim)
 "tMU" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/beach/south/grim)
 "tMV" = (
@@ -155546,7 +155544,7 @@
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "tNY" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
 "tNZ" = (
@@ -155620,7 +155618,7 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/grimspyre)
 "tOn" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/rtfield/grim/south)
 "tOo" = (
@@ -155896,8 +155894,8 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/pointybush,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/pointybush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "tPZ" = (
@@ -156324,7 +156322,7 @@
 /area/rogue/under/cave/grimspyre)
 "tSg" = (
 /obj/structure/flora/sakura,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/effect/falling_sakura,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/rtfield/eora/grim)
@@ -156596,8 +156594,8 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/obj/structure/flora/ausbushes/ywflowers,
-/obj/structure/flora/ausbushes/pointybush,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/pointybush,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town/grim)
 "tTW" = (
@@ -156626,7 +156624,7 @@
 /area/rogue/indoors/town/manor/grim)
 "tUg" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "tUh" = (
@@ -157448,7 +157446,7 @@
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/under/underdark/grim)
 "tZu" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/beach/grim)
 "tZv" = (
@@ -157475,7 +157473,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/cave/licharena/bossroom/grim)
 "tZx" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/exposed/church/grim)
 "tZy" = (
@@ -158039,7 +158037,7 @@
 /turf/open/floor/rogue/rooftop/green/corner1/dirsix,
 /area/rogue/outdoors/exposed/town/keep/unbuildable)
 "udE" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
@@ -158888,7 +158886,7 @@
 /area/rogue/outdoors/town/grim)
 "ujn" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/border/west,
 /obj/machinery/light/rogue/candle{
 	pixel_y = -32
@@ -159010,7 +159008,7 @@
 /area/rogue/outdoors/beach/north/grim)
 "ukm" = (
 /obj/structure/flora/sakura,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/effect/falling_sakura,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/rtfield/eora/grim)
@@ -159076,7 +159074,7 @@
 /obj/structure/flora/grass/jungle/b{
 	name = "swamp shrubs"
 	},
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/indoors/cave/southern)
 "ukN" = (
@@ -160252,7 +160250,7 @@
 	},
 /obj/structure/fluff/railing/border/west,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/manor/grim)
 "utr" = (
@@ -160519,7 +160517,7 @@
 /turf/open/floor/rogue/blocks/newstone/alt,
 /area/rogue/under/town/basement/grim)
 "uuz" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/border{
 	dir = 6
 	},
@@ -160738,8 +160736,8 @@
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/shelter)
 "uvz" = (
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/railing/border/east,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
@@ -161094,7 +161092,7 @@
 /turf/open/floor/carpet/purple,
 /area/rogue/indoors/town/dwarfin)
 "uxK" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -161127,8 +161125,8 @@
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors/town/bath/grim)
 "uxT" = (
-/obj/structure/flora/ausbushes/ywflowers,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
 "uxW" = (
@@ -162260,7 +162258,7 @@
 	},
 /area/rogue/outdoors/town/roofs/grim)
 "uFg" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/item/roguecoin/copper{
 	pixel_x = 7;
 	pixel_y = 11
@@ -163375,7 +163373,7 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/town/dwarfin/grim)
 "uLC" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/rtfield/grim/south)
 "uLE" = (
@@ -163452,7 +163450,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/garrison/grim)
 "uMj" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
 "uMk" = (
@@ -163909,7 +163907,7 @@
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town/grim)
 "uPa" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/mountains/grim)
 "uPd" = (
@@ -164020,7 +164018,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/town/basement/grim)
 "uPQ" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/corner/south_east,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
@@ -165013,7 +165011,7 @@
 /turf/open/floor/rogue/churchmarble,
 /area/rogue/under/cave/scarymaze)
 "uWi" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
 "uWj" = (
@@ -165285,7 +165283,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/zhurch)
 "uXL" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/beach/south/grim)
 "uXM" = (
@@ -165568,7 +165566,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/outdoors/exposed/under/sewer/grim)
 "vaa" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "vaf" = (
@@ -165890,7 +165888,7 @@
 /turf/open/floor/rogue/twig,
 /area/rogue/outdoors/bog/south/grim/se)
 "vco" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/exposed/town/keep/grim)
@@ -165911,7 +165909,7 @@
 /turf/open/water/cleanshallow,
 /area/rogue/indoors/town/pestra_sanctum/grim)
 "vcs" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
@@ -166172,7 +166170,7 @@
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/shelter)
 "veb" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
 "ved" = (
@@ -166423,7 +166421,7 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/under/cavewet/bogcaves/north)
 "vfq" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/beach/south/grim)
 "vfr" = (
@@ -167343,7 +167341,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/garrison/grim)
 "vlw" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/town/grim)
 "vlA" = (
@@ -168106,7 +168104,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/beach/forest/south/grim)
 "vqp" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
@@ -168335,7 +168333,7 @@
 /turf/open/floor/carpet/red,
 /area/rogue/druidsgrove/grim/tree)
 "vrV" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town/grim)
 "vrW" = (
@@ -168819,11 +168817,11 @@
 /turf/open/floor/rogue/tile/brownbrick/browner,
 /area/rogue/outdoors/town/roofs/grim)
 "vuY" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
 "vvc" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/mountains/decap/grim)
 "vvi" = (
@@ -168958,7 +168956,7 @@
 /area/rogue/outdoors/mountains/decap/stepbelow)
 "vwh" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/mountains/grim)
 "vwj" = (
@@ -172091,7 +172089,7 @@
 /area/rogue/under/cave/dukecourt/grim)
 "vPO" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/railing/border/east,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roofs/grim)
@@ -172958,7 +172956,7 @@
 /turf/open/floor/carpet/red,
 /area/rogue/indoors/town/magician/grim)
 "vVd" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/roofs/grim)
@@ -173166,7 +173164,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/druidsgrove/grim)
 "vWB" = (
-/obj/structure/flora/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
 "vWE" = (
@@ -173377,7 +173375,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/town/grim)
 "vYf" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/roofs/grim)
@@ -173911,8 +173909,8 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/dungeon1/gethsmane/inner)
 "wbl" = (
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/grim)
 "wbm" = (
@@ -174078,9 +174076,9 @@
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town/grim)
 "wbX" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /mob/living/simple_animal/butterfly,
 /obj/machinery/light/rogue/candle/r,
 /turf/open/floor/rogue/grassred,
@@ -174573,7 +174571,7 @@
 /turf/open/water/swamp,
 /area/rogue/under/cave/dungeon1/gethsmane/inner)
 "wfF" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/machinery/light/rogue/torchholder/hotspring/standing,
 /turf/open/floor/rogue/grass,
 /area/rogue/druidsgrove/grim)
@@ -176000,7 +175998,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
 "wpw" = (
@@ -177309,7 +177307,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/outdoors/exposed/under/sewer/grim)
 "wyf" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/beach/grim)
 "wym" = (
@@ -177345,7 +177343,7 @@
 /area/rogue/indoors/town/manor/grim)
 "wyw" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/fluff/railing/raisedtrim,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
@@ -177482,7 +177480,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/outdoors/mountains/decap/gunduzirak)
 "wzp" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/woods/grim/southwest)
 "wzt" = (
@@ -177501,7 +177499,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/church/chapel/grim)
 "wzy" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/flora/roguegrass,
 /obj/structure/flora/roguegrass/bush/wall/tall,
 /turf/open/floor/rogue/dirt/road,
@@ -178053,7 +178051,7 @@
 	},
 /area/rogue/indoors/town/grim)
 "wCM" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/fluff/railing/wood/west{
 	pixel_y = -1
 	},
@@ -178637,7 +178635,7 @@
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/under/cave/scarymaze)
 "wHh" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/cave/underhamlet)
 "wHi" = (
@@ -178968,7 +178966,7 @@
 /turf/open/floor/rogue/tile/brownbrick/browner,
 /area/rogue/indoors/inq)
 "wJf" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/cave/peace/grim)
 "wJh" = (
@@ -179682,7 +179680,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cave/grim/hamlet)
 "wNG" = (
-/obj/structure/flora/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
 /turf/open/floor/rogue/dirt,
 /area/rogue/druidsgrove/grim)
 "wNI" = (
@@ -180972,7 +180970,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/shelter)
 "wVI" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/under/cave/peace/grim)
 "wVK" = (
@@ -181094,7 +181092,7 @@
 /turf/open/floor/rogue/wood,
 /area/rogue/outdoors/town/grim)
 "wWJ" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/beach/forest/hamlet/grim)
 "wWL" = (
@@ -182621,7 +182619,7 @@
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/shelter/woods/grim/northeast/wardenscheckpoint)
 "xgv" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
@@ -182758,7 +182756,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/church/chapel/grim)
 "xhk" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
 	dir = 6
@@ -183166,7 +183164,7 @@
 	dir = 8;
 	pixel_x = -10
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/grim)
 "xjL" = (
@@ -183643,7 +183641,7 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/cave/taricheamanor)
 "xnk" = (
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/magiciantower/grim)
 "xno" = (
@@ -183835,7 +183833,7 @@
 /area/rogue/outdoors/beach/south/grim)
 "xow" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "xox" = (
@@ -184101,7 +184099,7 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/woods/grim/south)
 "xpY" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/exposed/church/grim)
 "xqa" = (
@@ -186237,8 +186235,8 @@
 /area/rogue/under/cave/water_temple/two)
 "xDV" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/lavendergrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "xDW" = (
@@ -186373,7 +186371,7 @@
 /area/rogue/indoors/town/magician/grim)
 "xEJ" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/effect/falling_sakura,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
@@ -186626,7 +186624,7 @@
 /turf/open/floor/rogue/herringbone,
 /area/rogue/under/cave/mazedungeon)
 "xGn" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/town/grim)
@@ -187158,8 +187156,8 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cave/grim/hamlet)
 "xJC" = (
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/sparsegrass,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/sparsegrass,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/indoors/town/magician/grim)
 "xJD" = (
@@ -187460,7 +187458,7 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/cave/grimspyre)
 "xLV" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/druidsgrove/grim)
 "xLW" = (
@@ -187624,7 +187622,7 @@
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/grim)
 "xMO" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/church/grim)
@@ -188876,7 +188874,7 @@
 /area/rogue/under/cave/dukecourt/grim)
 "xUS" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/railing/raisedtrim,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town/grim)
@@ -188884,7 +188882,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/cave/peace/grim)
 "xUY" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/indoors/cave/underhamlet)
 "xUZ" = (
@@ -188925,7 +188923,7 @@
 /area/rogue/indoors/town/grim)
 "xVl" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "xVo" = (
@@ -190006,8 +190004,8 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/shelter)
 "ycC" = (
-/obj/structure/flora/ausbushes/ppflowers,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
 	dir = 4
@@ -190482,7 +190480,7 @@
 /area/rogue/outdoors/town/roofs/grim)
 "yfA" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/under/cave/peace/grim)
 "yfB" = (
@@ -190574,7 +190572,7 @@
 /area/rogue/outdoors/beach/forest/south/grim)
 "ygz" = (
 /obj/structure/flora/roguegrass,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/abandonedhotsprings/grim)
 "ygC" = (
@@ -190907,7 +190905,7 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods/grim/northeast/wardenscheckpoint)
 "yiV" = (
-/obj/structure/flora/ausbushes/brflowers,
+/obj/structure/flora/roguegrass/ausbushes/brflowers,
 /obj/structure/fluff/railing/border/east,
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/shelter/town/grim)
@@ -191046,7 +191044,7 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/outdoors/exposed/under/sewer/grim)
 "ykb" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/grim/southwest)
 "ykc" = (
