@@ -59,7 +59,8 @@
 		var/image/blended = image(water_overlay.icon, edge.icon_state)
 		blended.alpha = LIQUID_TRIM_ALPHA
 		edges += blended
-	water_overlay.add_overlay(edges)
+	var/obj/effect/overlay/water/holder = water_top_overlay || water_overlay
+	holder.add_overlay(edges)
 
 /turf/open/water/proc/sync_water_tier()
 	var/tier = water_tier()
