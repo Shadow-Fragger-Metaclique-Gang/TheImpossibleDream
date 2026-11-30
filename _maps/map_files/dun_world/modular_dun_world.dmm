@@ -435,6 +435,9 @@
 /obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/town)
+"abd" = (
+/turf/closed/basic,
+/area/rogue/under/underdark)
 "abe" = (
 /obj/effect/spawner/lootdrop/potion_vitals,
 /obj/structure/rack/rogue/shelf/biggest,
@@ -451,6 +454,15 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/outdoors/rtfield)
+"abh" = (
+/obj/structure/winch{
+	gid = "thronegate";
+	name = "Throne gate";
+	redstone_id = "thronegate";
+	dir = 4
+	},
+/turf/open/floor/rogue/tile/masonic/inverted,
+/area/rogue/indoors/town/manor)
 "abr" = (
 /obj/effect/decal/cleanable/debris/woody,
 /turf/open/floor/rogue/ruinedwood,
@@ -94518,15 +94530,6 @@
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/outdoors/beach)
-"rzC" = (
-/obj/structure/winch{
-	gid = "thronegate";
-	name = "Throne gate";
-	redstone_id = "thronegate";
-	dir = 4
-	},
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/town/manor)
 "rzF" = (
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/mountains/decap/gunduzirak)
@@ -154019,16 +154022,16 @@ oam
 oam
 oam
 oVL
-gEG
-rLy
-rLy
-rLy
-gEG
 xlB
+rLy
+rLy
+rLy
+gEG
+gEG
 oVL
 wwL
-bUo
 lTj
+bUo
 lTj
 bVf
 bVf
@@ -154478,7 +154481,7 @@ aQI
 oVL
 oVL
 oVL
-eJe
+abd
 lTj
 lTj
 lTj
@@ -425407,7 +425410,7 @@ dcx
 lKh
 uSX
 dcx
-lKh
+abh
 nnH
 nnH
 moE
@@ -542478,7 +542481,7 @@ kBw
 fYU
 mqB
 fDk
-rzC
+fDk
 nnH
 uFV
 fDk
