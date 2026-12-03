@@ -112,7 +112,9 @@ GLOBAL_LIST_EMPTY(mob_overlay_effect_masks)
 			i_failed_calc = -90
 		if(270)
 			i_failed_calc = 90
-	mask.transform = newmatrix.Turn(i_failed_calc)
+	newmatrix.Turn(i_failed_calc)
+	newmatrix.Scale(1.5,0)
+	mask.transform = newmatrix
 
 // [SURREALIS-ADD] - PLASMA_OPTS
 #undef MOB_MOVING_EFFECT_MASK
