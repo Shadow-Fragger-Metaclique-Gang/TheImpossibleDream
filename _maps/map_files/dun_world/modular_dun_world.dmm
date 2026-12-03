@@ -463,6 +463,27 @@
 	},
 /turf/open/floor/rogue/tile/masonic/inverted,
 /area/rogue/indoors/town/manor)
+"abi" = (
+/obj/structure/bed/rogue/inn/wool{
+	dir = 1
+	},
+/obj/item/bedsheet/rogue/pelt{
+	dir = 1
+	},
+/obj/structure/curtain/blue,
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/under/underdark)
+"abj" = (
+/obj/structure/bed/rogue/inn/wool,
+/obj/item/bedsheet/rogue/pelt,
+/obj/structure/curtain/blue,
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/under/underdark)
+"abk" = (
+/obj/structure/bed/rogue/inn/wool,
+/obj/structure/curtain/blue,
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/under/underdark)
 "abr" = (
 /obj/effect/decal/cleanable/debris/woody,
 /turf/open/floor/rogue/ruinedwood,
@@ -13585,11 +13606,6 @@
 /obj/structure/table/wood/large_table/north_west,
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/town/tavern)
-"cxq" = (
-/obj/structure/bed/rogue/inn/wool,
-/obj/item/bedsheet/rogue/pelt,
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/under/underdark)
 "cxr" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 1
@@ -42462,15 +42478,6 @@
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/physician)
-"hKE" = (
-/obj/structure/bed/rogue/inn/wool{
-	dir = 1
-	},
-/obj/item/bedsheet/rogue/pelt{
-	dir = 1
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/under/underdark)
 "hKG" = (
 /obj/machinery/light/rogue/torchholder/r{
 	dir = 1
@@ -47937,12 +47944,6 @@
 "iIo" = (
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors/inq/basement)
-"iIs" = (
-/obj/structure/curtain/bounty{
-	color = "grey"
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/under/underdark)
 "iIO" = (
 /obj/structure/table/wood/long_table/right,
 /obj/structure/bars{
@@ -59677,18 +59678,6 @@
 "kYl" = (
 /turf/open/lava,
 /area/rogue/outdoors/mountains/decap)
-"kYn" = (
-/obj/structure/curtain/bounty{
-	color = "grey"
-	},
-/obj/structure/bed/rogue/inn/wool{
-	dir = 1
-	},
-/obj/item/bedsheet/rogue/pelt{
-	dir = 1
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/under/underdark)
 "kYt" = (
 /obj/structure/table/wood/poor,
 /obj/structure/rack/rogue/shelf/notdense,
@@ -77681,15 +77670,6 @@
 	},
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/inq/basement)
-"ori" = (
-/obj/structure/curtain/bounty{
-	color = "grey"
-	},
-/obj/machinery/light/rogue/torchholder{
-	dir = 4
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/under/underdark)
 "orl" = (
 /obj/structure/table/wood/large_table/south_west,
 /obj/effect/spawner/lootdrop/roguetown/dungeon/food,
@@ -128425,14 +128405,6 @@
 /mob/living/simple_animal/hostile/rogue/mirespider_lurker,
 /turf/open/water/swamp,
 /area/rogue/outdoors/bog/north)
-"xQX" = (
-/obj/structure/curtain/bounty{
-	color = "grey"
-	},
-/obj/structure/bed/rogue/inn/wool,
-/obj/item/bedsheet/rogue/pelt,
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/under/underdark)
 "xRd" = (
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
@@ -259732,11 +259704,11 @@ xVZ
 ngr
 ngr
 ygf
-kYn
+abi
 hsa
 dRz
 hsa
-kYn
+abi
 ygf
 ngr
 ngr
@@ -260185,9 +260157,9 @@ ngr
 ngr
 nqy
 ntH
-iIs
 hsa
-iIs
+hsa
+hsa
 tHx
 nqy
 ngr
@@ -260636,11 +260608,11 @@ xVZ
 ngr
 ngr
 ygf
-xQX
+abk
 hsa
 tTT
 hsa
-xQX
+abj
 ygf
 ngr
 ngr
@@ -270577,11 +270549,11 @@ xVZ
 xVZ
 ngr
 ygf
-hKE
-ori
+abi
 hsa
-ori
-hKE
+hsa
+hsa
+abi
 ygf
 ngr
 xVZ
@@ -271030,11 +271002,11 @@ xVZ
 ngr
 nqy
 pcB
-iIs
 hsa
-iIs
+hsa
+hsa
 puC
-nqy
+abd
 ngr
 xVZ
 xVZ
@@ -271481,11 +271453,11 @@ xVZ
 xVZ
 ngr
 ygf
-cxq
-iIs
+abj
+hsa
 tTT
-iIs
-cxq
+hsa
+abj
 ygf
 ngr
 xVZ
