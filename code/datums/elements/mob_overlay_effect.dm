@@ -37,8 +37,10 @@ GLOBAL_LIST_EMPTY(mob_overlay_effect_masks)
 		COMSIG_PARENT_QDELETING
 	))
 
-/datum/element/mob_overlay_effect/proc/on_remove(datum/source, datum/target)
+/datum/element/mob_overlay_effect/proc/on_remove(datum/source, datum/target, datum/newloc)
 	SIGNAL_HANDLER
+	if(newloc && newloc.type == source.type)
+		return
 	var/mob/mob = target
 	var/atom/movable/AM = target
 	if(ismovable(target))
@@ -56,24 +58,27 @@ GLOBAL_LIST_EMPTY(mob_overlay_effect_masks)
 	for(var/atom/movable/AM in get_turf(source))
 		on_remove(src, AM)
 
-/datum/element/mob_overlay_effect/proc/on_add(datum/source, datum/target)
+/datum/element/mob_overlay_effect/proc/on_add(datum/source, datum/target, datum/oldloc)
 	SIGNAL_HANDLER
+	if(oldloc && oldloc.type == source.type)
+		return
 	var/mob/mob = target
 	var/turf/target_turf = get_turf(target)
 	if(target_turf.platform_atom_count > 0)
 		return
-
+	var/offset = 0
 	if(isobj(target))
 		var/obj/obj = target
+		offset = obj.pixel_y
 		if(obj.obj_flags & IGNORE_SINK)
 			return
 
 	if(istype(target, /obj/structure/hotspring))
 		return
 
-	var/offset = 0
+/*
 	if(istype(target, /obj/structure/flora/tree))
-		offset -= 24
+		offset -= 24 */
 	if(isitem(target))
 		offset += 7
 	var/atom/movable/arrived = target
@@ -113,7 +118,6 @@ GLOBAL_LIST_EMPTY(mob_overlay_effect_masks)
 		if(270)
 			i_failed_calc = 90
 	newmatrix.Turn(i_failed_calc)
-	newmatrix.Scale(1.5,0)
 	mask.transform = newmatrix
 
 // [SURREALIS-ADD] - PLASMA_OPTS
