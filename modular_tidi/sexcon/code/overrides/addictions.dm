@@ -44,7 +44,6 @@
 		return
 	user.sate_addiction(/datum/charflaw/addiction/thrillseeker)
 	user.add_stress(/datum/stressevent/thrill)
-	set_arousal(MAX_AROUSAL)
 	if(prob(10))
 		user.emote("groan", forced = TRUE)
 
