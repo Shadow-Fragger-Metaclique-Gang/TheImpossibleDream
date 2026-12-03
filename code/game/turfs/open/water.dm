@@ -441,7 +441,8 @@
 	fishing_datum = /datum/fish_source/sewer
 
 /turf/open/water/sewer/Initialize(mapload)
-	icon_state = "paving"
+	icon = 'icons/turf/roguefloor_new.dmi'
+	icon_state = "stone-paver"
 	water_color = pick("#705a43","#697043")
 	.	= ..()
 
@@ -472,6 +473,7 @@
 	fishing_datum = null
 
 /turf/open/water/swamp/Initialize(mapload)
+	icon = 'icons/turf/roguefloor_new.dmi'
 	icon_state = "dirt"
 	dir = pick(GLOB.cardinals)
 	water_color = pick("#705a43")
@@ -481,6 +483,7 @@
 	fishing_datum = null
 
 /turf/open/water/bloody/Initialize(mapload)
+	icon = 'icons/turf/roguefloor_new.dmi'
 	icon_state = "dirt"
 	dir = pick(GLOB.cardinals)
 	water_color = pick("#880808")
