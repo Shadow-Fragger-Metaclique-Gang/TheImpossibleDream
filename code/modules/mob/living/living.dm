@@ -1121,7 +1121,7 @@
 			lying = 270
 		update_transform()
 		lying_prev = lying
-	SEND_SIGNAL(src, COMSIG_LIVING_LYING_UPDATE, lying)
+		SEND_SIGNAL(src, COMSIG_LIVING_LYING_UPDATE, lying)
 	if (buckled && buckled.loc != newloc) //not updating position
 		if (!buckled.anchored)
 			return buckled.Move(newloc, direct, glide_size)
@@ -2084,7 +2084,7 @@
 	else
 		mobility_flags |= MOBILITY_STAND
 		lying = 0
-
+		SEND_SIGNAL(src, COMSIG_LIVING_LYING_UPDATE, lying)
 
 /*
 	if(should_be_lying || restrained || incapacitated())
@@ -2128,7 +2128,7 @@
 	update_cone_show()
 	update_transform()
 	lying_prev = lying
-
+	SEND_SIGNAL(src, COMSIG_LIVING_LYING_UPDATE, lying)
 	// Movespeed mods based on arms/legs quantity
 	if(!get_leg_ignore())
 		var/limbless_slowdown = 0

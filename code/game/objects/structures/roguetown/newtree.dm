@@ -39,7 +39,7 @@
 	destroy_sound = 'sound/misc/woodhit.ogg'
 	climbable = FALSE
 	static_debris = list(/obj/item/grown/log/tree = 1)
-	obj_flags = CAN_BE_HIT | BLOCK_Z_IN_UP | BLOCK_Z_OUT_DOWN
+	obj_flags = CAN_BE_HIT | BLOCK_Z_IN_UP | BLOCK_Z_OUT_DOWN | IGNORE_SINK
 	max_integrity = 400
 	//If the tree has been burn beforehand.
 	var/burnt = FALSE
@@ -172,7 +172,7 @@
 
 /obj/structure/flora/newtree/Initialize(mapload)
 	. = ..()
-	tree_type = rand(1,2)
+	tree_type = 1
 	dir = pick(GLOB.cardinals)
 	SStreesetup.initialize_me |= src
 	build_trees(mapload)
@@ -188,7 +188,7 @@
 	if(istype(target, /turf/open/transparent/openspace))
 		var/obj/structure/flora/newtree/T = new(target)
 		T.has_leaf_overlay = TRUE
-		T.leaf_variant = rand(1,2)
+		T.leaf_variant = 1
 		T.base_state = "leaf-[FLORA_SEASON_SPRING]-[T.leaf_variant]"
 		T.update_icon()
 		T.register_seasonal_flora(mapload)
@@ -209,8 +209,8 @@
 						var/obj/structure/flora/newbranch/connector/TC = new(NT)
 						TC.dir = D
 				else
-					if(!locate(/obj/structure) in NB)
-						new /obj/structure/flora/newleaf(NB)
+/* 					if(!locate(/obj/structure) in NB)
+						new /obj/structure/flora/newleaf(NB) */
 					if(!locate(/obj/structure) in NT)
 						var/obj/structure/flora/newbranch/TC = new(NT)
 						TC.dir = D
@@ -343,7 +343,7 @@
 		M = mutable_appearance(icon, "[base_state]")
 		M.dir = pick(GLOB.cardinals)
 		. += M
-	M = mutable_appearance(icon, "branch-end[rand(1,2)]")
+	M = mutable_appearance(icon, "branch-end[1]")
 	M.dir = dir
 	. += M
 
@@ -351,7 +351,7 @@
 	. = ..()
 	if(has_leaf_overlay)
 		AddComponent(/datum/component/squeak, list('sound/foley/plantcross1.ogg','sound/foley/plantcross2.ogg','sound/foley/plantcross3.ogg','sound/foley/plantcross4.ogg'), 100)
-		leaf_variant = rand(1,2)
+		leaf_variant = 1
 		base_state = "leaf-[FLORA_SEASON_SPRING]-[leaf_variant]"
 		register_seasonal_flora(mapload)
 	update_icon()
@@ -381,7 +381,7 @@
 
 /obj/structure/flora/newbranch/leafless/update_overlays()
 	. = ..()
-	var/mutable_appearance/M = mutable_appearance(icon, "branch-end[rand(1,2)]")
+	var/mutable_appearance/M = mutable_appearance(icon, "branch-end[1]")
 	M.dir = dir
 	. += M
 
@@ -417,16 +417,26 @@
 /obj/structure/flora/newleaf/proc/refresh_leaf_icon()
 	icon_state = "leaf-[leaf_season]-[leaf_variant]"
 	update_icon()
-
+	underlays = underlays.Cut()
+	for(var/dir in GLOB.alldirs) //This really should be cached.
+		var/image/I = image(icon, icon_state = "sides-[leaf_season]-[leaf_variant]")
+		if(dir & NORTH) I.pixel_y = 32
+		if(dir & SOUTH)I.pixel_y = -32
+		if(dir & EAST) I.pixel_y = 32
+		if(dir & WEST) I.pixel_y = -32
+		underlays +=I //use SSoverlays to cache this.
 /obj/structure/flora/newleaf/apply_flora_season(season)
 	if(leaf_season == season)
 		return
 	leaf_season = season
 	refresh_leaf_icon()
+	//now we do a little bit of DARK MAGIC
+
+
 
 /obj/structure/flora/newleaf/Initialize(mapload)
 	. = ..()
-	leaf_variant = rand(1,2)
+	leaf_variant = 1
 	refresh_leaf_icon()
 	register_seasonal_flora(mapload)
 
