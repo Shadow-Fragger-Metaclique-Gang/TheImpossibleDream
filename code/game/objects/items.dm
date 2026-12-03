@@ -1408,19 +1408,19 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 /obj/item/proc/get_force_string(force)
 	switch(force)
 		if(0 to 9)
-			return "Puny"
+			return "●○○○○○○"
 		if(10 to 14)
-			return "Weak"
+			return "●●○○○○○"
 		if(15 to 19)
-			return "Modest"
+			return "●●●○○○○"
 		if(20 to 24)
-			return "Fine"
+			return "●●●●○○○"
 		if(25 to 29)
-			return "Great"
+			return "●●●●●○○"
 		if(30 to 35)
-			return "Grand"
+			return "●●●●●●○"
 		else
-			return "Mighty"
+			return "●●●●●●●"
 
 // [SURREALIS-REMOVE] - VRCOMBAT
 /*
