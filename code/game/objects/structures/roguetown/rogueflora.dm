@@ -18,7 +18,7 @@
 	destroy_sound = 'sound/misc/woodhit.ogg'
 	debris = list(/obj/item/grown/log/tree/stick = 2)
 	static_debris = list(/obj/item/grown/log/tree = 1)
-	alpha = 200
+	alpha = 255 //keep this at max it breaks other effects if you don't.
 	var/stump_type = /obj/structure/flora/roguetree/stump
 
 /obj/structure/flora/roguetree/get_mechanics_examine(mob/user)
@@ -423,6 +423,8 @@
 	fire_act()
 
 /obj/structure/flora/roguegrass/Initialize(mapload)
+	if(isopenspace(get_turf(src)))
+		return INITIALIZE_HINT_QDEL
 	update_icon()
 	AddComponent(/datum/component/roguegrass)
 	. = ..()
@@ -1177,6 +1179,7 @@
 	icon = 'icons/obj/flora/pines.dmi'
 	pixel_w = -24
 	density = 0
+	alpha = 200
 	max_integrity = 100
 	static_debris = list(/obj/item/grown/log/tree = 2)
 	stump_type = null
