@@ -39,7 +39,7 @@
 	vary = TRUE
 
 /datum/looping_sound/frying
-	mid_sounds = list('sound/misc/frying.ogg')
+	mid_sounds = list('sound/misc/new_frying.ogg')
 	mid_length = 69
 	volume = 50
 	extra_range = 2
