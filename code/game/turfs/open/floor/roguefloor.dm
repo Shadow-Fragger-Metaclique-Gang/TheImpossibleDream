@@ -1326,6 +1326,11 @@
 	if((isliving(AM))&&(!AM.movement_type == FLYING)) //if we're flying over something we shouldn't be making noise.
 		if(istype(oldLoc, type))
 			playsound(AM, "plantcross", 100, TRUE)
+/turf/open/floor/rogue/shroud/get_slowdown(mob/user)
+	. = ..()
+	if((user.movement_type == FLYING) || HAS_TRAIT(user, TRAIT_LONGSTRIDER))
+		. -= 4
+	return max(., 0)
 
 /turf/open/floor/rogue/shroud/Initialize(mapload)
 	. = ..()
