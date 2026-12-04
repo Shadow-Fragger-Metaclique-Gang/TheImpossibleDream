@@ -209,8 +209,8 @@
 						var/obj/structure/flora/newbranch/connector/TC = new(NT)
 						TC.dir = D
 				else
-/* 					if(!locate(/obj/structure) in NB)
-						new /obj/structure/flora/newleaf(NB) */
+					if(!locate(/obj/structure) in NB)
+						new /obj/structure/flora/newleaf(NB)
 					if(!locate(/obj/structure) in NT)
 						var/obj/structure/flora/newbranch/TC = new(NT)
 						TC.dir = D
@@ -340,9 +340,10 @@
 	. = ..()
 	var/mutable_appearance/M
 	if(has_leaf_overlay)
-		M = mutable_appearance(icon, "[base_state]")
-		M.dir = pick(GLOB.cardinals)
-		. += M
+		if(SSseason.get_target_flora_season() != FLORA_SEASON_WINTER)//Skip this part if winter, no leaves in winter!!
+			M = mutable_appearance(icon, "[base_state]")
+			M.dir = pick(GLOB.cardinals)
+			. += M
 	M = mutable_appearance(icon, "branch-end[1]")
 	M.dir = dir
 	. += M
@@ -366,9 +367,10 @@
 	. = ..()
 	var/mutable_appearance/M
 	if(has_leaf_overlay)
-		M = mutable_appearance(icon, "[base_state]")
-		M.dir = pick(GLOB.cardinals)
-		. += M
+		if(SSseason.get_target_flora_season() != FLORA_SEASON_WINTER)//Skip this part if winter, no leaves in winter!!
+			M = mutable_appearance(icon, "[base_state]")
+			M.dir = pick(GLOB.cardinals)
+			. += M
 	M = mutable_appearance(icon, "branch-extend")
 	M.dir = dir
 	. += M
@@ -415,6 +417,9 @@
 	var/leaf_season = FLORA_SEASON_SPRING
 
 /obj/structure/flora/newleaf/proc/refresh_leaf_icon()
+	if(leaf_season == FLORA_SEASON_WINTER)
+		qdel(src)
+		return
 	icon_state = "leaf-[leaf_season]-[leaf_variant]"
 	update_icon()
 	underlays = underlays.Cut()

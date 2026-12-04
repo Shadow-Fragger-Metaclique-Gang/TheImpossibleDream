@@ -105,7 +105,6 @@
 			our_turf.platform_atom_count++
 		if(ai_path_weight)
 			our_turf.ai_path_weight += ai_path_weight
-	Move(get_turf(src)) //This makes things trigger elements properly when initialized on a given turf, as they need to call entered.
 /obj/Destroy(force=FALSE)
 	if(!ismachinery(src))
 		STOP_PROCESSING(SSobj, src) // TODO: Have a processing bitflag to reduce on unnecessary loops through the processing lists
