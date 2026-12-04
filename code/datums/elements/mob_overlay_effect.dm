@@ -69,16 +69,15 @@ GLOBAL_LIST_EMPTY(mob_overlay_effect_masks)
 	var/offset = 0
 	if(isobj(target))
 		var/obj/obj = target
-		offset = obj.pixel_y
 		if(obj.obj_flags & IGNORE_SINK)
 			return
 
 	if(istype(target, /obj/structure/hotspring))
 		return
 
-/*
-	if(istype(target, /obj/structure/flora/tree))
-		offset -= 24 */
+
+	if(istype(target, /obj/structure/flora/tree) || istype(target, /obj/structure/flora/roguetree) )
+		offset -= 24
 	if(isitem(target))
 		offset += 7
 	var/atom/movable/arrived = target

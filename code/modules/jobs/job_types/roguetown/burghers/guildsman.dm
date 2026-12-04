@@ -247,3 +247,4 @@
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/takeapprentice)
 		SStreasury.grant_savings(ECONOMIC_UPPER_MIDDLE_CLASS, H)
+		H.AddComponent(/datum/component/ore_sight)
