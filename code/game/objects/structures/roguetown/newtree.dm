@@ -8,7 +8,7 @@
 	var/has_leaf_overlay = FALSE
 	var/base_state
 	var/leaf_variant
-
+	var/obj/structure/flora/newleaf/leaf_underlay
 /// No-op for flora that doesn't carry a leaf overlay (has_leaf_overlay stays FALSE). Overridden by newleaf. SSseason calls this on everything in GLOB.seasonal_flora_objs without needing to know which kind of flora it's touching.
 /obj/structure/flora/proc/apply_flora_season(season)
 	if(!has_leaf_overlay)
@@ -165,7 +165,13 @@
 	if(burnt)
 		return
 	if(has_leaf_overlay)
-		. += mutable_appearance(icon, "[base_state]")
+		if(!leaf_underlay)
+			leaf_underlay =new
+			underlays += leaf_underlay
+		leaf_underlay.icon_state = base_state
+		if(SSseason.get_target_flora_season() == FLORA_SEASON_WINTER)
+			leaf_underlay.alpha = 0
+		else leaf_underlay.alpha = 255
 	var/mutable_appearance/M = mutable_appearance(icon, "tree[tree_type]")
 	M.dir = dir
 	. += M
@@ -329,6 +335,7 @@
 	has_leaf_overlay = TRUE
 	obj_flags = CAN_BE_HIT | BLOCK_Z_OUT_DOWN
 	plane = FLOOR_PLANE
+	layer = BELOW_OBJ_LAYER
 	static_debris = list(/obj/item/grown/log/tree/stick = 1)
 	density = FALSE
 	max_integrity = 30
@@ -340,10 +347,13 @@
 	. = ..()
 	var/mutable_appearance/M
 	if(has_leaf_overlay)
-		if(SSseason.get_target_flora_season() != FLORA_SEASON_WINTER)//Skip this part if winter, no leaves in winter!!
-			M = mutable_appearance(icon, "[base_state]")
-			M.dir = pick(GLOB.cardinals)
-			. += M
+		if(!leaf_underlay)
+			leaf_underlay =new
+			underlays += leaf_underlay
+		leaf_underlay.icon_state = base_state
+		if(SSseason.get_target_flora_season() == FLORA_SEASON_WINTER)
+			leaf_underlay.alpha = 0
+		else leaf_underlay.alpha = 255
 	M = mutable_appearance(icon, "branch-end[1]")
 	M.dir = dir
 	. += M
@@ -412,8 +422,10 @@
 	desc = "You can see straight through this thicket of leaves to the ground. You'd have to possess a particular talent to walk over this without falling through."
 	icon = 'icons/roguetown/misc/tree.dmi'
 	icon_state = "leaf-spring-1"
+	layer = LOW_OBJ_LAYER
 	density = FALSE
 	max_integrity = 10
+	vis_flags = VIS_INHERIT_PLANE | VIS_UNDERLAY
 	var/leaf_season = FLORA_SEASON_SPRING
 
 /obj/structure/flora/newleaf/proc/refresh_leaf_icon()
@@ -423,13 +435,8 @@
 	icon_state = "leaf-[leaf_season]-[leaf_variant]"
 	update_icon()
 	underlays = underlays.Cut()
-	for(var/dir in GLOB.alldirs) //This really should be cached.
-		var/image/I = image(icon, icon_state = "sides-[leaf_season]-[leaf_variant]")
-		if(dir & NORTH) I.pixel_y = 32
-		if(dir & SOUTH)I.pixel_y = -32
-		if(dir & EAST) I.pixel_y = 32
-		if(dir & WEST) I.pixel_y = -32
-		underlays +=I //use SSoverlays to cache this.
+	underlays+= image('icons/roguetown/misc/96x96.dmi', icon_state = "sides-[leaf_season]", pixel_x=-32, pixel_y = -32)
+
 /obj/structure/flora/newleaf/apply_flora_season(season)
 	if(leaf_season == season)
 		return
