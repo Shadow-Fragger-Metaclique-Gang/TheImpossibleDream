@@ -63,21 +63,30 @@
 		to_chat(user, span_warning("[src] is empty!"))
 		return
 	if(user.used_intent.type == INTENT_SPLASH)
+		if(closed)
+			return
 		var/R
+		var/datum/reagents/reagents_holder = new
+		reagents_holder.maximum_volume = volume
+
 		M.visible_message(span_danger("[user] splashes the contents of [src] onto [M]!"), \
 						span_danger("[user] splashes the contents of [src] onto you!"))
 		if(reagents)
-			for(var/datum/reagent/A in reagents.reagent_list)
+			reagents.trans_to(reagents_holder, volume/4, 0, TRUE, TRUE, null, show_message = FALSE, round_robin = TRUE)
+			for(var/datum/reagent/A in reagents_holder.reagent_list)
 				R += "[A] ([num2text(A.volume)]),"
 
 		if(isturf(target) && reagents.reagent_list.len && thrownby)
 			log_combat(thrownby, target, "splashed (thrown) [english_list(reagents.reagent_list)]")
 			message_admins("[ADMIN_LOOKUPFLW(thrownby)] splashed (thrown) [english_list(reagents.reagent_list)] on [target] at [ADMIN_VERBOSEJMP(target)].")
-		reagents.reaction(M, TOUCH)
+		reagents_holder.reaction(M, TOUCH)
 		log_combat(user, M, "splashed", R)
-		reagents.clear_reagents()
+		reagents_holder.clear_reagents()
+		qdel(reagents_holder) //no need to hold onto it.
 		return
 	else if(user.used_intent.type == INTENT_POUR)
+		if(closed)
+			to_chat(user, span_warning("[src] is closed!"))
 		if(!canconsume(M, user))
 			return
 		if(M != user)
