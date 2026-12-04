@@ -167,7 +167,7 @@
 	if(has_leaf_overlay)
 		if(!leaf_underlay)
 			leaf_underlay =new
-			underlays += leaf_underlay
+			vis_contents += leaf_underlay
 		leaf_underlay.icon_state = base_state
 		if(SSseason.get_target_flora_season() == FLORA_SEASON_WINTER)
 			leaf_underlay.alpha = 0
@@ -349,7 +349,7 @@
 	if(has_leaf_overlay)
 		if(!leaf_underlay)
 			leaf_underlay =new
-			underlays += leaf_underlay
+			vis_contents += leaf_underlay
 		leaf_underlay.icon_state = base_state
 		if(SSseason.get_target_flora_season() == FLORA_SEASON_WINTER)
 			leaf_underlay.alpha = 0
