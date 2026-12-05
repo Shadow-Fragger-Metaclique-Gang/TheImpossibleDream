@@ -136,7 +136,7 @@
 	else if(choice == "Debt")
 		to_chat(user, span_nicegreen("You leave the burden where it belongs. Matthios smiles upon your bargain."))
 		to_chat(target, span_userdanger("Your soul returns, but it feels as if your Patron demands compensation..?"))
-	if(HAS_TRAIT(target, TRAIT_IRONMAN))
+	if(ARTIFICIAL_BODY(target)) // SURREALIS-EDIT - NEW_SPECIES
 		target.apply_status_effect(/datum/status_effect/debuff/integrity_rig, 11 MINUTES)
 		target.visible_message(span_danger("[target] is looking on the verge of exploding again! Their core may need an extra whack from a hammer."))
 

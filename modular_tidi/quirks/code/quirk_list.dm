@@ -204,7 +204,7 @@
 	point_cost = 2
 	added_traits = list(TRAIT_NOBLE, TRAIT_NOBLE_UNLANDED)
 	incompatible_traits = list(TRAIT_NOBLE)
-	restricted_species = list(/datum/species/construct/metal, /datum/species/dullahan, /datum/species/ooze)
+	restricted_species = list(/datum/species/construct/metal, /datum/species/construct/metal/porcelain, /datum/species/dullahan, /datum/species/ooze) // SURREALIS-EDIT - NEW_SPECIES: dolls
 
 /// AP Subtype
 /datum/quirk/outdoorsman
@@ -292,7 +292,7 @@
 	point_cost = 0
 	drawback = TRUE
 	added_traits = list(TRAIT_TAINTEDLUX)
-	restricted_species = list(/datum/species/tieberian, /datum/species/construct/metal)
+	restricted_species = list(/datum/species/tieberian, /datum/species/construct/metal, /datum/species/construct/metal/porcelain) // SURREALIS-EDIT - NEW_SPECIES: dolls
 
 /// AP Subtype
 /datum/quirk/ugly

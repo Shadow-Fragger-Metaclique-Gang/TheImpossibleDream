@@ -206,7 +206,7 @@
 
 	if(!user.cmode)
 		var/wCount = M.get_wounds()
-		if(HAS_TRAIT(M, TRAIT_IRONMAN) && (M.getBruteLoss() + M.getFireLoss()) <= 0 && !length(wCount))
+		if(ARTIFICIAL_BODY(M) && (M.getBruteLoss() + M.getFireLoss()) <= 0 && !length(wCount)) // SURREALIS-EDIT - NEW_SPECIES
 			M.visible_message(
 				span_notice("[M] is good as new!"),
 				span_notice("I am good as new!")
@@ -257,11 +257,16 @@
 	if(!ishuman(M))
 		return
 
-	if(!HAS_TRAIT(M, TRAIT_IRONMAN))
+	// [SURREALIS-EDIT] - NEW_SPECIES
+	if(!ARTIFICIAL_BODY(M))
 		ironman = FALSE
 		if(selfheal)
 			to_chat(user, span_warning("Only constructs can properly tinker with themselves."))
 			return
+	else if(selfheal && !HAS_TRAIT(M, TRAIT_IRONMAN))
+		to_chat(user, span_warning("My hands were not made to mend myself. Someone else must do it."))
+		return
+	// [/SURREALIS-EDIT]
 
 	var/mob/living/carbon/human/H = M
 

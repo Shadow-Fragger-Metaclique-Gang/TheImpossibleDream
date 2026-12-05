@@ -38,7 +38,6 @@ Balloon Alert / Floating Text defines
 */
 #define XP_SHOW_COOLDOWN (0.5 SECONDS)
 
-
 //used in various places
 #define ALL_RACES_TYPES list(\
 	/datum/species/human/northern,\
@@ -53,6 +52,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/lizardfolk,\
 	/datum/species/lupian,\
 	/datum/species/tabaxi,\
+	/datum/species/harpy,\
 	/datum/species/vulpkanin,\
 	/datum/species/akula,\
 	/datum/species/moth,\
@@ -98,6 +98,8 @@ Balloon Alert / Floating Text defines
 	/datum/species/tieberian,\
 	/datum/species/lizardfolk,\
 	/datum/species/tabaxi,\
+	/datum/species/harpy,\
+	/datum/species/dullahan,\
 	/datum/species/akula,\
 	/datum/species/anthromorph,\
 	/datum/species/demihuman,\
@@ -110,10 +112,11 @@ Balloon Alert / Floating Text defines
 	/datum/species/ooze,\
 
 #define RACES_DESPISED \
-	/datum/species/dullahan,\
+
 
 #define RACES_CONSTRUCT \
 	/datum/species/construct/metal,\
+	/datum/species/construct/metal/porcelain,\
 
 #define RACES_OOZE \
 	/datum/species/ooze,\
@@ -141,6 +144,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/lizardfolk,\
 	/datum/species/lupian,\
 	/datum/species/tabaxi,\
+	/datum/species/harpy,\
 	/datum/species/vulpkanin,\
 	/datum/species/akula,\
 	/datum/species/moth,\
@@ -154,6 +158,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/dullahan,\
 	/datum/species/dwarf/gnome,\
 	/datum/species/construct/metal,\
+	/datum/species/construct/metal/porcelain,\
 	/datum/species/ooze,\
 
 // All but elves & half-elves.
@@ -166,6 +171,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/lizardfolk,\
 	/datum/species/lupian,\
 	/datum/species/tabaxi,\
+	/datum/species/harpy,\
 	/datum/species/vulpkanin,\
 	/datum/species/akula,\
 	/datum/species/moth,\
@@ -179,6 +185,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/dullahan,\
 	/datum/species/dwarf/gnome,\
 	/datum/species/construct/metal,\
+	/datum/species/construct/metal/porcelain,\
 	/datum/species/ooze,\
 
 // All but dwarves.
@@ -194,6 +201,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/lizardfolk,\
 	/datum/species/lupian,\
 	/datum/species/tabaxi,\
+	/datum/species/harpy,\
 	/datum/species/vulpkanin,\
 	/datum/species/akula,\
 	/datum/species/moth,\
@@ -207,6 +215,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/dullahan,\
 	/datum/species/dwarf/gnome,\
 	/datum/species/construct/metal,\
+	/datum/species/construct/metal/porcelain,\
 	/datum/species/ooze,\
 
 // All but Dwarves, Gnomes, Kobolds, D. Elves, Oozes, Moths & Anthrosmall
@@ -221,6 +230,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/lizardfolk,\
 	/datum/species/lupian,\
 	/datum/species/tabaxi,\
+	/datum/species/harpy,\
 	/datum/species/vulpkanin,\
 	/datum/species/akula,\
 	/datum/species/dracon,\
@@ -243,6 +253,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/aasimar,\
 	/datum/species/lupian,\
 	/datum/species/tabaxi,\
+	/datum/species/harpy,\
 	/datum/species/vulpkanin,\
 	/datum/species/akula,\
 	/datum/species/moth,\
@@ -254,6 +265,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/dullahan,\
 	/datum/species/dwarf/gnome,\
 	/datum/species/construct/metal,\
+	/datum/species/construct/metal/porcelain,\
 	/datum/species/ooze,\
 
 
@@ -269,6 +281,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/lizardfolk,\
 	/datum/species/lupian,\
 	/datum/species/tabaxi,\
+	/datum/species/harpy,\
 	/datum/species/vulpkanin,\
 	/datum/species/akula,\
 	/datum/species/moth,\
@@ -293,6 +306,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/lizardfolk,\
 	/datum/species/lupian,\
 	/datum/species/tabaxi,\
+	/datum/species/harpy,\
 	/datum/species/vulpkanin,\
 	/datum/species/akula,\
 	/datum/species/moth,\
@@ -305,6 +319,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/kobold,\
 	/datum/species/goblinp,\
 	/datum/species/construct/metal,\
+	/datum/species/construct/metal/porcelain,\
 	/datum/species/dullahan,\
 	/datum/species/dwarf/gnome,\
 	/datum/species/ooze\
@@ -322,6 +337,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/lizardfolk,\
 	/datum/species/lupian,\
 	/datum/species/tabaxi,\
+	/datum/species/harpy,\
 	/datum/species/vulpkanin,\
 	/datum/species/akula,\
 	/datum/species/moth,\
@@ -330,6 +346,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/demihuman,\
 	/datum/species/halforc,\
 	/datum/species/construct/metal,\
+	/datum/species/construct/metal/porcelain,\
 	/datum/species/dullahan,\
 	/datum/species/ooze,\
 )
@@ -341,6 +358,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/lizardfolk,\
 	/datum/species/lupian,\
 	/datum/species/tabaxi,\
+	/datum/species/harpy,\
 	/datum/species/vulpkanin,\
 	/datum/species/akula,\
 	/datum/species/moth,\
@@ -348,6 +366,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/anthromorph,\
 	/datum/species/demihuman,\
 	/datum/species/construct/metal,\
+	/datum/species/construct/metal/porcelain,\
 	/datum/species/dullahan,\
 	/datum/species/ooze,\
 )

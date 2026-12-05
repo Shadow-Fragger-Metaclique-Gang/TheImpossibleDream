@@ -94,7 +94,7 @@
 						human_target.unzombify_keeping_rot()
 						// [/SURREALIS-EDIT]
 						human_target.apply_status_effect(/datum/status_effect/debuff/revived)
-						if(HAS_TRAIT(human_target, TRAIT_IRONMAN))
+						if(ARTIFICIAL_BODY(human_target)) // SURREALIS-EDIT - NEW_SPECIES
 							human_target.apply_status_effect(/datum/status_effect/debuff/integrity_rig, 11 MINUTES)
 							human_target.visible_message(span_danger("[human_target] is looking on the verge of exploding again! Their core may need an extra whack from a hammer."))
 						return

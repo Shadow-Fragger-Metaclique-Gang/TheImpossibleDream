@@ -289,8 +289,16 @@
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_JOB_AFTER_SPAWN, src)
 	//do actions on H but send messages to M as the key may not have been transferred_yet
 	if(job_traits)
+		// [SURREALIS-EDIT] - NEW_SPECIES - Thiiiiiiiiis is to make sure Dolls don't get crit resist. Like, ever. Ever.
+		var/list/species_banned_traits
+		if(ishuman(H))
+			var/mob/living/carbon/human/human_spawn = H
+			species_banned_traits = human_spawn.dna?.species?.banned_traits
 		for(var/trait in job_traits)
+			if(species_banned_traits && (trait in species_banned_traits))
+				continue
 			ADD_TRAIT(H, trait, JOB_TRAIT)
+		// [/SURREALIS-EDIT]
 
 	if(!ishuman(H))
 		return

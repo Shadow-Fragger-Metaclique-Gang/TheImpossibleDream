@@ -4,12 +4,15 @@
 /datum/species/construct/metal
 	name = "Metal Construct"
 	id = "constructm"
-	origin_default = /datum/virtue/origin/naledi
-	origin = "Naledi"
 	base_name = "Godtouched"
 	is_subrace = TRUE
 	desc_title = "Metallic Construct"
-	desc = "Masterworks of artifice, metal constructs are as the name implies- entirely constructed by mortal hands. They are beings not of flesh and blood, but cold metal and the arcyne. Constructs are said to originate from works of Zizo, and they hail from the far-off lands of the Southern Empty- a great city of artifice, where the only artificers capable of understanding what is necessary to create the constructs live. For some reason, they have found themselves travelling out of the empty, as of late. Children of the Resonator Siphon."
+	desc = "<b>CONCEPTUS. ANIMUS. CORPUS.</b> \n \n\
+	Facsimiles of flesh. Metal, given mind. Concepts, captured; the inanimate given anima. The Replicae need almost no introduction - almost everyone in the Known World is aware of this most ancient <i>'species.'</i> They are conscious construction, existing in the image of mortality. Replicae have been recognized throughout millenia, across countless cultures - for they, almost uniquely, are products of the most ancient practice of what is now named <i>'witch-engineering'</i>- the usage of thaumaturgy upon materials. \n \n\
+	Any Replicae’s essence is not in their body, but contained within their <b>Anima</b>; a captured, embodied essence of any non-material subject: a thought, a feeling, a sensation, a spirit, or any ideatic item. A Replicae's anima, thusly, can come from a hundred hundred sources- be they a revival of the long dead, a beloved toy given consciousness, or the concentrated toil and effort of a moat's construction site made manifest. \n \n\
+	If one could capture a fragment of the abstracted idea of a <i>frown,</i> they could produce a Replicae embodying that idea itself. \n \n\
+	As such, any given example of Replicae may be wildly different from one another - from an ancient, silent thinking machine - built of brass and reliant on coalfire, or exceptionally-accurate facsimiles of the mortal; complete with layered-upon, supple imitations of living tissue. Their purpose may vary likewise - much as the mortal, the Replicae have deigned to explore, to war, to serve, or to toil.\n \n\
+	As such, it is - most curiously - both easy to recognize <b>a</b> Replicae, and impossible to recognize <b>every</b> Replicae."
 	skin_tone_wording = "Material"
 	use_skin_tone_wording_for_examine = FALSE
 	default_color = "FFFFFF"
@@ -103,6 +106,7 @@
 		"Can easily attach any prosthetic limbs to their bodies, including their own when they are lost.",
 		"Can mine rocky terrain by trying to walk into it while in Combat Mode and while in STRONG stance.",
 		"Are vulnerable to electrocution.",
+		"Are unable to regain energy via campfire or potions. Meditation - or simply laying down - will recover their power.",
 		"Have unique interactions when certain items are used on them:\n\
 		\t<b>Gemstones, Ingots, Raw Ores, and Stones</b>: Are consumed to heal the construct.\n\
 		\t<b>Cut Tree Logs</b>: Are turned into charcoal.\n\

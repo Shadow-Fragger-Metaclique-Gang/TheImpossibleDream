@@ -164,6 +164,10 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 	var/list/species_traits = list()
 	// generic traits tied to having the species
 	var/list/inherent_traits = list()
+	// [SURREALIS-ADD] - NEW_SPECIES
+	/// Traits that jobs and advclasses can never grant to this species.
+	var/list/banned_traits = list()
+	// [/SURREALIS-ADD]
 	var/inherent_biotypes = MOB_ORGANIC|MOB_HUMANOID
 	///List of factions the mob gain upon gaining this species.
 	var/list/inherent_factions
@@ -1081,6 +1085,11 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 
 /datum/species/proc/after_equip_job(datum/job/J, mob/living/carbon/human/H)
 	return
+
+// [SURREALIS-ADD] - NEW_SPECIES: Called after jobs, advclasses and the player's virtues are applied. For species perks that must come last.
+/datum/species/proc/after_post_equipment(mob/living/carbon/human/H)
+	return
+// [/SURREALIS-ADD]
 
 /datum/species/proc/handle_chemicals(datum/reagent/chem, mob/living/carbon/human/H)
 	if(chem.type == exotic_blood)

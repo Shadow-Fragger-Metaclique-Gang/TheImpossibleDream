@@ -569,10 +569,17 @@
 			return
 	playsound(C.loc, "genblunt", 100, FALSE, -1)
 	C.next_attack_msg.Cut()
+	// [SURREALIS-ADD] - NEW_SPECIES
+	// Dolls' limbs just turn in their sockets unless armor holds them in place.
+	var/twist_does_damage = TRUE
+	if(isdoll(C))
+		twist_does_damage = C.getarmor(sublimb_grabbed, "blunt") > 1
+	// [/SURREALIS-ADD]
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// C.apply_damage(damage, BRUTE, limb_grabbed, armor_block) // SURREALIS-EDIT - ORIGINAL
-	damage = C.armor_reduced_damage(damage, armor_block, null)
-	C.apply_damage(damage, BRUTE, limb_grabbed, 0)
+	if(twist_does_damage) // SURREALIS-EDIT - NEW_SPECIES
+		damage = C.armor_reduced_damage(damage, armor_block, null)
+		C.apply_damage(damage, BRUTE, limb_grabbed, 0)
 	// [/SURREALIS-EDIT]
 	limb_grabbed.bodypart_attacked_by(BCLASS_TWIST, damage, user, sublimb_grabbed, crit_message = TRUE)
 	C.visible_message(span_danger("[user] twists [C]'s [parse_zone(sublimb_grabbed)]![C.next_attack_msg.Join()]"), \
@@ -588,6 +595,35 @@
 	if(ishuman(user) && user.mind)
 		var/text = "[bodyzone2readablezone(user.zone_selected)]..."
 		user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, show_self = FALSE)
+
+	// [SURREALIS-ADD] - NEW_SPECIES
+	// Dolls can have any limb popped out of its socket, unless armor keeps it in.
+	if(limb_grabbed.body_zone == sublimb_grabbed && isdoll(C))
+		var/mob/living/carbon/human/doll = C
+		if(doll.getarmor(sublimb_grabbed, "slash") >= 1)
+			doll.visible_message(span_danger("[doll]'s [parse_zone(sublimb_grabbed)] fails to be twisted off!"), \
+				span_danger("[user] tries to twist my [parse_zone(sublimb_grabbed)] out of its socket but the armor keeps it in place!"))
+			to_chat(user, span_warning("[doll]'s [parse_zone(sublimb_grabbed)] stays in its socket because of [doll]'s armor!"))
+			return
+
+		doll.visible_message(span_danger("[doll]'s [parse_zone(sublimb_grabbed)] is being forcefully popped out of its socket!"), \
+			span_danger("My [parse_zone(sublimb_grabbed)] is being forcefully popped out of its socket!"))
+		to_chat(user, span_warning("I begin popping [doll]'s [parse_zone(sublimb_grabbed)] out of its socket."))
+
+		if(do_after(user, (sublimb_grabbed == BODY_ZONE_HEAD) ? 10 SECONDS : 6, target = doll))
+			doll.visible_message(span_danger("[doll]'s [parse_zone(sublimb_grabbed)] has been popped out of its socket!"), \
+				span_userdanger("My [parse_zone(sublimb_grabbed)] has been popped out of its socket!"))
+			to_chat(user, span_warning("I pop [doll]'s [parse_zone(sublimb_grabbed)] out of its socket."))
+
+			limb_grabbed.drop_limb(FALSE)
+
+			if(QDELETED(limb_grabbed))
+				return
+
+			qdel(src)
+			user.put_in_active_hand(limb_grabbed)
+		return
+	// [/SURREALIS-ADD]
 
 	// Dealing damage to the head beforehand is intentional.
 	if(limb_grabbed.body_zone == BODY_ZONE_HEAD && isdullahan(C))
