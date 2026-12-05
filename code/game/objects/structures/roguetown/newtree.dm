@@ -437,7 +437,8 @@
 	if(!leaf_underlay)
 		leaf_underlay= new /obj/structure/flora/newleaf/trim
 		vis_contents += leaf_underlay
-	leaf_underlay.apply_flora_season(leaf_season)
+	leaf_underlay.leaf_season = leaf_season
+	leaf_underlay.refresh_leaf_icon()
 
 /obj/structure/flora/newleaf/apply_flora_season(season)
 	if(leaf_season == season)
