@@ -85,7 +85,6 @@
 #include "code\jobs\heartfelt.dm"
 #include "code\jobs\heartfelt_retinue.dm"
 #include "code\jobs\Inquisition.dm"
-#include "code\jobs\loadout.dm"
 #include "code\jobs\mercenary.dm"
 #include "code\jobs\migrant_waves.dm"
 #include "code\jobs\migrants.dm"

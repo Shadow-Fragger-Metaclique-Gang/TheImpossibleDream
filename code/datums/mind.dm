@@ -109,6 +109,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 	var/list/special_items = list()
 	var/list/special_items_metadata = list()
+	var/list/loadout_stash_keys = list()
 
 	var/list/areas_entered = list()
 
@@ -1446,7 +1447,9 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 							if(discounted_cost > 0)
 								user.adjust_triumphs(-discounted_cost)
 						var/path2item = user.mind.special_items[item]
+						var/from_loadout = user.mind.loadout_stash_keys[item] == path2item
 						user.mind.special_items -= item
+						user.mind.loadout_stash_keys -= item
 						var/obj/item/I = new path2item(user.loc)
 						user.put_in_hands(I)
 						if(!LI?.triumph_cost)
@@ -1470,3 +1473,6 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 							else if(metadata["custom_desc"])
 								I.desc = html_encode(metadata["custom_desc"])
 							I.update_icon()
+						var/datum/loadout_item/source_item = GLOB.loadout_items_by_name[base_name]
+						if(from_loadout && source_item && !source_item.keep_loadout_stats)
+							I.apply_loadout_reproduction()
