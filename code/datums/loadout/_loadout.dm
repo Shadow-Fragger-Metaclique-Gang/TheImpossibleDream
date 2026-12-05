@@ -11,6 +11,7 @@ GLOBAL_LIST_EMPTY(loadout_items_by_name)
 	var/donator_unlocked = FALSE
 	var/triumph_cost
 	var/sort_category = "Misc"	//Used for sorting loadout items in the menu. Should be one of the following: One per each file
+	var/sub_category = "General"	//Heading the item is grouped under within its sort_category tab
 
 /datum/loadout_item/New()
 	if(isnull(donoritem))

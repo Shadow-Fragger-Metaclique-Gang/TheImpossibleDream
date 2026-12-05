@@ -1448,6 +1448,9 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 						var/path2item = user.mind.special_items[item]
 						user.mind.special_items -= item
 						var/obj/item/I = new path2item(user.loc)
+						// [SURREALIS-ADD] - LOADOUT - weakens loadout items (modular_tidi/loadout/code/loadout_reproduction.dm)
+						surrealis_apply_loadout_reproduction(I, base_name, path2item)
+						// [/SURREALIS-ADD]
 						user.put_in_hands(I)
 						if(!LI?.triumph_cost)
 							I.special_item = TRUE

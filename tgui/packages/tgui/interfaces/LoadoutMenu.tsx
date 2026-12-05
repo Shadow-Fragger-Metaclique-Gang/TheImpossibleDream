@@ -12,6 +12,7 @@ import {
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import { sanitizeText } from '../sanitize';
 
 type LoadoutItem = {
   name: string;
@@ -20,6 +21,92 @@ type LoadoutItem = {
   cost: number;
   triumph_cost: number | null;
   color_channels: string[];
+  icon?: string;
+  icon_width?: number;
+  icon_height?: number;
+  sub_category?: string;
+};
+
+/** Sanitized HTML for each item description, cached since the list re-renders often. */
+const formattedDescs = new Map<string, string>();
+const formatDesc = (desc: string | null | undefined) => {
+  if (!desc) return '';
+  let html = formattedDescs.get(desc);
+  if (html === undefined) {
+    html = sanitizeText(desc);
+    formattedDescs.set(desc, html);
+  }
+  return html;
+};
+
+/** Native size of a standard item sprite. */
+const BASE_SPRITE_SIZE = 32;
+/** Size of the sprite box in the item list. */
+const ITEM_ICON_SIZE = 64;
+const DEFAULT_SUB_CATEGORY = 'General';
+
+/** Groups items by sub_category: groups A-Z with "General" last, items A-Z within each group. */
+const groupBySubCategory = (items: LoadoutItem[]) => {
+  const groups = new Map<string, LoadoutItem[]>();
+  for (const item of items) {
+    const group = item.sub_category || DEFAULT_SUB_CATEGORY;
+    const list = groups.get(group);
+    if (list) {
+      list.push(item);
+    } else {
+      groups.set(group, [item]);
+    }
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => {
+      if (a === b) return 0;
+      if (a === DEFAULT_SUB_CATEGORY) return 1;
+      if (b === DEFAULT_SUB_CATEGORY) return -1;
+      return a.localeCompare(b);
+    })
+    .map(
+      ([name, groupItems]) =>
+        [
+          name,
+          groupItems.sort((a, b) => a.name.localeCompare(b.name)),
+        ] as const,
+    );
+};
+
+/** Item sprite from the loadout spritesheet, scaled up or down to fill the icon box. */
+const ItemIcon = (props: { item: LoadoutItem }) => {
+  const {
+    icon,
+    icon_width = BASE_SPRITE_SIZE,
+    icon_height = BASE_SPRITE_SIZE,
+  } = props.item;
+  const scale = ITEM_ICON_SIZE / Math.max(icon_width, icon_height);
+  return (
+    <Box
+      inline
+      mr={0.5}
+      style={{
+        width: `${ITEM_ICON_SIZE}px`,
+        height: `${ITEM_ICON_SIZE}px`,
+        flexShrink: 0,
+        overflow: 'hidden',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {icon && (
+        <Box
+          className={icon}
+          style={{
+            transform: `scale(${scale})`,
+            flexShrink: 0,
+            imageRendering: 'pixelated',
+          }}
+        />
+      )}
+    </Box>
+  );
 };
 
 type SelectedItem = {
@@ -55,7 +142,7 @@ export const LoadoutMenu = () => {
 
   if (!data.categories || !data.items) {
     return (
-      <Window width={780} height={600}>
+      <Window width={936} height={720}>
         <Window.Content>
           <Stack align="center" justify="center" fill>
             <Stack.Item fontSize={1.5}>Loading loadout data...</Stack.Item>
@@ -66,7 +153,7 @@ export const LoadoutMenu = () => {
   }
 
   return (
-    <Window width={780} height={600}>
+    <Window width={936} height={720}>
       <Window.Content>
         <LoadoutDisplay />
       </Window.Content>
@@ -249,6 +336,9 @@ const TweakRow = (props: {
                 }}
                 overflowY="scroll"
                 height="60px"
+                px={0.5}
+                pt={0.2}
+                pb={0.6}
                 dangerouslySetInnerHTML={{
                   // yes yes i know. this is output from the markdown processor and is presanitizeda
                   __html: meta?.custom_desc_parsed,
@@ -326,6 +416,10 @@ const ClearAllButton = (props: { selectedCount: number }) => {
 const LoadoutDisplay = () => {
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
+  // Collapsed sub-category groups, keyed by "category:group"
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   const { act, data } = useBackend<Data>();
   const {
@@ -357,14 +451,44 @@ const LoadoutDisplay = () => {
     }
   }
 
-  const filteredItems = items
-    .filter((item) => {
-      if (search) {
-        return item.name.toLowerCase().includes(search.toLowerCase());
+  const filteredItems = items.filter((item) => {
+    if (search) {
+      return item.name.toLowerCase().includes(search.toLowerCase());
+    }
+    return item.category === currentCategory;
+  });
+  const itemGroups = groupBySubCategory(filteredItems);
+  const showGroupHeaders = itemGroups.length > 1;
+
+  // Search results always show every group expanded.
+  const groupKey = (groupName: string) => `${currentCategory}:${groupName}`;
+  const isCollapsed = (groupName: string) =>
+    !search && showGroupHeaders && collapsedGroups.has(groupKey(groupName));
+  const toggleGroup = (groupName: string) => {
+    setCollapsedGroups((prev) => {
+      const next = new Set(prev);
+      const key = groupKey(groupName);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
       }
-      return item.category === currentCategory;
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+      return next;
+    });
+  };
+  const setAllGroupsCollapsed = (collapse: boolean) => {
+    setCollapsedGroups((prev) => {
+      const next = new Set(prev);
+      for (const [groupName] of itemGroups) {
+        if (collapse) {
+          next.add(groupKey(groupName));
+        } else {
+          next.delete(groupKey(groupName));
+        }
+      }
+      return next;
+    });
+  };
 
   return (
     <Stack fill vertical>
@@ -397,6 +521,28 @@ const LoadoutDisplay = () => {
               onChange={(val) => setSearch(val)}
             />
           </Stack.Item>
+          {showGroupHeaders && !search && (
+            <>
+              <Stack.Item>
+                <Button
+                  fontSize={1.1}
+                  tooltip="Collapse all groups in this tab"
+                  onClick={() => setAllGroupsCollapsed(true)}
+                >
+                  Collapse All
+                </Button>
+              </Stack.Item>
+              <Stack.Item>
+                <Button
+                  fontSize={1.1}
+                  tooltip="Expand all groups in this tab"
+                  onClick={() => setAllGroupsCollapsed(false)}
+                >
+                  Expand All
+                </Button>
+              </Stack.Item>
+            </>
+          )}
           <Stack.Item>
             <Button color="good" fontSize={1.1} onClick={() => act('preview')}>
               {preview ? '\u2713' : '\u25CB'} Toggle Preview
@@ -421,74 +567,126 @@ const LoadoutDisplay = () => {
                 </Table.Cell>
                 <Table.Cell>Description</Table.Cell>
               </Table.Row>
-              {filteredItems.map((item) => {
-                const isSelected = selectedNames.has(item.name);
-                const meta = selectedMap.get(item.name);
-
+              {itemGroups.map(([groupName, groupItems]) => {
+                const collapsed = isCollapsed(groupName);
+                const groupSelected = groupItems.filter((item) =>
+                  selectedNames.has(item.name),
+                ).length;
                 return [
-                  <Table.Row
-                    key={item.name}
-                    className="candystripe"
-                    style={{
-                      cursor: 'pointer',
-                      verticalAlign: 'middle',
-                      borderBottom: '1px solid rgba(255,255,255,0.07)',
-                    }}
-                    onClick={() => act('toggle_item', { name: item.name })}
-                  >
-                    <Table.Cell py={0.4}>
-                      <Box style={{ display: 'flex', alignItems: 'baseline' }}>
-                        <Box
-                          inline
-                          width={1.2}
-                          textAlign="center"
-                          bold
-                          color={isSelected ? 'good' : 'label'}
-                          style={{ flexShrink: 0 }}
-                        >
-                          {isSelected ? '\u2713' : '\u25CB'}
-                        </Box>
-                        <Box bold={isSelected} fontSize={0.9} py={0.5}>
-                          {item.name}
-                          {isSelected &&
-                            (meta?.color ||
-                              meta?.detail_color ||
-                              meta?.altdetail_color) && (
-                              <Box inline ml={0.5}>
-                                {meta?.color && (
-                                  <ColorSwatch color={meta.color} />
-                                )}
-                                {meta?.detail_color && (
-                                  <ColorSwatch color={meta.detail_color} />
-                                )}
-                                {meta?.altdetail_color && (
-                                  <ColorSwatch color={meta.altdetail_color} />
-                                )}
-                              </Box>
-                            )}
-                        </Box>
-                      </Box>
-                    </Table.Cell>
-                    <Table.Cell collapsing color="label" textAlign="center">
-                      {item.cost}pt
-                      {item.triumph_cost ? (
-                        <Box color="gold" bold fontSize={0.85}>
-                          {item.triumph_cost} tri
-                        </Box>
-                      ) : null}
-                    </Table.Cell>
-                    <Table.Cell color="label" fontSize={0.9}>
-                      {item.desc}
-                    </Table.Cell>
-                  </Table.Row>,
-                  isSelected && (
-                    <TweakRow
-                      key={`${item.name}_tweak`}
-                      itemName={item.name}
-                      meta={meta}
-                      colorChannels={channelsMap.get(item.name) || ['primary']}
-                    />
+                  showGroupHeaders && (
+                    <Table.Row
+                      key={`group_${groupName}`}
+                      style={{ cursor: search ? undefined : 'pointer' }}
+                      onClick={() => !search && toggleGroup(groupName)}
+                    >
+                      <Table.Cell
+                        colSpan={3}
+                        bold
+                        color="label"
+                        pt={1}
+                        pb={0.3}
+                        pl={0.5}
+                        style={{
+                          borderBottom: '1px solid rgba(255,255,255,0.2)',
+                          userSelect: 'none',
+                        }}
+                      >
+                        {!search && (
+                          <Box inline width={1.2}>
+                            {collapsed ? '▶' : '▼'}
+                          </Box>
+                        )}
+                        {groupName} ({groupItems.length})
+                        {groupSelected > 0 && (
+                          <Box inline color="good" ml={0.5}>
+                            {'✓'} {groupSelected}
+                          </Box>
+                        )}
+                      </Table.Cell>
+                    </Table.Row>
                   ),
+                  ...(collapsed ? [] : groupItems).map((item) => {
+                    const isSelected = selectedNames.has(item.name);
+                    const meta = selectedMap.get(item.name);
+
+                    return [
+                      <Table.Row
+                        key={item.name}
+                        className="candystripe"
+                        style={{
+                          cursor: 'pointer',
+                          verticalAlign: 'middle',
+                          borderBottom: '1px solid rgba(255,255,255,0.07)',
+                        }}
+                        onClick={() => act('toggle_item', { name: item.name })}
+                      >
+                        <Table.Cell py={0.4}>
+                          <Box
+                            style={{ display: 'flex', alignItems: 'center' }}
+                          >
+                            <Box
+                              inline
+                              width={1.2}
+                              textAlign="center"
+                              bold
+                              color={isSelected ? 'good' : 'label'}
+                              style={{ flexShrink: 0 }}
+                            >
+                              {isSelected ? '\u2713' : '\u25CB'}
+                            </Box>
+                            <ItemIcon item={item} />
+                            <Box bold={isSelected} fontSize={1.05} py={0.5}>
+                              {item.name}
+                              {isSelected &&
+                                (meta?.color ||
+                                  meta?.detail_color ||
+                                  meta?.altdetail_color) && (
+                                  <Box inline ml={0.5}>
+                                    {meta?.color && (
+                                      <ColorSwatch color={meta.color} />
+                                    )}
+                                    {meta?.detail_color && (
+                                      <ColorSwatch color={meta.detail_color} />
+                                    )}
+                                    {meta?.altdetail_color && (
+                                      <ColorSwatch
+                                        color={meta.altdetail_color}
+                                      />
+                                    )}
+                                  </Box>
+                                )}
+                            </Box>
+                          </Box>
+                        </Table.Cell>
+                        <Table.Cell collapsing color="label" textAlign="center">
+                          {item.cost}pt
+                          {item.triumph_cost ? (
+                            <Box color="gold" bold fontSize={0.85}>
+                              {item.triumph_cost} tri
+                            </Box>
+                          ) : null}
+                        </Table.Cell>
+                        <Table.Cell color="label" fontSize={0.9} pt={0.2} pb={1.6}>
+                          <Box
+                            dangerouslySetInnerHTML={{
+                              // Item descriptions are code-defined; sanitized to formatting tags only
+                              __html: formatDesc(item.desc),
+                            }}
+                          />
+                        </Table.Cell>
+                      </Table.Row>,
+                      isSelected && (
+                        <TweakRow
+                          key={`${item.name}_tweak`}
+                          itemName={item.name}
+                          meta={meta}
+                          colorChannels={
+                            channelsMap.get(item.name) || ['primary']
+                          }
+                        />
+                      ),
+                    ];
+                  }),
                 ];
               })}
             </Table>

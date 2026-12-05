@@ -1,1 +1,2 @@
-#include "code\loadout_datums.dm"
+#include "code\loadout_menu.dm"
+#include "code\loadout_reproduction.dm"
