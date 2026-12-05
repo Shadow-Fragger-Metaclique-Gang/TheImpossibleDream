@@ -292,7 +292,10 @@
 
 	icon = 'icons/roguetown/items/lighting.dmi'
 	icon_state = "wisp"
-
+/obj/effect/wisp/prestidigitation/Initialize(mapload)
+	. = ..()
+	if(mapload && anchored) //FUCK YOU MAPPERS FUCK YOU FUCK YOU FUCK YOU FUCK YOU FUCK YOU
+		light_system = STATIC_LIGHT
 #undef PRESTI_CLEAN
 #undef PRESTI_SPARK
 #undef PRESTI_MOTE

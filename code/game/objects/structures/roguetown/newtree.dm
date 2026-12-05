@@ -8,7 +8,7 @@
 	var/has_leaf_overlay = FALSE
 	var/base_state
 	var/leaf_variant
-
+	var/obj/structure/flora/newleaf/leaf_underlay
 /// No-op for flora that doesn't carry a leaf overlay (has_leaf_overlay stays FALSE). Overridden by newleaf. SSseason calls this on everything in GLOB.seasonal_flora_objs without needing to know which kind of flora it's touching.
 /obj/structure/flora/proc/apply_flora_season(season)
 	if(!has_leaf_overlay)
@@ -39,7 +39,7 @@
 	destroy_sound = 'sound/misc/woodhit.ogg'
 	climbable = FALSE
 	static_debris = list(/obj/item/grown/log/tree = 1)
-	obj_flags = CAN_BE_HIT | BLOCK_Z_IN_UP | BLOCK_Z_OUT_DOWN
+	obj_flags = CAN_BE_HIT | BLOCK_Z_IN_UP | BLOCK_Z_OUT_DOWN | IGNORE_SINK
 	max_integrity = 400
 	//If the tree has been burn beforehand.
 	var/burnt = FALSE
@@ -165,14 +165,20 @@
 	if(burnt)
 		return
 	if(has_leaf_overlay)
-		. += mutable_appearance(icon, "[base_state]")
+		if(!leaf_underlay)
+			leaf_underlay =new
+			underlays += leaf_underlay
+		leaf_underlay.icon_state = base_state
+		if(SSseason.get_target_flora_season() == FLORA_SEASON_WINTER)
+			leaf_underlay.alpha = 0
+		else leaf_underlay.alpha = 255
 	var/mutable_appearance/M = mutable_appearance(icon, "tree[tree_type]")
 	M.dir = dir
 	. += M
 
 /obj/structure/flora/newtree/Initialize(mapload)
 	. = ..()
-	tree_type = rand(1,2)
+	tree_type = 1
 	dir = pick(GLOB.cardinals)
 	SStreesetup.initialize_me |= src
 	build_trees(mapload)
@@ -188,7 +194,7 @@
 	if(istype(target, /turf/open/transparent/openspace))
 		var/obj/structure/flora/newtree/T = new(target)
 		T.has_leaf_overlay = TRUE
-		T.leaf_variant = rand(1,2)
+		T.leaf_variant = 1
 		T.base_state = "leaf-[FLORA_SEASON_SPRING]-[T.leaf_variant]"
 		T.update_icon()
 		T.register_seasonal_flora(mapload)
@@ -329,6 +335,7 @@
 	has_leaf_overlay = TRUE
 	obj_flags = CAN_BE_HIT | BLOCK_Z_OUT_DOWN
 	plane = FLOOR_PLANE
+	layer = BELOW_OBJ_LAYER
 	static_debris = list(/obj/item/grown/log/tree/stick = 1)
 	density = FALSE
 	max_integrity = 30
@@ -340,10 +347,14 @@
 	. = ..()
 	var/mutable_appearance/M
 	if(has_leaf_overlay)
-		M = mutable_appearance(icon, "[base_state]")
-		M.dir = pick(GLOB.cardinals)
-		. += M
-	M = mutable_appearance(icon, "branch-end[rand(1,2)]")
+		if(!leaf_underlay)
+			leaf_underlay =new
+			vis_contents += leaf_underlay
+		leaf_underlay.icon_state = base_state
+		if(SSseason.get_target_flora_season() == FLORA_SEASON_WINTER)
+			leaf_underlay.alpha = 0
+		else leaf_underlay.alpha = 255
+	M = mutable_appearance(icon, "branch-end[1]")
 	M.dir = dir
 	. += M
 
@@ -351,7 +362,7 @@
 	. = ..()
 	if(has_leaf_overlay)
 		AddComponent(/datum/component/squeak, list('sound/foley/plantcross1.ogg','sound/foley/plantcross2.ogg','sound/foley/plantcross3.ogg','sound/foley/plantcross4.ogg'), 100)
-		leaf_variant = rand(1,2)
+		leaf_variant = 1
 		base_state = "leaf-[FLORA_SEASON_SPRING]-[leaf_variant]"
 		register_seasonal_flora(mapload)
 	update_icon()
@@ -366,9 +377,10 @@
 	. = ..()
 	var/mutable_appearance/M
 	if(has_leaf_overlay)
-		M = mutable_appearance(icon, "[base_state]")
-		M.dir = pick(GLOB.cardinals)
-		. += M
+		if(SSseason.get_target_flora_season() != FLORA_SEASON_WINTER)//Skip this part if winter, no leaves in winter!!
+			M = mutable_appearance(icon, "[base_state]")
+			M.dir = pick(GLOB.cardinals)
+			. += M
 	M = mutable_appearance(icon, "branch-extend")
 	M.dir = dir
 	. += M
@@ -381,7 +393,7 @@
 
 /obj/structure/flora/newbranch/leafless/update_overlays()
 	. = ..()
-	var/mutable_appearance/M = mutable_appearance(icon, "branch-end[rand(1,2)]")
+	var/mutable_appearance/M = mutable_appearance(icon, "branch-end[1]")
 	M.dir = dir
 	. += M
 
@@ -410,23 +422,36 @@
 	desc = "You can see straight through this thicket of leaves to the ground. You'd have to possess a particular talent to walk over this without falling through."
 	icon = 'icons/roguetown/misc/tree.dmi'
 	icon_state = "leaf-spring-1"
+	layer = LOW_OBJ_LAYER
 	density = FALSE
 	max_integrity = 10
+	vis_flags = VIS_INHERIT_PLANE | VIS_UNDERLAY | VIS_INHERIT_ID
 	var/leaf_season = FLORA_SEASON_SPRING
 
 /obj/structure/flora/newleaf/proc/refresh_leaf_icon()
+	if(leaf_season == FLORA_SEASON_WINTER)
+		qdel(src)
+		return
 	icon_state = "leaf-[leaf_season]-[leaf_variant]"
 	update_icon()
+	if(!leaf_underlay)
+		leaf_underlay= new /obj/structure/flora/newleaf/trim
+		vis_contents += leaf_underlay
+	leaf_underlay.leaf_season = leaf_season
+	leaf_underlay.refresh_leaf_icon()
 
 /obj/structure/flora/newleaf/apply_flora_season(season)
 	if(leaf_season == season)
 		return
 	leaf_season = season
 	refresh_leaf_icon()
+	//now we do a little bit of DARK MAGIC
+
+
 
 /obj/structure/flora/newleaf/Initialize(mapload)
 	. = ..()
-	leaf_variant = rand(1,2)
+	leaf_variant = 1
 	refresh_leaf_icon()
 	register_seasonal_flora(mapload)
 
@@ -438,3 +463,11 @@
 
 /obj/structure/flora/newleaf/winter
 	leaf_season = FLORA_SEASON_WINTER
+/obj/structure/flora/newleaf/trim
+	icon= 'icons/roguetown/misc/96x96.dmi' //pov I'm a lazy asshole.
+	icon_state = "sides-spring"
+	pixel_x = -32
+	pixel_y = -32
+/obj/structure/flora/newleaf/trim/refresh_leaf_icon()
+	icon_state = "sides-[leaf_season]"
+	update_icon()

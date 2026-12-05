@@ -82,7 +82,7 @@
 /obj/structure/roguemachine/goldface/public
 	name = "SILVERFACE"
 	extra_fee = GOLDFACE_PUBLIC_FEE
-	is_public = TRUE
+	is_public = FALSE
 	locked = FALSE
 	is_command_center = FALSE
 	motto = "SILVERFACE - Commerce for all."
@@ -272,7 +272,7 @@
 	if(!ishuman(user))
 		return
 	if(locked)
-		to_chat(user, span_warning("It's locked."))
+		to_chat(user, span_warning("It's locked. Perhaps the store is attended?"))
 		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)

@@ -105,7 +105,6 @@
 			our_turf.platform_atom_count++
 		if(ai_path_weight)
 			our_turf.ai_path_weight += ai_path_weight
-
 /obj/Destroy(force=FALSE)
 	if(!ismachinery(src))
 		STOP_PROCESSING(SSobj, src) // TODO: Have a processing bitflag to reduce on unnecessary loops through the processing lists
