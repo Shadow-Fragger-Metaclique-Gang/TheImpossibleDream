@@ -251,8 +251,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	if(!client?.prefs)
 		return FALSE
 	var/list/missing = list()
-	if(length(client.prefs.flavortext) < MINIMUM_FLAVOR_TEXT)
-		missing += "flavor text ([MINIMUM_FLAVOR_TEXT] characters)"
+	if(length(client.prefs.flavortext) < MINIMUM_FLAVOR_TEXT && !(client.prefs.ooc_extra_img))
+		missing += "flavor text ([MINIMUM_FLAVOR_TEXT] characters, can be bypassed by setting an OOC extra image)"
 	if(length(client.prefs.ooc_notes) < MINIMUM_OOC_NOTES)
 		missing += "OOC notes ([MINIMUM_OOC_NOTES] characters)"
 	if(!length(missing))
