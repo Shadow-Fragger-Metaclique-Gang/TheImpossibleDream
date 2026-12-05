@@ -167,7 +167,7 @@
 	if(has_leaf_overlay)
 		if(!leaf_underlay)
 			leaf_underlay =new
-			vis_contents += leaf_underlay
+			underlays += leaf_underlay
 		leaf_underlay.icon_state = base_state
 		if(SSseason.get_target_flora_season() == FLORA_SEASON_WINTER)
 			leaf_underlay.alpha = 0
@@ -425,7 +425,7 @@
 	layer = LOW_OBJ_LAYER
 	density = FALSE
 	max_integrity = 10
-	vis_flags = VIS_INHERIT_PLANE | VIS_UNDERLAY
+	vis_flags = VIS_INHERIT_PLANE | VIS_UNDERLAY | VIS_INHERIT_ID
 	var/leaf_season = FLORA_SEASON_SPRING
 
 /obj/structure/flora/newleaf/proc/refresh_leaf_icon()
@@ -434,8 +434,10 @@
 		return
 	icon_state = "leaf-[leaf_season]-[leaf_variant]"
 	update_icon()
-	underlays = underlays.Cut()
-	underlays+= image('icons/roguetown/misc/96x96.dmi', icon_state = "sides-[leaf_season]", pixel_x=-32, pixel_y = -32)
+	if(!leaf_underlay)
+		leaf_underlay= new /obj/structure/flora/newleaf/trim
+		vis_contents += leaf_underlay
+	leaf_underlay.apply_flora_season(leaf_season)
 
 /obj/structure/flora/newleaf/apply_flora_season(season)
 	if(leaf_season == season)
@@ -460,3 +462,11 @@
 
 /obj/structure/flora/newleaf/winter
 	leaf_season = FLORA_SEASON_WINTER
+/obj/structure/flora/newleaf/trim
+	icon= 'icons/roguetown/misc/96x96.dmi' //pov I'm a lazy asshole.
+	icon_state = "sides-spring"
+	pixel_x = -32
+	pixel_y = -32
+/obj/structure/flora/newleaf/trim/refresh_leaf_icon()
+	icon_state = "sides-[leaf_season]"
+	update_icon()
