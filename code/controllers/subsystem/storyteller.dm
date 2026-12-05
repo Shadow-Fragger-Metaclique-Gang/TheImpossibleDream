@@ -2077,7 +2077,11 @@ SUBSYSTEM_DEF(gamemode)
 		STATS_ALIVE_TABAXI,
 		STATS_ALIVE_VULPS,
 		STATS_ALIVE_LUPIANS,
-		STATS_ALIVE_MOTHS
+		STATS_ALIVE_MOTHS,
+		// [SURREALIS-ADD] - NEW_SPECIES
+		STATS_ALIVE_HARPIES,
+		STATS_ALIVE_DOLLS,
+		// [/SURREALIS-ADD]
 	)
 
 	for(var/stat_name in statistics_to_clear)
@@ -2212,6 +2216,12 @@ SUBSYSTEM_DEF(gamemode)
 				record_round_statistic(STATS_ALIVE_LUPIANS)
 			if(ismoth(human_mob))
 				record_round_statistic(STATS_ALIVE_MOTHS)
+			// [SURREALIS-ADD] - NEW_SPECIES
+			if(isharpy(human_mob))
+				record_round_statistic(STATS_ALIVE_HARPIES)
+			if(isdoll(human_mob))
+				record_round_statistic(STATS_ALIVE_DOLLS)
+			// [/SURREALIS-ADD]
 
 			// Chronicle statistics
 			if(human_mob.STASTR > highest_strength)

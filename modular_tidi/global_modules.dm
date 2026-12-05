@@ -23,6 +23,7 @@
 #include "mineshaft_collapse\_mine_collapse.dme"
 #include "miracle_changes\_miracle_changes.dme"
 #include "new_jobs\_new_jobs.dme"
+#include "new_species\_new_species.dme"
 #include "nudist_approved\_nudist_approved.dme"
 #include "phrase_highlights\_phrase_highlights.dme"
 #include "plasma_opts\_plasma_opts.dme"

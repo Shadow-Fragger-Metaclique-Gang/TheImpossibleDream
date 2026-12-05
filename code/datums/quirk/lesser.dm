@@ -42,7 +42,7 @@
 	desc = "My lux bears some manner of curse; it cannot be safely transplanted."
 	mechdesc = "You will be unable to donate lux to revive others."
 	added_traits = list(TRAIT_TAINTEDLUX)
-	restricted_species = list(/datum/species/tieberian, /datum/species/construct/metal)
+	restricted_species = list(/datum/species/tieberian, /datum/species/construct/metal, /datum/species/construct/metal/porcelain) // SURREALIS-EDIT
 	ui_fa_icon = "circle-half-stroke"
 
 /datum/quirk/outdoorsman
@@ -190,14 +190,14 @@
 	desc = "Whether by habit or upbringing, I can stomach blood without retching."
 	mechdesc = "Drinking blood, by mouth or from a cup, will not make you sick. It grants no other benefit."
 	added_traits = list(TRAIT_SANGUIVORE)
-	restricted_species = list(/datum/species/construct/metal)
+	restricted_species = list(/datum/species/construct/metal, /datum/species/construct/metal/porcelain) // SURREALIS-EDIT
 	ui_fa_icon = "tint"
 
 /datum/quirk/bloodcolour
 	name = "Odd Blood"
 	desc = "My blood is not quite the colour one would expect."
 	mechdesc = "You will be asked to pick your blood colour once you spawn."
-	restricted_species = list(/datum/species/construct/metal, /datum/species/ooze)
+	restricted_species = list(/datum/species/construct/metal, /datum/species/construct/metal/porcelain, /datum/species/ooze) // SURREALIS-EDIT
 	ui_fa_icon = "droplet"
 	///blood colours on offer
 	var/static/list/colours = list(

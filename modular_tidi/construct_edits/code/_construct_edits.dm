@@ -13,6 +13,7 @@
 		/datum/customizer/bodypart_feature/legwear,
 		/datum/customizer/organ/vagina/human_anthro,
 		/datum/customizer/organ/ears/demihuman,
+		/datum/customizer/organ/wings/anthro,
 		/datum/customizer/organ/horns/demihuman,
 		/datum/customizer/organ/tail/demihuman,
 		/datum/customizer/organ/tail/manticore,

@@ -664,11 +664,11 @@
 
 	if(user.cmode)
 		user.say(pick("RESPITE FOR THY WOUNDS!", "BLEED STANDING!", "I BLEED SO YOU MAY ENDURE!", "PERSIST AGAINST THE PAIN!","LET YOUR WOUNDS WEEP NO MORE!","THIS IS OUR TRIAL!"))
-		if(HAS_TRAIT(user, TRAIT_IRONMAN))
+		if(ARTIFICIAL_BODY(user)) // SURREALIS-EDIT - NEW_SPECIES
 			user.electrocute_act(10, user)
 	else
 		user.say(pick("Psydon endures, so we must!","May your wounds weep no more!","Psydon provides respite for thy wounds!","I shall endure for you!","Allfather, let me bleed in their stead!"))
-		if(HAS_TRAIT(user, TRAIT_IRONMAN))
+		if(ARTIFICIAL_BODY(user)) // SURREALIS-EDIT - NEW_SPECIES
 			user.adjustFireLoss(25)
 
 	// CMODE FATIGUE TRANSFER
@@ -719,7 +719,7 @@
 			if(!(c_BP in BPs_to_check))
 				LAZYADD(BPs_to_check, c_BP)
 
-		if((HAS_TRAIT(C_caster, TRAIT_NOPAIN) || HAS_TRAIT(C_caster, TRAIT_NOPAINSTUN)) && HAS_TRAIT(C_caster, TRAIT_BLOODLOSS_IMMUNE) && HAS_TRAIT(C_caster, TRAIT_IRONMAN))
+		if((HAS_TRAIT(C_caster, TRAIT_NOPAIN) || HAS_TRAIT(C_caster, TRAIT_NOPAINSTUN)) && HAS_TRAIT(C_caster, TRAIT_BLOODLOSS_IMMUNE) && ARTIFICIAL_BODY(C_caster)) // SURREALIS-EDIT - NEW_SPECIES
 			if(!(c_BP in BPs_to_check))
 				c_BP.receive_damage(targetwound.whp)
 				LAZYADD(BPs_to_check, c_BP)
@@ -910,18 +910,18 @@
 		H.mind.remove_antag_datum(/datum/antagonist/zombie)
 		H.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)
 		H.apply_status_effect(/datum/status_effect/debuff/revived)
-		if(HAS_TRAIT(H, TRAIT_IRONMAN))
+		if(ARTIFICIAL_BODY(H)) // SURREALIS-EDIT - NEW_SPECIES
 			H.apply_status_effect(/datum/status_effect/debuff/integrity_rig, 11 MINUTES)
 			H.visible_message(span_danger("[H] is looking on the verge of exploding again! Their core may need an extra whack from a hammer."))
 		return TRUE
 
 	if(user.cmode)
 		user.say(pick("BE ABSOLVED!","I'LL BLEED IN YOUR STEAD!","YOUR TIME IS NOT NOW!","I SHALL WEEP IN YOUR STEAD!","ENDURE, AS HE DOES!","PERSIST, AS HE DOES!"))
-		if(HAS_TRAIT(user, TRAIT_IRONMAN))
+		if(ARTIFICIAL_BODY(user)) // SURREALIS-EDIT - NEW_SPECIES
 			user.electrocute_act(10, user)
 	else
 		user.say(pick("Live, as he does!","Be healed in His name!","May your injuries be mine to bear!","I absolve you of your wounds!","Be absolved!"))
-		if(HAS_TRAIT(user, TRAIT_IRONMAN))
+		if(ARTIFICIAL_BODY(user)) // SURREALIS-EDIT - NEW_SPECIES
 			user.adjustFireLoss(25)
 
 	// LIMB TRANSFER
@@ -935,7 +935,7 @@
 			var/obj/item/bodypart/cBP = C.get_bodypart(zone)
 			if(cBP)
 				cBP.dismember()
-				if(HAS_TRAIT(H, TRAIT_IRONMAN)) // im just assuming constructs can't use any other limbs than their own, so instead of delimbing, eat an integrity
+				if(ARTIFICIAL_BODY(H)) // im just assuming constructs can't use any other limbs than their own, so instead of delimbing, eat an integrity // SURREALIS-EDIT - NEW_SPECIES
 					var/obj/item/bodypart/daChest = H.get_bodypart(BODY_ZONE_CHEST)
 					daChest.add_wound(/datum/wound/integrity/chest)
 				else
@@ -1050,7 +1050,7 @@
 	if(istype(W, /datum/wound/slash/incision))
 		return null
 	// [/SURREALIS-ADD]
-	var/is_construct = HAS_TRAIT(recipient, TRAIT_IRONMAN)
+	var/is_construct = ARTIFICIAL_BODY(recipient) // SURREALIS-EDIT - NEW_SPECIES
 	switch(W.type)
 		if(/datum/wound/artery)
 			return is_construct ? /datum/wound/integrity : W.type

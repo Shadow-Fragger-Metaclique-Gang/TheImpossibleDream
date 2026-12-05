@@ -87,7 +87,7 @@
 	// [/SURREALIS-EDIT]
 	target.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)	//Removes the rotted-zombie debuff if they have it - Failsafe for it.
 	target.apply_status_effect(/datum/status_effect/debuff/revived)	//Temp debuff on revive, your stats get hit temporarily. Doubly so if having rotted.
-	if(HAS_TRAIT(target, TRAIT_IRONMAN))
+	if(ARTIFICIAL_BODY(target)) // SURREALIS-EDIT - NEW_SPECIES
 		target.apply_status_effect(/datum/status_effect/debuff/integrity_rig, 11 MINUTES)
 		target.visible_message(span_danger("[target] is looking on the verge of exploding again! Their core may need an extra whack from a hammer."))
 		return
