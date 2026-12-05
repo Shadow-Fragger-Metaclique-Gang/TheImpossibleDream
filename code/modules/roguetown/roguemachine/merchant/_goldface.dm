@@ -178,7 +178,7 @@
 				. += span_info("<b>[AKR.name]</b> counts you as kin. Your Goldface buys from their ships cost [round((1 - KINSHIP_BUY_MULT) * 100)]% less.")
 
 /obj/structure/roguemachine/goldface/proc/get_effective_fee()
-	if(is_public && SSmerchant_trade?.gnome_automatiothis in_unlocked)
+	if(is_public && SSmerchant_trade?.gnome_automation_unlocked)
 		return SSmerchant_trade.silverface_margin_percent / 100
 	return extra_fee
 
