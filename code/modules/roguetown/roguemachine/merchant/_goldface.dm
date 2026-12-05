@@ -82,7 +82,7 @@
 /obj/structure/roguemachine/goldface/public
 	name = "SILVERFACE"
 	extra_fee = GOLDFACE_PUBLIC_FEE
-	is_public = TRUE
+	is_public = FALSE
 	locked = FALSE
 	is_command_center = FALSE
 	motto = "SILVERFACE - Commerce for all."
@@ -178,7 +178,7 @@
 				. += span_info("<b>[AKR.name]</b> counts you as kin. Your Goldface buys from their ships cost [round((1 - KINSHIP_BUY_MULT) * 100)]% less.")
 
 /obj/structure/roguemachine/goldface/proc/get_effective_fee()
-	if(is_public && SSmerchant_trade?.gnome_automation_unlocked)
+	if(is_public && SSmerchant_trade?.gnome_automatiothis in_unlocked)
 		return SSmerchant_trade.silverface_margin_percent / 100
 	return extra_fee
 
@@ -272,7 +272,7 @@
 	if(!ishuman(user))
 		return
 	if(locked)
-		to_chat(user, span_warning("It's locked."))
+		to_chat(user, span_warning("It's locked. Perhaps the store is attended?"))
 		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
