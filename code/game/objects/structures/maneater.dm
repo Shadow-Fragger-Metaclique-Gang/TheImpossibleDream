@@ -108,12 +108,14 @@
 
 	visible_message(span_userdanger("[src] gnaws on [victim]!"))
 	playsound(src, 'sound/misc/eat.ogg', rand(30,60), TRUE)
-
+	victim.emote("agony")
 	if(!iscarbon(victim))
 		victim.adjustBruteLoss(20)
 	else
 		// FX
 		victim.flash_fullscreen("redflash3")
+		var/mob/living/carbon/C = victim
+		C.freakout_hud_skew()
 		playsound(loc, list(
 			'sound/vo/mobs/plant/attack (1).ogg',
 			'sound/vo/mobs/plant/attack (2).ogg',

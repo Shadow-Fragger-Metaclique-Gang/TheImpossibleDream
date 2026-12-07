@@ -390,7 +390,7 @@
 	if(leaf_season == FLORA_SEASON_WINTER)
 		qdel(src)
 		return
-	dir= pick(GLOB.alldirs)
+	dir= pick(GLOB.cardinals)
 	icon_state = "leaf-[leaf_season]"
 	build_arborlays()
 	update_icon()
