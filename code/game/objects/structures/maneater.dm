@@ -108,7 +108,7 @@
 
 	visible_message(span_userdanger("[src] gnaws on [victim]!"))
 	playsound(src, 'sound/misc/eat.ogg', rand(30,60), TRUE)
-	victim.emote("agony")
+	victim.emote(pick("agony", "scream", "painscream", "paincrit"))
 	if(!iscarbon(victim))
 		victim.adjustBruteLoss(20)
 	else

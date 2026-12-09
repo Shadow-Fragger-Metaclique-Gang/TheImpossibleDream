@@ -363,7 +363,7 @@
 	icon_state = "purity"
 	light_outer_range = 6
 	light_color = "#ff13d8ff"
-	is_public = TRUE
+	is_public =FALSE
 	locked = FALSE
 	motto = "PURITY - Solace for the Lonely and Weary."
 	profit_id = list("Bathmaster")
