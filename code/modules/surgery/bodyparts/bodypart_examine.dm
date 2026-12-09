@@ -178,6 +178,8 @@
 					status += span_warning("[light_burn_msg]")
 
 	var/bleed_rate = get_bleed_rate()
+	if(bleed_rate && owner && !owner.get_bleed_rate())
+		bleed_rate = 0
 	if(bleed_rate)
 		if(bleed_rate > 1) //Totally arbitrary value
 			status += wound_tooltip(STATUS_TIP_BLEEDING, span_bloody("<B>BLEEDING</B>"))
@@ -234,10 +236,12 @@
 	if(disabled)
 		status += wound_tooltip(STATUS_TIP_CRIPPLED, span_deadsay("CRIPPLED"))
 
-	// Is this bodypart being stemmed, and if so, by how many grabs? Only show this if we're bleeding on that limb.
 	if(bleed_rate)
-		var/stemmed_number = length(grabbedby)
-		if(stemmed_number) // If the wound is being stemmed by a grab, add that to status.
+		var/stemmed_number = 0
+		for(var/obj/item/grabbing/grab in grabbedby)
+			if(grab.bleed_suppressing < 1)
+				stemmed_number++
+		if(stemmed_number)
 			status += wound_tooltip(STATUS_TIP_STEMMED, span_boldgreen("STEMMED*[stemmed_number]"))
 
 	return status
