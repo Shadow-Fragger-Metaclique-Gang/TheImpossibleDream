@@ -364,14 +364,15 @@
 		var/damage = rand(M.melee_damage_lower, M.melee_damage_upper)
 		if(check_shields(M, damage, "the [M.name]", MELEE_ATTACK, M.armor_penetration))
 			return FALSE
-		var/zones = M.zone_selected
-		if(!M.ckey)
+		var/blocked_arm = consume_arm_block(M)
+		var/zones = blocked_arm || M.zone_selected
+		if(!M.ckey && !blocked_arm)
 			zones = M.get_attack_zone(src)
 		var/dam_zone = dismembering_strike(M, zones)
 		if(!dam_zone) //Dismemberment successful
 			return TRUE
 
-		var/obj/item/bodypart/affecting = get_bodypart(M.ckey ? ran_zone(dam_zone) : check_zone(dam_zone))
+		var/obj/item/bodypart/affecting = get_bodypart((M.ckey && !blocked_arm) ? ran_zone(dam_zone) : check_zone(dam_zone))
 		if(!affecting)
 			affecting = get_bodypart(BODY_ZONE_CHEST)
 		// [SURREALIS-EDIT] - VRCOMBAT

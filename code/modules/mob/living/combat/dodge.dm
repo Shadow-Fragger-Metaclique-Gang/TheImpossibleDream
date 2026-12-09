@@ -307,6 +307,8 @@
 		var/atk_roll = atk_natural + STAT_MOD(attacker.STASPD)
 		if(defender_dodge_expert)
 			def_roll += 2
+		if(istype(defender_human.rmb_intent, /datum/rmb_intent/riposte))
+			def_roll += DEFEND_STANCE_ROLL_BONUS
 		if(I)
 			def_roll += dodge_weapon_modifier(attacker, defender_human, I, defender_dodge_expert)
 		else if(attacker_human?.used_intent?.unarmed)

@@ -68,6 +68,9 @@
 /proc/melee_accuracy_check(zone, mob/living/user, mob/living/target, fallback, datum/intent/used_intent, obj/item/I)
 	if(!zone)
 		return
+	var/blocked_arm = target?.consume_arm_block(user)
+	if(blocked_arm)
+		return blocked_arm
 	var/bonus = 0
 
 	bonus += (user.get_wskill(I, fallback) * ACC_SKILL_BONUS_PER_LEVEL)
