@@ -310,6 +310,9 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 			playsound(affected, sounding, 100, vary = FALSE)
 	return TRUE
 
+/datum/wound/proc/kills_on_gain(mob/living/affected)
+	return (mortal && HAS_TRAIT(affected, TRAIT_CRITICAL_WEAKNESS)) || (shatter_wound && HAS_TRAIT(affected, TRAIT_SHATTER_KILL))
+
 /// Effects when this wound is applied to a given mob
 // [SURREALIS-EDIT] - VRCOMBAT
 // /datum/wound/proc/on_mob_gain(mob/living/affected) // SURREALIS-EDIT - ORIGINAL
@@ -321,9 +324,7 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 		deltimer(werewolf_infection_timer)
 		werewolf_infection_timer = null
 		werewolf_infect_attempt()
-	if(mortal && HAS_TRAIT(affected, TRAIT_CRITICAL_WEAKNESS))
-		affected.death()
-	if(shatter_wound && HAS_TRAIT(affected, TRAIT_SHATTER_KILL))
+	if(kills_on_gain(affected))
 		affected.death()
 	// wounds bad enough to have 0 sleepheal kill way faster than you can sleep them off anyway... for everyone BUT
 	// deathless/deadite-immune players, who also have a good chance of being RRd by them if they die in a random cave

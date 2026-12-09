@@ -578,7 +578,6 @@
 					if(can_train_combat_skill(defender, /datum/skill/combat/unarmed, skill_target))
 						defender.mind?.add_sleep_experience(/datum/skill/combat/unarmed, max(round(STAINT*exp_multi), 0), FALSE)
 
-			// The blow lands on the blocking arm, so its armor wears from the hit itself.
 			if(block_arm)
 				set_arm_block(block_arm, user)
 				return FALSE
