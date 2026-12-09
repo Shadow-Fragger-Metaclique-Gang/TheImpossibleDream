@@ -5,7 +5,7 @@
 	name = "Incise"
 	implements = list(
 		/obj/item/rogueweapon/surgery/scalpel = 80,
-		/obj/item/rogueweapon/huntingknife = 60,
+		TOOL_KNIFE = 60,
 	)
 	target_mobtypes = list(/mob/living/carbon/human)
 	time = 1.6 SECONDS
@@ -18,13 +18,6 @@
 	skill_median = SKILL_LEVEL_APPRENTICE
 	preop_sound = 'sound/surgery/scalpel1.ogg'
 	success_sound = 'sound/surgery/scalpel2.ogg'
-
-/datum/surgery_step/incise/tool_check(mob/user, obj/item/tool)
-	. = ..()
-	if(. != /obj/item/rogueweapon/huntingknife)
-		return
-	if(!tool.get_sharpness() || istype(tool, /obj/item/rogueweapon/huntingknife/scissors) || istype(tool, /obj/item/rogueweapon/huntingknife/idagger/stake) || istype(tool, /obj/item/rogueweapon/huntingknife/idagger/steel/silver/stake))
-		return FALSE
 
 /datum/surgery_step/incise/preop(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
 	display_results(user, target, span_notice("I begin to make an incision in [target]'s [parse_zone(target_zone)]..."),
@@ -173,7 +166,7 @@
 	implements = list(
 		TOOL_SAW = 80,
 		TOOL_SHOVEL = 50,
-		TOOL_SHARP = 25,
+		TOOL_KNIFE = 25,
 	)
 	possible_locs = list(
 		BODY_ZONE_PRECISE_SKULL,

@@ -13,9 +13,9 @@
 /datum/surgery_step/reshape_face
 	name = "Reshape face"
 	implements = list(
-		TOOL_SCALPEL = 70,
+		/obj/item/rogueweapon/surgery/scalpel = 70,
 		TOOL_WIRECUTTER = 50,
-		TOOL_SHARP = 35,
+		TOOL_KNIFE = 35,
 	)
 	possible_locs = list(BODY_ZONE_HEAD)
 	time = 6.4 SECONDS

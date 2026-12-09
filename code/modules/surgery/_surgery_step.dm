@@ -220,7 +220,7 @@
 			if(tool.tool_behaviour == key)
 				implement_type = key
 				break
-			if((key == TOOL_SHARP) && tool.get_sharpness())
+			if((key == TOOL_KNIFE) && istype(tool, /obj/item/rogueweapon/huntingknife) && !istype(tool, /obj/item/rogueweapon/huntingknife/scissors) && !istype(tool, /obj/item/rogueweapon/huntingknife/idagger/stake) && !istype(tool, /obj/item/rogueweapon/huntingknife/idagger/steel/silver/stake) && tool.get_sharpness())
 				implement_type = key
 				break
 			if((key == TOOL_HOT) && (tool.get_temperature() >= FIRE_MINIMUM_TEMPERATURE_TO_EXIST))

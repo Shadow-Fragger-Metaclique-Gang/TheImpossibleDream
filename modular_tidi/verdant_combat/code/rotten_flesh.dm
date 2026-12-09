@@ -99,8 +99,8 @@
 /datum/surgery_step/excise_rot
 	name = "excise rotten flesh"
 	implements = list(
-		TOOL_SCALPEL = 80,
-		TOOL_SHARP = 50,
+		/obj/item/rogueweapon/surgery/scalpel = 80,
+		TOOL_KNIFE = 50,
 	)
 	possible_locs = list(
 		BODY_ZONE_R_ARM,
