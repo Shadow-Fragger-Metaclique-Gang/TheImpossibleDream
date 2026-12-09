@@ -392,7 +392,7 @@
 		var/armor = run_armor_check(affecting, M.d_type, armor_penetration = ap, damage = damage)
 		next_attack_msg.Cut()
 
-		var/actual_damage = armor_actual_damage(damage, armor, M.d_type)
+		var/actual_damage = armor_reduced_damage(damage, armor, M.d_type)
 		var/nodmg = FALSE
 		if(!apply_damage(actual_damage, M.melee_damage_type, affecting, 0))
 			nodmg = TRUE

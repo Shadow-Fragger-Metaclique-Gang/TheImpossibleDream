@@ -129,11 +129,14 @@
 				break
 		if(!found_intent)
 			return FALSE
-	if(skill_used && skill_min && (user.get_skill_level(skill_used) < skill_min))
+	if(!meets_skill_requirement(user, target, target_zone))
 		if(visible_required_skill)
 			to_chat(user, span_warning("I'm not skilled enough to do this!"))
 		return FALSE
 	return TRUE
+
+/datum/surgery_step/proc/meets_skill_requirement(mob/user, mob/living/target, target_zone)
+	return !skill_used || !skill_min || (user.get_skill_level(skill_used) >= skill_min)
 
 /datum/surgery_step/proc/validate_target(mob/user, mob/living/target, target_zone, datum/intent/intent)
 	SHOULD_CALL_PARENT(TRUE)
@@ -217,7 +220,7 @@
 			if(tool.tool_behaviour == key)
 				implement_type = key
 				break
-			if((key == TOOL_SHARP) && tool.get_sharpness())
+			if((key == TOOL_KNIFE) && istype(tool, /obj/item/rogueweapon/huntingknife) && !istype(tool, /obj/item/rogueweapon/huntingknife/scissors) && !istype(tool, /obj/item/rogueweapon/huntingknife/idagger/stake) && !istype(tool, /obj/item/rogueweapon/huntingknife/idagger/steel/silver/stake) && tool.get_sharpness())
 				implement_type = key
 				break
 			if((key == TOOL_HOT) && (tool.get_temperature() >= FIRE_MINIMUM_TEMPERATURE_TO_EXIST))
@@ -269,6 +272,7 @@
 	LAZYSET(target.surgeries, target_zone, src)
 	if(!preop(user, target, target_zone, tool, intent))
 		LAZYREMOVE(target.surgeries, target_zone)
+		report_step_failed(user, target, target_zone, "it never got started")
 		return FALSE
 
 	play_preop_sound(user, target, target_zone, tool) // Here because most steps overwrite preop
@@ -279,10 +283,20 @@
 	var/modded_time = round(time * speed_mod, 1)
 	if(!do_after(user, modded_time, target = target))
 		LAZYREMOVE(target.surgeries, target_zone)
+		report_step_failed(user, target, target_zone, "I was interrupted")
 		return FALSE
 
 	LAZYREMOVE(target.surgeries, target_zone)
-	var/success = !try_to_fail && (prob(success_prob)) && chem_check(target)
+	var/rolled = prob(success_prob)
+	var/chems_present = chem_check(target)
+	var/success = !try_to_fail && rolled && chems_present
+	var/fail_reason = "my hands slipped"
+	if(try_to_fail)
+		fail_reason = "I botched it on purpose"
+	else if(!chems_present)
+		fail_reason = "the patient lacks [get_chem_string()]"
+	else if(rolled)
+		fail_reason = "it had no effect"
 	if(success && success(user, target, target_zone, tool, intent))
 		if(ishuman(user))
 			var/mob/living/carbon/human/doctor = user
@@ -292,6 +306,7 @@
 			initiate(user, target, target_zone, tool, intent, try_to_fail)
 		return TRUE
 	else if(failure(user, target, target_zone, tool, intent, success_prob))
+		report_step_failed(user, target, target_zone, fail_reason)
 		play_failure_sound(user, target, target_zone, tool)
 		if(user.client?.prefs.showrolls)
 			if(try_to_fail)
@@ -302,7 +317,12 @@
 			initiate(user, target, target_zone, tool, intent, try_to_fail)
 		return FALSE
 
+	report_step_failed(user, target, target_zone, fail_reason)
 	return FALSE
+
+/datum/surgery_step/proc/report_step_failed(mob/user, mob/living/target, target_zone, reason)
+	var/whose = (user == target) ? "my" : "[target]'s"
+	to_chat(user, span_danger("<b>[name || "Surgery step"] FAILED</b> on [whose] [parse_zone(target_zone)]: [reason]. The surgery has not progressed."))
 
 /datum/surgery_step/proc/preop(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
 	display_results(user, target, span_notice("I begin to perform surgery on [target]..."),

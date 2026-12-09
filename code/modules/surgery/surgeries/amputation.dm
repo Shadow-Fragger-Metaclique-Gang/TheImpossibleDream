@@ -19,10 +19,10 @@
 /datum/surgery_step/amputate
 	name = "Amputate"
 	implements = list(
-		TOOL_SCALPEL = 80,
+		/obj/item/rogueweapon/surgery/scalpel = 80,
 		TOOL_SAW = 60,
 		TOOL_IMPROVISED_SAW = 50,
-		TOOL_SHARP = 40,
+		TOOL_KNIFE = 40,
 	)
 	possible_locs = list(
 		BODY_ZONE_HEAD,

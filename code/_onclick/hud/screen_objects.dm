@@ -1402,7 +1402,9 @@
 		bleed_rate += embedded.embedding.embedded_bloodloss
 	for(var/obj/item/grabbing/grab as anything in SANITIZE_LIST(BP.grabbedby))
 		bleed_rate *= grab.bleed_suppressing
-	return max(round(bleed_rate, 0.1), 0) > 0
+	if(max(round(bleed_rate, 0.1), 0) <= 0)
+		return FALSE
+	return !BP.owner || BP.owner.get_bleed_rate() > 0
 
 /atom/movable/screen/zone_sel/proc/rebuild_limbs()
 	if(hud.mymob.stat == DEAD || !ishuman(hud.mymob))

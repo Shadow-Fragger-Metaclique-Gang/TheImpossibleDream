@@ -1,5 +1,5 @@
 /mob/living/carbon/human/proc/unarmed_bash_obstacle(obj/target)
-	if(next_move > world.time)
+	if(next_move > world.time || incapacitated() || !get_num_arms())
 		return
 	face_atom(target)
 	do_attack_animation(target, used_intent?.animname)

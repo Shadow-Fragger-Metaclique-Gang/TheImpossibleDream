@@ -4,9 +4,9 @@
 /datum/surgery_step/incise
 	name = "Incise"
 	implements = list(
-		TOOL_SCALPEL = 80,
-		TOOL_SHARP = 60,
-	) // 60% success with any sharp item.
+		/obj/item/rogueweapon/surgery/scalpel = 80,
+		TOOL_KNIFE = 60,
+	)
 	target_mobtypes = list(/mob/living/carbon/human)
 	time = 1.6 SECONDS
 	surgery_flags = SURGERY_BLOODY
@@ -166,7 +166,7 @@
 	implements = list(
 		TOOL_SAW = 80,
 		TOOL_SHOVEL = 50,
-		TOOL_SHARP = 25,
+		TOOL_KNIFE = 25,
 	)
 	possible_locs = list(
 		BODY_ZONE_PRECISE_SKULL,

@@ -1318,7 +1318,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 /datum/species/proc/harm(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/martial_art/attacker_style)
 	// [SURREALIS-ADD] - VRCOMBAT
 	set waitfor = FALSE
-	if(user == target && user.cmode)
+	if(user == target && user.cmode && (user.client?.prefs?.combat_toggles & CMODE_SELF_ATTACK_BLOCK))
 		return FALSE
 	// [/SURREALIS-ADD]
 	if(HAS_TRAIT(user, TRAIT_PACIFISM))
@@ -2109,7 +2109,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 		var/weakness = H.check_weakness(I, user)
 		raw_damage = Iforce * ((weakness == 0) ? 1 : weakness)
 		H.next_attack_msg.Cut()
-		actual_damage = armor_actual_damage(raw_damage, armor_block, I.d_type)
+		actual_damage = H.armor_reduced_damage(raw_damage, armor_block, I.d_type)
 		was_blunted = armor_blunts_attack(actual_damage, armor_block, bladec)
 		if(was_blunted)
 			actual_damage = ceil(actual_damage * 0.5)

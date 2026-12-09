@@ -40,7 +40,7 @@
 /datum/wound/infection/on_bodypart_gain(obj/item/bodypart/affected)
 	. = ..()
 	bleed_rate = null
-	time_to_next_stage = world.time + (rand(INFECTION_FESTER_MIN_TIME, INFECTION_FESTER_MAX_TIME) * get_con_modifier()) / progression_multiplier
+	time_to_next_stage = world.time + (rand(INFECTION_FESTER_MIN_TIME, INFECTION_FESTER_MAX_TIME) * INFECTION_FIRST_STAGE_TIME_MULT * get_con_modifier()) / progression_multiplier
 	notice_time = world.time + (time_to_next_stage - world.time) / 2
 	last_alive_tick = world.time
 
@@ -102,11 +102,6 @@
 	throb_until = world.time + rand(INFECTION_THROB_MIN_TIME, INFECTION_THROB_MAX_TIME)
 	to_chat(owner, span_warning("My [bodypart_owner.name] throbs with pain!"))
 
-/datum/wound/infection/get_check_name(mob/user)
-	if(bodypart_owner?.bandage && !isobserver(user))
-		return null
-	return ..()
-
 /datum/wound/infection/proc/tick_clock(pause_gap)
 	var/paused_for = world.time - last_alive_tick
 	last_alive_tick = world.time
@@ -153,21 +148,21 @@
 			check_name = span_infection_purple("<B>FESTERING</B>")
 			if(!silent)
 				to_chat(owner, span_userdanger("The wound on my [bodypart_owner.name] begins to fester!"))
-			last_stage_duration = (rand(20 MINUTES, 40 MINUTES) * get_con_modifier()) / progression_multiplier
+			last_stage_duration = (rand(20 MINUTES, 40 MINUTES) * INFECTION_LATER_STAGE_TIME_MULT * get_con_modifier()) / progression_multiplier
 			time_to_next_stage = world.time + last_stage_duration
 		if(INFECTION_STAGE_NECROTIC)
 			name = "necrotic wound"
-			check_name = span_infection_purple("<B>ROTTEN</B>")
+			check_name = null
 			if(!silent)
 				to_chat(owner, span_userdanger("The wound on my [bodypart_owner.name] turns necrotic!"))
 				owner.visible_message(span_danger("[owner]'s [bodypart_owner.name] begins to rot!"))
 			var/time_since_infection = world.time - (time_to_next_stage - last_stage_duration)
-			time_to_next_stage = world.time + max(stage_4_time - time_since_infection, 5 MINUTES)
+			time_to_next_stage = world.time + max(stage_4_time * INFECTION_LATER_STAGE_TIME_MULT - time_since_infection, 5 MINUTES * INFECTION_LATER_STAGE_TIME_MULT)
 			next_spread_attempt = world.time + 1 MINUTES
 			apply_necrotic_overlay()
 		if(INFECTION_STAGE_SKELETAL)
 			name = "skeletal limb"
-			check_name = span_bone_grey("<B>BONE</B>")
+			check_name = null
 			if(!silent)
 				to_chat(owner, span_userdanger("The flesh on my [bodypart_owner.name] has completely rotted away!"))
 				owner.visible_message(span_danger("[owner]'s [bodypart_owner.name] turns to bare bone!"))
@@ -254,14 +249,26 @@
 /datum/wound/infection/cauterize_wound(surgical = FALSE, mob/user)
 	return try_cauterize_treatment(surgical, user)
 
-/datum/wound/infection/proc/try_alcohol_treatment()
-	if(infection_stage > 1)
+/proc/infection_clean_chance(mob/living/healer)
+	var/skill = healer?.get_skill_level(/datum/skill/misc/medicine) || 0
+	return clamp(INFECTION_CLEAN_BASE_CHANCE + skill * INFECTION_CLEAN_PER_SKILL, 0, 100)
+
+/proc/festering_alcohol_chance(mob/living/healer)
+	var/skill = healer?.get_skill_level(/datum/skill/misc/medicine) || 0
+	return clamp(FESTERING_ALCOHOL_BASE_CHANCE + skill * FESTERING_ALCOHOL_PER_SKILL, 0, 100)
+
+/datum/wound/infection/proc/try_alcohol_treatment(mob/living/healer)
+	if(infection_stage >= INFECTION_STAGE_NECROTIC)
 		return FALSE
-	if(!prob(70))
-		to_chat(owner, span_warning("The alcohol stings, but the infection persists..."))
+	var/festering = infection_stage >= INFECTION_STAGE_FESTERING
+	var/chance = festering ? festering_alcohol_chance(healer) : infection_clean_chance(healer)
+	if(!prob(chance))
+		to_chat(owner, span_warning("The alcohol stings, but the [festering ? "festering rot" : "infection"] in my [bodypart_owner.name] persists..."))
+		if(healer && healer != owner)
+			to_chat(healer, span_warning("The alcohol fails to clean the [festering ? "festering rot" : "infection"] in [owner]'s [bodypart_owner.name]."))
 		return FALSE
-	to_chat(owner, span_notice("The alcohol burns away the infection in my [bodypart_owner.name]!"))
-	owner.visible_message(span_notice("[owner] treats the infection on [owner.p_their()] [bodypart_owner.name] with alcohol."))
+	to_chat(owner, span_notice("The alcohol burns away the [festering ? "festering rot" : "infection"] in my [bodypart_owner.name]!"))
+	owner.visible_message(span_notice("The [festering ? "festering rot" : "infection"] on [owner]'s [bodypart_owner.name] is washed clean with alcohol."))
 	qdel(src)
 	return TRUE
 
@@ -291,8 +298,26 @@
 		var/mob/living/carbon/carbon_target = M
 		for(var/obj/item/bodypart/bodypart as anything in carbon_target.bodyparts)
 			var/datum/wound/infection/infection = bodypart.has_wound(/datum/wound/infection)
-			infection?.try_alcohol_treatment()
+			infection?.try_alcohol_treatment(M.reagent_toucher)
 	return ..()
+
+/mob/living
+	var/mob/living/reagent_toucher
+
+/datum/surgery_step/cauterize/meets_skill_requirement(mob/user, mob/living/target, target_zone)
+	if(burnable_infection(target, target_zone))
+		return TRUE
+	return ..()
+
+/datum/surgery_step/cauterize/proc/burnable_infection(mob/living/target, target_zone)
+	if(!iscarbon(target))
+		return null
+	var/mob/living/carbon/carbon_target = target
+	var/obj/item/bodypart/bodypart = carbon_target.get_bodypart(check_zone(target_zone))
+	var/datum/wound/infection/infection = bodypart?.has_wound(/datum/wound/infection)
+	if(!infection?.can_cauterize || bodypart.skeletonized)
+		return null
+	return infection
 
 GLOBAL_LIST_INIT(filthy_weapon_types, typecacheof(list(
 	/obj/item/rogueweapon/contraption/linker/mace/decrepit,
@@ -366,7 +391,7 @@ GLOBAL_LIST_INIT(filthy_weapon_types, typecacheof(list(
 		return "[tool] isn't hot enough to sear the infection. It needs to be burning."
 	if(possible_locs && !(target_zone in possible_locs))
 		return "I can't sear that spot. I should aim at the limb itself."
-	if(skill_used && skill_min && user.get_skill_level(skill_used) < skill_min)
+	if(!meets_skill_requirement(user, target, target_zone))
 		return "I don't know enough medicine to sear out an infection."
 	if(!self_operable && user == target)
 		return "I can't do this to myself."

@@ -25,6 +25,9 @@
 #define ARMOR_DEGR_PIERCE_MEDIUM 1.0
 #define ARMOR_DEGR_PIERCE_HEAVY 0.75
 
+#define ARMOR_BLOCK_THRESHOLD_RATIO 0.5
+#define SKIN_ARMOR_BLOCK_THRESHOLD_RATIO 0.25
+
 #define ACC_RANGED_FARSIGHT_SKILL_REDUCTION 1.5
 #define ACC_RANGED_FARSIGHT_MIN 1
 
@@ -165,6 +168,13 @@
 #define INFECTION_STAGE_FESTERING 2
 #define INFECTION_STAGE_NECROTIC 3
 #define INFECTION_STAGE_SKELETAL 4
+#define TRAIT_BONE_CURSED "bone_cursed"
+#define INFECTION_FIRST_STAGE_TIME_MULT 1.5
+#define INFECTION_LATER_STAGE_TIME_MULT 2
+#define INFECTION_CLEAN_BASE_CHANCE 70
+#define INFECTION_CLEAN_PER_SKILL 10
+#define FESTERING_ALCOHOL_BASE_CHANCE 20
+#define FESTERING_ALCOHOL_PER_SKILL 15
 /// A gap between living infection ticks longer than this pauses the infection's clock for the gap.
 #define INFECTION_CLOCK_PAUSE_GAP (10 SECONDS)
 /// Shortest time, before the CON modifier, for a fresh infection to fester, and for a corpse's flesh to become infected.

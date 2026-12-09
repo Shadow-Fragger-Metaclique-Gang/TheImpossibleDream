@@ -21,6 +21,7 @@
 		var/obj/item/natural/bundle/B = W
 		if(istype(src, B.stacktype))
 			if(B.amount < B.maxamount)
+				B.store_unit_state(src)
 				B.amount++
 				B.update_bundle()
 				user.visible_message(span_info("[user] adds [src] to [W]."))
@@ -32,6 +33,9 @@
 		var/obj/item/natural/B = W
 		if(B.bundletype == src.bundletype && src.bundletype != null)
 			var/obj/item/natural/bundle/N = new bundletype(src.loc)
+			N.store_unit_state(B)
+			N.store_unit_state(src)
+			N.update_bundle()
 			to_chat(user, span_info("You tie the [N.stackname] into a bundle."))
 			qdel(B)
 			qdel(src)
@@ -56,22 +60,20 @@
 		for(var/obj/item/natural/N in get_turf(src))
 			if(istype(N, bundletype))
 				bundle_jutsu += N
-		// bundlecount is now = bundle_jutsu.len for easy counting purposes.
-		var/bundlecount = bundle_jutsu.len
-		while(bundlecount > 0)
-			if(bundlecount == 1)
+		var/list/bundled = list()
+		while(length(bundle_jutsu) >= 2)
+			var/obj/item/natural/bundle/B = new src.bundletype(get_turf(user))
+			var/add_amount_clamped = min(length(bundle_jutsu), B.maxamount)
+			B.amount = add_amount_clamped
+			for(var/i in 1 to add_amount_clamped)
 				var/obj/item/natural/N = bundle_jutsu[1]
-				bundle_jutsu.Remove(N)
-				bundlecount--
-			else if(bundlecount >= 2)
-				var/obj/item/natural/bundle/B = new src.bundletype(get_turf(user))
-				var/add_amount_clamped = clamp(bundlecount, 2, B.maxamount)
-				B.amount = add_amount_clamped
-				B.update_bundle()
-				bundlecount -= add_amount_clamped
-				user.put_in_hands(B)
+				bundle_jutsu.Cut(1, 2)
+				B.store_unit_state(N)
+				bundled += N
+			B.update_bundle()
+			user.put_in_hands(B)
 		playsound(user, drop_sound, 70, FALSE, -4)
-		for(var/obj/O in bundle_jutsu)
+		for(var/obj/O in bundled)
 			qdel(O)
 
 /obj/item/natural/bundle
@@ -94,6 +96,28 @@
 	var/stackname = "fibers"
 	var/base_width = 32
 	var/base_height = 32
+	var/list/unit_states
+
+/obj/item/natural/proc/get_bundle_state()
+	return null
+
+/obj/item/natural/proc/apply_bundle_state(list/state)
+	return
+
+/obj/item/natural/bundle/proc/store_unit_state(obj/item/natural/unit)
+	var/list/state = unit?.get_bundle_state()
+	if(!state)
+		return
+	LAZYINITLIST(unit_states)
+	unit_states += list(state)
+
+/obj/item/natural/bundle/proc/make_unit(atom/location)
+	var/obj/item/natural/unit = new stacktype(location)
+	if(length(unit_states) && length(unit_states) >= amount)
+		var/list/state = unit_states[length(unit_states)]
+		unit_states.len--
+		unit.apply_bundle_state(state)
+	return unit
 
 /obj/item/natural/bundle/Initialize(mapload)
 	. = ..()
@@ -116,17 +140,28 @@
 		var/obj/item/natural/bundle/B = W
 		if(src.stacktype == B.stacktype)
 			if(src.amount + B.amount > maxamount)
+				var/list/all_states = list()
+				if(unit_states)
+					all_states += unit_states
+				if(B.unit_states)
+					all_states += B.unit_states
 				B.amount = (src.amount + B.amount) - maxamount
 				src.amount = maxamount
+				var/kept = min(length(all_states), maxamount)
+				unit_states = kept ? all_states.Copy(1, kept + 1) : null
+				B.unit_states = length(all_states) > kept ? all_states.Copy(kept + 1) : null
 				src.update_bundle()
 				B.update_bundle()
 				to_chat(user, span_warning("There's not enough space in [src]."))
 				if(B.amount == 1)
-					var/obj/H = new stacktype(src.loc)
+					var/obj/H = B.make_unit(src.loc)
 					user.put_in_hands(H)
 					qdel(B)
 			else
 				to_chat(user, span_info("I add the [W.name] to the [src.name]."))
+				if(B.unit_states)
+					LAZYINITLIST(unit_states)
+					unit_states += B.unit_states
 				src.amount += B.amount
 				update_bundle()
 				qdel(B)
@@ -135,6 +170,7 @@
 			return
 		if(src.amount < src.maxamount)
 			to_chat(user, span_info("I add the [W.name] to the [src.name]."))
+			store_unit_state(W)
 			src.amount++
 			update_bundle()
 			qdel(W)
@@ -150,9 +186,8 @@
 		switch(src.amount)
 			if(1)
 				var/atom/old_loc = loc
-				var/single_type = stacktype
+				var/obj/item/single = make_unit(old_loc)
 				qdel(src)
-				var/obj/item/single = new single_type(old_loc)
 				if(ismob(old_loc))
 					var/mob/holder = old_loc
 					holder.put_in_hands(single)
@@ -168,8 +203,9 @@
 	var/mob/living/carbon/human/H = user
 	switch(amount)
 		if(2)
-			var/obj/F = new stacktype(src.loc)
-			var/obj/I = new stacktype(src.loc)
+			var/obj/F = make_unit(src.loc)
+			amount--
+			var/obj/I = make_unit(src.loc)
 			H.put_in_hands(F)
 			H.put_in_hands(I)
 			qdel(src)
@@ -178,13 +214,13 @@
 			// bandaid. if it's 1 it shouldnt be a bundle. if its 0 or below it DEFINITELY shouldnt be a bundle.
 			if(amount <= 1)
 				// this SHOULD stop at 1 so we'll still give you the one back.
-				var/obj/I = new stacktype(src.loc)
+				var/obj/I = make_unit(src.loc)
 				log_runtime("BUNDLE: [src] somehow had [src.amount] items in it when [user.name] ([user.real_name] - [user.client.ckey]) tried to retrieve [src.stacktype]!")
 				H.put_in_hands(I)
 				qdel(src)
 				return
+			var/obj/F = make_unit(src.loc)
 			amount -= 1
-			var/obj/F = new stacktype(src.loc)
 			H.put_in_hands(F)
 			user.visible_message(span_info("[user] removes [F] from [src]."), span_info("I remove [F] from [src]."))
 	update_bundle()
@@ -207,6 +243,7 @@
 					break
 				if(!(I in T.contents))
 					continue
+				store_unit_state(I)
 				qdel(I)
 				src.amount++
 				update_bundle()
@@ -222,6 +259,8 @@
 		examine_list.Insert(after_desc, span_smallnotice("There are [amount] [stackname] in this bundle. It can hold [maxamount - amount] more."))
 
 /obj/item/natural/bundle/proc/update_bundle()
+	if(length(unit_states) > max(amount, 0))
+		unit_states.len = max(amount, 0)
 	if(firefuel != 0)
 		firefuel = firemod * amount
 	if((amount <= icon1step) && (icon1 != null))

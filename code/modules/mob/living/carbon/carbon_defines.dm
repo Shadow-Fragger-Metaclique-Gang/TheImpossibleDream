@@ -22,6 +22,8 @@
 	var/internal_bleed_rate = 0
 	var/cached_grab_suppression = 1
 	var/bleed_cache_dirty = TRUE
+	/// Whether the body was losing blood on the last life tick
+	var/hud_losing_blood = FALSE
 	// [/SURREALIS-ADD]
 	///Can't talk. Value goes down every life proc. //NOTE TO FUTURE CODERS: DO NOT INITIALIZE NUMERICAL VARS AS NULL OR I WILL MURDER YOU.
 	var/silent = FALSE
