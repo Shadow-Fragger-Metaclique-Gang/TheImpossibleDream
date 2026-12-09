@@ -236,6 +236,15 @@
 		prefs.save_preferences()
 	to_chat(src, "You will [prefs.combat_toggles & CMODE_STRIPPING ? "" : "not"] be able to open the strip menu in combat mode.")
 
+/client/verb/cmode_self_attack_block()
+	set name = "Combat Mode Self-Attack Block"
+	set category = "Preferences.Options"
+	set desc = ""
+	if(prefs)
+		prefs.combat_toggles ^= CMODE_SELF_ATTACK_BLOCK
+		prefs.save_preferences()
+	to_chat(src, "You will[prefs.combat_toggles & CMODE_SELF_ATTACK_BLOCK ? " not" : ""] be able to attack yourself in combat mode.")
+
 /client/verb/antighost()
 	set name = "Toggle Antighost"
 	set category = "Preferences.Options"
