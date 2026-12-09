@@ -15,14 +15,89 @@
 	rancid_progress = 0
 	last_soak_tick = 0
 	rancid_infection_due = 0
-	if(!rancid)
-		return
 	rancid = FALSE
-	name = initial(name)
+	refresh_condition_name()
 
 /obj/item/natural/cloth/proc/turn_rancid()
 	rancid = TRUE
-	name = "rancid [initial(name)]"
+	refresh_condition_name()
+
+/obj/item/natural/cloth/Initialize(mapload)
+	. = ..()
+	RegisterSignal(src, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(on_clean_act))
+
+/obj/item/natural/cloth/proc/on_clean_act(datum/source, strength)
+	SIGNAL_HANDLER
+	if(strength >= CLEAN_STRENGTH_BLOOD)
+		refresh_condition_name(FALSE)
+
+/obj/item/natural/cloth/add_blood_DNA(list/dna, from_splatter = FALSE, extreme = FALSE)
+	. = ..()
+	refresh_condition_name()
+
+/obj/item/natural/cloth/get_examine_name(mob/user)
+	return "\a [src]"
+
+/obj/item/natural/cloth/proc/condition_suffix(bloody)
+	if(isnull(bloody))
+		bloody = HAS_BLOOD_DNA(src)
+	var/list/conditions = list()
+	if(bloody)
+		conditions += "bloody"
+	if(rancid)
+		conditions += "rancid"
+	if(!length(conditions))
+		return ""
+	return " ([conditions.Join(", ")])"
+
+/obj/item/natural/cloth/proc/refresh_condition_name(bloody)
+	name = "[initial(name)][condition_suffix(bloody)]"
+
+/obj/item/natural/cloth/get_bundle_state()
+	var/list/blood = return_blood_DNA()
+	if(!length(blood) && !rancid && !rancid_progress)
+		return null
+	var/datum/component/decal/blood/decal = GetComponent(/datum/component/decal/blood)
+	return list("blood" = length(blood) ? blood.Copy() : null, "blood_color" = decal?.blood_color, "rancid" = rancid, "rancid_progress" = rancid_progress)
+
+/obj/item/natural/cloth/apply_bundle_state(list/state)
+	var/list/blood = state["blood"]
+	if(length(blood))
+		add_blood_DNA(blood)
+		var/datum/component/decal/blood/decal = GetComponent(/datum/component/decal/blood)
+		decal?.set_blood_color(state["blood_color"])
+	rancid_progress = state["rancid_progress"]
+	if(state["rancid"])
+		turn_rancid()
+	refresh_condition_name()
+
+/obj/item/natural/bundle/cloth/update_bundle()
+	. = ..()
+	var/bloody = FALSE
+	var/is_rancid = FALSE
+	for(var/list/state as anything in unit_states)
+		bloody ||= length(state["blood"])
+		is_rancid ||= state["rancid"]
+	var/list/conditions = list()
+	if(bloody)
+		conditions += "bloody"
+	if(is_rancid)
+		conditions += "rancid"
+	name = length(conditions) ? "[initial(name)] ([conditions.Join(", ")])" : initial(name)
+
+/obj/item/natural/bundle/cloth/examine(mob/user)
+	. = ..()
+	var/bloody = 0
+	var/rancid_count = 0
+	for(var/list/state as anything in unit_states)
+		if(length(state["blood"]))
+			bloody++
+		if(state["rancid"])
+			rancid_count++
+	if(bloody)
+		. += span_warning("[bloody] of the [stackname] [bloody == 1 ? "is" : "are"] bloody.")
+	if(rancid_count)
+		. += span_warning("[rancid_count] of the [stackname] [rancid_count == 1 ? "is" : "are"] rancid.")
 
 /obj/item/bodypart/proc/has_open_bleed()
 	for(var/datum/wound/wound as anything in wounds)

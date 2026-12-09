@@ -366,6 +366,37 @@
 	stringamt = 5
 	maxstring = 5
 
+/obj/item/needle/proc/sew_loose_graft(obj/item/bodypart/limb, mob/living/user)
+	if(stringamt < 1)
+		to_chat(user, span_warning("The needle has no thread left!"))
+		return FALSE
+	var/datum/wound/flesh_graft/graft = limb.has_wound(/datum/wound/flesh_graft)
+	var/medskill = user.get_skill_level(/datum/skill/misc/medicine)
+	var/moveup = (medskill + 1) * 4
+	var/sewing_start_delay = 2 SECONDS
+	if(medskill == SKILL_LEVEL_MASTER)
+		moveup = medskill * 6
+		sewing_start_delay = 1.5 SECONDS
+	else if(medskill == SKILL_LEVEL_LEGENDARY)
+		moveup = medskill * 7
+		sewing_start_delay = 1 SECONDS
+	while(!QDELETED(graft) && !QDELETED(src) && !QDELETED(limb) && graft.sew_progress < graft.sew_threshold && stringamt >= 1)
+		if(!do_after(user, sewing_start_delay, target = limb))
+			return FALSE
+		playsound(limb, 'sound/foley/sewflesh.ogg', 100, TRUE, -2)
+		graft.sew_progress = min(graft.sew_progress + moveup, graft.sew_threshold)
+		if(graft.sew_progress < graft.sew_threshold)
+			user.mind?.add_sleep_experience(/datum/skill/misc/medicine, user.STAINT * SEW_EXP_PER_STEP)
+			continue
+		user.mind?.add_sleep_experience(/datum/skill/misc/medicine, user.STAINT * SEW_EXP_FINISH * (graft.sew_threshold / SEW_HP_EXP_NORMALIZER))
+		use(1)
+		var/graft_name = graft.name
+		graft.can_sew = FALSE
+		limb.complete_flesh_graft(graft)
+		user.visible_message(span_notice("[user] sews \a [graft_name] on [limb]."), span_notice("I stitch \a [graft_name] on [limb]."))
+		return TRUE
+	return FALSE
+
 #undef SEW_HP_EXP_NORMALIZER
 #undef SEW_EXP_PER_STEP
 #undef SEW_EXP_FINISH

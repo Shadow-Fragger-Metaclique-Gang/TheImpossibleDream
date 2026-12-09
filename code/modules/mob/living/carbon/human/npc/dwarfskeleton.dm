@@ -36,6 +36,7 @@ GLOBAL_LIST_INIT(dwarfskeleton_aggro, world.file2list("strings/rt/dskeletonaggro
 	eyes.Insert(src)
 	for(var/obj/item/bodypart/B in src.bodyparts)
 		B.skeletonize(FALSE)
+	ADD_TRAIT(src, TRAIT_BONE_CURSED, TRAIT_GENERIC)
 	..()
 	AddComponent(/datum/component/ai_aggro_system)
 	SEND_SIGNAL(src, COMSIG_MOB_MODIFY_AGGRO_LINES, GLOB.dwarfskeleton_aggro, TRUE)
@@ -62,6 +63,7 @@ GLOBAL_LIST_INIT(dwarfskeleton_aggro, world.file2list("strings/rt/dskeletonaggro
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// ADD_TRAIT(src, TRAIT_CRITICAL_WEAKNESS, TRAIT_GENERIC) // SURREALIS-EDIT - ORIGINAL
 	ADD_TRAIT(src, TRAIT_BRITTLE, TRAIT_GENERIC)
+	ADD_TRAIT(src, TRAIT_SHATTER_KILL, TRAIT_GENERIC)
 	// [/SURREALIS-EDIT]
 	ADD_TRAIT(src, TRAIT_SILVER_WEAK, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_NPC_EXAMINE, TRAIT_GENERIC)

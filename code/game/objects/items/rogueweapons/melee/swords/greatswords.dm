@@ -30,6 +30,7 @@
 	wdefense = 5
 	smelt_bar_num = 3
 	special = /datum/special_intent/wave_swing/greatsword
+	wbalance = WBALANCE_HEAVY
 
 /obj/item/rogueweapon/greatsword/getonmobprop(tag)
 	. = ..()

@@ -97,10 +97,48 @@
 		to_chat(user, span_warning("[state] They may suffer and die when they awaken.") + " " + span_boldwarning("I should treat the flesh first."))
 
 /obj/item/bodypart/proc/needs_flesh_graft()
-	if(!skeletonized || has_wound(/datum/wound/flesh_graft))
+	if(!skeletonized || !is_organic_limb() || has_wound(/datum/wound/flesh_graft))
 		return FALSE
+	return !(owner && HAS_TRAIT(owner, TRAIT_BONE_CURSED))
+
+/mob/living/proc/flesh_rots_away()
+	return HAS_TRAIT(src, TRAIT_DEADITE) || HAS_TRAIT(src, TRAIT_ROTMAN) || mind?.has_antag_datum(/datum/antagonist/zombie)
+
+/obj/item/bodypart/proc/complete_flesh_graft(datum/wound/flesh_graft/graft)
+	LAZYREMOVE(wounds, graft)
+	qdel(graft)
 	var/datum/wound/infection/infection = has_wound(/datum/wound/infection)
-	return infection?.infection_stage >= INFECTION_STAGE_SKELETAL
+	if(infection)
+		LAZYREMOVE(wounds, infection)
+		qdel(infection)
+	cure_rot()
+	update_limb()
+	if(!owner)
+		update_icon_dropped()
+		return
+	update_disabled()
+	owner.update_body()
+	if(owner.flesh_rots_away())
+		addtimer(CALLBACK(src, PROC_REF(rot_grafted_flesh)), rand(1 MINUTES, 2 MINUTES))
+
+/obj/item/bodypart/proc/rot_grafted_flesh()
+	if(!owner || skeletonized || has_wound(/datum/wound/infection) || !owner.flesh_rots_away())
+		return
+	if(add_wound(/datum/wound/infection, silent = TRUE))
+		to_chat(owner, span_warning("The grafted flesh on my [name] begins to rot."))
+
+/obj/item/bodypart/attach_limb(mob/living/carbon/C, special)
+	. = ..()
+	if(!. || skeletonized || !is_organic_limb() || !HAS_TRAIT(C, TRAIT_BONE_CURSED))
+		return
+	var/datum/wound/flesh_graft/graft = has_wound(/datum/wound/flesh_graft)
+	if(graft)
+		qdel(graft)
+	skeletonize(FALSE)
+	update_limb()
+	update_disabled()
+	C.update_body()
+	C.visible_message(span_necrosis("The flesh of [C]'s [name] rots away to bare bone!"), span_necrosis("The flesh of my [name] rots away to bare bone!"))
 
 GLOBAL_LIST_INIT(flesh_graft_meats, typecacheof(list(
 	/obj/item/reagent_containers/food/snacks/rogue/meat/steak,
@@ -159,6 +197,9 @@ GLOBAL_LIST_INIT(flesh_graft_meats, typecacheof(list(
 		return
 	var/mob/living/carbon/carbon_target = target
 	var/obj/item/bodypart/part = carbon_target.get_bodypart(check_zone(target_zone))
+	if(part?.skeletonized && HAS_TRAIT(carbon_target, TRAIT_BONE_CURSED))
+		to_chat(user, span_warning("Flesh will never take on [carbon_target]'s cursed bones."))
+		return FALSE
 	if(!part?.needs_flesh_graft())
 		return FALSE
 	if(user.get_skill_level(/datum/skill/misc/medicine) < SKILL_LEVEL_MASTER)
@@ -213,11 +254,8 @@ GLOBAL_LIST_INIT(flesh_graft_meats, typecacheof(list(
 		return FALSE
 	can_sew = FALSE
 	var/obj/item/bodypart/part = bodypart_owner
-	var/mob/living/carbon/patient = owner
 	if(part)
-		part.cure_rot()
-		part.update_limb()
-		part.update_disabled()
-	qdel(src)
-	patient?.update_body()
+		part.complete_flesh_graft(src)
+	else
+		qdel(src)
 	return TRUE

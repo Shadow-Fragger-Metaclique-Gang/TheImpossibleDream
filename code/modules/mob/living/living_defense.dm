@@ -313,7 +313,7 @@
 		raw_damage *= P.antibeast_factor
 		if(P.spell_damage_scaled)
 			raw_damage /= SPELL_DAMAGE_GENERAL_MODIFIER
-	var/actual_damage = ishuman(src) ? armor_actual_damage(raw_damage, armor, P.flag) : max(raw_damage - armor, 0)
+	var/actual_damage = ishuman(src) ? armor_reduced_damage(raw_damage, armor, P.flag) : max(raw_damage - armor, 0)
 	var/nodmg = FALSE
 	if(!P.nodamage && on_hit_state != BULLET_ACT_BLOCK)
 		var/wound_class = P.woundclass
@@ -455,7 +455,7 @@
 				nodmg = TRUE
 				next_attack_msg += VISMSG_ARMOR_BLOCKED
 			*/
-			var/actual_damage = ishuman(src) ? armor_actual_damage(throw_damage, armor, damage_flag) : max(throw_damage - armor, 0)
+			var/actual_damage = ishuman(src) ? armor_reduced_damage(throw_damage, armor, damage_flag) : max(throw_damage - armor, 0)
 			var/was_blunted = ishuman(src) && armor_blunts_attack(actual_damage, armor, I.thrown_bclass)
 			if(was_blunted)
 				actual_damage = ceil(actual_damage * 0.5)

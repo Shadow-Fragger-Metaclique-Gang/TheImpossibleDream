@@ -359,6 +359,7 @@
 	if(length(worsenable_wounds) && prob(clamp(50 + (length(same_type_wounds) - 1) * 10, 50, 90)))
 		var/datum/wound/dynamic/target = pick(worsenable_wounds)
 		target.upgrade(dam, armor)
+		knock_loose_bandage(target)
 		return target
 
 	var/datum/wound/dynamic/newwound = add_wound(woundtype, FALSE, FALSE, dam, user, weapon)
@@ -369,6 +370,7 @@
 	newwound.upgrade(dam, armor)
 	if(!istype(newwound, /datum/wound/dynamic/burn) && newwound.bleed_rate > 0)
 		check_wound_infection(newwound, user, weapon)
+	knock_loose_bandage(newwound)
 	for(var/datum/wound/dynamic/existing as anything in same_type_wounds)
 		if(existing.can_merge(newwound))
 			existing.merge_wound(newwound)
@@ -1234,6 +1236,17 @@
 	if(hud_used?.zone_select)
 		hud_used.zone_select.update_limb(body_zone)
 	return .
+
+/obj/item/bodypart/proc/knock_loose_bandage(datum/wound/new_wound)
+	if(!bandage || !owner || new_wound?.bleed_rate <= 0)
+		return FALSE
+	if(!istype(new_wound, /datum/wound/dynamic/slash) && !istype(new_wound, /datum/wound/dynamic/puncture) && !istype(new_wound, /datum/wound/dynamic/gouge))
+		return FALSE
+	var/obj/item/old_bandage = bandage
+	if(!remove_bandage())
+		return FALSE
+	owner.visible_message(span_warning("[old_bandage] is torn loose from [owner]'s [name]!"), span_warning("[old_bandage] is torn loose from my [name]!"), vision_distance = 3)
+	return TRUE
 
 /obj/item/bodypart/proc/remove_bandage()
 	if(!bandage)
