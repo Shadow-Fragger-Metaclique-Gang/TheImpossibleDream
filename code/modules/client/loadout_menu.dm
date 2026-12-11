@@ -7,6 +7,41 @@
 #define LOADOUT_TRIUMPH_DISCOUNT 3 // donators get this many triumph points free in loadout
 #define LOADOUT_DONATOR_BONUS 5 // donators get this many extra loadout points
 
+GLOBAL_LIST_INIT(loadout_category_order, list(
+	"Headwear",
+	"Upperwear",
+	"Lowerwear",
+	"Footwear",
+	"Outerwear",
+	"Accessories",
+	"Jewelry",
+	"Tools",
+	"Misc",
+	"Caparison",
+	"Triumphs",
+	"Donator",
+))
+
+/datum/asset/spritesheet/loadout_items
+	name = "loadout_items"
+
+/datum/asset/spritesheet/loadout_items/create_spritesheets()
+	var/list/seen_paths = list()
+	for(var/loadout_type in GLOB.loadout_items)
+		var/datum/loadout_item/loadout_item = GLOB.loadout_items[loadout_type]
+		var/obj/item/item_path = loadout_item?.path
+		if(!ispath(item_path, /obj/item) || seen_paths[item_path])
+			continue
+		seen_paths[item_path] = TRUE
+		var/item_icon = initial(item_path.icon)
+		var/item_icon_state = initial(item_path.icon_state)
+		if(!item_icon || !item_icon_state || !icon_exists(item_icon, item_icon_state))
+			continue
+		Insert(loadout_sprite_name(item_path), item_icon, item_icon_state)
+
+/proc/loadout_sprite_name(item_path)
+	return sanitize_css_class_name("loadout_[item_path]")
+
 /datum/loadout_menu
 	var/client/owner
 	var/list/gear_list = list()
@@ -31,8 +66,14 @@
 		ui = new(user, src, "LoadoutMenu", "Loadout")
 		ui.open()
 
+/datum/loadout_menu/ui_assets(mob/user)
+	return list(
+		get_asset_datum(/datum/asset/spritesheet/loadout_items),
+	)
+
 /datum/loadout_menu/ui_static_data(mob/user)
 	var/list/data = list()
+	var/datum/asset/spritesheet/spritesheet = get_asset_datum(/datum/asset/spritesheet/loadout_items)
 
 	// Build category list and items catalog - this won't change during the session
 	var/list/categories = list()
@@ -58,17 +99,31 @@
 		if(LI.name == "Parent loadout datum")
 			continue
 
-		items += list(list(
+		var/list/entry = list(
 			"name" = LI.name,
 			"desc" = LI.desc,
 			"category" = cat,
+			"sub_category" = LI.sub_category,
 			"cost" = LI.cost,
 			"triumph_cost" = LI.triumph_cost,
 			"color_channels" = color_channels
-		))
+		)
+		var/sprite_name = LI.path && loadout_sprite_name(LI.path)
+		var/list/sprite_data = sprite_name && spritesheet.sprites[sprite_name]
+		if(sprite_data)
+			var/list/dimensions = splittext(sprite_data[1], "x")
+			entry["icon"] = spritesheet.icon_class_name(sprite_name)
+			entry["icon_width"] = text2num(dimensions[1])
+			entry["icon_height"] = text2num(dimensions[2])
+		items += list(entry)
 
 	var/donator = (is_donator(user.ckey) || user.client?.holder)
-	data["categories"] = categories
+	var/list/ordered_categories = list()
+	for(var/category in GLOB.loadout_category_order)
+		if(category in categories)
+			ordered_categories += category
+	ordered_categories |= categories
+	data["categories"] = ordered_categories
 	data["items"] = items
 	data["max_points"] = LOADOUT_MAX_POINTS + (donator ? LOADOUT_DONATOR_BONUS : 0)
 	data["is_donator"] = donator

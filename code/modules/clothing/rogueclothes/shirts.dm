@@ -809,6 +809,9 @@
 	allowed_race = NON_DWARVEN_RACE_TYPES
 	sellprice = 25
 
+/obj/item/clothing/suit/roguetown/shirt/dress/captainrobe/loadout
+	sellprice = 0
+
 /obj/item/clothing/suit/roguetown/shirt/dress/maid
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
 	name = "maid dress"
