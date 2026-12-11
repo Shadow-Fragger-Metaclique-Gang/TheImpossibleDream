@@ -255,7 +255,7 @@
 				if(bclass != BCLASS_BURN)
 					human_owner.emote("paincrit", forced = TRUE)
 
-			if(user)
+			if(user.client && owner.client)
 				// [SURREALIS-EDIT] - SEXCON - (New proc in modular_tidi/sexcon/code/overrides/addictions.dm)
 				// SURREALIS-EDIT - ORIGINAL
 				/*
@@ -295,7 +295,10 @@
 			visible_message(span_combatprimary("[src] is struck while vulnerable!"))
 			if(!do_crit)	//We aren't already screaming from a crit.
 				owner.emote("pain", forced = TRUE)
-
+// [SURREALIS-ADD] - SEXCON
+	if(owner.sexcon)
+		owner.sexcon.adjust_arousal_maso(dam/2)
+// [/SURREALIS-ADD]
 	return dynwound
 
 // [SURREALIS-EDIT] - VRCOMBAT
