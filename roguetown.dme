@@ -242,6 +242,7 @@
 #include "code\__DEFINES\mobs\simplemob_attack_speed.dm"
 #include "code\__DEFINES\mobs\simplemob_health.dm"
 #include "code\__DEFINES\mobs\simplemob_movement_speed.dm"
+#include "code\zze_rmd\rmd.dm"
 #include "modular_tidi\sexcon\_sexcon_defines.dm"
 #include "modular_tidi\quirks\_quirks_defines.dm"
 #include "modular_tidi\verdant_combat\_verdant_combat_defines.dm"
@@ -3777,5 +3778,5 @@
 #include "modular\piercing\piercings.dm"
 #include "modular\piercing\supply.dm"
 #include "modular\ze_genesis_call\genesis_call.dm"
-#include "modular_tidi\global_modules.dm"
 // END_INCLUDE
+#include "modular_tidi\global_modules.dm"
