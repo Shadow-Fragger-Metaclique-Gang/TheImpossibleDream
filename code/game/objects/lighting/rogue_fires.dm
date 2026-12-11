@@ -321,6 +321,14 @@
 	torchy.spark_act()
 	torchy.weather_resistant = TRUE
 	. = ..()
+/obj/machinery/light/rogue/torchholder/Entered(obj/O, oldloc)
+	. = ..()
+	if(istype(O, /obj/item/flashlight/flare/torch))
+		O.light_system = STATIC_LIGHT
+/obj/machinery/light/rogue/torchholder/Exited(obj/O, atom/newLoc)
+	. = ..()
+	if(istype(O, /obj/item/flashlight/flare/torch))
+		O.light_system = MOVABLE_LIGHT
 
 /obj/machinery/light/rogue/torchholder/OnCrafted(dirin, user)
 	if(dirin == NORTH)

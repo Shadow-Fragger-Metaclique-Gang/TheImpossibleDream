@@ -848,32 +848,26 @@
 	var/_y = text2num(params2list(params)["icon-y"])
 
 	hud.mymob.playsound_local(hud.mymob, 'sound/misc/click.ogg', 100)
-	if(isliving(hud?.mymob))
+	if(isliving(hud.mymob))
 		var/mob/living/L = hud.mymob
-		if(L.eyesclosed)
-			L.eyesclosed = 0
-			L.cure_blind("eyelids")
-
-	if(modifiers["left"])
-		if(_y>=29 || _y<=4)
-			if(isliving(hud.mymob))
-				var/mob/living/L = hud.mymob
-				L.eyesclosed = 1
-				L.become_blind("eyelids")
-		else
-			toggle(usr)
-
-	if(modifiers["middle"])
-		if(isliving(hud.mymob))
-			var/mob/living/L = hud.mymob
-			L.look_up()
-	update_icon()
-
-	if(modifiers["right"])
-		if(isliving(hud.mymob))
-			var/mob/living/L = hud.mymob
+		if(modifiers["left"])
+			if(_y>=29 || _y<=4 || L.eyesclosed) //Skip fixeye attempt if our eyes are closed.
+				if(L.eyesclosed)
+					L.eyesclosed = 0
+					L.cure_blind("eyelids")
+				else
+					L.eyesclosed = 1
+					L.become_blind("eyelids")
+			else
+				toggle(usr) //fixeye
+		if(modifiers["right"])
 			L.look_around()
 
+		if(modifiers["middle"])
+			L.look_up()
+
+
+	update_icon()
 /atom/movable/screen/eye_intent/update_icon_state()
 	. = ..()
 	var/mob/living/L = hud.mymob

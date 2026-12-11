@@ -20,7 +20,7 @@
 	bullet_bounce_sound = null //needs a splashing sound one day.
 	smoothing_flags = SMOOTH_EDGE
 	smoothing_groups = SMOOTH_GROUP_FLOOR_LIQUID
-	smoothing_list = SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_FLOOR_FROZEN
+	smoothing_list = SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_FLOOR_FROZEN + SMOOTH_GROUP_FLOOR_GRASS
 //	canSmoothWith = list(/turf/closed/mineral,/turf/closed/wall/mineral/rogue, /turf/open/floor/rogue)
 	footstep = null
 	barefootstep = null
@@ -445,7 +445,8 @@
 	fishing_datum = /datum/fish_source/sewer
 
 /turf/open/water/sewer/Initialize(mapload)
-	icon_state = "paving"
+	icon = 'icons/turf/roguefloor_new.dmi'
+	icon_state = "stone-paver"
 	water_color = pick("#705a43","#697043")
 	.	= ..()
 
@@ -476,6 +477,7 @@
 	fishing_datum = null
 
 /turf/open/water/swamp/Initialize(mapload)
+	icon = 'icons/turf/roguefloor_new.dmi'
 	icon_state = "dirt"
 	dir = pick(GLOB.cardinals)
 	water_color = pick("#705a43")
@@ -485,6 +487,7 @@
 	fishing_datum = null
 
 /turf/open/water/bloody/Initialize(mapload)
+	icon = 'icons/turf/roguefloor_new.dmi'
 	icon_state = "dirt"
 	dir = pick(GLOB.cardinals)
 	water_color = pick("#880808")
