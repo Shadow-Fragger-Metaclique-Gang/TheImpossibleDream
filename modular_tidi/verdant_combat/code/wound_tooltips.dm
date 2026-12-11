@@ -9,7 +9,7 @@
 #define STATUS_TIP_STEMMED "Pressure on the wound is slowing the bleeding."
 #define WOUND_TIP_INFECTION "The wound is hot, red and swollen. I should wash it out with strong alcohol or sear it with fire before it festers."
 #define WOUND_TIP_INFECTION_FESTERING "The sickly yellow-green flesh oozes and weeps. I should clean it with alcohol or burn away the rot."
-#define WOUND_TIP_INFECTION_VITAL "The wound over my vitals is hot, red and swollen. If it rots here it will kill me. I should wash it out with strong alcohol or sear it with fire before it festers."
+#define WOUND_TIP_INFECTION_VITAL "The wound is hot, red and swollen. If it rots here, it will kill me. I should wash it out with strong alcohol or sear it with fire before it festers."
 #define WOUND_TIP_INFECTION_FESTERING_VITAL "The sickly yellow-green flesh oozes and weeps. I must purify it with fire and spirits before it turns to gangrene!"
 #define WOUND_TIP_ARTERY "A great vessel is cut and pumping my blood away! I need to sew or sear it shut, if I live that long."
 #define WOUND_TIP_ARTERY_NECK "The great vessel in my neck is cut and gushes blood! I need to sew or sear it shut, if I live that long."
