@@ -72,7 +72,7 @@
 		M.visible_message(span_danger("[user] splashes the contents of [src] onto [M]!"), \
 						span_danger("[user] splashes the contents of [src] onto you!"))
 		if(reagents)
-			reagents.trans_to(reagents_holder, volume/4, 0, TRUE, TRUE, null, show_message = FALSE, round_robin = TRUE)
+			reagents.trans_to(reagents_holder, volume/4, 1, TRUE, TRUE, null, show_message = FALSE, round_robin = TRUE)
 			for(var/datum/reagent/A in reagents_holder.reagent_list)
 				R += "[A] ([num2text(A.volume)]),"
 
