@@ -2321,9 +2321,9 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 		</font>
 	"}
 
-///Checks if the user is incapacitated or on cooldown.
+///Checks if the user is incapacitated or on cooldown, also makes sure your fucking EYES are open.
 /mob/living/proc/can_look_up()
-	return !((next_move > world.time) || incapacitated(ignore_restraints = TRUE))
+	return !((next_move > world.time) || incapacitated(ignore_restraints = TRUE) || eyesclosed)
 
 /**
  * look_up Changes the perspective of the mob to any openspace turf above the mob
@@ -2576,7 +2576,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	if(!can_look_up())
 		return
 
-	changeNext_move(CLICK_CD_MELEE)
+//	changeNext_move(CLICK_CD_MELEE)
 
 	if(m_intent != MOVE_INTENT_SNEAK)
 		visible_message(span_info("[src] looks up."))
@@ -2612,14 +2612,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	if(T.can_see_sky())
 		do_time_change()
 
-	var/ttime = 10
-	if(STAPER > 5)
-		ttime = 10 - (STAPER - 5)
-		if(ttime < 0)
-			ttime = 0
 
-	if(!do_after(src, ttime, target = src))
-		return
 
 	reset_perspective(ceiling)
 	update_cone_show()
