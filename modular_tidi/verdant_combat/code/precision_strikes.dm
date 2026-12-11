@@ -28,17 +28,6 @@ GLOBAL_LIST_INIT(weakpoint_base_chances, list(BODY_ZONE_PRECISE_NECK = WEAKPOINT
 		pen = BLUNT_DEFAULT_PENFACTOR
 	else
 		pen += (user.used_intent?.penfactor || 0) * INTENT_BASE_AP
-#ifdef COMBAT_TEST_TUNING
-	var/stat_delta = 0
-	switch(I.wbalance)
-		if(WBALANCE_HEAVY)
-			stat_delta = user.STASTR - 10
-		if(WBALANCE_NORMAL)
-			stat_delta = ((user.STASTR - 10) + (user.STAPER - 10)) / 2
-		if(WBALANCE_SWIFT)
-			stat_delta = user.STAPER - 10
-	pen *= 1 + stat_delta * AP_STAT_SCALING
-#else
 	var/stat_ap_multiplier = 1.0
 	if(user.used_intent?.penfactor)
 		stat_ap_multiplier = user.used_intent.penfactor
@@ -49,7 +38,6 @@ GLOBAL_LIST_INIT(weakpoint_base_chances, list(BODY_ZONE_PRECISE_NECK = WEAKPOINT
 			pen += (((user.STASTR - 10) + (user.STAPER - 10)) / 2) * floor((STR_PEN_FACTOR + PER_PEN_FACTOR) / 2) * stat_ap_multiplier
 		if(WBALANCE_SWIFT)
 			pen += (user.STAPER - 10) * PER_PEN_FACTOR * stat_ap_multiplier
-#endif
 	return max(pen, 0)
 
 /obj/item/proc/can_do_precision_strikes()

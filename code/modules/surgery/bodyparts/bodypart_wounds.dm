@@ -997,7 +997,7 @@
 				attempted_wounds += dislocation_type
 			if(is_lethal_fracture)
 				var/datum/wound/fracture/lethal_fracture = new fracture_type()
-				lethal_fracture.death_probability = calculate_lethal_death_chance(raw_damage, armor_block, user)
+				lethal_fracture.fatal = prob(calculate_lethal_death_chance(raw_damage, armor_block, user))
 				attempted_wounds += lethal_fracture
 			else
 				attempted_wounds += fracture_type

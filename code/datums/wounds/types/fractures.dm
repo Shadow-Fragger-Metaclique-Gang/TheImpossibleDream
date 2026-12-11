@@ -24,7 +24,8 @@
 	/// Emote we use when applied
 	var/gain_emote = "paincrit"
 	// [SURREALIS-ADD] - VRCOMBAT
-	var/death_probability = 0
+	var/fatal = FALSE
+	var/list/fatal_crit_message
 	// [/SURREALIS-ADD]
 
 	// Limbs bleed worse, but bleed for far shorter periods than slashes etc.
@@ -87,15 +88,26 @@
 	affected.Slowdown(20)
 	shake_camera(affected, 2, 2)
 	// [SURREALIS-ADD] - VRCOMBAT
-	var/rolled_death = death_probability > 0 && prob(death_probability)
-	// Rolls only once.
-	death_probability = 0
-	if(rolled_death)
-		affected.death()
+	if(fatal)
 		to_chat(affected, span_userdanger("Everything goes dark..."))
 	// [/SURREALIS-ADD]
 	if(iscarbon(owner) && owner.mind)
 		affected.apply_status_effect(/datum/status_effect/debuff/critwounded) //apply critically wounded - more energy in cmode cost. Until fixed.
+
+/datum/wound/fracture/kills_on_gain(mob/living/affected)
+	return ..() || fatal
+
+/datum/wound/fracture/get_crit_message(mob/living/affected, obj/item/bodypart/affected_bodypart)
+	if(!fatal_crit_message || !affected || !kills_on_gain(affected))
+		return ..()
+	var/list/normal_message = crit_message
+	crit_message = fatal_crit_message
+	. = ..()
+	crit_message = normal_message
+
+/datum/wound/fracture/on_mob_loss(mob/living/affected)
+	. = ..()
+	fatal = FALSE
 
 /datum/wound/fracture/proc/set_bone()
 	if(!can_set)
@@ -114,6 +126,11 @@
 		"The skull cracks!",
 		"The head is smashed!",
 		"The skull is broken!",
+	)
+	fatal_crit_message = list(
+		"THE SKULL SHATTERS!",
+		"THE HEAD IS PULVERIZED!",
+		"THE SKULL IS MINCED INTO DUST!",
 	)
 	sound_effect = "headcrush"
 	whp = 150
@@ -160,11 +177,6 @@
 /datum/wound/fracture/head/shatter
 	name = "shattered skull"
 	check_name = span_bone("<B>SKULLSHATTER</B>")
-	crit_message = list(
-		"THE SKULL SHATTERS!",
-		"THE HEAD IS PULVERIZED!",
-		"THE SKULL IS MINCED INTO DUST!",
-	)
 	paralysis = TRUE
 	shatter_wound = TRUE
 
@@ -175,6 +187,11 @@
 		"The cranium is pierced!",
 		"The cranium is torn!",
 	)
+	fatal_crit_message = list(
+		"THE CRANIUM IS UNSEWN!",
+		"THE CRANIUM COMES APART IN A GRUESOME WAY!",
+		"THE CRANIUM CAVES IN!",
+	)
 	embed_chance = 100	// Didn't we remove embeding..?
 	bleed_rate = 10		// Aooouuugh.. my brain..
 	knockout = 4 SECONDS //We did hit the brain after all
@@ -183,11 +200,6 @@
 /datum/wound/fracture/head/brain/shatter
 	name = "shattered cranium"
 	check_name = span_bone("<B>SKULLSHATTER</B>")
-	crit_message = list(
-		"THE CRANIUM IS UNSEWN!",
-		"THE CRANIUM COMES APART IN A GRUESOME WAY!",
-		"THE CRANIUM CAVES IN!",
-	)
 	paralysis = TRUE
 	shatter_wound = TRUE
 
@@ -297,15 +309,15 @@
 		"The spine cracks!",
 		"The spine pops!",
 	)
-
-/datum/wound/fracture/neck/shatter
-	name = "shattered spine"
-	check_name = span_bone("<B>NECKSHATTER</B>")
-	crit_message = list(
+	fatal_crit_message = list(
 		"THE SPINE SHATTERS!", //Me when I use APDS against 89 degree slope instead of 90
 		"THE SPINE SNAPS IN A SPECTACULAR WAY!",
 		"THE SPINE POPS WITH A SICKENING NOISE!",
 	)
+
+/datum/wound/fracture/neck/shatter
+	name = "shattered spine"
+	check_name = span_bone("<B>NECKSHATTER</B>")
 	whp = 100
 	shatter_wound = TRUE
 
@@ -316,8 +328,9 @@
 	if(iscarbon(affected))
 		var/mob/living/carbon/carbon_affected = affected
 		carbon_affected.update_disabled_bodyparts()
-	if(HAS_TRAIT(affected, TRAIT_CRITICAL_WEAKNESS))
-		affected.death()
+
+/datum/wound/fracture/neck/shatter/kills_on_gain(mob/living/affected)
+	return ..() || HAS_TRAIT(affected, TRAIT_CRITICAL_WEAKNESS)
 
 /datum/wound/fracture/neck/shatter/on_mob_loss(mob/living/affected)
 	. = ..()
@@ -346,14 +359,18 @@
 	affected.Immobilize(15)		//Stuns you, major downside
 	if(istype(affected, /mob/living/carbon)) // Intended for PVE skeletons
 		var/mob/living/carbon/CA = affected
-		if(HAS_TRAIT(CA, TRAIT_CRITICAL_WEAKNESS) && (NOBLOOD in CA.dna.species.species_traits))
-			CA.death()
 		if(HAS_TRAIT(CA, TRAIT_SHATTER_KILL)) // Player skeletons lose leg-mobility -> go for the skull to finish them off
 			ADD_TRAIT(affected, TRAIT_PARALYSIS_R_LEG, "[type]")
 			ADD_TRAIT(affected, TRAIT_PARALYSIS_L_LEG, "[type]")
 			if(iscarbon(affected))
 				var/mob/living/carbon/carbon_affected = affected
 				carbon_affected.update_disabled_bodyparts()
+
+/datum/wound/fracture/chest/kills_on_gain(mob/living/affected)
+	if(..())
+		return TRUE
+	var/mob/living/carbon/C = affected
+	return istype(C) && HAS_TRAIT(C, TRAIT_CRITICAL_WEAKNESS) && (NOBLOOD in C.dna?.species?.species_traits)
 
 /datum/wound/fracture/chest/on_mob_loss(mob/living/affected)
 	. = ..()

@@ -382,6 +382,7 @@
 #define TRAIT_BP_CRASH "bp_crash" // Blood pressure has crashed.
 
 #define STATIC_DEFENSE_ROLL 10
+#define DEFEND_STANCE_ROLL_BONUS 2
 
 #define OXY_TAPER_PRECRIT_MIN 0.5
 #define OXY_TAPER_CRIT_MULT 0.2
