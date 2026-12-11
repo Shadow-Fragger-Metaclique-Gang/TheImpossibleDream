@@ -255,7 +255,7 @@
 				if(bclass != BCLASS_BURN)
 					human_owner.emote("paincrit", forced = TRUE)
 
-			if(user.client && owner.client)
+			if(user?.client && owner.client)
 				// [SURREALIS-EDIT] - SEXCON - (New proc in modular_tidi/sexcon/code/overrides/addictions.dm)
 				// SURREALIS-EDIT - ORIGINAL
 				/*
