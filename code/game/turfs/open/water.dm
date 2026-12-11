@@ -251,6 +251,10 @@
 		if (istype(src,/turf/open/water/bloody))
 			L.add_mob_blood(L)
 
+		// [SURREALIS-ADD] - NEW_SPECIES
+		if(L.movement_type & FLYING)
+			return
+		// [/SURREALIS-ADD]
 		if(!(L.mobility_flags & MOBILITY_STAND) || water_level == 3)
 			L.SoakMob(FULL_BODY)
 		else

@@ -46,6 +46,9 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	// [/SURREALIS-ADD]
 	apply_charflaw_equipment(character, player)
 	apply_prefs_virtue(character, player)
+	// [SURREALIS-ADD] - NEW_SPECIES
+	character.dna?.species?.after_post_equipment(character)
+	// [/SURREALIS-ADD]
 	apply_prefs_race_bonus(character, player)
 	if(!HAS_TRAIT(character, TRAIT_NO_VOICEPACK_OVERRIDE)) //Only roundstart roles that jobload in, should use this. Prevents prefloaded voicepacks overriding yours.
 		apply_voicepacks(character, player)

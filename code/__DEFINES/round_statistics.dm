@@ -21,6 +21,10 @@
 #define STATS_ALIVE_VULPS "alive_vulps"
 #define STATS_ALIVE_LUPIANS "alive_lupians"
 #define STATS_ALIVE_MOTHS "alive_moths"
+// [SURREALIS-ADD] - NEW_SPECIES
+#define STATS_ALIVE_HARPIES "alive_harpies"
+#define STATS_ALIVE_DOLLS "alive_dolls"
+// [/SURREALIS-ADD]
 
 #define STATS_VAMPIRES "vampires"
 
