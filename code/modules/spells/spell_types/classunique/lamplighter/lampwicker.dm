@@ -28,9 +28,9 @@
 		to_chat(owner, span_warning("That won't work."))
 		return FALSE
 	if(!spelltarget.mind && spelltarget.has_ai_brain())
-		spelltarget.ai_bb_set(BB_BASIC_MOB_FLEE_TARGET, owner)
-		spelltarget.ai_bb_set(BB_BASIC_MOB_CURRENT_TARGET, owner)
-		spelltarget.ai_bb_set(BB_BASIC_MOB_FLEEING, TRUE)
+		spelltarget.ai_bb_set(AIBLK_BASIC_MOB_FLEE_TARGET, owner)
+		spelltarget.ai_bb_set(AIBLK_BASIC_MOB_CURRENT_TARGET, owner)
+		spelltarget.ai_bb_set(AIBLK_BASIC_MOB_FLEEING, TRUE)
 		spelltarget.ai_cancel_actions()
 		addtimer(CALLBACK(src, PROC_REF(end_fear), spelltarget), 10 SECONDS)
 		return TRUE
@@ -39,7 +39,7 @@
 	if(QDELETED(target) || !target.has_ai_brain())
 		return
 	target.ai_cancel_actions()
-	target.ai_bb_set(BB_BASIC_MOB_FLEEING, FALSE)
+	target.ai_bb_set(AIBLK_BASIC_MOB_FLEEING, FALSE)
 	return
 
 // Soothe the Soul

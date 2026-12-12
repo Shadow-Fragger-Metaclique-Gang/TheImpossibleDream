@@ -38,8 +38,8 @@ GLOBAL_LIST_INIT(animal_migration_points, list())
 	for(var/i = 1 to rand(3, 5))
 		var/mob/living/simple_animal/hostile/retaliate/rogue/created = new animal(start_turf)
 		if(created.has_ai_brain())
-			created.ai_bb_set(BB_WANDER_POINT, end_turf)
-			created.ai_append_subtree(/datum/ai_planning_subtree/travel_to_point/and_clear_target/wander)
+			created.ai_bb_set(AIBLK_WANDER_POINT, end_turf)
+			created.ai_append_tail(BT_TAIL_WANDER)
 		else
 			created.GiveTarget(end_turf)
 

@@ -8,7 +8,7 @@
 	return !!key_value
 
 /**
- * Used to manage references to datum by AI controllers
+ * Used to manage references to datums held in a behavior tree blackboard
  *
  * * tracked_datum - something being added to an ai blackboard
  * * key - the associated key
@@ -34,7 +34,7 @@
 } while(FALSE)
 
 /**
- * Used to clear previously set reference handing by AI controllers
+ * Used to clear previously set reference handling in a behavior tree blackboard
  *
  * * tracked_datum - something being removed from an ai blackboard
  * * key - the associated key

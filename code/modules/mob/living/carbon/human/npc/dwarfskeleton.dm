@@ -6,7 +6,6 @@ GLOBAL_LIST_INIT(dwarfskeleton_aggro, world.file2list("strings/rt/dskeletonaggro
 	gender = MALE
 	faction = list(FACTION_DUNDEAD)
 	ambushable = FALSE
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	cmode = 1
 	setparrytime = 30

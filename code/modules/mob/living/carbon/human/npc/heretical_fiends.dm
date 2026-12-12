@@ -1,5 +1,4 @@
 /mob/living/carbon/human/species/human/northern/heretical_fiend_no_gear
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	faction = list(FACTION_HERETICAL_FIEND, FACTION_DUNDEAD)
 	ambushable = FALSE
@@ -54,7 +53,6 @@
 			beltr = /obj/item/reagent_containers/glass/bottle/alchemical/healthpot
 
 /mob/living/carbon/human/species/human/northern/heretical_fiend_no_gear/zizo_cultist
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	faction = list(FACTION_HERETICAL_FIEND, FACTION_DUNDEAD)
 	ambushable = FALSE

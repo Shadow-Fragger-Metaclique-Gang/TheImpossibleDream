@@ -10,43 +10,6 @@
 // AI HELPER PROCS FOR MOBS
 // ==============================================================================
 
-/mob/living/proc/bt_give_target(atom/target)
-	if(!ai_root || stat == DEAD)
-		return FALSE
-	if(ai_root.converted_from)
-		ai_root.set_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET, target)
-		return TRUE
-	if(ismob(target))
-		ai_root.target = target
-		bt_mirror_target(target)
-		SEND_SIGNAL(src, COMSIG_AI_TARGET_CHANGED, target)
-	else if(isturf(target) || isobj(target))
-		ai_root.obj_target = target
-		SEND_SIGNAL(src, COMSIG_AI_TARGET_CHANGED, target)
-	else
-		return FALSE
-
-/mob/living/proc/bt_lose_target()
-	if(ai_root?.converted_from)
-		ai_root.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET)
-		return
-	if(ai_root)
-		// Remove the current target from aggressors list if present
-		if(ai_root.target && ai_root.blackboard[AIBLK_AGGRESSORS])
-			ai_root.blackboard[AIBLK_AGGRESSORS] -= ai_root.target
-			if(!length(ai_root.blackboard[AIBLK_AGGRESSORS]))
-				ai_root.blackboard -= AIBLK_AGGRESSORS
-
-		ai_root.target = null
-		bt_mirror_target(null)
-		SEND_SIGNAL(src, COMSIG_AI_TARGET_CHANGED, null)
-
-/mob/living/proc/bt_mirror_target(atom/new_target)
-	return
-
-/mob/living/simple_animal/hostile/bt_mirror_target(atom/new_target)
-	target = new_target
-
 /mob/living/proc/RunAI()
 	if(!ai_root || stat == DEAD)
 		return FALSE
@@ -68,7 +31,6 @@
 /mob/living/proc/clear_ai_path()
 	if(!ai_root || !get_turf(src) || IsKnockdown() || IsParalyzed())
 		return FALSE
-	SSai.WakeUp(src)
 	cancel_ai_path_request()
 	ai_root.path = null
 	ai_root.move_destination = null
@@ -133,8 +95,6 @@
 	// NPCs should not move while knocked down
 	if(IsKnockdown() || IsParalyzed())
 		return FALSE
-
-	SSai.WakeUp(src) // Assume if we got this called on us, we want to actually do it.
 
 	// Check if we recently failed to path to this destination (EARLY CHECK to avoid expensive operations)
 	// Only apply cooldown for static destinations (turfs/objects), not moving targets (mobs)
@@ -218,9 +178,9 @@
 		return FALSE
 	var/stop_short = isturf(destination) ? 0 : 1
 	if(ai_root.path_request_id && ai_root.path_request_turf == dest_turf)
-		return FALSE
+		return TRUE
 	if(start_turf.z == dest_turf.z && get_dist(start_turf, dest_turf) > BT_PATH_SYNC_RANGE && ai_root.path_request_refused != dest_turf && submit_ai_path(destination, dest_turf, stop_short))
-		return FALSE
+		return TRUE
 	ai_root.path_request_refused = null
 	ai_root.path = bt_find_path(start_turf, dest_turf, stop_short)
 	ai_root.path_goal_turf = length(ai_root.path) ? dest_turf : null
@@ -246,19 +206,6 @@
 		ai_root.move_destination = null
 		ai_root.path = null
 		return FALSE
-
-/mob/living/proc/add_aggressor(mob/living/aggressor)
-	if(!aggressor)
-		return
-
-	if(!ai_root.blackboard[AIBLK_AGGRESSORS])
-		ai_root.blackboard[AIBLK_AGGRESSORS] = list()
-	ai_root.blackboard[AIBLK_AGGRESSORS] |= aggressor
-
-	// Store last known location
-	ai_root.blackboard[AIBLK_LAST_KNOWN_TARGET_LOC] = get_turf(aggressor)
-
-	SEND_SIGNAL(src, COMSIG_AI_ATTACKED, aggressor)
 
 // Check if mob can switch to a new target (respects delay to prevent thrashing)
 /mob/living/proc/can_switch_target(atom/new_target, switch_delay = 2 SECONDS)
@@ -330,3 +277,56 @@
 		return
 	root.pending_path_result = found
 	root.pending_path_searching = FALSE
+
+/mob/living/proc/npc_reaction_time()
+	return max(MELEE_NPC_REACTION_TIME_MIN, MELEE_NPC_REACTION_TIME_BASE - round((STAPER + STAINT) / MELEE_NPC_REACTION_PER_STAT_POINT))
+
+/mob/living/proc/pick_swing_target(atom/target, turf/locked_turf, atom/hiding_target)
+	var/swing_reach = used_intent?.reach || 1
+	if(!CanReach(target, get_active_held_item()) && locked_turf && get_dist(src, locked_turf) > swing_reach)
+		return null
+
+	if(hiding_target)
+		return hiding_target
+	if(!locked_turf || get_dist(src, locked_turf) > swing_reach)
+		return target
+
+	if(get_turf(target) != locked_turf)
+		if(AI_INT_SCALE_PROB(src, MELEE_NPC_TRACK_CEILING_CHANCE))
+			AI_THINK(src, "WHIFF: target moved but we tracked - hit anyway")
+			return target
+		AI_THINK(src, "WHIFF: target stepped off [locked_turf], swinging at empty tile")
+		return locked_turf
+
+	if(AI_INT_SCALE_PROB(src, 100 - MELEE_NPC_WHIFF_FLOOR_CHANCE))
+		return target
+
+	var/list/nearby = list()
+	for(var/turf/candidate in range(1, locked_turf))
+		if(candidate == locked_turf || candidate.density)
+			continue
+		if(get_dist(src, candidate) > swing_reach)
+			continue
+		nearby += candidate
+	if(!length(nearby))
+		return target
+
+	var/turf/sloppy = pick(nearby)
+	AI_THINK(src, "WHIFF: sloppy swing, hit [sloppy] instead of target")
+	return sloppy
+
+/mob/living/proc/claim_pack_swing(atom/target)
+	if(!isliving(target))
+		return TRUE
+	var/mob/living/victim = target
+	if(world.time < victim.pack_swing_ready_at)
+		return FALSE
+	victim.pack_swing_ready_at = world.time + PACK_SWING_SPACING
+	return TRUE
+
+/proc/alert_ai_visibility_change(atom/source, range = 7)
+	for(var/mob/living/L in view(range, source))
+		L.ai_nudge_scan()
+
+/mob/living/proc/ai_nudge_scan()
+	ai_root?.nudge_scan_ready()

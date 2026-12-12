@@ -45,7 +45,6 @@
 	STASTR = 15
 	STASPD = 5
 
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/mimic_tree
 	move_base_delay = MOVEMENT_DELAY_SLOW
 	AIStatus = AI_OFF

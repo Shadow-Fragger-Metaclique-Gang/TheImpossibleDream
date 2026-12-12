@@ -43,19 +43,19 @@
 /mob/living/proc/forget_target(mob/living/target)
 	. = FALSE
 	if(has_ai_brain())
-		var/list/aggro_table = ai_bb_get(BB_MOB_AGGRO_TABLE)
+		var/list/aggro_table = ai_bb_get(AIBLK_MOB_AGGRO_TABLE)
 		if(aggro_table && (target in aggro_table))
 			aggro_table -= target
 			. = TRUE
-		var/list/retaliate_list = ai_bb_get(BB_BASIC_MOB_RETALIATE_LIST)
+		var/list/retaliate_list = ai_bb_get(AIBLK_BASIC_MOB_RETALIATE_LIST)
 		if(retaliate_list && (target in retaliate_list))
 			retaliate_list -= target
 			. = TRUE
-		if(ai_bb_get(BB_HIGHEST_THREAT_MOB) == target)
-			ai_bb_clear(BB_HIGHEST_THREAT_MOB)
+		if(ai_bb_get(AIBLK_HIGHEST_THREAT_MOB) == target)
+			ai_bb_clear(AIBLK_HIGHEST_THREAT_MOB)
 			. = TRUE
-		if(ai_bb_get(BB_BASIC_MOB_CURRENT_TARGET) == target)
-			ai_bb_clear(BB_BASIC_MOB_CURRENT_TARGET)
+		if(ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET) == target)
+			ai_bb_clear(AIBLK_BASIC_MOB_CURRENT_TARGET)
 			ai_cancel_actions()
 			. = TRUE
 	var/mob/living/simple_animal/hostile/hostile_beast = src

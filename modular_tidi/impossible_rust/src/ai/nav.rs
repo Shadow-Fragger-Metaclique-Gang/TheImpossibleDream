@@ -43,15 +43,15 @@ pub fn key(x: i32, y: i32, z: i32) -> u32 {
     x as u32 | ((y as u32) << 12) | ((z as u32) << 24)
 }
 
-fn key_x(key: u32) -> i32 {
+pub(crate) fn key_x(key: u32) -> i32 {
     (key & 0xFFF) as i32
 }
 
-fn key_y(key: u32) -> i32 {
+pub(crate) fn key_y(key: u32) -> i32 {
     ((key >> 12) & 0xFFF) as i32
 }
 
-fn key_z(key: u32) -> i32 {
+pub(crate) fn key_z(key: u32) -> i32 {
     ((key >> 24) & 0x7F) as i32
 }
 

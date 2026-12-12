@@ -41,7 +41,7 @@
 	target.faction |= list("cabal", "[owner.mind.current.real_name]_faction")
 	target.visible_message(span_notice("[target] turns its head to pay heed to [owner]!"))
 	if(!target.has_ai_brain())
-		target.ai_give_brain(/datum/ai_controller/undead)
+		target.ai_give_brain(/datum/behavior_tree/node/selector/undead_tree)
 		if(issimple(target))
 			var/mob/living/simple_animal/simple_target = target
 			simple_target.tamed()

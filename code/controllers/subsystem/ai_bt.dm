@@ -11,7 +11,6 @@ PROCESSING_SUBSYSTEM_DEF(ai)
 	var/list/active_mobs = list()
 	var/list/sleeping_mobs = list()
 	var/list/unregister_queue = list()
-	var/list/sleep_queue = list()
 
 	var/alist/claimed_turfs
 	var/path_searches = 0
@@ -29,29 +28,16 @@ PROCESSING_SUBSYSTEM_DEF(ai)
 	if(!initialized)
 		GLOB.ai_init_queue |= M
 		return
-
-	if(M?.ai_root?.converted_from)
-		M.ai_root.start_brain()
-		return
-
-	if(M && M.ai_root && !sleeping_mobs[M]) // Only register if it's not already sleeping.
-		if(!M.ai_root.blackboard)
-			M.ai_root.blackboard = new
-		active_mobs[M] = TRUE
-		SSspatial_grid.remove_ai_sleeper(M)
-		M.ai_root.next_think_tick = M.ai_root.converted_from ? max(SSai_controllers.next_fire, world.time) : world.time + M.ai_root.next_think_delay
-		M.ai_root.next_move_tick = world.time + M.ai_root.next_move_delay
-		GLOB.npc_list |= M
+	M.ai_root?.start_brain()
 
 /datum/controller/subsystem/processing/ai/proc/status_changed(mob/living/M, new_status)
 	switch(new_status)
 		if(AI_STATUS_ON)
 			sleeping_mobs -= M
-			SSspatial_grid.remove_ai_sleeper(M)
 			if(!active_mobs[M])
 				active_mobs[M] = TRUE
 				GLOB.npc_list |= M
-				M.ai_root.next_think_tick = max(SSai_controllers.next_fire, world.time)
+				M.ai_root.next_think_tick = next_think_pass(world.time)
 				M.ai_root.next_move_tick = world.time
 		if(AI_STATUS_IDLE)
 			active_mobs -= M
@@ -60,52 +46,20 @@ PROCESSING_SUBSYSTEM_DEF(ai)
 			M.ai_root.cancel_actions()
 			active_mobs -= M
 			sleeping_mobs -= M
-			SSspatial_grid.remove_ai_sleeper(M)
 
 /datum/controller/subsystem/processing/ai/proc/Unregister(mob/living/M)
 	if(!M)
 		return
 	GLOB.ai_init_queue -= M
-	if(M.ai_root?.converted_from)
-		M.ai_root.stop_brain()
-
+	M.ai_root?.stop_brain()
 	active_mobs -= M
 	sleeping_mobs -= M
-	SSspatial_grid.remove_ai_sleeper(M)
 	GLOB.npc_list -= M
 	if(!M.ai_root)
 		return
 	if(M.ai_root.move_destination)
 		M.clear_ai_path()
 	QDEL_NULL(M.ai_root)
-
-/datum/controller/subsystem/processing/ai/proc/WakeUp(mob/living/M, forced = FALSE)
-	if(!M || !M.ai_root || M.ai_root.converted_from)
-		return
-	if(forced)
-		M.ai_root.ai_flags &= ~AI_FLAG_FORCESLEEP
-	if(M.ai_root.ai_flags & AI_FLAG_FORCESLEEP)
-		return
-	if(!sleeping_mobs[M])
-		return
-	sleeping_mobs -= M
-	SSspatial_grid.remove_ai_sleeper(M)
-
-	active_mobs[M] = TRUE
-	if(M.ai_root.blackboard)
-		M.ai_root.blackboard -= AIBLK_HIBERNATION_TIMER
-	M.ai_root.next_think_tick = SSai_controllers.next_fire > world.time ? SSai_controllers.next_fire : world.time
-	M.ai_root.next_sleep_tick = world.time + M.ai_root.next_sleep_delay
-
-/datum/controller/subsystem/processing/ai/proc/GoToSleep(mob/living/M, forced = FALSE)
-	if(!active_mobs[M])
-		return
-	if(forced)
-		M.ai_root.ai_flags |= AI_FLAG_FORCESLEEP
-	if(M.ai_root.converted_from || M.ai_root.next_sleep_tick < world.time)
-		sleeping_mobs[M] = TRUE
-		active_mobs -= M
-		SSspatial_grid.add_ai_sleeper(M)
 
 /datum/controller/subsystem/processing/ai/fire(resumed)
 	var/current_time = world.time
@@ -114,34 +68,18 @@ PROCESSING_SUBSYSTEM_DEF(ai)
 		if(QDELETED(M) || M.stat == DEAD || M.client)
 			unregister_queue |= M
 			continue
-
-		var/turf/T = get_turf(M)
-		if(!T)
+		if(!get_turf(M))
 			unregister_queue |= M
 			continue
-
-		// Check if enough time has passed for the mob to think/move again.
-		if(current_time >= M.ai_root.next_think_tick || M.ai_root.running_node || (length(M.ai_root.path) && current_time >= M.ai_root.next_move_tick))
-			if(M.ai_root.converted_from)
-				var/datum/behavior_tree/node/action/running = M.ai_root.running_node
-				if((!running || (istype(running) && running.my_action.idle)) && M.ai_root.should_idle())
-					M.ai_root.set_ai_status(AI_STATUS_IDLE)
-					continue
-			else if(!(M.ai_root.ai_flags & (AI_FLAG_PERSISTENT|AI_FLAG_ASSUMEDIRECTCONTROL|AI_FLAG_FORCESLEEP)))
-				if(!SSspatial_grid.client_mob_in_square(T, AI_HIBERNATION_RANGE))
-					if(M.ai_root.blackboard)
-						if(!M.ai_root.blackboard[AIBLK_HIBERNATION_TIMER])
-							M.ai_root.blackboard[AIBLK_HIBERNATION_TIMER] = current_time + AI_HIBERNATION_DELAY
-
-						if(current_time >= M.ai_root.blackboard[AIBLK_HIBERNATION_TIMER])
-							sleep_queue |= M
-							continue
-				else if(M.ai_root.blackboard?[AIBLK_HIBERNATION_TIMER])
-					M.ai_root.blackboard -= AIBLK_HIBERNATION_TIMER
-
-			if(M.ai_root.run_started && current_time - M.ai_root.run_started < 5 SECONDS)
+		var/datum/behavior_tree/node/parallel/root/root = M.ai_root
+		if(current_time >= root.next_think_tick || root.running_node || (length(root.path) && current_time >= root.next_move_tick))
+			var/datum/behavior_tree/node/action/running = root.running_node
+			if((!running || (istype(running) && running.my_action.idle)) && root.should_idle())
+				root.set_ai_status(AI_STATUS_IDLE)
 				continue
-			if(M.ai_root.sync_dispatch)
+			if(root.run_started && current_time - root.run_started < 5 SECONDS)
+				continue
+			if(root.sync_dispatch)
 				M.RunAI()
 			else
 				INVOKE_ASYNC(M, TYPE_PROC_REF(/mob/living, RunAI))
@@ -150,31 +88,27 @@ PROCESSING_SUBSYSTEM_DEF(ai)
 
 	for(var/mob/living/M as anything in unregister_queue)
 		Unregister(M)
-
-	for(var/mob/living/M as anything in sleep_queue)
-		GoToSleep(M)
-
 	unregister_queue.len = 0
-	sleep_queue.len = 0
 
 /datum/controller/subsystem/processing/ai/proc/run_deferred_passes()
 	return
 
-/datum/controller/subsystem/processing/ai/proc/wake_sleepers_near(mob/living/mover)
-	var/list/sleepers = SSspatial_grid.ai_sleepers_in_square(get_turf(mover), AI_HIBERNATION_RANGE)
-	if(!sleepers)
-		return
-	var/mover_is_ai = (mover.ai_root || mover.ai_controller) ? TRUE : FALSE
-	for(var/mob/living/sleeper as anything in sleepers)
-		if(sleeper == mover || !sleeper.ai_root)
-			continue
-		if(sleeper.ai_root.converted_from)
-			continue
-		if(mover_is_ai && mover.faction_check_mob(sleeper))
-			continue
-		if(los_blocked(mover, sleeper))
-			continue
-		WakeUp(sleeper)
+PROCESSING_SUBSYSTEM_DEF(ai_queues)
+	name = "AI (combat queues)"
+	flags = SS_POST_FIRE_TIMING|SS_BACKGROUND|SS_NO_INIT
+	priority = FIRE_PRIORITY_NPC_ACTIONS
+	runlevels = RUNLEVEL_GAME | RUNLEVEL_POSTGAME
+	wait = 1
+
+PROCESSING_SUBSYSTEM_DEF(ai_idle)
+	name = "AI (idle walking)"
+	flags = SS_NO_INIT|SS_BACKGROUND
+	priority = FIRE_PRIORITY_IDLE_NPC
+	wait = 10 SECONDS
+
+/proc/next_think_pass(earliest, interval = BT_THINK_INTERVAL)
+	return CEILING(earliest / interval, 1) * interval
+
 // PATHFINDING CLAIM SYSTEM
 // Each AI mob claims the tile its path ends on; AI pathing stops short of tiles other mobs have claimed so attackers spread around a target.
 /datum/controller/subsystem/processing/ai/proc/claim_turf(turf/T, mob/living/claimer)
@@ -230,15 +164,7 @@ GLOBAL_VAR_INIT(ai_claim_ids, 0)
 	if(length(path))
 		SSai.claim_turf(path[length(path)], src)
 
-/mob/living/var/datum/spatial_grid_cell/bt_sleep_cell
-
 /// Per-tick cache of this mob's visibility scans (see ai_visibility_scan).
 /mob/var/ai_view_cache_time = 0
 /mob/var/list/ai_view_cache
 
-/mob/living/Moved(atom/OldLoc, Dir)
-	. = ..()
-	if(bt_sleep_cell)
-		SSspatial_grid.update_ai_sleeper(src)
-	if(SSspatial_grid.ai_sleeper_count)
-		SSai.wake_sleepers_near(src)

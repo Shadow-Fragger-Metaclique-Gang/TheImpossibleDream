@@ -58,6 +58,30 @@ impl Claims {
 }
 
 static CLAIMS: Mutex<Option<Claims>> = Mutex::new(None);
+static BLOCKERS: Mutex<Vec<u32>> = Mutex::new(Vec::new());
+
+const BLOCKER_RANGE: i32 = 15;
+
+pub fn set_blockers(flat: &[f32]) {
+    let mut guard = BLOCKERS.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    guard.clear();
+    guard.extend(flat.as_chunks::<3>().0.iter().map(|p| key(p[0] as i32, p[1] as i32, p[2] as i32)));
+}
+
+pub fn blockers_near(start: (i32, i32, i32), goal: (i32, i32, i32), into: &mut HashSet<u32>) {
+    let start_key = key(start.0, start.1, start.2);
+    let goal_key = key(goal.0, goal.1, goal.2);
+    let guard = BLOCKERS.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    for &blocker in guard.iter() {
+        if blocker == start_key || blocker == goal_key {
+            continue;
+        }
+        let (x, y, z) = (super::nav::key_x(blocker), super::nav::key_y(blocker), super::nav::key_z(blocker));
+        if z == start.2 && (x - start.0).abs() <= BLOCKER_RANGE && (y - start.1).abs() <= BLOCKER_RANGE {
+            into.insert(blocker);
+        }
+    }
+}
 
 pub fn with_claims<T>(body: impl FnOnce(&mut Claims) -> T) -> T {
     let mut guard = CLAIMS.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -154,13 +178,17 @@ pub fn find(
     avoid: &[f32],
     min_dist: i32,
     claimer: u32,
+    use_blockers: bool,
 ) -> Result<Vec<f32>, String> {
-    let blocked: HashSet<u32> = avoid
+    let mut blocked: HashSet<u32> = avoid
         .as_chunks::<3>()
         .0
         .iter()
         .map(|p| key(p[0] as i32, p[1] as i32, p[2] as i32))
         .collect();
+    if use_blockers {
+        blockers_near(start, goal, &mut blocked);
+    }
     with_claims(|claims| {
         let rule = StopRule {
             min_dist,
@@ -239,7 +267,13 @@ export!(nav_find_path, |args| {
     let avoid = if args.len() > 8 { args.nums(8)? } else { Vec::new() };
     let min_dist = if args.len() > 9 { args.num(9)? as i32 } else { 0 };
     let claimer = if args.len() > 10 { args.num(10)? as u32 } else { 0 };
-    byond::list_of_nums(&find(start, goal, max_cost, profile, &avoid, min_dist, claimer)?)
+    let use_blockers = args.len() > 11 && args.num(11)? != 0.0;
+    byond::list_of_nums(&find(start, goal, max_cost, profile, &avoid, min_dist, claimer, use_blockers)?)
+});
+
+export!(nav_set_blockers, |args| {
+    set_blockers(&args.nums(0)?);
+    ok()
 });
 
 export!(nav_claim, |args| {

@@ -39,24 +39,13 @@
 	// Anything that needs to be checked every tick should be stored here, rather than in the blackboard, to minimize list operations.
 
 	var/next_think_tick = 0 // The world.time when this mob can think again.
-	var/next_chatter_tick = 0
-	var/next_wander_tick = 0
-	var/next_emote_tick = 0
 	var/next_attack_tick = 0
 	var/next_move_tick = 0
-	var/next_repath_tick = 0
-	var/next_sleep_tick = 0
 
 	var/next_think_delay = AI_DEFAULT_THINK_DELAY
-	var/next_chatter_delay = AI_DEFAULT_CHATTER_DELAY
-	var/next_emote_delay = AI_DEFAULT_EMOTE_DELAY
 	var/next_attack_delay = AI_DEFAULT_ATTACK_DELAY
 	var/next_move_delay = AI_DEFAULT_MOVE_DELAY
-	var/next_repath_delay = AI_DEFAULT_REPATH_DELAY
-	var/next_sleep_delay = AI_DEFAULT_SLEEP_DELAY
 
-	var/ai_flags // A bitfield
-	var/current_command // If the mob is carrying out a command given by AI commander, we store its state here.
 
 /// DJB2 hash for blackboard keys - converts strings to integers for faster lookup
 /// Use this if you don't want to calculate the hash yourself for a define, or if you're using
@@ -74,8 +63,6 @@
 
 	// These are caches that hold an instance of every goap_goal and goap_action subtype so the NPC can use them at will. This helps with performance by preventing either A)
 	// having to create a new instance of a goap_goal or goap_action every time it's needed, or B) having to share the same instance of a goap_goal or goap_action between multiple NPCs and cause memory leaks and race conditions.
-	var/list/goap_goals_cache
-	var/list/goap_actions_cache
 */
 /mob/living/proc/init_ai_root(typepath)
 	if(ai_root)
@@ -304,6 +291,8 @@
 /// with the thinking tree. Skips over nodes to jump back to the last running node and
 /// clears the running node if the node returns anything other than NODE_RUNNING.
 /datum/behavior_tree/node/parallel/root/evaluate(mob/living/npc, atom/target, list/blackboard)
+	if(path_request_id)
+		npc.collect_ai_path()
 	move_node.evaluate(npc, target, blackboard)
 
 	if(running_node && (world.time < next_think_tick || !running_node.interruptible()))
@@ -330,10 +319,11 @@
 /datum/behavior_tree/node/parallel/root/proc/run_main_pass(mob/living/npc, atom/pass_target, list/pass_blackboard)
 	main_node.evaluate(npc, pass_target, pass_blackboard)
 
+/datum/behavior_tree/node/parallel/root/proc/schedule_next_think()
+	next_think_tick = next_think_pass(world.time + world.tick_lag, next_think_delay)
+
 /datum/behavior_tree/node/parallel/root/proc/tick_tree_service(mob/living/npc, list/blackboard)
-	next_think_tick += next_think_delay
-	if(next_think_tick <= world.time)
-		next_think_tick = world.time + next_think_delay - ((world.time - next_think_tick) % next_think_delay)
+	schedule_next_think()
 	var/datum/behavior_tree/node/sequence/main/main_sequence = main_node
 	var/datum/behavior_tree/node/decorator/service/tree_service = main_sequence.my_nodes[length(main_sequence.my_nodes)]
 	if(istype(tree_service) && world.time >= tree_service.next_fire)
@@ -491,7 +481,6 @@
 // Validates progress between ticks using a custom check.
 // Override check_progress to implement specific logic.
 /datum/behavior_tree/node/decorator/progress_validator
-	var/last_state = null // Store generic state here
 
 /datum/behavior_tree/node/decorator/progress_validator/evaluate(mob/living/npc, atom/target, list/blackboard)
 	var/result = child.evaluate(npc, target, blackboard)
@@ -717,13 +706,6 @@
 	// Call parent timeout logic
 	return ..(npc, target, blackboard)
 
-// SEARCH AREA DECORATOR
-// After pursuing to last known location, the NPC will search the area for a limited time.
-/datum/behavior_tree/node/decorator/timeout/search_timeout
-
-/datum/behavior_tree/node/decorator/timeout/search_timeout/New()
-	..(10 SECONDS) // Default 10 second search time
-
 // ==============================================================================
 // OBSERVERS
 // ==============================================================================
@@ -806,40 +788,6 @@
 	// Override this to do work
 	return
 
-// Generic Service implementation for sending signals and updating blackboard keys/values
-/datum/behavior_tree/node/decorator/service/generic
-	var/signal_to_send
-	var/list/argslist
-	var/bb_key
-	var/bb_value
-
-/datum/behavior_tree/node/decorator/service/generic/New(_signal_to_send, list/_argslist, _bb_key, _bb_value)
-	..()
-	
-	if(_signal_to_send)
-		signal_to_send = _signal_to_send
-	else
-		signal_to_send = COMSIG_AI_BLACKBOARD_KEY_SET(_bb_key)
-	
-	if(islist(_argslist) && length(_argslist))
-		argslist = _argslist
-
-	if(_bb_key && _bb_value)
-		bb_key = _bb_key
-		bb_value = _bb_value
-
-/datum/behavior_tree/node/decorator/service/generic/service_tick(mob/living/npc, list/blackboard)
-	if(bb_key && blackboard[bb_key] && blackboard[bb_key] == bb_value) return
-
-	if(signal_to_send)
-		if((argslist && length(argslist)))
-			SEND_SIGNAL(npc, signal_to_send, list2params(argslist))
-		else
-			SEND_SIGNAL(npc, signal_to_send)
-			
-	if(bb_key)
-		blackboard[bb_key] = bb_value
-
 // ==============================================================================
 // ADDITIONAL OBSERVERS
 // ==============================================================================
@@ -921,47 +869,6 @@
 	target_ref = null
 	. = ..()
 
-// BAIT VALIDATION OBSERVER
-// Monitors monster bait - aborts if bait dies
-/datum/behavior_tree/node/decorator/observer/bait_validation
-	observed_signal = COMSIG_LIVING_DEATH
-	var/datum/weakref/bait_ref
-
-/datum/behavior_tree/node/decorator/observer/bait_validation/evaluate(mob/living/npc, atom/target, list/blackboard)
-	var/mob/living/bait = blackboard ? blackboard[AIBLK_MONSTER_BAIT] : null
-
-	// Register to the bait's death signal if we have one
-	if(bait)
-		var/mob/living/current_bait = bait_ref?.resolve()
-		if(current_bait != bait)
-			// New bait, re-register
-			if(current_bait)
-				UnregisterSignal(current_bait, observed_signal)
-			RegisterSignal(bait, observed_signal, PROC_REF(on_signal))
-			bait_ref = WEAKREF(bait)
-
-	if(triggered)
-		triggered = FALSE
-		if(npc.ai_root)
-			npc.ai_root.abort_running()
-			blackboard -= AIBLK_MONSTER_BAIT
-		return NODE_FAILURE
-
-	return child.evaluate(npc, target, blackboard)
-
-/datum/behavior_tree/node/decorator/observer/bait_validation/Destroy()
-	var/mob/living/bait = bait_ref?.resolve()
-	if(bait)
-		UnregisterSignal(bait, observed_signal)
-	bait_ref = null
-	. = ..()
-
- // ==============================================================================
- // ADDITIONAL SERVICES
- // ==============================================================================
-
- // HEALTH MONITOR SERVICE
- // Checks health and fires COMSIG_AI_LOW_HEALTH if critically low
 /datum/behavior_tree/node/decorator/service/health_monitor
 	interval = 1 SECOND
 	var/threshold = 0.3 // 30% health default
@@ -1005,7 +912,6 @@
 	return result
 
 /datum/behavior_tree/node
-	var/converted_from
 	var/can_climb_structures = TRUE
 	var/idle_walk_chance = 0
 	var/sync_dispatch = FALSE
@@ -1034,7 +940,6 @@
 	var/datum/behavior_tree/node/tree = locate(tree_typepath) in main_sequence.my_nodes
 	if(!tree)
 		return
-	converted_from = tree.converted_from
 	sync_dispatch = tree.sync_dispatch
 	interesting_dist = tree.interesting_dist
 	max_target_distance = tree.max_target_distance
@@ -1044,8 +949,7 @@
 		blackboard[key] = tree.initial_blackboard[key]
 	possessed_tree = tree
 	tree.possess_pawn(owner)
-	if(converted_from)
-		RegisterSignal(owner, COMSIG_ATOM_WAS_ATTACKED, PROC_REF(on_attacked), override = TRUE)
+	RegisterSignal(owner, COMSIG_ATOM_WAS_ATTACKED, PROC_REF(on_attacked), override = TRUE)
 
 /datum/behavior_tree/node/parallel/root/proc/clear_pending_path()
 	pending_path_goal = null
@@ -1055,7 +959,7 @@
 
 /datum/behavior_tree/node/parallel/root/proc/on_attacked(mob/living/source, atom/attacker, damage)
 	SIGNAL_HANDLER
-	blackboard[BB_LAST_HIT_TIME] = world.time
+	blackboard[AIBLK_LAST_HIT_TIME] = world.time
 	wake_for_combat()
 
 /datum/behavior_tree/node/parallel/root/proc/cancel_actions()
@@ -1064,9 +968,10 @@
 	abort_running()
 	if(pawn && (path || move_destination))
 		pawn.clear_ai_path()
+	bt_combat_cancel(src)
 
 /datum/behavior_tree/node/parallel/root/proc/mirror_key(key)
-	if(key == BB_BASIC_MOB_CURRENT_TARGET)
+	if(key == AIBLK_BASIC_MOB_CURRENT_TARGET)
 		target = blackboard[key]
 
 /datum/behavior_tree/node/parallel/root/proc/advance_next_move_tick()
@@ -1075,7 +980,6 @@
 	next_move_tick += next_move_delay
 
 /datum/behavior_tree/node/parallel/root/proc/nudge_scan_ready()
-	// A controller nudge only shortens the cooldown of a scan it already ran, so it cannot pull the first scan forward.
 	if(blackboard[AIBLK_SCANNED])
 		blackboard[AIBLK_SCAN_READY_AT] = world.time
 	if(blackboard[AIBLK_TARGET_SCAN_READY_AT])
@@ -1084,9 +988,9 @@
 /datum/behavior_tree/node/parallel/root/proc/target_in_leash(atom/movement_target)
 	if(!movement_target || get_dist_3d(pawn, movement_target) <= max_target_distance)
 		return TRUE
-	var/last_hit = blackboard["bb_last_ranged_hit_time"] || 0
-	var/mob/last_shooter = blackboard["bb_last_ranged_attacker"]
-	if(movement_target == blackboard[BB_TRAVEL_DESTINATION])
+	var/last_hit = blackboard[AIBLK_LAST_RANGED_HIT_TIME] || 0
+	var/mob/last_shooter = blackboard[AIBLK_LAST_RANGED_ATTACKER]
+	if(movement_target == blackboard[AIBLK_TRAVEL_DESTINATION])
 		return TRUE
 	return last_shooter == movement_target && (world.time - last_hit < 15 SECONDS)
 
@@ -1100,7 +1004,7 @@
 	if(path_request_id)
 		nav_native_cancel(path_request_id)
 		path_request_id = 0
-	STOP_PROCESSING(SSidle_ai_behaviors, src)
+	STOP_PROCESSING(SSai_idle, src)
 	if(possessed_tree && pawn)
 		possessed_tree.unpossess_pawn(pawn)
 	for(var/key in blackboard)
@@ -1136,3 +1040,43 @@
 	living_pawn.ClickOn(final_target, params)
 	living_pawn.cmode = old_combat_mode
 	return TRUE
+
+/datum/behavior_tree/node/parallel/root/proc/movement_upkeep(atom/movement_target)
+	if(isliving(movement_target))
+		var/mob/living/living_target = movement_target
+		if(!living_target.rogue_sneaking)
+			blackboard -= AIBLK_SNEAK_FAILS
+		else if(!pawn.npc_detect_sneak(living_target, 0))
+			blackboard[AIBLK_SNEAK_FAILS] = (blackboard[AIBLK_SNEAK_FAILS] || 0) + 1
+	if(prob(8))
+		pawn.emote("cidle")
+	if((blackboard[AIBLK_SNEAK_FAILS] || 0) > 4)
+		blackboard -= AIBLK_SNEAK_FAILS
+		if(path || move_destination)
+			pawn.clear_ai_path()
+		return TRUE
+	return FALSE
+
+/datum/behavior_tree/node/parallel/root
+	var/queue_pass = 0
+	var/queue_pass_time = 0
+	var/queue_performs = 0
+	var/queue_waiting = FALSE
+
+/datum/behavior_tree/node/parallel/root/proc/note_queued_behavior(performed)
+	if(queue_pass != think_pass)
+		queue_pass = think_pass
+		queue_pass_time = world.time
+		queue_performs = 0
+		queue_waiting = FALSE
+	if(performed)
+		queue_performs++
+	else
+		queue_waiting = TRUE
+
+/datum/behavior_tree/node/parallel/root/proc/idle_blocked()
+	if(!queue_pass)
+		return FALSE
+	if(queue_pass != think_pass)
+		return FALSE
+	return queue_waiting || world.time < queue_pass_time + queue_performs + 1

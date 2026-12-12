@@ -7,9 +7,9 @@
 	var/bark_cooldown = 8 SECONDS
 	/// Cooldown between emotes during combat
 	var/emote_cooldown = 5 SECONDS
-	/// Chance per planning tick to bark
+	/// Chance per think pass to bark
 	var/bark_chance = 3
-	/// Chance per planning tick to emote
+	/// Chance per think pass to emote
 	var/emote_chance = 5
 
 	COOLDOWN_DECLARE(last_bark)
@@ -30,7 +30,7 @@
 		src.emote_chance = emote_chance
 
 	RegisterSignal(parent, COMSIG_MOB_DEATH, PROC_REF(on_death))
-	RegisterSignal(parent, COMSIG_AI_BLACKBOARD_KEY_SET(BB_BASIC_MOB_CURRENT_TARGET), PROC_REF(on_target_acquired))
+	RegisterSignal(parent, COMSIG_AI_BLACKBOARD_KEY_SET(AIBLK_BASIC_MOB_CURRENT_TARGET), PROC_REF(on_target_acquired))
 	RegisterSignal(parent, COMSIG_MOB_TRY_BARK, PROC_REF(try_combat_bark))
 	RegisterSignal(parent, COMSIG_MOB_TRY_EMOTE, PROC_REF(try_combat_emote))
 	RegisterSignal(parent, COMSIG_MOB_MODIFY_AGGRO_LINES, PROC_REF(try_modify_aggro_lines))
@@ -40,7 +40,7 @@
 	. = ..()
 	UnregisterSignal(parent, list(
 		COMSIG_MOB_DEATH,
-		COMSIG_AI_BLACKBOARD_KEY_SET(BB_BASIC_MOB_CURRENT_TARGET),
+		COMSIG_AI_BLACKBOARD_KEY_SET(AIBLK_BASIC_MOB_CURRENT_TARGET),
 	))
 
 /datum/component/combat_vocalizer/proc/on_target_acquired(mob/living/source, key)
@@ -48,7 +48,7 @@
 		return
 	if(!length(aggro_lines))
 		return
-	var/mob/living/target = source.ai_bb_get(BB_BASIC_MOB_CURRENT_TARGET)
+	var/mob/living/target = source.ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET)
 	if(!target)
 		return
 	source.say(pick(aggro_lines))

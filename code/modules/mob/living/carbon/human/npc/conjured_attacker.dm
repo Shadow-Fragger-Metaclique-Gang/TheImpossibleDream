@@ -1,5 +1,4 @@
 /mob/living/carbon/human/species/human/northern/conjured_attacker
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/melee
 	d_intent = INTENT_DODGE
 	faction = list(FACTION_NEUTRAL)

@@ -20,7 +20,6 @@ GLOBAL_LIST_INIT(duelist_aggro, list(
 ))
 
 /mob/living/carbon/human/species/human/northern/outlaw_duelist
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	faction = list(FACTION_DUNDEAD)
 	ambushable = FALSE

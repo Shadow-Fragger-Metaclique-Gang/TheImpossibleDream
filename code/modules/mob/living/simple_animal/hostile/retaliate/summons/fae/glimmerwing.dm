@@ -49,7 +49,6 @@
 	dodgetime = 40
 	aggressive = 1
 
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/fae_skirmisher_melee_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_10
 

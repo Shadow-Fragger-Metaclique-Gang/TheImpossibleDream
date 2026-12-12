@@ -6,7 +6,7 @@ use std::thread;
 
 use super::grid::GridMirror;
 use super::nav::{find_path_stopping, key, PathProfile, StopRule};
-use super::service::{claims_snapshot, export, snapshot};
+use super::service::{blockers_near, claims_snapshot, export, snapshot, with_claims};
 use crate::byond::{self, Args, Value};
 
 struct Job {
@@ -18,6 +18,7 @@ struct Job {
     min_dist: i32,
     claimer: u32,
     avoid: HashSet<u32>,
+    use_blockers: bool,
 }
 
 static NEXT_ID: AtomicU32 = AtomicU32::new(1);
@@ -70,9 +71,18 @@ fn work(jobs: Receiver<Job>) {
             continue;
         }
         snapshot(&mut grid, &mut seen);
+        let mut job = job;
+        if job.use_blockers {
+            blockers_near(job.start, job.goal, &mut job.avoid);
+        }
         let path = search(&grid, &job);
         if take_cancelled(job.id) {
             continue;
+        }
+        if job.claimer > 0 && job.min_dist > 0 {
+            if let [.., x, y, z] = path[..] {
+                with_claims(|claims| claims.claim(key(x as i32, y as i32, z as i32), job.claimer));
+            }
         }
         if let Some(slot) = results().get_or_insert_with(HashMap::new).get_mut(&job.id) {
             *slot = Some(path);
@@ -92,7 +102,7 @@ fn queue() -> &'static Mutex<Sender<Job>> {
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn submit(start: (i32, i32, i32), goal: (i32, i32, i32), max_cost: f32, profile: u32, avoid: &[f32], min_dist: i32, claimer: u32) -> Result<u32, String> {
+pub fn submit(start: (i32, i32, i32), goal: (i32, i32, i32), max_cost: f32, profile: u32, avoid: &[f32], min_dist: i32, claimer: u32, use_blockers: bool) -> Result<u32, String> {
     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     results().get_or_insert_with(HashMap::new).insert(id, None);
     let job = Job {
@@ -104,6 +114,7 @@ pub fn submit(start: (i32, i32, i32), goal: (i32, i32, i32), max_cost: f32, prof
         min_dist,
         claimer,
         avoid: avoid.as_chunks::<3>().0.iter().map(|p| key(p[0] as i32, p[1] as i32, p[2] as i32)).collect(),
+        use_blockers,
     };
     if queue().lock().unwrap_or_else(|poisoned| poisoned.into_inner()).send(job).is_err() {
         results().get_or_insert_with(HashMap::new).remove(&id);
@@ -149,7 +160,8 @@ export!(nav_path_submit, |args| {
     let avoid = if args.len() > 8 { args.nums(8)? } else { Vec::new() };
     let min_dist = if args.len() > 9 { args.num(9)? as i32 } else { 0 };
     let claimer = if args.len() > 10 { args.num(10)? as u32 } else { 0 };
-    byond::num(submit(start, goal, max_cost, profile, &avoid, min_dist, claimer)? as f32)
+    let use_blockers = args.len() > 11 && args.num(11)? != 0.0;
+    byond::num(submit(start, goal, max_cost, profile, &avoid, min_dist, claimer, use_blockers)? as f32)
 });
 
 export!(nav_path_poll, |args| {

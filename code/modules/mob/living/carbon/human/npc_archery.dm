@@ -1,26 +1,21 @@
-// Human NPC archery shared by the human_npc controller and the human tree; it reads and writes whichever brain the pawn has through the ai_bb accessors.
-
 /// Moves the pawn's brain toward `goal`, kept until replaced or held.
 /mob/living/proc/ai_move_toward(atom/goal)
-	if(ai_controller)
-		ai_controller.set_movement_target("archery", goal)
-	else if(ai_root)
+	if(ai_root)
 		ai_root.blackboard[AIBLK_MOVE_GOAL] = goal
 
 /// Stops the pawn's brain moving toward its movement target.
 /mob/living/proc/ai_hold_position()
-	if(ai_controller)
-		ai_controller.ai_movement.stop_moving_towards(ai_controller)
-	else if(ai_root)
-		ai_root.blackboard -= AIBLK_MOVE_GOAL
-		if(ai_root.path || ai_root.move_destination)
-			clear_ai_path()
+	if(!ai_root)
+		return
+	ai_root.blackboard -= AIBLK_MOVE_GOAL
+	if(ai_root.path || ai_root.move_destination || ai_root.path_request_id)
+		clear_ai_path()
 
 /// Whether the pawn still carries a bow and a quiver, cached for a while so the worn-item scan is rare.
 /mob/living/carbon/human/proc/npc_archer_equipment_valid()
-	if(world.time < ai_bb_get(BB_ARCHER_NPC_EQUIPMENT_CACHE_EXPIRY))
-		var/obj/item/gun/ballistic/revolver/grenadelauncher/cached_bow = ai_bb_get(BB_ARCHER_NPC_BOW)
-		var/obj/item/quiver/cached_quiver = ai_bb_get(BB_ARCHER_NPC_QUIVER)
+	if(world.time < ai_bb_get(AIBLK_ARCHER_NPC_EQUIPMENT_CACHE_EXPIRY))
+		var/obj/item/gun/ballistic/revolver/grenadelauncher/cached_bow = ai_bb_get(AIBLK_ARCHER_NPC_BOW)
+		var/obj/item/quiver/cached_quiver = ai_bb_get(AIBLK_ARCHER_NPC_QUIVER)
 		if(QDELETED(cached_bow) || QDELETED(cached_quiver) || cached_bow.loc != src || cached_quiver.loc != src)
 			npc_archer_clear_equipment()
 			return FALSE
@@ -41,39 +36,39 @@
 		AI_THINK(src, "BOW-VALIDATE: no quiver worn")
 		return FALSE
 
-	ai_bb_set(BB_ARCHER_NPC_BOW, bow)
-	ai_bb_set(BB_ARCHER_NPC_QUIVER, quiver)
-	ai_bb_set(BB_ARCHER_NPC_EQUIPMENT_CACHE_EXPIRY, world.time + ARCHER_NPC_EQUIPMENT_CACHE_TIME)
+	ai_bb_set(AIBLK_ARCHER_NPC_BOW, bow)
+	ai_bb_set(AIBLK_ARCHER_NPC_QUIVER, quiver)
+	ai_bb_set(AIBLK_ARCHER_NPC_EQUIPMENT_CACHE_EXPIRY, world.time + ARCHER_NPC_EQUIPMENT_CACHE_TIME)
 	return TRUE
 
 /mob/living/carbon/human/proc/npc_archer_clear_equipment()
-	ai_bb_clear(BB_ARCHER_NPC_BOW)
-	ai_bb_clear(BB_ARCHER_NPC_QUIVER)
-	ai_bb_clear(BB_ARCHER_NPC_EQUIPMENT_CACHE_EXPIRY)
+	ai_bb_clear(AIBLK_ARCHER_NPC_BOW)
+	ai_bb_clear(AIBLK_ARCHER_NPC_QUIVER)
+	ai_bb_clear(AIBLK_ARCHER_NPC_EQUIPMENT_CACHE_EXPIRY)
 
-/// The arrow the archer should go and pick up this planning pass, or null; picks a new one when none is set.
+/// The arrow the archer should go and pick up this think pass, or null; picks a new one when none is set.
 /mob/living/carbon/human/proc/npc_arrow_wanted()
 	if(!npc_archer_equipment_valid())
 		return null
-	var/obj/item/quiver/Q = ai_bb_get(BB_ARCHER_NPC_QUIVER)
+	var/obj/item/quiver/Q = ai_bb_get(AIBLK_ARCHER_NPC_QUIVER)
 
 	if(Q.get_current_weight() >= (Q.max_storage - ARCHER_NPC_SCAVENGE_RESERVE))
 		return null
-	var/mob/living/threat = ai_bb_get(BB_BASIC_MOB_CURRENT_TARGET)
+	var/mob/living/threat = ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET)
 	if(isliving(threat) && threat.stat != DEAD)
 		var/threat_dist = get_dist(src, threat)
 		if(threat_dist <= ARCHER_NPC_SCAVENGE_SAFE_DIST)
 			return null
 		if(threat_dist <= ARCHER_NPC_SHOOT_RANGE && length(Q.arrows) >= ARCHER_NPC_SCAVENGE_COMBAT_FLOOR)
 			return null
-	if(!ai_bb_get(BB_ARCHER_NPC_TARGET_ARROW))
+	if(!ai_bb_get(AIBLK_ARCHER_NPC_TARGET_ARROW))
 		var/obj/item/arrow = _find_nearby_arrow(get_turf(src), Q)
 		if(!arrow)
 			return null
-		ai_bb_set(BB_ARCHER_NPC_TARGET_ARROW, arrow)
+		ai_bb_set(AIBLK_ARCHER_NPC_TARGET_ARROW, arrow)
 
-	AI_THINK(src, "SCAVENGE: quiver [Q.get_current_weight()]/[Q.max_storage] (cap [Q.max_storage - ARCHER_NPC_SCAVENGE_RESERVE]), [length(Q.arrows)] loose - going for [ai_bb_get(BB_ARCHER_NPC_TARGET_ARROW)]")
-	return ai_bb_get(BB_ARCHER_NPC_TARGET_ARROW)
+	AI_THINK(src, "SCAVENGE: quiver [Q.get_current_weight()]/[Q.max_storage] (cap [Q.max_storage - ARCHER_NPC_SCAVENGE_RESERVE]), [length(Q.arrows)] loose - going for [ai_bb_get(AIBLK_ARCHER_NPC_TARGET_ARROW)]")
+	return ai_bb_get(AIBLK_ARCHER_NPC_TARGET_ARROW)
 
 /proc/_find_nearby_arrow(turf/pawn_turf, obj/item/quiver/Q)
 	for(var/obj/item/ammo_casing/arrow in range(ARCHER_NPC_ARROW_SEARCH_RANGE, pawn_turf))
@@ -110,22 +105,26 @@
 	AI_THINK(src, "SCAVENGE: stowed [arrow] - now [Q.get_current_weight()]/[Q.max_storage], [length(Q.arrows)] loose")
 	return TRUE
 
-/// Whether the archer wants to shoot this planning pass; when it does not, any stashed melee weapon goes back in hand.
+/// Whether the archer wants to shoot this think pass; when it does not, any stashed melee weapon goes back in hand.
 /mob/living/carbon/human/proc/npc_bow_wanted()
 	if(!npc_archer_equipment_valid())
 		return FALSE
-	var/atom/target = ai_bb_get(BB_BASIC_MOB_CURRENT_TARGET)
+	var/atom/target = ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET)
 	if(!isliving(target))
 		_restore_stashed_weapon(src)
 		return FALSE
 
-	var/obj/item/quiver/Q = ai_bb_get(BB_ARCHER_NPC_QUIVER)
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow = ai_bb_get(BB_ARCHER_NPC_BOW)
+	var/obj/item/quiver/Q = ai_bb_get(AIBLK_ARCHER_NPC_QUIVER)
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow = ai_bb_get(AIBLK_ARCHER_NPC_BOW)
 	if(!length(Q?.arrows) && !bow?.chambered)
 		AI_THINK(src, "BOW: out of arrows - falling back to melee")
 		_restore_stashed_weapon(src)
 		return FALSE
 
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/crossbow = bow
+	if(istype(crossbow) && !crossbow.chambered && !crossbow.cocked && get_dist(src, target) <= ARCHER_NPC_KITE_FLOOR)
+		_restore_stashed_weapon(src)
+		return FALSE
 	if(get_dist(src, target) <= ARCHER_NPC_KITE_FLOOR && !_archer_retreat_turf(src, target))
 		AI_THINK(src, "BOW: boxed in at dist [get_dist(src, target)], no retreat turf - drawing steel")
 		_restore_stashed_weapon(src)
@@ -159,12 +158,12 @@
 	ai_move_toward(retreat || get_turf(src))
 	SEND_SIGNAL(src, COMSIG_COMBAT_TARGET_SET, TRUE)
 	if(istype(bow, /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow))
-		ai_bb_set(BB_ARCHER_NPC_NEXT_SHOT, world.time)
+		ai_bb_set(AIBLK_ARCHER_NPC_NEXT_SHOT, world.time)
 	else
 		if(!_chamber_from_quiver(src, bow))
 			return FALSE
-		if(ai_bb_get(BB_ARCHER_NPC_NEXT_SHOT) < world.time) // a future stamp is a draw already in progress - replanning must not restart it
-			ai_bb_set(BB_ARCHER_NPC_NEXT_SHOT, world.time + bow.get_npc_chargetime(src))
+		if(ai_bb_get(AIBLK_ARCHER_NPC_NEXT_SHOT) < world.time) // a future stamp is a draw already in progress - replanning must not restart it
+			ai_bb_set(AIBLK_ARCHER_NPC_NEXT_SHOT, world.time + bow.get_npc_chargetime(src))
 	return TRUE
 
 /// Whether this bow step would cock a crossbow, which sleeps for the cocking do_after.
@@ -172,21 +171,21 @@
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/bow = get_active_held_item()
 	return istype(bow) && !bow.chambered && !bow.cocked
 
-/// One bow step: re-draw if needed, nock, aim and loose when ready, then kite, juke or hold; returns the AI_BEHAVIOR flags the controller's behaviour returned.
+/// One bow step: re-draw if needed, nock, aim and loose when ready, then kite, juke or hold; FALSE when the bow fight should end.
 /mob/living/carbon/human/proc/npc_bow_step(mob/living/target)
 	if(incapacitated())
-		return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
+		return FALSE
 
 	if(!isliving(target) || target.stat == DEAD)
-		return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
+		return FALSE
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow = get_active_held_item()
 	if(!istype(bow))
 		bow = _find_archer_bow(src)
 		if(!bow)
-			return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
+			return FALSE
 		_enter_bow_stance(src, bow)
 		if(get_active_held_item() != bow)
-			return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
+			return FALSE
 
 	var/dist = get_dist(src, target)
 	var/is_crossbow = istype(bow, /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow)
@@ -194,30 +193,39 @@
 	if(!bow.chambered)
 		if(is_crossbow)
 			if(!_quiver_has_ammo(src))
-				return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
+				return FALSE
+			var/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/crossbow = bow
+			if(!crossbow.cocked && dist <= ARCHER_NPC_KITE_FLOOR)
+				return FALSE
+			if(!crossbow.cocked && dist <= ARCHER_NPC_KITE_RANGE)
+				var/turf/room = _archer_retreat_turf(src, target)
+				if(room)
+					_archer_commit_burst(src, room)
+					ai_move_toward(room)
+					return TRUE
 			if(!_reload_crossbow(src, bow, target))
-				return AI_BEHAVIOR_DELAY
+				return TRUE
 		else if(!_chamber_from_quiver(src, bow))
-			return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
+			return FALSE
 
 	face_atom(target)
 
 	var/has_lane = _archer_has_firing_lane(get_turf(src), target)
 	var/has_los = can_see(src, target, ARCHER_NPC_SHOOT_RANGE)
 
-	if(has_lane && bow.chambered && world.time >= ai_bb_get(BB_ARCHER_NPC_NEXT_SHOT) && has_los)
-		var/release_at = ai_bb_get(BB_ARCHER_NPC_AIM_RELEASE)
+	if(has_lane && bow.chambered && world.time >= ai_bb_get(AIBLK_ARCHER_NPC_NEXT_SHOT) && has_los)
+		var/release_at = ai_bb_get(AIBLK_ARCHER_NPC_AIM_RELEASE)
 		if(!release_at)
-			ai_bb_set(BB_ARCHER_NPC_AIM_LOCK_TURF, get_turf(target))
-			ai_bb_set(BB_ARCHER_NPC_AIM_RELEASE, world.time + get_ranged_aim_window())
+			ai_bb_set(AIBLK_ARCHER_NPC_AIM_LOCK_TURF, get_turf(target))
+			ai_bb_set(AIBLK_ARCHER_NPC_AIM_RELEASE, world.time + get_ranged_aim_window())
 		else if(world.time >= release_at)
-			_loose_arrow(src, target, bow, ai_bb_get(BB_ARCHER_NPC_AIM_LOCK_TURF))
-			ai_bb_clear(BB_ARCHER_NPC_AIM_LOCK_TURF)
-			ai_bb_clear(BB_ARCHER_NPC_AIM_RELEASE)
+			_loose_arrow(src, target, bow, ai_bb_get(AIBLK_ARCHER_NPC_AIM_LOCK_TURF))
+			ai_bb_clear(AIBLK_ARCHER_NPC_AIM_LOCK_TURF)
+			ai_bb_clear(AIBLK_ARCHER_NPC_AIM_RELEASE)
 			if(is_crossbow)
-				ai_bb_set(BB_ARCHER_NPC_NEXT_SHOT, world.time)
+				ai_bb_set(AIBLK_ARCHER_NPC_NEXT_SHOT, world.time)
 			else
-				ai_bb_set(BB_ARCHER_NPC_NEXT_SHOT, world.time + bow.get_npc_chargetime(src))
+				ai_bb_set(AIBLK_ARCHER_NPC_NEXT_SHOT, world.time + bow.get_npc_chargetime(src))
 			if(dist > ARCHER_NPC_JUKE_MIN_DIST)
 				var/turf/juke = _archer_reposition_turf(src, target)
 				if(juke)
@@ -230,66 +238,66 @@
 		remove_movespeed_modifier(MOVESPEED_ID_CHARGING)
 
 	if(!has_lane)
-		ai_bb_clear(BB_ARCHER_NPC_AIM_LOCK_TURF)
-		ai_bb_clear(BB_ARCHER_NPC_AIM_RELEASE)
+		ai_bb_clear(AIBLK_ARCHER_NPC_AIM_LOCK_TURF)
+		ai_bb_clear(AIBLK_ARCHER_NPC_AIM_RELEASE)
 		var/turf/lane = _archer_firing_lane_turf(src, target)
 		if(lane)
 			ai_move_toward(lane)
-			return AI_BEHAVIOR_DELAY
+			return TRUE
 
 	if(dist > ARCHER_NPC_SHOOT_RANGE)
 		ai_move_toward(target)
-		return AI_BEHAVIOR_DELAY
-	var/turf/juke_to = ai_bb_get(BB_ARCHER_NPC_REPOSITION_TURF)
-	if(juke_to && world.time < ai_bb_get(BB_ARCHER_NPC_REPOSITION_UNTIL) && get_turf(src) != juke_to && !juke_to.is_blocked_turf(exclude_mobs = TRUE))
+		return TRUE
+	var/turf/juke_to = ai_bb_get(AIBLK_ARCHER_NPC_REPOSITION_TURF)
+	if(juke_to && world.time < ai_bb_get(AIBLK_ARCHER_NPC_REPOSITION_UNTIL) && get_turf(src) != juke_to && !juke_to.is_blocked_turf(exclude_mobs = TRUE))
 		ai_move_toward(juke_to)
-		return AI_BEHAVIOR_DELAY
+		return TRUE
 	if(juke_to)
 		_archer_end_burst(src, dist > ARCHER_NPC_KITE_FLOOR)
 
 	if(!has_los && dist > ARCHER_NPC_KITE_RANGE)
 		var/turf/vantage = _archer_los_turf(src, target)
 		ai_move_toward(vantage || target) // sight blocked - sidestep for an angle, or push in until one opens
-		return AI_BEHAVIOR_DELAY
+		return TRUE
 
-	var/plant_until = ai_bb_get(BB_ARCHER_NPC_HOLD_UNTIL)
+	var/plant_until = ai_bb_get(AIBLK_ARCHER_NPC_HOLD_UNTIL)
 	if(plant_until && dist > ARCHER_NPC_KITE_FLOOR)
 		if(world.time < plant_until)
 			ai_hold_position()
-			return AI_BEHAVIOR_DELAY
-		ai_bb_clear(BB_ARCHER_NPC_HOLD_UNTIL)
+			return TRUE
+		ai_bb_clear(AIBLK_ARCHER_NPC_HOLD_UNTIL)
 
 	if(dist > ARCHER_NPC_KITE_RANGE)
 		ai_hold_position() // in the pocket (kite < dist <= shoot) - hold and loose
-		return AI_BEHAVIOR_DELAY
+		return TRUE
 	var/turf/retreat = _archer_retreat_turf(src, target)
 	if(retreat)
 		_archer_commit_burst(src, retreat)
 		ai_move_toward(retreat)
 	else if(dist <= ARCHER_NPC_KITE_FLOOR)
-		return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED // boxed in with the foe adjacent - draw steel
+		return FALSE // boxed in with the foe adjacent - draw steel
 	else
 		ai_hold_position() // boxed in but they're not adjacent - stand and shoot
-	return AI_BEHAVIOR_DELAY
+	return TRUE
 
 /// Leaves the bow stance: forgets the aim, hold and burst, and puts the stashed melee weapon back in hand.
 /mob/living/carbon/human/proc/npc_bow_end()
-	ai_bb_clear(BB_ARCHER_NPC_AIM_LOCK_TURF)
-	ai_bb_clear(BB_ARCHER_NPC_AIM_RELEASE)
-	ai_bb_clear(BB_ARCHER_NPC_HOLD_UNTIL)
+	ai_bb_clear(AIBLK_ARCHER_NPC_AIM_LOCK_TURF)
+	ai_bb_clear(AIBLK_ARCHER_NPC_AIM_RELEASE)
+	ai_bb_clear(AIBLK_ARCHER_NPC_HOLD_UNTIL)
 	_archer_end_burst(src, FALSE)
 	_restore_stashed_weapon(src)
 
 /proc/_archer_commit_burst(mob/living/carbon/human/pawn, turf/destination)
 	var/tiles = get_dist(get_turf(pawn), destination)
-	pawn.ai_bb_set(BB_ARCHER_NPC_REPOSITION_TURF, destination)
-	pawn.ai_bb_set(BB_ARCHER_NPC_REPOSITION_UNTIL, world.time + max(ARCHER_NPC_REPOSITION_TIME, tiles * ARCHER_NPC_BURST_PER_TILE))
+	pawn.ai_bb_set(AIBLK_ARCHER_NPC_REPOSITION_TURF, destination)
+	pawn.ai_bb_set(AIBLK_ARCHER_NPC_REPOSITION_UNTIL, world.time + max(ARCHER_NPC_REPOSITION_TIME, tiles * ARCHER_NPC_BURST_PER_TILE))
 
 /proc/_archer_end_burst(mob/living/carbon/human/pawn, plant)
-	pawn.ai_bb_clear(BB_ARCHER_NPC_REPOSITION_TURF)
-	pawn.ai_bb_clear(BB_ARCHER_NPC_REPOSITION_UNTIL)
+	pawn.ai_bb_clear(AIBLK_ARCHER_NPC_REPOSITION_TURF)
+	pawn.ai_bb_clear(AIBLK_ARCHER_NPC_REPOSITION_UNTIL)
 	if(plant)
-		pawn.ai_bb_set(BB_ARCHER_NPC_HOLD_UNTIL, world.time + ARCHER_NPC_PLANT_TIME)
+		pawn.ai_bb_set(AIBLK_ARCHER_NPC_HOLD_UNTIL, world.time + ARCHER_NPC_PLANT_TIME)
 
 /proc/_archer_retreat_turf(mob/living/carbon/human/pawn, atom/target)
 	var/away = get_dir(target, pawn)
@@ -438,14 +446,14 @@
 	if(!stashed)
 		pawn.dropItemToGround(weapon, TRUE, TRUE)
 	if(remember)
-		pawn.ai_bb_set(BB_ARCHER_NPC_STASHED_WEAPON, weapon)
+		pawn.ai_bb_set(AIBLK_ARCHER_NPC_STASHED_WEAPON, weapon)
 
 /proc/_restore_stashed_weapon(mob/living/carbon/human/pawn)
 	pawn.remove_movespeed_modifier(MOVESPEED_ID_CHARGING)
-	pawn.ai_bb_clear(BB_ARCHER_NPC_REPOSITION_TURF)
-	var/obj/item/stashed = pawn.ai_bb_get(BB_ARCHER_NPC_STASHED_WEAPON)
+	pawn.ai_bb_clear(AIBLK_ARCHER_NPC_REPOSITION_TURF)
+	var/obj/item/stashed = pawn.ai_bb_get(AIBLK_ARCHER_NPC_STASHED_WEAPON)
 	if(QDELETED(stashed))
-		pawn.ai_bb_clear(BB_ARCHER_NPC_STASHED_WEAPON)
+		pawn.ai_bb_clear(AIBLK_ARCHER_NPC_STASHED_WEAPON)
 		return
 	var/obj/item/held = pawn.get_active_held_item()
 	if(istype(held, /obj/item/gun/ballistic/revolver/grenadelauncher)) // never drop the bow: it must stay in inventory to re-draw
@@ -461,7 +469,7 @@
 		if(!stowed)
 			return
 	_draw_into_hand(pawn, stashed, active = TRUE)
-	pawn.ai_bb_clear(BB_ARCHER_NPC_STASHED_WEAPON)
+	pawn.ai_bb_clear(AIBLK_ARCHER_NPC_STASHED_WEAPON)
 
 /proc/_quiver_has_ammo(mob/living/carbon/human/pawn)
 	for(var/obj/item/quiver/Q in pawn.get_equipped_items())
@@ -470,8 +478,6 @@
 	return FALSE
 
 /proc/_reload_crossbow(mob/living/carbon/human/pawn, obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/bow, atom/target)
-	if(get_dist(pawn, target) > (ARCHER_NPC_MIN_RANGE + 4))
-		return FALSE
 	pawn.ai_hold_position()
 	pawn.face_atom(target)
 	if(!bow.cocked)
@@ -479,7 +485,10 @@
 			return FALSE
 		if(bow.cock_sound)
 			playsound(pawn, bow.cock_sound, 100, FALSE)
-		if(!do_after(pawn, bow.get_npc_chargetime(pawn), pawn, progress = FALSE))
+		pawn.ai_root?.blackboard[AIBLK_RELOADING] = TRUE
+		var/cocked = do_after(pawn, bow.get_npc_chargetime(pawn), pawn, progress = FALSE)
+		pawn.ai_root?.blackboard -= AIBLK_RELOADING
+		if(!cocked)
 			return FALSE
 		bow.cocked = TRUE
 		bow.update_icon()

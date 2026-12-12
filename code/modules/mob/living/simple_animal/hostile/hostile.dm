@@ -446,8 +446,8 @@
 	LoseAggro()
 
 /mob/living/simple_animal/hostile/proc/revalidate_target_on_faction_change(mob/living/changed)
-	if(changed && ai_bb_get(BB_BASIC_MOB_CURRENT_TARGET) == changed && faction_check_mob(changed))
-		ai_bb_clear(BB_BASIC_MOB_CURRENT_TARGET)
+	if(changed && ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET) == changed && faction_check_mob(changed))
+		ai_bb_clear(AIBLK_BASIC_MOB_CURRENT_TARGET)
 		ai_cancel_actions()
 	if(!target || !isliving(target))
 		return
@@ -456,7 +456,7 @@
 
 /mob/living/proc/notify_faction_change()
 	for(var/mob/living/simple_animal/hostile/H in orange(7, src))
-		if(H.target == src || H.ai_bb_get(BB_BASIC_MOB_CURRENT_TARGET) == src)
+		if(H.target == src || H.ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET) == src)
 			H.revalidate_target_on_faction_change(src)
 
 //////////////END HOSTILE MOB TARGETTING AND AGGRESSION////////////

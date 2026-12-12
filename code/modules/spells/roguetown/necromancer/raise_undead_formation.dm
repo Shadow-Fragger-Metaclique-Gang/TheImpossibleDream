@@ -91,8 +91,8 @@
 			if(M.faction_check_mob(owner))
 				continue
 
-			M.ai_bb_set(BB_BASIC_MOB_CURRENT_TARGET, S)
-			M.ai_bb_set(BB_HIGHEST_THREAT_MOB, S)
+			M.ai_bb_set(AIBLK_BASIC_MOB_CURRENT_TARGET, S)
+			M.ai_bb_set(AIBLK_HIGHEST_THREAT_MOB, S)
 
 			var/datum/component/ai_aggro_system/aggro = M.GetComponent(/datum/component/ai_aggro_system)
 

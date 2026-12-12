@@ -48,7 +48,6 @@
 	dodgetime = 30
 	aggressive = 1
 
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/infernal_harasser_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_17
 

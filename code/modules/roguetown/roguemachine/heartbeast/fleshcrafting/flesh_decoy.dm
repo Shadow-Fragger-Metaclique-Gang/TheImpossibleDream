@@ -6,7 +6,6 @@
 	icon_living = "flesh_golem"
 	AIStatus = AI_OFF
 	can_have_ai = FALSE
-	ai_controller = null
 	health = 100
 	maxHealth = 100
 

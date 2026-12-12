@@ -54,7 +54,6 @@
 	STASTR = 10
 	STASPD = 6
 
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/elemental_tree
 	move_base_delay = MOVEMENT_DELAY_SLOW
 

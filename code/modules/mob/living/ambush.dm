@@ -285,7 +285,7 @@ GLOBAL_LIST_INIT(melee_combat_skills, list( \
 	if(aggro_comp)
 		aggro_comp.add_threat_to_mob(victim, AMBUSH_AGGRO_THREAT)
 		return
-	ambusher.ai_bb_set(BB_BASIC_MOB_CURRENT_TARGET, victim)
+	ambusher.ai_bb_set(AIBLK_BASIC_MOB_CURRENT_TARGET, victim)
 	ambusher.ai_wake_for_combat()
 	ambusher.ai_cancel_actions()
 

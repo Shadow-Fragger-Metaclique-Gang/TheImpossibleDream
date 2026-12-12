@@ -1,5 +1,4 @@
 /mob/living/carbon/human/species/human/northern/thief //I'm a thief, give me your shit
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	faction = list(FACTION_THIEVES)
 	ambushable = FALSE

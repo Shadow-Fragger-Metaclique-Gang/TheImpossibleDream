@@ -124,9 +124,9 @@
 			animal.tamed(TRUE)
 			animal.aggressive = FALSE
 			if(animal.has_ai_brain())
-				animal.ai_bb_clear(BB_BASIC_MOB_CURRENT_TARGET)
-				animal.ai_bb_clear(BB_BASIC_MOB_RETALIATE_LIST)
-				animal.ai_bb_set(BB_BASIC_MOB_TAMED, TRUE)
+				animal.ai_bb_clear(AIBLK_BASIC_MOB_CURRENT_TARGET)
+				animal.ai_bb_clear(AIBLK_BASIC_MOB_RETALIATE_LIST)
+				animal.ai_bb_set(AIBLK_BASIC_MOB_TAMED, TRUE)
 			to_chat(usr, "With Dendor's aide, you soothe [animal] of their anger.")
 	return tamed
 

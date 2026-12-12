@@ -67,7 +67,6 @@
 	//new ai, old ai off
 	AIStatus = AI_OFF
 	can_have_ai = FALSE
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/generic_tree
 	move_base_delay = MOVEMENT_DELAY_SLOW
 
@@ -277,7 +276,7 @@
 /mob/living/simple_animal/hostile/retaliate/rogue/swine/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/ai_retaliate)
-	ai_bb_set(BB_BASIC_FOODS, typecacheof(food_type))
+	ai_bb_set(AIBLK_BASIC_FOODS, typecacheof(food_type))
 
 /mob/living/simple_animal/hostile/retaliate/rogue/swine/taunted(mob/user)
 	emote("aggro")

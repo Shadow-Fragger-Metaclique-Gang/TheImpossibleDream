@@ -1,5 +1,5 @@
-/mob/living/carbon/human/InitializeAIController()
-	if(bt_tree && !ai_controller)
+/mob/living/carbon/human/init_ai_brain()
+	if(bt_tree)
 		init_ai_root(bt_tree)
 		return
 	return ..()

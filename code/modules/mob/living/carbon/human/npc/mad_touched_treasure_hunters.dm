@@ -4,7 +4,6 @@
 */
 
 /mob/living/carbon/human/species/human/northern/mad_touched_treasure_hunter
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	d_intent = INTENT_PARRY
 	faction = list(FACTION_MADMEN, FACTION_BANDITS) // Avoid them hitting bandits in dungeon
@@ -103,7 +102,6 @@
 	REMOVE_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
 
 /mob/living/carbon/human/species/human/northern/mad_touched_treasure_hunter/archer
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 	npc_archetype = /datum/npc_archetype/mad_touched/marksman
 

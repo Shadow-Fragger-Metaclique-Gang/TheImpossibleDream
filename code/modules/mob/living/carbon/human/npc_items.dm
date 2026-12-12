@@ -1,6 +1,4 @@
-// Human NPC weapon and loot decisions shared by the human_npc controller and the human tree.
-
-/// Whether the melee subtree stands aside for the weapon search after it: the NPC is unarmed and a weapon lies on the floor in view.
+/// Whether melee stands aside for the weapon search: the NPC is unarmed and a weapon lies on the floor in view.
 /mob/living/carbon/human/proc/npc_melee_waits_for_weapon()
 	if(ai_npc_has_weapon(src))
 		return FALSE
@@ -95,3 +93,15 @@
 		return FALSE
 	STR.handle_item_insertion(target, prevent_warning = TRUE, user = src)
 	return TRUE
+
+/proc/ai_npc_has_weapon(mob/living/carbon/human/pawn)
+	if(!istype(pawn))
+		return FALSE
+	for(var/obj/item/held in pawn.held_items)
+		if(istype(held, /obj/item/rogueweapon/shield))
+			continue
+		if(istype(held, /obj/item/rogueweapon) || istype(held, /obj/item/gun))
+			return TRUE
+	if(_find_archer_bow(pawn))
+		return TRUE
+	return FALSE

@@ -38,7 +38,6 @@
 
 	can_have_ai = FALSE //disable native ai
 	AIStatus = AI_OFF
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/simple_skeleton_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_10
 
@@ -80,7 +79,6 @@
 	icon_dead = ""
 	attack_sound = 'sound/foley/pierce.ogg'
 	loot = list(/obj/item/natural/bone,	/obj/item/natural/bone, /obj/item/natural/bone,	/obj/item/rogueweapon/spear, /obj/item/skull)
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/skeleton_spear_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_10
 
@@ -118,7 +116,6 @@
 			/obj/item/ammo_casing/caseless/rogue/arrow/iron,
 			/obj/item/ammo_casing/caseless/rogue/arrow/iron,
 			)
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/skeleton_ranged_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_3
 
@@ -202,18 +199,14 @@
 	animname = "stab"
 
 /mob/living/simple_animal/hostile/rogue/skeleton/axe/event
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/simple_skeleton_event_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_10
 /mob/living/simple_animal/hostile/rogue/skeleton/spear/event
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/skeleton_spear_event_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_10
 /mob/living/simple_animal/hostile/rogue/skeleton/guard/event
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/simple_skeleton_event_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_10
 /mob/living/simple_animal/hostile/rogue/skeleton/bow/event
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/skeleton_ranged_event_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_3

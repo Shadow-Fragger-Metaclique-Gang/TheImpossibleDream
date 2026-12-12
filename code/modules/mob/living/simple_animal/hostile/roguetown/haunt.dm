@@ -43,7 +43,6 @@
 	food_type = list(/obj/item/reagent_containers/food/snacks, /obj/item/bodypart)
 	can_have_ai = FALSE //disable native ai
 	AIStatus = AI_OFF
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/haunt_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_10
 

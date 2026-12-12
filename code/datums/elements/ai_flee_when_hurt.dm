@@ -32,22 +32,22 @@
 		return
 
 	var/current_health_percentage = source.health / source.maxHealth
-	if (source.ai_bb_get(BB_BASIC_MOB_FLEEING))
+	if (source.ai_bb_get(AIBLK_BASIC_MOB_FLEEING))
 		if (current_health_percentage < stop_fleeing_at)
 			return
 		source.ai_cancel_actions() // Stop fleeing go back to whatever you were doing
-		source.ai_bb_set(BB_BASIC_MOB_FLEEING, FALSE)
+		source.ai_bb_set(AIBLK_BASIC_MOB_FLEEING, FALSE)
 		return
 
-	if(BB_BASIC_MOB_NEXT_FLEEING in source.ai_blackboard())
-		if(source.ai_bb_get(BB_BASIC_MOB_NEXT_FLEEING) > world.time)
+	if(AIBLK_BASIC_MOB_NEXT_FLEEING in source.ai_blackboard())
+		if(source.ai_bb_get(AIBLK_BASIC_MOB_NEXT_FLEEING) > world.time)
 			return
 
 	if (current_health_percentage > start_fleeing_below)
 		return
 	source.ai_cancel_actions()
-	source.ai_bb_set(BB_BASIC_MOB_FLEEING, TRUE)
-	source.ai_bb_set(BB_BASIC_MOB_NEXT_FLEEING, world.time + 60 SECONDS)
+	source.ai_bb_set(AIBLK_BASIC_MOB_FLEEING, TRUE)
+	source.ai_bb_set(AIBLK_BASIC_MOB_NEXT_FLEEING, world.time + 60 SECONDS)
 
 	///we don't want ai's to run forever this makes us run for FLEE_TIME seconds then fight until
 	addtimer(CALLBACK(src, PROC_REF(cancel_flee), source), FLEE_TIME, flags = TIMER_UNIQUE)
@@ -55,7 +55,7 @@
 /datum/element/ai_flee_while_injured/proc/cancel_flee(mob/living/source)
 	if(!QDELETED(source))
 		source.ai_cancel_actions()
-		source.ai_bb_set(BB_BASIC_MOB_FLEEING, FALSE)
+		source.ai_bb_set(AIBLK_BASIC_MOB_FLEEING, FALSE)
 
 #undef FLEE_TIME
 #undef NEXT_FLEE_TIME

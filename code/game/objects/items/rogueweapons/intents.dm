@@ -767,8 +767,8 @@
 
 			M.taunted(user)
 			if(M.has_ai_brain())
-				M.ai_bb_set(BB_BASIC_MOB_CURRENT_TARGET, user)
-				M.ai_bb_set(BB_HIGHEST_THREAT_MOB, user)
+				M.ai_bb_set(AIBLK_BASIC_MOB_CURRENT_TARGET, user)
+				M.ai_bb_set(AIBLK_HIGHEST_THREAT_MOB, user)
 			var/datum/component/ai_aggro_system/aggro = M.GetComponent(/datum/component/ai_aggro_system)
 			if(aggro)
 				aggro.add_threat_to_mob(user, 300)
@@ -864,8 +864,8 @@
 
 			M.taunted(user)
 			if(M.has_ai_brain())
-				M.ai_bb_set(BB_BASIC_MOB_CURRENT_TARGET, user)
-				M.ai_bb_set(BB_HIGHEST_THREAT_MOB, user)
+				M.ai_bb_set(AIBLK_BASIC_MOB_CURRENT_TARGET, user)
+				M.ai_bb_set(AIBLK_HIGHEST_THREAT_MOB, user)
 			var/datum/component/ai_aggro_system/aggro = M.GetComponent(/datum/component/ai_aggro_system)
 			if(aggro)
 				aggro.add_threat_to_mob(user, 300)

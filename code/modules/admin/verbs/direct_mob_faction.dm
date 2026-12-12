@@ -6,10 +6,10 @@
 		return FALSE
 	if(M.has_ai_brain())
 		M.ai_cancel_actions()
-		M.ai_bb_set(BB_WANDER_POINT, destination)
-		M.ai_bb_set(BB_TRAVEL_DESTINATION, destination)
-		M.ai_append_subtree(/datum/ai_planning_subtree/travel_to_point/and_clear_target/wander)
-		M.ai_bb_set(BB_AI_ALERT_MODE_UNTIL, world.time + 30 SECONDS)
+		M.ai_bb_set(AIBLK_WANDER_POINT, destination)
+		M.ai_bb_set(AIBLK_TRAVEL_DESTINATION, destination)
+		M.ai_append_tail(BT_TAIL_WANDER)
+		M.ai_bb_set(AIBLK_AI_ALERT_MODE_UNTIL, world.time + 30 SECONDS)
 		M.ai_wake_for_combat()
 		return TRUE
 	if(M.ai_root)

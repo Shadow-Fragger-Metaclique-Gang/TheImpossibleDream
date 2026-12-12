@@ -56,7 +56,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 		if(isweapon(offhand) && !istype(offhand, /obj/item/rogueweapon/shield))
 			swap_hand()
 	else if(istype(held_item, /obj/item/gun))
-		if(ai_bb_get(BB_ARCHER_NPC_STASHED_WEAPON))
+		if(ai_bb_get(AIBLK_ARCHER_NPC_STASHED_WEAPON))
 			_restore_stashed_weapon(src)
 	else if(!isweapon(held_item))
 		swap_hand()
@@ -111,22 +111,22 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 
 	if(STAINT >= HUMAN_NPC_MIN_INT_FOR_TACTICS)
 		// Don't open with a special — need a few normal swings first
-		var/attacks_done = ai_bb_get(BB_HUMAN_NPC_SWINGS_TAKEN)
+		var/attacks_done = ai_bb_get(AIBLK_HUMAN_NPC_SWINGS_TAKEN)
 		if(attacks_done >= 2 && npc_try_weapon_special())
 			return TRUE
 
 	npc_update_combat_intent(target)
 	var/list/modifiers = list()
 	if(STAINT >= HUMAN_NPC_MIN_INT_FOR_TACTICS && AI_INT_SCALE_PROB(src, HUMAN_NPC_RMB_ATTEMPT_CHANCE))
-		var/feint_ready = world.time >= (ai_bb_get(BB_HUMAN_NPC_FEINT_COOLDOWN) || 0)
-		var/technique_ready = world.time >= (ai_bb_get(BB_HUMAN_NPC_TECHNIQUE_CD) || 0)
+		var/feint_ready = world.time >= (ai_bb_get(AIBLK_HUMAN_NPC_FEINT_COOLDOWN) || 0)
+		var/technique_ready = world.time >= (ai_bb_get(AIBLK_HUMAN_NPC_TECHNIQUE_CD) || 0)
 		if(feint_ready && technique_ready && !is_carried() && stamina < max_stamina * 0.7 && istype(rmb_intent, /datum/rmb_intent/feint))
 			AI_THINK(src, "FEINT: attempting feint on [target]!")
 			modifiers = list(RIGHT_CLICK = TRUE)
 			var/feint_cd = npc_technique_cd(src, HUMAN_NPC_FEINT_COOLDOWN)
-			ai_bb_set(BB_HUMAN_NPC_FEINT_COOLDOWN, world.time + feint_cd)
-			ai_bb_set(BB_HUMAN_NPC_TECHNIQUE_CD, world.time + 3 SECONDS)
-			propagate_technique_cd(src, target, BB_HUMAN_NPC_FEINT_COOLDOWN, world.time + feint_cd)
+			ai_bb_set(AIBLK_HUMAN_NPC_FEINT_COOLDOWN, world.time + feint_cd)
+			ai_bb_set(AIBLK_HUMAN_NPC_TECHNIQUE_CD, world.time + 3 SECONDS)
+			propagate_technique_cd(src, target, AIBLK_HUMAN_NPC_FEINT_COOLDOWN, world.time + feint_cd)
 	return modifiers
 
 /// Everything a human NPC swing does after its click: recovery time, a chance to rescan for weakpoints and a chance to sidestep.
@@ -145,10 +145,10 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 		combat_sidestep(target, sidestep_offsets, sidestep_seeks_flank)
 
 /mob/living/carbon/human/proc/npc_update_combat_intent(mob/living/target)
-	var/attacks_left = ai_bb_get(BB_HUMAN_NPC_CURRENT_INTENT_ATTACKS_LEFT)
+	var/attacks_left = ai_bb_get(AIBLK_HUMAN_NPC_CURRENT_INTENT_ATTACKS_LEFT)
 
 	if(attacks_left > 0)
-		ai_bb_set(BB_HUMAN_NPC_CURRENT_INTENT_ATTACKS_LEFT, attacks_left - 1)
+		ai_bb_set(AIBLK_HUMAN_NPC_CURRENT_INTENT_ATTACKS_LEFT, attacks_left - 1)
 		return
 
 	if(!AI_INT_SCALE_PROB(src, HUMAN_NPC_INTENT_SWITCH_CHANCE))
@@ -201,26 +201,26 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 		rmb_intent = chosen
 		AI_THINK(src, "INTENT: picked [chosen.type]")
 
-	ai_bb_set(BB_HUMAN_NPC_CURRENT_INTENT_ATTACKS_LEFT, rand(3, 6))
+	ai_bb_set(AIBLK_HUMAN_NPC_CURRENT_INTENT_ATTACKS_LEFT, rand(3, 6))
 
 /mob/living/carbon/human/proc/npc_choose_attack_zone(mob/living/target)
 	// Every path below is one swing, and the special opener doesn't care which zone we picked,
 	// so account for it once here instead of in each branch. Zeroing on a target change is what
 	// keeps "don't open with a special" meaning per fight rather than per mob lifetime.
-	if(ai_bb_get(BB_HUMAN_NPC_SWINGS_TARGET) != target)
-		ai_bb_set(BB_HUMAN_NPC_SWINGS_TARGET, target)
-		ai_bb_set(BB_HUMAN_NPC_SWINGS_TAKEN, 0)
-		ai_bb_set(BB_HUMAN_NPC_ZONE_COMMIT_COUNTER, 0)
-	ai_bb_set(BB_HUMAN_NPC_SWINGS_TAKEN, ai_bb_get(BB_HUMAN_NPC_SWINGS_TAKEN) + 1)
+	if(ai_bb_get(AIBLK_HUMAN_NPC_SWINGS_TARGET) != target)
+		ai_bb_set(AIBLK_HUMAN_NPC_SWINGS_TARGET, target)
+		ai_bb_set(AIBLK_HUMAN_NPC_SWINGS_TAKEN, 0)
+		ai_bb_set(AIBLK_HUMAN_NPC_ZONE_COMMIT_COUNTER, 0)
+	ai_bb_set(AIBLK_HUMAN_NPC_SWINGS_TAKEN, ai_bb_get(AIBLK_HUMAN_NPC_SWINGS_TAKEN) + 1)
 
-	var/forced_zone = ai_bb_get(BB_FORCED_ATTACK_ZONE)
+	var/forced_zone = ai_bb_get(AIBLK_FORCED_ATTACK_ZONE)
 	if(forced_zone)
 		var/forced_aim = npc_zone_to_aimheight(forced_zone)
 		if(forced_aim)
 			aimheight_change(forced_aim)
 		zone_selected = forced_zone
 		return
-	var/list/wp = ai_bb_get(BB_HUMAN_NPC_WEAKPOINT)
+	var/list/wp = ai_bb_get(AIBLK_HUMAN_NPC_WEAKPOINT)
 	if(npc_weakpoint_lock_valid(target))
 		// Reuse the aimheight resolved at scan time. Re-deriving it per swing re-rolls the
 		// zone every attack, which is the whole reason a cached weakpoint looked like noise.
@@ -237,14 +237,14 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 	else if(skill_level >= SKILL_LEVEL_JOURNEYMAN)
 		switch_threshold = HUMAN_NPC_ZONE_SWITCH_THRESHOLD_JOURNEYMAN
 
-	var/counter = ai_bb_get(BB_HUMAN_NPC_ZONE_COMMIT_COUNTER)
+	var/counter = ai_bb_get(AIBLK_HUMAN_NPC_ZONE_COMMIT_COUNTER)
 	if(counter < switch_threshold)
-		ai_bb_set(BB_HUMAN_NPC_ZONE_COMMIT_COUNTER, counter + 1)
+		ai_bb_set(AIBLK_HUMAN_NPC_ZONE_COMMIT_COUNTER, counter + 1)
 		AI_THINK(src, "ZONE: committing to current zone ([counter+1]/[switch_threshold], skill [skill_level])")
 		return
 
-	ai_bb_set(BB_HUMAN_NPC_ZONE_COMMIT_COUNTER, 0)
-	ai_bb_clear(BB_HUMAN_NPC_WEAKPOINT)
+	ai_bb_set(AIBLK_HUMAN_NPC_ZONE_COMMIT_COUNTER, 0)
+	ai_bb_clear(AIBLK_HUMAN_NPC_WEAKPOINT)
 	AI_THINK(src, "ZONE: switching up! (skill [skill_level], threshold was [switch_threshold])")
 
 	if(mind?.has_antag_datum(/datum/antagonist/zombie))
@@ -259,7 +259,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 
 	if(skill_level >= SKILL_LEVEL_APPRENTICE && isliving(target))
 		npc_scan_for_weakpoint(target)
-		wp = ai_bb_get(BB_HUMAN_NPC_WEAKPOINT)
+		wp = ai_bb_get(AIBLK_HUMAN_NPC_WEAKPOINT)
 		if(length(wp) >= 4)
 			aimheight_change(wp[4])
 			AI_THINK(src, "ZONE: re-scan found weakpoint [wp[1]] (aim [wp[4]])")
@@ -279,7 +279,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 	if(has_status_effect(/datum/status_effect/debuff/specialcd))
 		return FALSE
 
-	var/next_technique = ai_bb_get(BB_HUMAN_NPC_TECHNIQUE_CD)
+	var/next_technique = ai_bb_get(AIBLK_HUMAN_NPC_TECHNIQUE_CD)
 	if(next_technique && world.time < next_technique)
 		return FALSE
 
@@ -293,7 +293,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 		if(stamina + cost > max_stamina)
 			return FALSE
 
-	var/atom/target = ai_bb_get(BB_BASIC_MOB_CURRENT_TARGET)
+	var/atom/target = ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET)
 	if(!target)
 		return FALSE
 
@@ -304,11 +304,11 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 	if(use_chance <= 0)
 		return FALSE
 	if(use_chance < 100)
-		var/next_eval = ai_bb_get(BB_HUMAN_NPC_SPECIAL_EVAL_AT)
+		var/next_eval = ai_bb_get(AIBLK_HUMAN_NPC_SPECIAL_EVAL_AT)
 		if(next_eval && world.time < next_eval)
 			return FALSE
 		if(!AI_INT_SCALE_PROB(src, use_chance))
-			ai_bb_set(BB_HUMAN_NPC_SPECIAL_EVAL_AT, world.time + HUMAN_NPC_SPECIAL_EVAL_INTERVAL)
+			ai_bb_set(AIBLK_HUMAN_NPC_SPECIAL_EVAL_AT, world.time + HUMAN_NPC_SPECIAL_EVAL_INTERVAL)
 			return FALSE
 		AI_THINK(src, "SPECIAL: rolled [use_chance]% and passed")
 	else
@@ -320,7 +320,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 		return FALSE
 	SEND_SIGNAL(src, COMSIG_MOB_TRY_BARK, 100)
 	special.deploy(src, held_weapon, target)
-	ai_bb_set(BB_HUMAN_NPC_TECHNIQUE_CD, world.time + 3 SECONDS)
+	ai_bb_set(AIBLK_HUMAN_NPC_TECHNIQUE_CD, world.time + 3 SECONDS)
 	// AI penalty: re-stamp the special cooldown longer than the player baseline so NPCs
 	// can't chain specials as tightly as a human player could. Override replaces the
 	// debuff applied inside deploy() with our extended version. Conjured summons keep
@@ -342,7 +342,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 	return pickweight(weighted)
 
 /mob/living/carbon/human/proc/npc_weakpoint_lock_valid(mob/living/target)
-	var/list/wp = ai_bb_get(BB_HUMAN_NPC_WEAKPOINT)
+	var/list/wp = ai_bb_get(AIBLK_HUMAN_NPC_WEAKPOINT)
 	if(length(wp) < 4)
 		return FALSE
 	if(world.time >= wp[2] || wp[3] != target)
@@ -448,7 +448,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 
 	cache_duration *= (1 + ((intent_reach - 1) * 0.1))
 
-	ai_bb_set(BB_HUMAN_NPC_WEAKPOINT, list(
+	ai_bb_set(AIBLK_HUMAN_NPC_WEAKPOINT, list(
 		chosen,
 		world.time + cache_duration,
 		target,

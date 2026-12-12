@@ -50,7 +50,6 @@
 	aggressive = 1
 	remains_type = null
 
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/headless_tree
 	move_base_delay = MOVEMENT_DELAY_SLOW
 	AIStatus = AI_OFF

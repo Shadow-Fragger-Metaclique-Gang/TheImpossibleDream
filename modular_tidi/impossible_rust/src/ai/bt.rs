@@ -33,7 +33,7 @@ pub mod condition {
 
 pub mod flag {
     pub const TARGET_LIVE: u32 = 1;
-    pub const TARGET_UNPLANNED: u32 = 2;
+    pub const TARGET_UNTHOUGHT: u32 = 2;
     pub const FLEEING: u32 = 4;
 }
 
@@ -309,7 +309,7 @@ impl Pass<'_> {
             }
             node_type::ACTION => Step::Await(intent::ACTION),
             node_type::CONDITION => {
-                let live = agent.flags & flag::TARGET_LIVE != 0 && agent.flags & flag::TARGET_UNPLANNED == 0;
+                let live = agent.flags & flag::TARGET_LIVE != 0 && agent.flags & flag::TARGET_UNTHOUGHT == 0;
                 let met = match p0 {
                     condition::HAS_TARGET => live,
                     condition::FLEEING => live && agent.flags & flag::FLEEING != 0,

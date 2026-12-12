@@ -19,13 +19,6 @@ type NodeData = {
   diagnostics?: Record<string, unknown>;
 };
 
-type BehaviorRow = {
-  name: string;
-  type: string;
-  executing: boolean;
-  cooldown: number;
-};
-
 type AIState = {
   has_target: boolean;
   target_name: string;
@@ -44,22 +37,11 @@ type AIState = {
   next_move_tick?: number;
   can_think?: boolean;
   can_move?: boolean;
-  planner_type?: string;
-  status?: string;
-  paused?: boolean;
-  has_movement_target?: boolean;
-  movement_target?: string;
-  movement_target_source?: string;
-  moving_towards?: string;
-  movement_type?: string;
-  idle_behavior?: string;
-  planning_cooldown?: number;
-  behaviors?: BehaviorRow[];
 };
 
 type Data = {
   has_ai: boolean;
-  mode: 'none' | 'verdant' | 'planner' | 'controller';
+  mode: 'none' | 'verdant';
   selecting: boolean;
   mob_name: string;
   blackboard: { key: string; value: string }[];
@@ -346,91 +328,6 @@ const VerdantStatePanel = (props: { aiState: AIState }) => {
   );
 };
 
-const statusColor = (status?: string) => {
-  if (status === 'ON') return 'good';
-  if (status === 'IDLE') return 'average';
-  return 'bad';
-};
-
-const PlannerStatePanel = (props: { aiState: AIState; mode: string }) => {
-  const { aiState, mode } = props;
-  const behaviors = aiState.behaviors || [];
-
-  return (
-    <Section
-      title={
-        mode === 'controller'
-          ? 'AI State (old controller)'
-          : 'AI State (planner)'
-      }
-    >
-      <LabeledList>
-        <LabeledList.Item label="Planner">
-          {aiState.planner_type}
-        </LabeledList.Item>
-        <LabeledList.Item label="Status" color={statusColor(aiState.status)}>
-          {aiState.status}
-          {aiState.paused ? ' (paused)' : ''}
-        </LabeledList.Item>
-        <TargetItems aiState={aiState} />
-        <LabeledList.Item
-          label="Movement Target"
-          color={aiState.has_movement_target ? 'average' : 'label'}
-        >
-          {aiState.has_movement_target ? aiState.movement_target : 'None'}
-        </LabeledList.Item>
-        <LabeledList.Item label="Movement Source">
-          {aiState.movement_target_source}
-        </LabeledList.Item>
-        <LabeledList.Item label="Moving Towards">
-          {aiState.moving_towards}
-        </LabeledList.Item>
-        <LabeledList.Item label="Path Length">
-          {aiState.path_length}
-        </LabeledList.Item>
-        <LabeledList.Item label="Movement Type">
-          {aiState.movement_type}
-        </LabeledList.Item>
-        <LabeledList.Item label="Idle Behavior">
-          {aiState.idle_behavior}
-        </LabeledList.Item>
-        {!!aiState.planning_cooldown && (
-          <LabeledList.Item label="Planning Cooldown" color="average">
-            {`${aiState.planning_cooldown}s`}
-          </LabeledList.Item>
-        )}
-      </LabeledList>
-      <Box mt={1} bold>
-        Current Behaviors ({behaviors.length})
-      </Box>
-      {behaviors.length === 0 ? (
-        <Box color="label">None</Box>
-      ) : (
-        <LabeledList>
-          {behaviors.map((behavior) => (
-            <LabeledList.Item
-              key={behavior.type}
-              label={behavior.name}
-              color={
-                behavior.executing
-                  ? 'good'
-                  : behavior.cooldown > 0
-                    ? 'average'
-                    : 'label'
-              }
-            >
-              {behavior.executing ? 'executing' : 'queued'}
-              {behavior.cooldown > 0
-                ? `, cooldown ${behavior.cooldown}s`
-                : ', ready'}
-            </LabeledList.Item>
-          ))}
-        </LabeledList>
-      )}
-    </Section>
-  );
-};
-
 const formatDiagnostic = (key: string, value: unknown) => {
   if (typeof value === 'boolean') {
     let color: string | undefined;
@@ -503,14 +400,7 @@ export const BehaviorTreeDebug = () => {
               {data.has_ai && data.ai_state ? (
                 <>
                   <Stack.Item>
-                    {data.mode === 'verdant' ? (
-                      <VerdantStatePanel aiState={data.ai_state} />
-                    ) : (
-                      <PlannerStatePanel
-                        aiState={data.ai_state}
-                        mode={data.mode}
-                      />
-                    )}
+                    <VerdantStatePanel aiState={data.ai_state} />
                   </Stack.Item>
 
                   <Stack.Item>

@@ -177,7 +177,6 @@
 
 
 /mob/living/carbon/human/species/hobgoblin/npc
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	dodgetime = 20
 

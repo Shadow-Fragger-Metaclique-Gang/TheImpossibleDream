@@ -25,7 +25,6 @@
 	base_intents = list(/datum/intent/simple/bite/dragon_bite)
 	AIStatus = AI_OFF
 	can_have_ai = FALSE
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/dragon_tree
 	limb_destroyer = TRUE
 

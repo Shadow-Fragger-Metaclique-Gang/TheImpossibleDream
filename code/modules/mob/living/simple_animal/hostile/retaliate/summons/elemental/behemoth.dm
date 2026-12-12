@@ -55,7 +55,6 @@
 	STASTR = 13
 	STASPD = 5
 
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/elemental_tree
 
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/behemoth/Initialize(mapload)

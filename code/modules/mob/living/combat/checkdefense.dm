@@ -2,12 +2,12 @@
 	if(client)
 		return client.charging && used_intent?.tranged && !used_intent.tshield
 	var/list/board = ai_blackboard()
-	if(!board || !board[BB_ARCHER_NPC_BOW])
+	if(!board || !board[AIBLK_ARCHER_NPC_BOW])
 		return FALSE
-	var/release_at = board[BB_ARCHER_NPC_AIM_RELEASE]
+	var/release_at = board[AIBLK_ARCHER_NPC_AIM_RELEASE]
 	if(release_at && world.time < release_at)
 		return TRUE
-	var/next_shot = board[BB_ARCHER_NPC_NEXT_SHOT]
+	var/next_shot = board[AIBLK_ARCHER_NPC_NEXT_SHOT]
 	return next_shot && world.time < next_shot
 
 /mob/living/proc/checkdefense(datum/intent/attack_intent, mob/living/user)

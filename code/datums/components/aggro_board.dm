@@ -29,13 +29,13 @@
 
 	// Initialize the aggro table
 	var/list/_bb = living_mob.ai_blackboard()
-	_bb[BB_MOB_AGGRO_TABLE] = list()
+	_bb[AIBLK_MOB_AGGRO_TABLE] = list()
 
 	// Set configurable parameters
 	src.decay_rate = decay_rate || default_decay_rate
-	living_mob.ai_bb_set(BB_THREAT_THRESHOLD, threat_threshold || default_threat_threshold)
-	living_mob.ai_bb_set(BB_AGGRO_RANGE, aggro_range || default_aggro_range)
-	living_mob.ai_bb_set(BB_AGGRO_MAINTAIN_RANGE, maintain_range || default_maintain_range)
+	living_mob.ai_bb_set(AIBLK_THREAT_THRESHOLD, threat_threshold || default_threat_threshold)
+	living_mob.ai_bb_set(AIBLK_AGGRO_RANGE, aggro_range || default_aggro_range)
+	living_mob.ai_bb_set(AIBLK_AGGRO_MAINTAIN_RANGE, maintain_range || default_maintain_range)
 
 	START_PROCESSING(SSaggro, src)
 	// Register signals
@@ -66,7 +66,7 @@
 	if(!target || !parent || target == parent)
 		return
 	var/mob/living/living_mob = parent
-	var/list/aggro_table = living_mob.ai_bb_get(BB_MOB_AGGRO_TABLE)
+	var/list/aggro_table = living_mob.ai_bb_get(AIBLK_MOB_AGGRO_TABLE)
 	if(!length(aggro_table))
 		add_threat(living_mob, target, amount)
 		return
@@ -101,7 +101,7 @@
 	if(damage)
 		threat_to_add += damage * 0.5
 
-	var/mob/current_focus = victim.ai_bb_get(BB_HIGHEST_THREAT_MOB)
+	var/mob/current_focus = victim.ai_bb_get(AIBLK_HIGHEST_THREAT_MOB)
 	if(current_focus && current_focus != attacker)
 		threat_to_add *= peel_bonus
 
@@ -119,8 +119,8 @@
 
 	// Clear aggro table on death
 	var/list/_bb = source.ai_blackboard()
-	_bb[BB_MOB_AGGRO_TABLE] = list()
-	source.ai_bb_clear(BB_HIGHEST_THREAT_MOB)
+	_bb[AIBLK_MOB_AGGRO_TABLE] = list()
+	source.ai_bb_clear(AIBLK_HIGHEST_THREAT_MOB)
 
 /// Adds or modifies threat level for a specific mob
 /datum/component/ai_aggro_system/proc/add_threat(mob/victim, mob/attacker, amount)
@@ -131,7 +131,7 @@
 	if(victim.faction_check_mob(attacker))
 		return
 
-	var/list/aggro_table = victim.ai_bb_get(BB_MOB_AGGRO_TABLE)
+	var/list/aggro_table = victim.ai_bb_get(AIBLK_MOB_AGGRO_TABLE)
 	if(!aggro_table)
 		aggro_table = list()
 
@@ -145,10 +145,10 @@
 
 	// Update the aggro table
 	var/list/_bb = victim.ai_blackboard()
-	_bb[BB_MOB_AGGRO_TABLE] = aggro_table
+	_bb[AIBLK_MOB_AGGRO_TABLE] = aggro_table
 
-	if(!victim.ai_bb_get(BB_BASIC_MOB_CURRENT_TARGET))
-		victim.ai_bb_set(BB_BASIC_MOB_CURRENT_TARGET, attacker)
+	if(!victim.ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET))
+		victim.ai_bb_set(AIBLK_BASIC_MOB_CURRENT_TARGET, attacker)
 
 	// Any threat addition should wake the AI - otherwise NPCs that get aggro
 	// via call_for_help, proximity scans, or provocation miracles stay stuck staring.
@@ -164,7 +164,7 @@
 	if(!living_mob?.has_ai_brain())
 		return
 
-	var/list/aggro_table = living_mob.ai_bb_get(BB_MOB_AGGRO_TABLE)
+	var/list/aggro_table = living_mob.ai_bb_get(AIBLK_MOB_AGGRO_TABLE)
 	if(!aggro_table || !length(aggro_table))
 		return
 
@@ -184,7 +184,7 @@
 
 	// Update the aggro table
 	var/list/_bb = living_mob.ai_blackboard()
-	_bb[BB_MOB_AGGRO_TABLE] = aggro_table
+	_bb[AIBLK_MOB_AGGRO_TABLE] = aggro_table
 
 	// Update highest threat mob
 	update_highest_threat(living_mob)
@@ -197,9 +197,9 @@
 	if(!source?.has_ai_brain())
 		return
 
-	var/list/aggro_table = source.ai_bb_get(BB_MOB_AGGRO_TABLE)
+	var/list/aggro_table = source.ai_bb_get(AIBLK_MOB_AGGRO_TABLE)
 	if(!aggro_table || !length(aggro_table))
-		source.ai_bb_clear(BB_HIGHEST_THREAT_MOB)
+		source.ai_bb_clear(AIBLK_HIGHEST_THREAT_MOB)
 		return
 
 	var/highest_threat = 0
@@ -211,7 +211,7 @@
 			highest_threat = aggro_table[threat_mob]
 			highest_threat_mob = threat_mob
 
-	var/mob/current_focus = source.ai_bb_get(BB_HIGHEST_THREAT_MOB)
+	var/mob/current_focus = source.ai_bb_get(AIBLK_HIGHEST_THREAT_MOB)
 	if(current_focus && current_focus != highest_threat_mob && !QDELETED(current_focus) && current_focus.stat != DEAD)
 		var/focus_threat = aggro_table[current_focus]
 		if(focus_threat && highest_threat < focus_threat + switch_margin)
@@ -219,9 +219,9 @@
 			highest_threat_mob = current_focus
 
 	// Update highest threat mob if it meets threshold
-	var/threat_threshold = source.ai_bb_get(BB_THREAT_THRESHOLD) || default_threat_threshold
+	var/threat_threshold = source.ai_bb_get(AIBLK_THREAT_THRESHOLD) || default_threat_threshold
 	if(highest_threat >= threat_threshold)
-		source.ai_bb_set(BB_HIGHEST_THREAT_MOB, highest_threat_mob)
+		source.ai_bb_set(AIBLK_HIGHEST_THREAT_MOB, highest_threat_mob)
 		SEND_SIGNAL(source, COMSIG_AI_GENERAL_CHANGE, "Threat Changed: [highest_threat_mob]")
 	else
-		source.ai_bb_clear(BB_HIGHEST_THREAT_MOB)
+		source.ai_bb_clear(AIBLK_HIGHEST_THREAT_MOB)

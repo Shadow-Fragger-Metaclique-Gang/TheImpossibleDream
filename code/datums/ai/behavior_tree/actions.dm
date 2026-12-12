@@ -120,42 +120,68 @@
 // ==============================================================================
 
 /bt_action/check_move_valid/evaluate(mob/living/user, atom/target, list/blackboard)
-	if(user.stat == DEAD || world.time < user.ai_root.next_move_tick || user.doing || user.incapacitated(ignore_restraints = 1))
+	if(user.stat == DEAD || world.time < user.ai_root.next_move_tick)
 		return NODE_FAILURE
-	return NODE_SUCCESS
-
-/bt_action/check_has_path/evaluate(mob/living/user, atom/target, list/blackboard)
-	if(!user.ai_root)
+	if(user.client || user.incapacitated())
 		return NODE_FAILURE
-	if(user.ai_root.path_request_id)
-		user.collect_ai_path()
-	if(!user.ai_root.path || !length(user.ai_root.path))
+	if(!isturf(user.loc) || !(user.mobility_flags & MOBILITY_MOVE))
+		return NODE_FAILURE
+	if(user.pulledby?.grab_state > GRAB_PASSIVE)
 		return NODE_FAILURE
 	return NODE_SUCCESS
 
 /bt_action/process_movement/evaluate(mob/living/user, atom/target, list/blackboard)
-	var/turf/next_step = user.ai_root.path[1]
-	if(get_turf(user) == next_step)
-		user.ai_root.path.Cut(1, 2)
-		if(!length(user.ai_root.path))
+	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
+	var/turf/current_turf = get_turf(user)
+	var/turf/next_step = root.path[1]
+	if(current_turf == next_step)
+		root.path.Cut(1, 2)
+		if(!length(root.path))
 			user.clear_ai_path()
 			return NODE_SUCCESS
-		next_step = user.ai_root.path[1]
-
-	if(next_step && get_dist(user, next_step) <= 1)
-		user.Move(next_step, get_dir(user, next_step))
-		if(get_turf(user) == next_step)
-			user.ai_root.next_move_tick = world.time + user.ai_root.next_move_delay
-			return NODE_SUCCESS
-		else
-			// Movement failed - return failure to let the tree handle retries
-			SEND_SIGNAL(user, COMSIG_AI_PATH_BLOCKED, next_step)
-			return NODE_FAILURE
-	else
-		// Path is invalid, clear it
+		next_step = root.path[1]
+	root.advance_next_move_tick()
+	if(get_dist(user, next_step) > 1)
 		user.clear_ai_path()
-		SEND_SIGNAL(user, COMSIG_AI_MOVEMENT_FAILED)
+		step_failed(user, root)
 		return NODE_FAILURE
+	if(step(user, get_dir(user, next_step)))
+		root.path_failures = 0
+		var/turf/landed = get_turf(user)
+		if(landed.z == current_turf.z && landed.x != current_turf.x && landed.y != current_turf.y)
+			root.next_move_tick += root.next_move_delay
+			user.set_glide_size(DELAY_TO_GLIDE_SIZE(root.next_move_delay * 2))
+		return NODE_SUCCESS
+	if(root.can_climb_structures && world.time >= root.next_climb && climb(user, next_step, current_turf))
+		root.next_climb = world.time + AI_CLIMB_INTERVAL
+	step_failed(user, root)
+	return NODE_FAILURE
+
+/bt_action/process_movement/proc/step_failed(mob/living/user, datum/behavior_tree/node/parallel/root/root)
+	root.path_failures++
+	if(root.path_failures < AI_MAX_PATH_FAILURES)
+		return
+	root.path_failures = 0
+	root.cancel_actions()
+
+/bt_action/process_movement/proc/climb(mob/living/user, turf/next_step, turf/current_turf)
+	for(var/turf/climb_turf as anything in list(next_step, current_turf))
+		for(var/obj/structure/climbed in climb_turf)
+			if(climbed.climbable)
+				INVOKE_ASYNC(climbed, TYPE_PROC_REF(/obj/structure, climb_structure), user)
+				return TRUE
+		for(var/obj/machinery/climbed in climb_turf)
+			if(climbed.climbable)
+				INVOKE_ASYNC(climbed, TYPE_PROC_REF(/obj/machinery, climb_structure), user)
+				return TRUE
+	return FALSE
+
+/bt_action/check_has_path/evaluate(mob/living/user, atom/target, list/blackboard)
+	if(!user.ai_root)
+		return NODE_FAILURE
+	if(!user.ai_root.path || !length(user.ai_root.path))
+		return NODE_FAILURE
+	return NODE_SUCCESS
 
 // =============================================================================
 // THINKING ACTIONS
@@ -164,7 +190,5 @@
 	if(user.stat == DEAD || world.time < user.ai_root.next_think_tick || user.incapacitated(ignore_restraints = 1))
 		return NODE_FAILURE
 	
-	user.ai_root.next_think_tick += user.ai_root.next_think_delay
-	if(user.ai_root.next_think_tick <= world.time)
-		user.ai_root.next_think_tick = world.time + user.ai_root.next_think_delay - ((world.time - user.ai_root.next_think_tick) % user.ai_root.next_think_delay)
+	user.ai_root.schedule_next_think()
 	return NODE_SUCCESS

@@ -145,7 +145,6 @@
 	//new ai, old ai off
 	AIStatus = AI_OFF
 	can_have_ai = FALSE
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/generic_tree
 
 /obj/effect/decal/remains/pig
@@ -171,7 +170,7 @@
 /mob/living/simple_animal/hostile/retaliate/rogue/trufflepig/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/ai_retaliate)
-	ai_bb_set(BB_BASIC_FOODS, food_type)
+	ai_bb_set(AIBLK_BASIC_FOODS, food_type)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/trufflepig/attack_hand(mob/living/carbon/human/M)
 	. = ..()

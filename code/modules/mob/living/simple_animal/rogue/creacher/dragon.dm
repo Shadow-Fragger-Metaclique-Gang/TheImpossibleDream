@@ -68,7 +68,6 @@
 
 	AIStatus = AI_OFF
 	can_have_ai = FALSE
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/dragon_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_17
 

@@ -129,8 +129,6 @@ GLOBAL_LIST_EMPTY(bt_vm_tree_ids)
 				first_param = BT_VM_SIGNAL_HUNGRY
 			else if(istype(node, /datum/behavior_tree/node/decorator/observer/target_death))
 				first_param = BT_VM_SIGNAL_TARGET_DEATH
-			else if(istype(node, /datum/behavior_tree/node/decorator/observer/aggressor_reaction))
-				first_param = BT_VM_SIGNAL_ATTACKED
 			else if(istype(node, /datum/behavior_tree/node/decorator/observer/path_blocked))
 				first_param = BT_VM_SIGNAL_PATH_BLOCKED
 			else
@@ -300,11 +298,11 @@ GLOBAL_LIST_EMPTY(bt_vm_tree_ids)
 
 /datum/behavior_tree/node/parallel/root/proc/bt_vm_flags()
 	. = 0
-	if(!QDELETED(blackboard[BB_BASIC_MOB_CURRENT_TARGET]))
+	if(!QDELETED(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]))
 		. |= BT_VM_FLAG_TARGET_LIVE
-	if(blackboard[AIBLK_TARGET_UNPLANNED])
-		. |= BT_VM_FLAG_TARGET_UNPLANNED
-	if(blackboard[BB_BASIC_MOB_FLEEING])
+	if(blackboard[AIBLK_TARGET_UNTHOUGHT])
+		. |= BT_VM_FLAG_TARGET_UNTHOUGHT
+	if(blackboard[AIBLK_BASIC_MOB_FLEEING])
 		. |= BT_VM_FLAG_FLEEING
 
 /datum/behavior_tree/node/parallel/root/run_main_pass(mob/living/npc, atom/pass_target, list/pass_blackboard)
@@ -333,7 +331,7 @@ GLOBAL_LIST_EMPTY(bt_vm_tree_ids)
 			var/node_id = step[index]
 			switch(step[index + 1])
 				if(BT_VM_INTENT_DONE)
-					blackboard -= AIBLK_TARGET_UNPLANNED
+					blackboard -= AIBLK_TARGET_UNTHOUGHT
 					return
 				if(BT_VM_INTENT_CLEAR_PATH)
 					npc.clear_ai_path()
@@ -353,7 +351,7 @@ GLOBAL_LIST_EMPTY(bt_vm_tree_ids)
 			break
 		step = call_ext(IMPOSSIBLE_RUST, "byond:bt_vm_resume")(mob_id, world.time, awaited_node, result, bt_vm_flags())
 		SSai.bt_vm_steps++
-	blackboard -= AIBLK_TARGET_UNPLANNED
+	blackboard -= AIBLK_TARGET_UNTHOUGHT
 	impossible_ai_check(step, "bt_vm_pass")
 	bt_vm_disabled = TRUE
 	bt_vm_forget()
@@ -363,12 +361,12 @@ GLOBAL_LIST_EMPTY(bt_vm_tree_ids)
 	return BT_VM_SERVICE_CONTINUE
 
 /datum/behavior_tree/node/decorator/service/aggro_scan/vm_service_enter(mob/living/npc, list/blackboard)
-	var/atom/previous_target = blackboard[BB_BASIC_MOB_CURRENT_TARGET]
+	var/atom/previous_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
 	if(service_tick(npc, blackboard))
 		return BT_VM_SERVICE_SUCCESS
-	var/atom/new_target = blackboard[BB_BASIC_MOB_CURRENT_TARGET]
+	var/atom/new_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
 	if(new_target && new_target != previous_target)
-		blackboard[AIBLK_TARGET_UNPLANNED] = TRUE
+		blackboard[AIBLK_TARGET_UNTHOUGHT] = TRUE
 	return BT_VM_SERVICE_CONTINUE
 
 /datum/controller/subsystem/processing/ai/run_deferred_passes()
@@ -390,10 +388,10 @@ GLOBAL_LIST_EMPTY(bt_vm_tree_ids)
 			var/node_id = step[index + 1]
 			switch(step[index + 2])
 				if(BT_VM_INTENT_DONE)
-					root.blackboard -= AIBLK_TARGET_UNPLANNED
+					root.blackboard -= AIBLK_TARGET_UNTHOUGHT
 					root.finish_main_pass(root.deferred_previous)
 				if(BT_VM_INTENT_ERROR)
-					root.blackboard -= AIBLK_TARGET_UNPLANNED
+					root.blackboard -= AIBLK_TARGET_UNTHOUGHT
 					root.bt_vm_disabled = TRUE
 					root.bt_vm_forget()
 					root.finish_main_pass(root.deferred_previous)

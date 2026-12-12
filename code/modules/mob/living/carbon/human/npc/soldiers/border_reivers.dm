@@ -1,6 +1,5 @@
 /mob/living/carbon/human/species/human/northern/border_reiver/
 	gm_hidden = TRUE
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	faction = list(FACTION_REIVER)
 	ambushable = FALSE
@@ -46,7 +45,6 @@
 	check_friendly_fire = 1
 	health = 200
 	maxHealth = 200
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/reiver_crossbow_tree
 	gender = MALE
 	mob_biotypes = MOB_HUMANOID
@@ -78,7 +76,6 @@
 	icon_living = "lance_rider"
 	icon_dead = "lance_rider_dead"
 	attack_sound = 'sound/foley/pierce.ogg'
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/reiver_rider_lance_tree
 	health = 650
 	maxHealth = 650
@@ -106,7 +103,6 @@
 	pixel_x = -16
 
 /mob/living/simple_animal/hostile/rogue/border_reiver_lance_rider/sabre
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/reiver_rider_tree
 	base_intents = list(/datum/intent/simple/reiver_rider_sabre,)
 	icon_state = "sabre_rider"

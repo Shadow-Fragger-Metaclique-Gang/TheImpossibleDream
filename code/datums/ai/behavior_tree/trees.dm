@@ -44,7 +44,7 @@
 	my_nodes = list(
 		/datum/behavior_tree/node/action/check_move_valid,
 		/datum/behavior_tree/node/action/check_has_path,
-		/datum/behavior_tree/node/decorator/retry/movement
+		/datum/behavior_tree/node/action/process_movement,
 	)
 
 /datum/behavior_tree/node/parallel/root // parallel node wrapper for the main + movement sequences

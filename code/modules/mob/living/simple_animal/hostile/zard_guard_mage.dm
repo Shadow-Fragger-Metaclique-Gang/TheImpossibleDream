@@ -35,7 +35,6 @@
 
 	can_have_ai = FALSE //disable native ai
 	AIStatus = AI_OFF
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/skeleton_ranged_event_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_3
 

@@ -30,7 +30,6 @@
 	faction = list(FACTION_REVENANTS, FACTION_WOLFS)
 	AIStatus = AI_OFF
 	can_have_ai = FALSE
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/volf_tree
 	base_intents = list(/datum/intent/simple/bite/volf)
 	attack_sound = list('sound/vo/mobs/vw/attack (1).ogg','sound/vo/mobs/vw/attack (2).ogg','sound/vo/mobs/vw/attack (3).ogg','sound/vo/mobs/vw/attack (4).ogg')

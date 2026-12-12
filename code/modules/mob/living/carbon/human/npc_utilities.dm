@@ -1,6 +1,4 @@
-// Human NPC utility decisions and actions shared by the human_npc controller and the human tree.
-
-/// Whether a restrained NPC struggles against its restraints this planning pass.
+/// Whether a restrained NPC struggles against its restraints this think pass.
 /mob/living/carbon/proc/npc_break_restraints_wanted(seconds_per_tick)
 	if(!handcuffed && !legcuffed)
 		return FALSE
@@ -43,7 +41,7 @@
 	to_wield.wield(src)
 	return TRUE
 
-/// Whether the NPC struggles free this planning pass, given whether its last struggle left it still caught.
+/// Whether the NPC struggles free this think pass, given whether its last struggle left it still caught.
 /mob/living/proc/npc_resist_wanted(still_resisting)
 	return still_resisting || SHOULD_RESIST(src)
 
@@ -52,7 +50,7 @@
 	execute_resist()
 	return !QDELETED(src) && SHOULD_RESIST(src)
 
-/// Whether a resting NPC gets up this planning pass.
+/// Whether a resting NPC gets up this think pass.
 /mob/living/proc/npc_stand_wanted(seconds_per_tick)
 	if(IsKnockdown() || IsStun() || IsParalyzed())
 		return FALSE

@@ -30,7 +30,7 @@
 	if(ai_status)
 		ai_status = null
 	our_cells = null
-	STOP_PROCESSING(SSidle_ai_behaviors, src)
+	STOP_PROCESSING(SSai_idle, src)
 
 /datum/behavior_tree/node/parallel/root/proc/set_ai_status(new_ai_status)
 	if(ai_status == new_ai_status)
@@ -38,9 +38,9 @@
 	ai_status = new_ai_status
 	SSai.status_changed(pawn, new_ai_status)
 	if(ai_status == AI_STATUS_IDLE && idle_walk_chance)
-		START_PROCESSING(SSidle_ai_behaviors, src)
+		START_PROCESSING(SSai_idle, src)
 	else
-		STOP_PROCESSING(SSidle_ai_behaviors, src)
+		STOP_PROCESSING(SSai_idle, src)
 	return TRUE
 
 /datum/behavior_tree/node/parallel/root/proc/reset_ai_status()
@@ -65,10 +65,10 @@
 /datum/behavior_tree/node/parallel/root/proc/should_idle()
 	if(!can_idle)
 		return FALSE
-	var/alert_until = blackboard[BB_AI_ALERT_MODE_UNTIL] || 0
+	var/alert_until = blackboard[AIBLK_AI_ALERT_MODE_UNTIL] || 0
 	if(alert_until > world.time)
 		return FALSE
-	var/list/aggro_table = blackboard?[BB_MOB_AGGRO_TABLE]
+	var/list/aggro_table = blackboard?[AIBLK_MOB_AGGRO_TABLE]
 	if(length(aggro_table))
 		return FALSE
 	for(var/datum/spatial_grid_cell/grid as anything in our_cells?.member_cells)
@@ -89,7 +89,7 @@
 		return
 	if(pawn.client && !continue_processing_when_client)
 		return
-	blackboard[BB_AI_ALERT_MODE_UNTIL] = world.time + 30 SECONDS
+	blackboard[AIBLK_AI_ALERT_MODE_UNTIL] = world.time + 30 SECONDS
 	set_ai_status(AI_STATUS_ON)
 
 /datum/behavior_tree/node/parallel/root/proc/set_new_cells()
@@ -110,7 +110,7 @@
 
 /datum/behavior_tree/node/parallel/root/proc/on_client_enter(datum/source, atom/target)
 	SIGNAL_HANDLER
-	blackboard[BB_AI_ALERT_MODE_UNTIL] = world.time + 30 SECONDS
+	blackboard[AIBLK_AI_ALERT_MODE_UNTIL] = world.time + 30 SECONDS
 	if(ai_status == AI_STATUS_IDLE)
 		if(pawn.stat >= UNCONSCIOUS)
 			return

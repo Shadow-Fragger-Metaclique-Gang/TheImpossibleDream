@@ -57,7 +57,6 @@
 	//new ai, old ai off
 	AIStatus = AI_OFF
 	can_have_ai = FALSE
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/spider_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_10
 	stat_attack = UNCONSCIOUS
@@ -84,7 +83,7 @@
 	if(prob(33))
 		gender = FEMALE
 	update_icon()
-	ai_bb_set(BB_BASIC_FOODS, food_type)
+	ai_bb_set(AIBLK_BASIC_FOODS, food_type)
 	ADD_TRAIT(src, TRAIT_KNEESTINGER_IMMUNITY, INNATE_TRAIT)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/spider/AttackingTarget()

@@ -1,5 +1,3 @@
-// Human NPC techniques shared by the human_npc controller and the human tree.
-
 #define KICK_COOLDOWN				(20 SECONDS)
 #define KICK_WALLED_CHANCE			30	// target backed against a wall
 #define KICK_CHOKEPOINT_CHANCE		25	// target in a doorway/corridor (2+ dense neighbors)
@@ -41,12 +39,12 @@
 	if(!(target.mobility_flags & MOBILITY_STAND))
 		return FALSE
 
-	var/next_kick = ai_bb_get(BB_KICK_COOLDOWN)
+	var/next_kick = ai_bb_get(AIBLK_KICK_COOLDOWN)
 	if(next_kick && world.time < next_kick)
 		return FALSE
 
 	// Shared technique cooldown prevents kick/feint/special from chaining back-to-back.
-	var/next_technique = ai_bb_get(BB_HUMAN_NPC_TECHNIQUE_CD)
+	var/next_technique = ai_bb_get(AIBLK_HUMAN_NPC_TECHNIQUE_CD)
 	if(next_technique && world.time < next_technique)
 		return FALSE
 
@@ -56,20 +54,20 @@
 
 	// Situation 0: Being passive-grabbed - instinctive self-preservation. Skill-gated
 	// reaction delay so a dim goblin (low INT+PER) is slow to respond; sharp NPCs react fast.
-	var/mob/stored_grabber = ai_bb_get(BB_GRAB_REACTION_GRABBER)
+	var/mob/stored_grabber = ai_bb_get(AIBLK_GRAB_REACTION_GRABBER)
 	if(pulledby == target && pulledby.grab_state < GRAB_AGGRESSIVE)
 		if(stored_grabber != pulledby)
 			// Newly grabbed (or grabber changed) - roll a fresh reaction timer.
 			var/reaction_delay = max(GRAB_REACTION_MIN, GRAB_REACTION_BASE - (STAINT + STAPER))
 			reaction_delay += rand(-GRAB_REACTION_JITTER, GRAB_REACTION_JITTER)
-			ai_bb_set(BB_GRAB_REACTION_AT, world.time + reaction_delay)
-			ai_bb_set(BB_GRAB_REACTION_GRABBER, pulledby)
-		else if(world.time >= ai_bb_get(BB_GRAB_REACTION_AT))
+			ai_bb_set(AIBLK_GRAB_REACTION_AT, world.time + reaction_delay)
+			ai_bb_set(AIBLK_GRAB_REACTION_GRABBER, pulledby)
+		else if(world.time >= ai_bb_get(AIBLK_GRAB_REACTION_AT))
 			should_kick = TRUE
 	else if(stored_grabber)
 		// No longer grabbed - clear so next grab gets a fresh roll.
-		ai_bb_clear(BB_GRAB_REACTION_AT)
-		ai_bb_clear(BB_GRAB_REACTION_GRABBER)
+		ai_bb_clear(AIBLK_GRAB_REACTION_AT)
+		ai_bb_clear(AIBLK_GRAB_REACTION_GRABBER)
 
 	// Situation 1: Chokepoint - target in a doorway/corridor (instinctive, no INT gate)
 	var/dense_neighbors = 0
@@ -139,9 +137,9 @@
 		aimheight_change(rand(1, 4))
 
 	var/kick_cd = npc_technique_cd(src, KICK_COOLDOWN)
-	ai_bb_set(BB_KICK_COOLDOWN, world.time + kick_cd)
-	ai_bb_set(BB_HUMAN_NPC_TECHNIQUE_CD, world.time + 3 SECONDS)
-	propagate_technique_cd(src, target, BB_KICK_COOLDOWN, world.time + kick_cd)
+	ai_bb_set(AIBLK_KICK_COOLDOWN, world.time + kick_cd)
+	ai_bb_set(AIBLK_HUMAN_NPC_TECHNIQUE_CD, world.time + 3 SECONDS)
+	propagate_technique_cd(src, target, AIBLK_KICK_COOLDOWN, world.time + kick_cd)
 	// Kick is a committed action; block the next melee swing briefly so they don't immediately
 	// combo into a full attack right after.
 	if(next_click < world.time + 1.2 SECONDS)
@@ -160,7 +158,7 @@
 /mob/living/carbon/human/proc/npc_leap_wanted(mob/living/target, list/current_path)
 	if(!target || QDELETED(target))
 		return FALSE
-	if(world.time < ai_bb_get(BB_HUMAN_NPC_JUMP_COOLDOWN))
+	if(world.time < ai_bb_get(AIBLK_HUMAN_NPC_JUMP_COOLDOWN))
 		return FALSE
 	if(!(mobility_flags & MOBILITY_STAND))
 		return FALSE
@@ -242,19 +240,19 @@
 	used_intent = old_used
 	m_intent = old_m_intent
 
-	ai_bb_set(BB_HUMAN_NPC_JUMP_COOLDOWN, world.time + LEAP_COOLDOWN)
+	ai_bb_set(AIBLK_HUMAN_NPC_JUMP_COOLDOWN, world.time + LEAP_COOLDOWN)
 	return jumped
 
 /// Whether this NPC should shout for allies: a target, conscious, at most one scan per 5 seconds, and an AI human ally in view.
 /mob/living/proc/npc_help_wanted()
-	if(!ai_bb_get(BB_BASIC_MOB_CURRENT_TARGET))
+	if(!ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET))
 		return FALSE
-	var/next_call = ai_bb_get("bb_call_for_help_cooldown")
+	var/next_call = ai_bb_get(AIBLK_CALL_FOR_HELP_COOLDOWN)
 	if(next_call && world.time < next_call)
 		return FALSE
 	if(stat != CONSCIOUS)
 		return FALSE
-	ai_bb_set("bb_call_for_help_cooldown", world.time + 5 SECONDS)
+	ai_bb_set(AIBLK_CALL_FOR_HELP_COOLDOWN, world.time + 5 SECONDS)
 	for(var/mob/living/carbon/human/ally in view(9, src))
 		if(ally == src)
 			continue
@@ -275,14 +273,14 @@
 			continue
 		if(!faction_check_mob(ally, FALSE))
 			continue
-		if(ally.ai_bb_get(BB_BASIC_MOB_CURRENT_TARGET) == current_target)
+		if(ally.ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET) == current_target)
 			continue
 		var/datum/component/ai_aggro_system/aggro_comp = ally.GetComponent(/datum/component/ai_aggro_system)
 		if(aggro_comp)
 			aggro_comp.add_threat_to_mob_capped(current_target, AGGRO_CALL_FOR_HELP_THREAT, AGGRO_CALL_FOR_HELP_THREAT)
 			continue
-		if(!ally.ai_bb_get(BB_BASIC_MOB_CURRENT_TARGET))
-			ally.ai_bb_set(BB_BASIC_MOB_CURRENT_TARGET, current_target)
+		if(!ally.ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET))
+			ally.ai_bb_set(AIBLK_BASIC_MOB_CURRENT_TARGET, current_target)
 			ally.ai_wake_for_combat()
 			ally.ai_cancel_actions()
 	return TRUE
@@ -291,10 +289,10 @@
 /mob/living/proc/npc_throwable_wanted(mob/living/target)
 	if(!target)
 		return null
-	var/obj/item/held = ai_bb_get(BB_HELD_CONSUMABLE)
+	var/obj/item/held = ai_bb_get(AIBLK_HELD_CONSUMABLE)
 	if(held)
 		// A throw already winding up has to stay planned, or the next plan drops it before it is loosed.
-		return ai_bb_get(BB_THROW_WINDUP_UNTIL) ? held : null
+		return ai_bb_get(AIBLK_THROW_WINDUP_UNTIL) ? held : null
 	var/datum/component/ai_inventory_manager/inv = GetComponent(/datum/component/ai_inventory_manager)
 	if(!inv)
 		return null
@@ -310,7 +308,7 @@
 
 /// One step of a throw: null to fail, a world.time to come back at while winding up, or TRUE once thrown.
 /mob/living/proc/npc_throwable_step(obj/item/throwingknife, mob/living/target)
-	ai_bb_set(BB_HELD_CONSUMABLE, throwingknife)
+	ai_bb_set(AIBLK_HELD_CONSUMABLE, throwingknife)
 	if(!throwingknife)
 		return null
 	if(!target || QDELETED(target))
@@ -324,13 +322,13 @@
 		return null
 	face_atom(target)
 	var/datum/component/ai_inventory_manager/inv = GetComponent(/datum/component/ai_inventory_manager)
-	var/windup_until = ai_bb_get(BB_THROW_WINDUP_UNTIL)
+	var/windup_until = ai_bb_get(AIBLK_THROW_WINDUP_UNTIL)
 	if(!windup_until)
 		var/obj/item/usable = inv?.draw_usable_item(throwingknife, AI_ITEM_THROWING)
 		if(!usable)
 			return null
-		ai_bb_set(BB_HELD_CONSUMABLE, usable)
-		ai_bb_set(BB_THROW_WINDUP_UNTIL, world.time + THROW_WINDUP_TIME)
+		ai_bb_set(AIBLK_HELD_CONSUMABLE, usable)
+		ai_bb_set(AIBLK_THROW_WINDUP_UNTIL, world.time + THROW_WINDUP_TIME)
 		return world.time + THROW_WINDUP_TIME
 	if(world.time < windup_until)
 		return windup_until
@@ -342,8 +340,8 @@
 
 /// Ends a throw, win or lose: clears the throw keys and puts the hands back as they were.
 /mob/living/proc/npc_throwable_finish()
-	ai_bb_clear(BB_HELD_CONSUMABLE)
-	ai_bb_clear(BB_THROW_WINDUP_UNTIL)
+	ai_bb_clear(AIBLK_HELD_CONSUMABLE)
+	ai_bb_clear(AIBLK_THROW_WINDUP_UNTIL)
 	var/datum/component/ai_inventory_manager/inv = GetComponent(/datum/component/ai_inventory_manager)
 	inv?.restore_hands()
 
@@ -369,3 +367,26 @@
 #undef THROW_WINDUP_TIME
 #undef THROW_MAX_DIST
 #undef THROW_MIN_DIST
+
+/proc/npc_technique_cd(mob/living/user, base_cd)
+	if(HAS_TRAIT(user, TRAIT_CONJURED_SUMMON))
+		return base_cd / 1.5
+	return base_cd
+
+/proc/propagate_technique_cd(mob/living/user, atom/target, bb_key, cd_end, specialcd_duration = 0)
+	if(!target)
+		return
+	for(var/mob/living/carbon/human/ally in view(5, user))
+		if(ally == user || ally.client || ally.stat == DEAD)
+			continue
+		if(!ally.npc_shares_technique_cd())
+			continue
+		if(ally.ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET) != target)
+			continue
+		if(bb_key)
+			ally.ai_bb_set(bb_key, max(ally.ai_bb_get(bb_key) || 0, cd_end))
+		if(specialcd_duration)
+			ally.apply_status_effect(/datum/status_effect/debuff/specialcd, specialcd_duration)
+
+/mob/living/carbon/human/proc/npc_shares_technique_cd()
+	return istype(ai_root?.possessed_tree, /datum/behavior_tree/node/selector/human_npc_tree)

@@ -8,6 +8,8 @@ SUBSYSTEM_DEF(nav)
 	var/mirror_loaded = FALSE
 	var/native_paths = TRUE
 	var/paths_async = 0
+	var/blockers_pushed_at = -1
+	var/list/blocker_coords = list()
 	var/grid_levels = 0
 	var/load_z = 1
 	var/load_y = 1
@@ -93,6 +95,22 @@ SUBSYSTEM_DEF(nav)
 		return
 	flush_dirty()
 	audit_step()
+
+/datum/controller/subsystem/nav/proc/ensure_blockers()
+	if(blockers_pushed_at == world.time)
+		return
+	push_blockers()
+
+/datum/controller/subsystem/nav/proc/push_blockers()
+	blockers_pushed_at = world.time
+	blocker_coords.len = 0
+	for(var/mob/living/blocker as anything in GLOB.mob_living_list)
+		if(!blocker.density || blocker.wallpressed || !(blocker.mobility_flags & MOBILITY_STAND) || !isturf(blocker.loc))
+			continue
+		blocker_coords += blocker.x
+		blocker_coords += blocker.y
+		blocker_coords += blocker.z
+	call_ext(IMPOSSIBLE_RUST, "byond:nav_set_blockers")(blocker_coords)
 
 /datum/controller/subsystem/nav/proc/flush_dirty()
 	if(!length(dirty_turfs))

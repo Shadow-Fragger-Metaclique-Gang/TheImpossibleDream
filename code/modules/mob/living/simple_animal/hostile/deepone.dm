@@ -45,7 +45,6 @@
 	can_have_ai = FALSE
 	AIStatus = AI_OFF
 
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/deepone_melee_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_10
 
@@ -79,7 +78,6 @@
 	minimum_distance = 5
 	ranged_cooldown_time = 40
 	check_friendly_fire = 1
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/deepone_ranged_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_3
 
@@ -97,7 +95,6 @@
 	minimum_distance = 5
 	ranged_cooldown_time = 70
 	check_friendly_fire = 1
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/deepone_ranged_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_3
 	var/allowed_projectile_types = list(/obj/projectile/magic/frostbolt, /obj/projectile/energy/rogue3)
@@ -155,7 +152,6 @@
 	melee_damage_lower = 12
 	melee_damage_upper = 32
 	move_base_delay = MOVEMENT_DELAY_SPD_17
-	ai_controller = null
 	bt_tree = /datum/behavior_tree/node/selector/deepone_hound_tree
 	var/pounce_type = /datum/action/cooldown/spell/telegraphed_strike/mob_ability/deepone_pounce
 

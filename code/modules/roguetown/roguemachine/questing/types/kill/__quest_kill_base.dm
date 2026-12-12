@@ -159,7 +159,7 @@
 	M.forceMove(dest)
 	if(M.has_ai_brain())
 		M.ai_cancel_actions()
-		M.ai_bb_clear(BB_BASIC_MOB_CURRENT_TARGET)
+		M.ai_bb_clear(AIBLK_BASIC_MOB_CURRENT_TARGET)
 
 /datum/quest/kill/proc/any_guardians_alive()
 	for(var/datum/weakref/W in tracked_atoms)
