@@ -64,32 +64,32 @@
 		AIBLK_ARCHER_NPC_REPOSITION_UNTIL = 0,
 	)
 
-/datum/behavior_tree/node/selector/human_npc_tree/possess_pawn(mob/living/owner)
+/datum/behavior_tree/node/selector/human_npc_tree/possess_pawn(mob/living/carbon/human/owner)
 	owner.AddComponent(/datum/component/ai_inventory_manager)
 	owner.AddElement(/datum/element/interrupt_on_damage)
 	owner.AddComponent(/datum/component/combat_vocalizer)
 	var/datum/behavior_tree/node/parallel/root/root = owner.ai_root
 	root.blackboard[AIBLK_SCAN_READY_AT] = next_think_pass(world.time)
-	humanoid_wait_first_pass(root.blackboard)
+	owner.npc_wait_first_pass(root.blackboard)
 	root.update_move_delay()
 	root.RegisterSignal(owner, COMSIG_MOB_MOVESPEED_UPDATED, TYPE_PROC_REF(/datum/behavior_tree/node/parallel/root, update_move_delay), override = TRUE)
 
 /datum/behavior_tree/node/selector/human_npc_tree/before_scan(mob/living/carbon/human/owner, list/blackboard)
-	humanoid_run_queued_find(owner, blackboard)
-	humanoid_think_if_due(owner, owner.ai_root, blackboard)
+	owner.npc_run_queued_find(blackboard)
+	owner.npc_think_if_due(owner.ai_root, blackboard)
 
 /datum/behavior_tree/node/selector/human_npc_tree/scan_blocked(mob/living/carbon/human/owner, list/blackboard)
-	if(humanoid_obeying(owner, blackboard))
+	if(owner.npc_obeying(blackboard))
 		return TRUE
-	if(humanoid_equipping(blackboard))
+	if(owner.npc_equipping(blackboard))
 		return TRUE
-	if(humanoid_ranged(blackboard))
+	if(owner.npc_ranged(blackboard))
 		return TRUE
 	var/mob/living/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
 	return !QDELETED(current_target) && owner.npc_climb_trunk_for(current_target)
 
-/datum/behavior_tree/node/selector/human_npc_tree/unpossess_pawn(mob/living/owner)
-	humanoid_abort_bow(owner, owner.ai_root?.blackboard)
+/datum/behavior_tree/node/selector/human_npc_tree/unpossess_pawn(mob/living/carbon/human/owner)
+	owner.npc_abort_bow(owner.ai_root?.blackboard)
 	owner.ai_root?.UnregisterSignal(owner, COMSIG_MOB_MOVESPEED_UPDATED)
 	owner.RemoveElement(/datum/element/interrupt_on_damage)
 	qdel(owner.GetComponent(/datum/component/ai_inventory_manager))
@@ -234,7 +234,7 @@
 			blackboard[AIBLK_TECH_THROW_READY_AT] = result
 		else
 			blackboard[AIBLK_TECH_THROW_READY_AT] = world.time + 4 SECONDS
-			humanoid_end_throw(user, blackboard)
+			user.npc_end_throw(blackboard)
 	if(blackboard[AIBLK_TECH_KICK_QUEUED] && world.time >= (blackboard[AIBLK_TECH_KICK_READY_AT] || 0))
 		blackboard -= AIBLK_TECH_KICK_QUEUED
 		blackboard[AIBLK_TECH_KICK_READY_AT] = world.time + 0.5 SECONDS
@@ -250,25 +250,25 @@
 		return NODE_RUNNING
 	return NODE_SUCCESS
 
-/proc/humanoid_end_throw(mob/living/user, list/blackboard)
+/mob/living/carbon/human/proc/npc_end_throw(list/blackboard)
 	if(!blackboard[AIBLK_TECH_THROW_KNIFE])
 		return
 	blackboard -= AIBLK_TECH_THROW_KNIFE
-	user.npc_throwable_finish()
+	npc_throwable_finish()
 
-/bt_action/carbon_techniques/abort(mob/living/user, list/blackboard)
+/bt_action/carbon_techniques/abort(mob/living/carbon/human/user, list/blackboard)
 	blackboard -= AIBLK_TECH_HELP_QUEUED
 	blackboard -= AIBLK_TECH_KICK_QUEUED
 	blackboard -= AIBLK_TECH_LEAP_QUEUED
-	humanoid_end_throw(user, blackboard)
+	user.npc_end_throw(blackboard)
 
 /datum/behavior_tree/node/action/carbon_utilities
 	my_action = /bt_action/carbon_utilities
 
 /bt_action/carbon_utilities/evaluate(mob/living/carbon/human/user, atom/target, list/blackboard)
 	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
-	humanoid_run_queued_find(user, blackboard)
-	humanoid_think_if_due(user, root, blackboard)
+	user.npc_run_queued_find(blackboard)
+	user.npc_think_if_due(root, blackboard)
 	switch(blackboard[AIBLK_UTIL_CHOICE])
 		if(HUMANOID_UTIL_TRAVEL)
 			return travel(user, root, blackboard)
@@ -389,11 +389,11 @@
 		blackboard[AIBLK_UTIL_BOW_READY_AT] = world.time + 0.2 SECONDS
 		var/mob/living/target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
 		if(user.npc_bow_step_sleeps())
-			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(humanoid_bow_step), user, target)
+			INVOKE_ASYNC(user, TYPE_PROC_REF(/mob/living/carbon/human, npc_run_bow_step), target)
 		else
-			humanoid_bow_step(user, target)
+			user.npc_run_bow_step(target)
 	if(blackboard[AIBLK_UTIL_CHOICE] == HUMANOID_UTIL_BOW)
-		humanoid_follow_move_goal(user, root, blackboard)
+		user.npc_follow_move_goal(root, blackboard)
 	return NODE_RUNNING
 
 /bt_action/carbon_utilities/proc/retrieve(mob/living/carbon/human/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
@@ -415,20 +415,20 @@
 	blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_HALT
 	return NODE_RUNNING
 
-/bt_action/carbon_utilities/abort(mob/living/user, list/blackboard)
+/bt_action/carbon_utilities/abort(mob/living/carbon/human/user, list/blackboard)
 	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
 	if(root && (root.path || root.move_destination) && (blackboard[AIBLK_UTIL_CHOICE] in list(HUMANOID_UTIL_TRAVEL, HUMANOID_UTIL_FOLLOW, HUMANOID_UTIL_CLIMB, HUMANOID_UTIL_EQUIP, HUMANOID_UTIL_LOOT, HUMANOID_UTIL_BOW, HUMANOID_UTIL_RETRIEVE)))
 		user.clear_ai_path()
-	humanoid_abort_bow(user, blackboard)
+	user.npc_abort_bow(blackboard)
 
-/proc/humanoid_think_if_due(mob/living/carbon/human/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
+/mob/living/carbon/human/proc/npc_think_if_due(datum/behavior_tree/node/parallel/root/root, list/blackboard)
 	if(world.time < (blackboard[AIBLK_TECH_THINK_AT] || 0) || blackboard[AIBLK_UTIL_CHOICE] == HUMANOID_UTIL_EQUIP)
 		return
 	blackboard[AIBLK_TECH_THINK_AT] = next_think_pass(world.time + world.tick_lag)
-	humanoid_think(user, root, blackboard)
+	npc_think(root, blackboard)
 
-/proc/humanoid_obeying(mob/living/user, list/blackboard)
-	if(SHOULD_RESIST(user))
+/mob/living/carbon/human/proc/npc_obeying(list/blackboard)
+	if(SHOULD_RESIST(src))
 		return FALSE
 	var/mob/living/threat = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
 	if(!isliving(threat) || QDELETED(threat) || threat.stat == DEAD)
@@ -437,23 +437,23 @@
 		return FALSE
 	return blackboard[AIBLK_TRAVEL_DESTINATION] || blackboard[AIBLK_FOLLOW_TARGET]
 
-/proc/humanoid_think(mob/living/carbon/human/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
+/mob/living/carbon/human/proc/npc_think(datum/behavior_tree/node/parallel/root/root, list/blackboard)
 	var/previous = blackboard[AIBLK_UTIL_CHOICE]
 	blackboard -= AIBLK_UTIL_CHOICE
-	humanoid_think_pass(user, root, blackboard)
+	npc_think_pass(root, blackboard)
 	var/now = blackboard[AIBLK_UTIL_CHOICE]
 	if(previous == HUMANOID_UTIL_LOOT && now != HUMANOID_UTIL_LOOT)
 		root.clear_blackboard_key(AIBLK_LOOT_TARGET)
 		if(root.path || root.move_destination)
-			user.clear_ai_path()
+			clear_ai_path()
 	if(previous == HUMANOID_UTIL_RETRIEVE && now != HUMANOID_UTIL_RETRIEVE)
 		root.clear_blackboard_key(AIBLK_ARCHER_NPC_TARGET_ARROW)
 		if(root.path || root.move_destination)
-			user.clear_ai_path()
+			clear_ai_path()
 	if(blackboard[AIBLK_UTIL_BOWING] && now != HUMANOID_UTIL_BOW)
-		humanoid_leave_bow(user, blackboard)
+		npc_leave_bow(blackboard)
 
-/proc/humanoid_think_pass(mob/living/carbon/human/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
+/mob/living/carbon/human/proc/npc_think_pass(datum/behavior_tree/node/parallel/root/root, list/blackboard)
 	var/seconds_per_tick = BT_THINK_INTERVAL * 0.1
 	var/mob/living/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
 	if(QDELETED(current_target))
@@ -461,104 +461,104 @@
 	// Only plan techniques when the combat branch would run
 	var/fighting = current_target && !blackboard[AIBLK_BASIC_MOB_FLEEING]
 
-	if(humanoid_obeying(user, blackboard))
+	if(npc_obeying(blackboard))
 		if(blackboard[AIBLK_TRAVEL_DESTINATION])
 			blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_TRAVEL
-		else if(get_dist(user, blackboard[AIBLK_FOLLOW_TARGET]) > 12)
+		else if(get_dist(src, blackboard[AIBLK_FOLLOW_TARGET]) > 12)
 			root.clear_blackboard_key(AIBLK_FOLLOW_TARGET)
 			blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_HALT
 		else
 			blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_FOLLOW
 		if(fighting)
 			blackboard -= AIBLK_TECH_HELP_QUEUED
-		humanoid_drop_after_restraints(user, root, blackboard)
+		npc_drop_after_restraints(root, blackboard)
 		return
 
 	if(fighting)
-		if(user.npc_help_wanted())
+		if(npc_help_wanted())
 			blackboard[AIBLK_TECH_HELP_QUEUED] = TRUE
 		else
 			blackboard -= AIBLK_TECH_HELP_QUEUED
 
-	if(user.npc_break_restraints_wanted(seconds_per_tick))
+	if(npc_break_restraints_wanted(seconds_per_tick))
 		blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_HALT
-		humanoid_drop_after_restraints(user, root, blackboard)
-		humanoid_struggle_if_ready(user, blackboard)
+		npc_drop_after_restraints(root, blackboard)
+		npc_struggle_if_ready(blackboard)
 		return
 
 	if(fighting)
-		var/obj/item/knife = user.npc_throwable_wanted(current_target)
+		var/obj/item/knife = npc_throwable_wanted(current_target)
 		if(knife)
 			if(!blackboard[AIBLK_TECH_THROW_KNIFE])
 				blackboard[AIBLK_TECH_THROW_KNIFE] = knife
 		else
-			humanoid_end_throw(user, blackboard)
+			npc_end_throw(blackboard)
 
-	if(user.npc_wield_wanted() && !user.doing)
-		user.npc_wield()
+	if(npc_wield_wanted() && !doing)
+		npc_wield()
 
 	if(fighting)
-		if(user.npc_kick_wanted(current_target))
+		if(npc_kick_wanted(current_target))
 			blackboard[AIBLK_TECH_KICK_QUEUED] = TRUE
-			humanoid_drop_melee(user, blackboard)
+			npc_drop_melee(blackboard)
 			blackboard -= AIBLK_TECH_LEAP_QUEUED
 			return
-		humanoid_drop_kick(root, blackboard)
+		npc_drop_kick(root, blackboard)
 
-	if(user.npc_resist_wanted(blackboard[AIBLK_RESISTING]))
-		if(isliving(user.pulledby))
-			root.set_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET, user.pulledby)
-			root.set_blackboard_key(AIBLK_HIGHEST_THREAT_MOB, user.pulledby)
-		if(!user.doing && !blackboard[AIBLK_SWING_AT])
-			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(humanoid_resist), user)
+	if(npc_resist_wanted(blackboard[AIBLK_RESISTING]))
+		if(isliving(pulledby))
+			root.set_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET, pulledby)
+			root.set_blackboard_key(AIBLK_HIGHEST_THREAT_MOB, pulledby)
+		if(!doing && !blackboard[AIBLK_SWING_AT])
+			INVOKE_ASYNC(src, PROC_REF(npc_run_resist))
 
-	if(user.npc_stand_wanted(seconds_per_tick))
+	if(npc_stand_wanted(seconds_per_tick))
 		blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_HALT
-		humanoid_drop_after_stand(user, blackboard)
-		if(!user.doing)
-			INVOKE_ASYNC(user, TYPE_PROC_REF(/mob/living, stand_up))
+		npc_drop_after_stand(blackboard)
+		if(!doing)
+			INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living, stand_up))
 		return
 
 	if(current_target && blackboard[AIBLK_BASIC_MOB_FLEEING])
 		return
 
 	if(current_target)
-		var/obj/structure/flora/newtree/trunk = user.npc_climb_trunk_for(current_target)
+		var/obj/structure/flora/newtree/trunk = npc_climb_trunk_for(current_target)
 		if(trunk)
 			blackboard[AIBLK_UTIL_TRUNK] = trunk
 			blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_CLIMB
-			humanoid_drop_after_stand(user, blackboard)
+			npc_drop_after_stand(blackboard)
 			return
 	blackboard -= AIBLK_UTIL_TRUNK
 
 	var/datum/behavior_tree/node/selector/human_npc_tree/tree = root.possessed_tree
 	if(tree.archer)
-		if(user.npc_arrow_wanted())
+		if(npc_arrow_wanted())
 			blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_RETRIEVE
-			humanoid_drop_after_stand(user, blackboard)
+			npc_drop_after_stand(blackboard)
 			return
-		if(user.npc_bow_wanted())
-			if(blackboard[AIBLK_UTIL_BOWING] || user.npc_bow_setup(current_target))
+		if(npc_bow_wanted())
+			if(blackboard[AIBLK_UTIL_BOWING] || npc_bow_setup(current_target))
 				blackboard[AIBLK_UTIL_BOWING] = TRUE
 				blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_BOW
-				humanoid_drop_after_stand(user, blackboard)
+				npc_drop_after_stand(blackboard)
 				return
-			_restore_stashed_weapon(user)
+			_restore_stashed_weapon(src)
 
 	if(fighting)
-		if(user.npc_leap_wanted(current_target, root.path))
+		if(npc_leap_wanted(current_target, root.path))
 			blackboard[AIBLK_TECH_LEAP_QUEUED] = TRUE
 		else
 			blackboard -= AIBLK_TECH_LEAP_QUEUED
 
 	if(current_target)
-		if(!user.npc_melee_waits_for_weapon())
+		if(!npc_melee_waits_for_weapon())
 			return
-		humanoid_drop_melee(user, blackboard)
+		npc_drop_melee(blackboard)
 		blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_HALT
 
 	var/obj/item/equip_target = blackboard[AIBLK_MOB_EQUIP_TARGET]
-	if(QDELETED(equip_target) && !ai_npc_has_weapon(user))
+	if(QDELETED(equip_target) && !ai_npc_has_weapon(src))
 		if(isnull(blackboard[AIBLK_UTIL_FIND_QUEUED]))
 			blackboard[AIBLK_UTIL_FIND_QUEUED] = world.time
 			blackboard[AIBLK_UTIL_FIND_TARGET] = current_target
@@ -566,84 +566,84 @@
 		blackboard -= AIBLK_UTIL_FIND_QUEUED
 
 	if(equip_target)
-		if(ai_npc_has_weapon(user))
+		if(ai_npc_has_weapon(src))
 			root.clear_blackboard_key(AIBLK_MOB_EQUIP_TARGET)
 		else
 			blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_EQUIP
 			return
 
-	humanoid_think_loot(user, root, blackboard)
+	npc_think_loot(root, blackboard)
 
 /// Runs a queued weapon search
-/proc/humanoid_run_queued_find(mob/living/carbon/human/user, list/blackboard)
+/mob/living/carbon/human/proc/npc_run_queued_find(list/blackboard)
 	var/queued_at = blackboard[AIBLK_UTIL_FIND_QUEUED]
-	if(isnull(queued_at) || world.time <= queued_at || user.doing)
+	if(isnull(queued_at) || world.time <= queued_at || doing)
 		return
 	blackboard -= AIBLK_UTIL_FIND_QUEUED
 	var/atom/planned_target = blackboard[AIBLK_UTIL_FIND_TARGET]
 	blackboard -= AIBLK_UTIL_FIND_TARGET
 	if(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET] != planned_target)
 		return
-	GLOB.humanoid_weapon_finder.evaluate(user, null, blackboard)
+	GLOB.humanoid_weapon_finder.evaluate(src, null, blackboard)
 
-/proc/humanoid_wait_first_pass(list/blackboard)
+/mob/living/carbon/human/proc/npc_wait_first_pass(list/blackboard)
 	blackboard[AIBLK_TECH_THINK_AT] = next_think_pass(world.time)
 
-/proc/humanoid_ranged(list/blackboard)
+/mob/living/carbon/human/proc/npc_ranged(list/blackboard)
 	return blackboard[AIBLK_UTIL_CHOICE] == HUMANOID_UTIL_BOW || blackboard[AIBLK_UTIL_CHOICE] == HUMANOID_UTIL_RETRIEVE
 
-/proc/humanoid_bow_step(mob/living/carbon/human/user, mob/living/target)
-	if(user.npc_bow_step(target))
+/mob/living/carbon/human/proc/npc_run_bow_step(mob/living/target)
+	if(npc_bow_step(target))
 		return
-	var/list/blackboard = user.ai_root?.blackboard
-	if(QDELETED(user) || !blackboard || blackboard[AIBLK_UTIL_CHOICE] != HUMANOID_UTIL_BOW)
+	var/list/blackboard = ai_root?.blackboard
+	if(QDELETED(src) || !blackboard || blackboard[AIBLK_UTIL_CHOICE] != HUMANOID_UTIL_BOW)
 		return
-	humanoid_leave_bow(user, blackboard)
+	npc_leave_bow(blackboard)
 	blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_HALT
 
-/proc/humanoid_abort_bow(mob/living/carbon/human/user, list/blackboard)
+/mob/living/carbon/human/proc/npc_abort_bow(list/blackboard)
 	if(blackboard?[AIBLK_UTIL_CHOICE] != HUMANOID_UTIL_BOW)
 		return
-	humanoid_leave_bow(user, blackboard)
+	npc_leave_bow(blackboard)
 	blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_HALT
 
-/proc/humanoid_leave_bow(mob/living/carbon/human/user, list/blackboard)
+/mob/living/carbon/human/proc/npc_leave_bow(list/blackboard)
 	blackboard -= AIBLK_UTIL_BOWING
 	blackboard -= AIBLK_MOVE_GOAL
-	user.npc_bow_end()
-	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
+	npc_bow_end()
+	var/datum/behavior_tree/node/parallel/root/root = ai_root
 	if(root && (root.path || root.move_destination))
-		user.clear_ai_path()
+		clear_ai_path()
 
-/proc/humanoid_follow_move_goal(mob/living/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
+/mob/living/carbon/human/proc/npc_follow_move_goal(datum/behavior_tree/node/parallel/root/root, list/blackboard)
 	var/atom/goal = blackboard[AIBLK_MOVE_GOAL]
 	if(QDELETED(goal))
 		blackboard -= AIBLK_MOVE_GOAL
 		return
-	if(get_turf(user) == get_turf(goal))
+	if(get_turf(src) == get_turf(goal))
 		if(root.path || root.move_destination)
-			user.clear_ai_path()
+			clear_ai_path()
 		return
 	root.hybrid_move(goal)
 
-/proc/humanoid_equipping(list/blackboard)
+/mob/living/carbon/human/proc/npc_equipping(list/blackboard)
 	return blackboard[AIBLK_UTIL_CHOICE] == HUMANOID_UTIL_EQUIP
 
-/proc/humanoid_think_loot(mob/living/carbon/human/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
+/mob/living/carbon/human/proc/npc_think_loot(datum/behavior_tree/node/parallel/root/root, list/blackboard)
 	if(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET] || blackboard[AIBLK_BASIC_MOB_FLEEING])
 		return
 	if(world.time < (blackboard[AIBLK_LOOT_NEXT_SCAN] || 0))
 		return
-	if(user.incapacitated())
+	if(incapacitated())
 		return
-	var/datum/component/ai_inventory_manager/inv = user.GetComponent(/datum/component/ai_inventory_manager)
+	var/datum/component/ai_inventory_manager/inv = GetComponent(/datum/component/ai_inventory_manager)
 	if(!inv)
 		return
 	if(!inv.has_any_space())
 		root.set_blackboard_key(AIBLK_LOOT_NEXT_SCAN, world.time + 12 SECONDS)
 		return
 	root.set_blackboard_key(AIBLK_LOOT_NEXT_SCAN, world.time + 4 SECONDS)
-	var/obj/item/candidate = user.npc_loot_candidate(7, blackboard[AIBLK_LOOT_BLACKLIST])
+	var/obj/item/candidate = npc_loot_candidate(7, blackboard[AIBLK_LOOT_BLACKLIST])
 	if(!candidate)
 		return
 	root.set_blackboard_key(AIBLK_LOOT_TARGET, candidate)
@@ -674,51 +674,51 @@ GLOBAL_DATUM_INIT(humanoid_weapon_finder, /bt_action/find/weapon, new)
 		qdel(field)
 	blackboard[search_ready_key] = world.time + 2 SECONDS
 
-/proc/humanoid_drop_kick(datum/behavior_tree/node/parallel/root/root, list/blackboard)
+/mob/living/carbon/human/proc/npc_drop_kick(datum/behavior_tree/node/parallel/root/root, list/blackboard)
 	if(!blackboard[AIBLK_TECH_KICK_QUEUED])
 		return
 	blackboard -= AIBLK_TECH_KICK_QUEUED
 	root.clear_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET)
 
-/proc/humanoid_drop_after_restraints(mob/living/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
-	humanoid_end_throw(user, blackboard)
-	humanoid_drop_kick(root, blackboard)
-	humanoid_drop_after_stand(user, blackboard)
+/mob/living/carbon/human/proc/npc_drop_after_restraints(datum/behavior_tree/node/parallel/root/root, list/blackboard)
+	npc_end_throw(blackboard)
+	npc_drop_kick(root, blackboard)
+	npc_drop_after_stand(blackboard)
 
-/proc/humanoid_drop_after_stand(mob/living/user, list/blackboard)
+/mob/living/carbon/human/proc/npc_drop_after_stand(list/blackboard)
 	blackboard -= AIBLK_TECH_LEAP_QUEUED
-	humanoid_drop_melee(user, blackboard)
+	npc_drop_melee(blackboard)
 
-/proc/humanoid_struggle_if_ready(mob/living/carbon/user, list/blackboard)
-	if(user.doing || blackboard[AIBLK_UTIL_STRUGGLING] || world.time < (blackboard[AIBLK_UTIL_STRUGGLE_READY_AT] || 0))
+/mob/living/carbon/human/proc/npc_struggle_if_ready(list/blackboard)
+	if(doing || blackboard[AIBLK_UTIL_STRUGGLING] || world.time < (blackboard[AIBLK_UTIL_STRUGGLE_READY_AT] || 0))
 		return
 	blackboard[AIBLK_UTIL_STRUGGLING] = TRUE
-	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(humanoid_struggle), user)
+	INVOKE_ASYNC(src, PROC_REF(npc_struggle))
 
-/proc/humanoid_struggle(mob/living/carbon/user)
-	user.npc_break_restraints()
-	var/list/blackboard = user.ai_root?.blackboard
-	if(QDELETED(user) || !blackboard)
+/mob/living/carbon/human/proc/npc_struggle()
+	npc_break_restraints()
+	var/list/blackboard = ai_root?.blackboard
+	if(QDELETED(src) || !blackboard)
 		return
 	blackboard -= AIBLK_UTIL_STRUGGLING
 	blackboard[AIBLK_UTIL_STRUGGLE_READY_AT] = world.time + 45 SECONDS
 
-/proc/humanoid_resist(mob/living/user)
-	user.ai_root?.blackboard[AIBLK_RESISTING] = TRUE
-	var/still_resisting = user.npc_resist()
-	if(!QDELETED(user) && user.ai_root)
-		user.ai_root.blackboard[AIBLK_RESISTING] = still_resisting
+/mob/living/carbon/human/proc/npc_run_resist()
+	ai_root?.blackboard[AIBLK_RESISTING] = TRUE
+	var/still_resisting = npc_resist()
+	if(!QDELETED(src) && ai_root)
+		ai_root.blackboard[AIBLK_RESISTING] = still_resisting
 
-/proc/humanoid_drop_melee(mob/living/user, list/blackboard)
+/mob/living/carbon/human/proc/npc_drop_melee(list/blackboard)
 	if(!blackboard[AIBLK_MELEE_PREPARED])
 		return
 	blackboard -= AIBLK_MELEE_PREPARED
 	blackboard -= AIBLK_MELEE_APPROACH
 	blackboard -= AIBLK_SWING_MODIFIERS
-	SSai.release_claim(user)
+	SSai.release_claim(src)
 	if(!blackboard[AIBLK_HIGHEST_THREAT_MOB])
-		user.ai_root?.clear_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET)
-	SEND_SIGNAL(user, COMSIG_COMBAT_TARGET_SET, FALSE)
+		ai_root?.clear_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET)
+	SEND_SIGNAL(src, COMSIG_COMBAT_TARGET_SET, FALSE)
 
 #undef HUMANOID_UTIL_TRAVEL
 #undef HUMANOID_UTIL_FOLLOW
