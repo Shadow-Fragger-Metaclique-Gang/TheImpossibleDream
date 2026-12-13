@@ -1,9 +1,9 @@
-/// Moves the pawn's brain toward `goal`, kept until replaced or held.
+/// Sets the move goal
 /mob/living/proc/ai_move_toward(atom/goal)
 	if(ai_root)
 		ai_root.blackboard[AIBLK_MOVE_GOAL] = goal
 
-/// Stops the pawn's brain moving toward its movement target.
+/// Clears the move goal and path
 /mob/living/proc/ai_hold_position()
 	if(!ai_root)
 		return
@@ -11,7 +11,7 @@
 	if(ai_root.path || ai_root.move_destination || ai_root.path_request_id)
 		clear_ai_path()
 
-/// Whether the pawn still carries a bow and a quiver, cached for a while so the worn-item scan is rare.
+/// Checks for a bow and quiver, cached
 /mob/living/carbon/human/proc/npc_archer_equipment_valid()
 	if(world.time < ai_bb_get(AIBLK_ARCHER_NPC_EQUIPMENT_CACHE_EXPIRY))
 		var/obj/item/gun/ballistic/revolver/grenadelauncher/cached_bow = ai_bb_get(AIBLK_ARCHER_NPC_BOW)
@@ -46,7 +46,7 @@
 	ai_bb_clear(AIBLK_ARCHER_NPC_QUIVER)
 	ai_bb_clear(AIBLK_ARCHER_NPC_EQUIPMENT_CACHE_EXPIRY)
 
-/// The arrow the archer should go and pick up this think pass, or null; picks a new one when none is set.
+/// Returns the arrow to pick up
 /mob/living/carbon/human/proc/npc_arrow_wanted()
 	if(!npc_archer_equipment_valid())
 		return null
@@ -78,7 +78,7 @@
 			return arrow
 	return null
 
-/// Stows an arrow within reach in a worn quiver that takes it.
+/// Puts an arrow in our quiver
 /mob/living/carbon/human/proc/npc_retrieve_arrow(obj/item/ammo_casing/arrow)
 	if(!arrow || QDELETED(arrow) || !isturf(arrow.loc))
 		return FALSE
@@ -105,7 +105,7 @@
 	AI_THINK(src, "SCAVENGE: stowed [arrow] - now [Q.get_current_weight()]/[Q.max_storage], [length(Q.arrows)] loose")
 	return TRUE
 
-/// Whether the archer wants to shoot this think pass; when it does not, any stashed melee weapon goes back in hand.
+/// Checks if we want to shoot
 /mob/living/carbon/human/proc/npc_bow_wanted()
 	if(!npc_archer_equipment_valid())
 		return FALSE
@@ -131,7 +131,7 @@
 		return FALSE
 	return TRUE
 
-/// Enters the bow stance against `target`: bow in the active hand, arrow nocked, first retreat burst committed; FALSE when it cannot.
+/// Enters the bow stance
 /mob/living/carbon/human/proc/npc_bow_setup(mob/living/target)
 	if(!isliving(target))
 		return FALSE
@@ -166,12 +166,12 @@
 			ai_bb_set(AIBLK_ARCHER_NPC_NEXT_SHOT, world.time + bow.get_npc_chargetime(src))
 	return TRUE
 
-/// Whether this bow step would cock a crossbow, which sleeps for the cocking do_after.
+/// Checks if this step cocks a crossbow
 /mob/living/carbon/human/proc/npc_bow_step_sleeps()
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/bow = get_active_held_item()
 	return istype(bow) && !bow.chambered && !bow.cocked
 
-/// One bow step: re-draw if needed, nock, aim and loose when ready, then kite, juke or hold; FALSE when the bow fight should end.
+/// Runs one step of the bow fight
 /mob/living/carbon/human/proc/npc_bow_step(mob/living/target)
 	if(incapacitated())
 		return FALSE
@@ -280,7 +280,7 @@
 		ai_hold_position() // boxed in but they're not adjacent - stand and shoot
 	return TRUE
 
-/// Leaves the bow stance: forgets the aim, hold and burst, and puts the stashed melee weapon back in hand.
+/// Exits the bow stance
 /mob/living/carbon/human/proc/npc_bow_end()
 	ai_bb_clear(AIBLK_ARCHER_NPC_AIM_LOCK_TURF)
 	ai_bb_clear(AIBLK_ARCHER_NPC_AIM_RELEASE)

@@ -1,4 +1,4 @@
-/// Whether melee stands aside for the weapon search: the NPC is unarmed and a weapon lies on the floor in view.
+/// Checks if melee should wait for the weapon search
 /mob/living/carbon/human/proc/npc_melee_waits_for_weapon()
 	if(ai_npc_has_weapon(src))
 		return FALSE
@@ -7,7 +7,7 @@
 			return TRUE
 	return FALSE
 
-/// A random weapon of `weapon_type` in view that hits harder than the active hand's item, swapping a shield out of the active hand first; null when already armed.
+/// Returns a better weapon in view
 /mob/living/carbon/human/proc/npc_find_better_weapon(weapon_type, search_range)
 	if(incapacitated())
 		return null
@@ -28,7 +28,7 @@
 		return pick(weapons)
 	return null
 
-/// Whether an item that came into view is a weapon worth fetching, the test the weapon watch applies to each arrival.
+/// Checks if an item is a weapon worth getting
 /mob/living/carbon/human/proc/npc_weapon_wanted(atom/movable/checking, weapon_type)
 	if(checking == src || incapacitated() || ai_npc_has_weapon(src))
 		return FALSE
@@ -45,13 +45,12 @@
 			return FALSE
 	return TRUE
 
-/// Picks a weapon up off the floor into a hand.
 /mob/living/carbon/human/proc/npc_equip_weapon(obj/item/target)
 	if(incapacitated() || QDELETED(target) || !isturf(target.loc))
 		return FALSE
 	return put_in_hands(target)
 
-/// Whether a floor item is loot the NPC's inventory takes: inventory-flagged, not a gun, not a melee weapon unless it is thrown, and loose.
+/// Checks if the inventory takes this item
 /mob/living/proc/npc_loot_wanted(obj/item/candidate)
 	if(!candidate.flags_ai_inventory)
 		return FALSE
@@ -65,7 +64,6 @@
 		return FALSE
 	return TRUE
 
-/// The first wanted loot on the floor in view that is not blacklisted, or null.
 /mob/living/proc/npc_loot_candidate(scan_range, list/blacklist)
 	for(var/obj/item/candidate in view(scan_range, src))
 		if(!isturf(candidate.loc))
@@ -77,7 +75,7 @@
 		return candidate
 	return null
 
-/// Stows adjacent loot in an inventory container: TRUE when stowed, NPC_LOOT_NO_ROOM when nothing has space for it, otherwise FALSE.
+/// Stores loot in a container
 /mob/living/proc/npc_loot_pick_up(obj/item/target, datum/component/ai_inventory_manager/inv)
 	if(QDELETED(target) || !isturf(target.loc))
 		return FALSE

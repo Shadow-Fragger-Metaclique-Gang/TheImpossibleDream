@@ -1,4 +1,4 @@
-/// A claimant makes this an AI path: both pathfinders route around standing mobs and stop at the first tile in reach that no other mob has claimed.
+/// AI pathing, Rust nav first then DM fallback
 /proc/bt_path_to(caller, end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = TYPE_PROC_REF(/turf, reachableTurftest), id = null, turf/exclude = null, allow_multiz = TRUE, mob/living/claimant = null)
 	var/list/native = nav_native_path(caller, end, maxnodes, maxnodedepth, mintargetdist, id, claimant)
 	if(islist(native))
@@ -9,7 +9,7 @@
 	var/list/turf/avoid_turfs = claimant ? bt_path_blockers(caller, get_turf(caller), get_turf(end), maxnodes || maxnodedepth) : null
 	return get_path_to(caller, end, dist, maxnodes, maxnodedepth, mintargetdist, adjacent, id, exclude, allow_multiz, claimant, avoid_turfs)
 
-/// Turfs holding a standing mob the caller cannot pass, other than the goal's.
+/// Returns a list of turfs with mobs blocking the path
 /proc/bt_path_blockers(mob/living/caller, turf/start, turf/goal, budget)
 	. = list()
 	if(!isliving(caller) || !start)
@@ -126,7 +126,7 @@
 					return FALSE
 	return TRUE
 
-/// Mirrors an SSai claim into the Rust nav so its searches see the same claims as DM's AStar.
+/// Sends a claim to the Rust nav
 /proc/nav_mirror_claim(turf/T, mob/living/claimer)
 	if(!SSnav?.live)
 		return
@@ -137,6 +137,6 @@
 		return
 	impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:nav_release_claim")(claimer.ai_claim_number()), "nav_release_claim")
 
-/// The Rust nav's claimer number for a turf, 0 when unclaimed; used by tests to prove the mirror matches SSai.
+/// Returns the Rust nav's claimer for a turf, for tests
 /proc/nav_mirror_claim_owner(turf/T)
 	return call_ext(IMPOSSIBLE_RUST, "byond:nav_claim_owner")(T.x, T.y, T.z)

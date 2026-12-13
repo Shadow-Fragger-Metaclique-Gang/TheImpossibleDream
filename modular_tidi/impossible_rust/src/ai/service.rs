@@ -27,7 +27,7 @@ pub(super) fn claims_snapshot() -> HashMap<u32, u32> {
     with_claims(|claims| claims.by_turf.clone())
 }
 
-/// The turf each AI mob has claimed as its path end, mirrored from SSai: turf key to claimer, and claimer to turf key.
+/// Copy of SSai tile claims
 #[derive(Default)]
 pub struct Claims {
     pub by_turf: HashMap<u32, u32>,
@@ -168,7 +168,7 @@ pub fn update_door_integrity(flat: &[f32]) -> Result<usize, String> {
 }
 
 #[allow(clippy::too_many_arguments)]
-/// `min_dist` above zero stops at the first in-reach tile not claimed by anyone but `claimer`, as DM's AStar does with claims.
+/// `min_dist` > 0 skips claimed tiles
 #[allow(clippy::too_many_arguments)]
 pub fn find(
     start: (i32, i32, i32),

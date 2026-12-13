@@ -530,7 +530,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	if(!next_step.is_blocked_turf(exclude_mobs = TRUE, source_atom = user))
 		return FALSE
 	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
-	// Typed iteration, not as anything, so mobs standing on the blocked tile are never bashed as obstacles.
+	// Objs only, don't bash mobs
 	for(var/obj/object in next_step.contents)
 		if(!can_smash_object(user, object))
 			continue
@@ -691,7 +691,7 @@ GLOBAL_DATUM_INIT(find_turfs, /datum/find_turfs, new)
 
 #define AI_FIND_CHUNK 8
 
-// Watches share listeners per 8x8 chunk, so a volf touches signals only when it crosses a chunk edge and overlapping volves get one dispatch per entry.
+// Listeners are shared per 8x8 chunk
 /datum/find_turfs
 	var/list/chunk_refs = list()
 
@@ -848,7 +848,7 @@ GLOBAL_DATUM_INIT(find_turfs, /datum/find_turfs, new)
 		return
 	finder.field_atom_found(arrived, target_root)
 
-// The first step after the watch starts or after the host was off a turf rescans the whole inner square, as the proximity field it replaces did.
+// Full rescan on the first step
 /datum/find_watch/proc/on_host_moved(atom/movable/source, atom/old_loc)
 	SIGNAL_HANDLER
 	var/turf/now = host.loc

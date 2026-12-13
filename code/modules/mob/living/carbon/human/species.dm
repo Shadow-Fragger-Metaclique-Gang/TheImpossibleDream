@@ -2172,7 +2172,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 						H.emote("paincrit", TRUE)
 						playsound(H, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
 						user.visible_message(span_notice("[user] rips [I] out of [H]'s [affecting.name]!"), span_notice("I rip [I] from [H]'s [affecting.name]."))
-					// The embed wait sleeps, and the attacker and their weapon may be deleted before it returns.
+					// Attacker or weapon may be gone after the sleep
 					if(QDELETED(user) || QDELETED(I))
 						return TRUE
 			I.do_special_attack_effect(user, affecting, intent, H, selzone)

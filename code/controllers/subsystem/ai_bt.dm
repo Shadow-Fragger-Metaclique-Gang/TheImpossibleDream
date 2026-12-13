@@ -110,7 +110,7 @@ PROCESSING_SUBSYSTEM_DEF(ai_idle)
 	return CEILING(earliest / interval, 1) * interval
 
 // PATHFINDING CLAIM SYSTEM
-// Each AI mob claims the tile its path ends on; AI pathing stops short of tiles other mobs have claimed so attackers spread around a target.
+// AI mobs claim the tile their path ends on so they spread out around a target
 /datum/controller/subsystem/processing/ai/proc/claim_turf(turf/T, mob/living/claimer)
 	if(!T || !claimer)
 		return
@@ -147,24 +147,23 @@ PROCESSING_SUBSYSTEM_DEF(ai_idle)
 		return hardclaimer
 	return null
 
-/// The tile this mob's current path ends on, as claimed in SSai.claimed_turfs.
+/// Tile this mob has claimed
 /mob/living/var/turf/ai_claimed_turf
 /mob/living/var/ai_claim_id
 GLOBAL_VAR_INIT(ai_claim_ids, 0)
 
-/// A stable number for this mob's claims in the Rust nav.
+/// Claim ID for the Rust nav
 /mob/living/proc/ai_claim_number()
 	if(!ai_claim_id)
 		GLOB.ai_claim_ids++
 		ai_claim_id = GLOB.ai_claim_ids
 	return ai_claim_id
 
-/// Claims the tile a freshly adopted path ends on.
 /mob/living/proc/ai_claim_path_end(list/path)
 	if(length(path))
 		SSai.claim_turf(path[length(path)], src)
 
-/// Per-tick cache of this mob's visibility scans (see ai_visibility_scan).
+/// Per-tick cache for ai_visibility_scan
 /mob/var/ai_view_cache_time = 0
 /mob/var/list/ai_view_cache
 

@@ -45,7 +45,7 @@ SUBSYSTEM_DEF(pathfinder)
 	log_game("Pathfinder route took longer than 150 ticks, src bot [owners[l]]")
 	found(l, flow[l])
 
-// A search that outlived toolong() must not release the slot again once another search owns it.
+// Don't free a slot a timed-out search no longer owns
 /datum/flowcache/proc/found(l, token)
 	if(!token || flow[l] != token)
 		return

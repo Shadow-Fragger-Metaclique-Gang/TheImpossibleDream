@@ -24,7 +24,7 @@
 #define SPT_PROB_RATE(prob_per_second, seconds_per_tick) (1 - (1 - (prob_per_second)) ** (seconds_per_tick))
 #define SPT_PROB(prob_per_second_percent, seconds_per_tick) (prob(100*SPT_PROB_RATE((prob_per_second_percent)/100, (seconds_per_tick))))
 
-/// What npc_loot_pick_up returns when no inventory container has room for the item.
+/// Returned by npc_loot_pick_up when there's no room
 #define NPC_LOOT_NO_ROOM -1
 
 #define ARCHER_NPC_EQUIPMENT_CACHE_TIME (40 SECONDS)

@@ -276,7 +276,7 @@
 	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_SUCCESS, M, user)
 	SEND_SIGNAL(M, COMSIG_ITEM_ATTACKED_SUCCESS, src, user)
 	var/attack_landed = M.attacked_by(src, user)
-	// attacked_by can sleep (embedding), and the attacker may be deleted before it returns.
+	// attacked_by can sleep, attacker may be gone
 	if(QDELETED(user))
 		return
 	if(attack_landed)

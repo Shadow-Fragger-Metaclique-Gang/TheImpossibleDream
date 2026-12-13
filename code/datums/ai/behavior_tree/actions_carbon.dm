@@ -5,7 +5,7 @@
 /datum/behavior_tree/node/proc/unpossess_pawn(mob/living/owner)
 	return
 
-/// Runs before the brain's target scan on every tick.
+/// Runs before the target scan
 /datum/behavior_tree/node/proc/before_scan(mob/living/owner, list/blackboard)
 	return
 
@@ -131,7 +131,7 @@
 /datum/behavior_tree/node/action/carbon_pursue_search
 	my_action = /bt_action/carbon_pursue_search
 
-/// Once the target is lost, walk to where it was last seen for up to ten seconds, then search nearby for ten seconds.
+/// Goes to the last known location, then searches
 /bt_action/carbon_pursue_search/evaluate(mob/living/user, atom/target, list/blackboard)
 	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
 	if(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET])
@@ -375,7 +375,7 @@
 		var/list/blacklist = blackboard[AIBLK_LOOT_BLACKLIST]
 		LAZYADD(blacklist, item)
 		blackboard[AIBLK_LOOT_BLACKLIST] = blacklist
-		// Prune it after 5 minutes so the list doesn't grow forever.
+		// Unblacklist after 5 minutes
 		addtimer(CALLBACK(root, TYPE_PROC_REF(/datum/behavior_tree/node/parallel/root, remove_thing_from_blackboard_key), AIBLK_LOOT_BLACKLIST, item), 5 MINUTES)
 	root.clear_blackboard_key(AIBLK_LOOT_TARGET)
 	blackboard -= AIBLK_UTIL_CHOICE
@@ -455,7 +455,7 @@
 	var/mob/living/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
 	if(QDELETED(current_target))
 		current_target = null
-	// Techniques only plan while the combat branch would run, as they did before the utilities joined the pass.
+	// Only plan techniques when the combat branch would run
 	var/fighting = current_target && !blackboard[AIBLK_BASIC_MOB_FLEEING]
 
 	if(humanoid_obeying(user, blackboard))
@@ -571,7 +571,7 @@
 
 	humanoid_think_loot(user, root, blackboard)
 
-/// Runs a weapon search the pass queued, once a tick has passed and nothing is doing; a target found since cancels it.
+/// Runs a queued weapon search
 /proc/humanoid_run_queued_find(mob/living/carbon/human/user, list/blackboard)
 	var/queued_at = blackboard[AIBLK_UTIL_FIND_QUEUED]
 	if(isnull(queued_at) || world.time <= queued_at || user.doing)
@@ -732,7 +732,7 @@ GLOBAL_DATUM_INIT(humanoid_weapon_finder, /bt_action/find/weapon, new)
 
 /bt_action/process_movement/human/step_failed(mob/living/user, datum/behavior_tree/node/parallel/root/root)
 	. = ..()
-	// Hybrid pathing regenerates its path whenever a step leaves it off the path, so a blocked tile (often an ally) gets routed around.
+	// Repath around whatever's blocking
 	if(root.path || root.move_destination)
 		user.clear_ai_path()
 
@@ -794,7 +794,7 @@ GLOBAL_DATUM_INIT(humanoid_weapon_finder, /bt_action/find/weapon, new)
 	root.hybrid_move(approach)
 	return NODE_RUNNING
 
-/// One move toward `goal` along a Rust nav path: repaths at most every half second and gives up after twelve failures.
+/// Moves along a Rust nav path, gives up after 12 repaths
 /datum/behavior_tree/node/parallel/root/proc/hybrid_move(atom/goal)
 	var/mob/living/user = pawn
 	if((move_destination != goal || !length(path)) && world.time >= (blackboard[AIBLK_REPATH_READY_AT] || 0))

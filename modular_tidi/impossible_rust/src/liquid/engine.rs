@@ -1398,7 +1398,7 @@ impl Engine {
         self.sleeping.contains(&k) && self.cell(k).fluidsum > 0 && !self.is_basin(k)
     }
 
-    /// Settled cells joined with their settled neighbours share one visual depth, so seams between them vanish while moving water keeps its real slope.
+    /// Gives connected settled cells one visual depth
     fn refresh_vis_regions(&mut self) {
         if !self.vis_regions {
             return;

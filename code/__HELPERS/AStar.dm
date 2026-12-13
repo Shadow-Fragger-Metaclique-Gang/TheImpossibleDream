@@ -69,7 +69,7 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 		stoplag(3)
 		l = SSpathfinder.mobs.getfree(caller)
 	var/token = SSpathfinder.mobs.slot_token(l)
-	// The caller or goal can leave the map while getting a pathfinder slot sleeps.
+	// Caller or goal may be gone after the sleep
 	if(world.time != requested_at && (!get_turf(caller) || !get_turf(end)))
 		SSpathfinder.mobs.found(l, token)
 		return list()
@@ -92,7 +92,7 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 		path = list()
 	return path
 
-/// With a claimant (AI pathing) the search also skips avoid_turfs and the target's own tile, and stops at the first tile in reach no other mob has claimed, the same rules as the Rust nav.
+/// Claimant makes it an AI path, same rules as the Rust nav
 /proc/AStar(caller, _end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = TYPE_PROC_REF(/turf, reachableTurftest), id=null, turf/exclude=null, allow_multiz = TRUE, mob/living/claimant = null, list/turf/avoid_turfs = null)
 	//sanitation
 	var/turf/end = get_turf(_end)
@@ -115,7 +115,7 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 	var/datum/path_minheap/open = new /datum/path_minheap() //the open list
 	var/list/openc = new() //open list for node check
 	var/list/path = null //the returned path, if any
-	var/datum/PathNode/claimed_fallback = null //first in-reach node another mob claimed, used if no unclaimed one turns up
+	var/datum/PathNode/claimed_fallback = null //used if every tile in reach is claimed
 	//initialization
 	var/const/ALL_DIRS = NORTH|SOUTH|EAST|WEST
 	var/datum/PathNode/cur = new /datum/PathNode(start,null,0,call(start,dist)(end, caller),0,ALL_DIRS,1)//current processed turf
@@ -161,7 +161,7 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 			var/obj/structure/stairs/source_stairs = locate(/obj/structure/stairs) in cur.source
 			if(source_stairs)
 				T = source_stairs.get_transit_destination(dir_to_check)
-			// AI pathing stops beside its target rather than on it, and goes around standing mobs.
+			// AI paths stop next to the target and avoid standing mobs
 			if(claimant && ((mintargetdist && T == end) || (T in avoid_turfs)))
 				continue
 			if(T != exclude)

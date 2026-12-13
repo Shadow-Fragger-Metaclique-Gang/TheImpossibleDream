@@ -23,7 +23,7 @@
 #define THROW_MAX_DIST 7
 #define THROW_MIN_DIST 2
 
-/// Whether this NPC wants to kick its adjacent target now: grab reaction, chokepoint, or (INT 8+) a tactical opening.
+/// Checks if we want to kick
 /mob/living/proc/npc_kick_wanted(mob/living/target)
 	if(!target || QDELETED(target))
 		return FALSE
@@ -123,7 +123,7 @@
 
 	return should_kick
 
-/// Kicks the target and starts the kick and technique cooldowns; FALSE when the kick could not happen.
+/// Kicks the target
 /mob/living/proc/npc_kick_perform(mob/living/target)
 	if(!target || QDELETED(target) || !Adjacent(target))
 		return FALSE
@@ -154,7 +154,7 @@
 	AI_THINK(src, "KICK: kicked [target]!")
 	return TRUE
 
-/// Whether this NPC wants to leap at its target: 4-8 tiles away, stamina to spare, and a structure or a long detour in the way.
+/// Checks if we want to leap
 /mob/living/carbon/human/proc/npc_leap_wanted(mob/living/target, list/current_path)
 	if(!target || QDELETED(target))
 		return FALSE
@@ -178,7 +178,7 @@
 		return FALSE
 	if(target.z != z && !HAS_TRAIT(src, TRAIT_ZJUMP))
 		return FALSE
-	// Only fences, railings and dense structures count; mobs in the way don't (no leaping over allies).
+	// Only structures count, not mobs
 	var/has_obstacle = npc_leap_has_structural_obstacle(target) || length(current_path) >= distance * LEAP_OBSTACLE_PATH_RATIO
 	return prob(has_obstacle ? LEAP_CHANCE_OBSTACLE : LEAP_CHANCE_OPEN)
 
@@ -201,7 +201,7 @@
 				return TRUE
 	return FALSE
 
-/// Leaps beside the target; FALSE when there is no clear landing or the jump failed. Callers check that the pawn may move.
+/// Leaps next to the target
 /mob/living/carbon/human/proc/npc_leap_perform(mob/living/target)
 	if(!target || QDELETED(target))
 		return FALSE
@@ -211,7 +211,7 @@
 		dest = get_turf(target)
 	if(!dest || dest.density)
 		return FALSE
-	// A wall or dense structure on the line would just stop the jump, wasting stamina and cooldown.
+	// Don't leap into a wall
 	var/turf/our_turf = get_turf(src)
 	if(our_turf && our_turf.z == dest.z)
 		var/list/leap_line = getline(our_turf, dest)
@@ -243,7 +243,7 @@
 	ai_bb_set(AIBLK_HUMAN_NPC_JUMP_COOLDOWN, world.time + LEAP_COOLDOWN)
 	return jumped
 
-/// Whether this NPC should shout for allies: a target, conscious, at most one scan per 5 seconds, and an AI human ally in view.
+/// Checks if we want to call for help
 /mob/living/proc/npc_help_wanted()
 	if(!ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET))
 		return FALSE
@@ -260,7 +260,7 @@
 			return TRUE
 	return FALSE
 
-/// Shouts for aid and points allies in view at the current target; FALSE when unconscious.
+/// Calls allies in view onto our target
 /mob/living/proc/npc_call_for_help(atom/current_target)
 	if(stat != CONSCIOUS)
 		return FALSE
@@ -285,13 +285,13 @@
 			ally.ai_cancel_actions()
 	return TRUE
 
-/// The throwable this NPC would throw at its target now: 2-7 tiles, in sight, and not already mid-throw.
+/// Returns the throwable to throw
 /mob/living/proc/npc_throwable_wanted(mob/living/target)
 	if(!target)
 		return null
 	var/obj/item/held = ai_bb_get(AIBLK_HELD_CONSUMABLE)
 	if(held)
-		// A throw already winding up has to stay planned, or the next plan drops it before it is loosed.
+		// Keep a winding-up throw planned
 		return ai_bb_get(AIBLK_THROW_WINDUP_UNTIL) ? held : null
 	var/datum/component/ai_inventory_manager/inv = GetComponent(/datum/component/ai_inventory_manager)
 	if(!inv)
@@ -306,7 +306,7 @@
 		return null
 	return throwingknife
 
-/// One step of a throw: null to fail, a world.time to come back at while winding up, or TRUE once thrown.
+/// Runs one step of a throw
 /mob/living/proc/npc_throwable_step(obj/item/throwingknife, mob/living/target)
 	ai_bb_set(AIBLK_HELD_CONSUMABLE, throwingknife)
 	if(!throwingknife)
@@ -338,7 +338,7 @@
 	throw_item(get_turf(target))
 	return TRUE
 
-/// Ends a throw, win or lose: clears the throw keys and puts the hands back as they were.
+/// Ends the throw and restores hands
 /mob/living/proc/npc_throwable_finish()
 	ai_bb_clear(AIBLK_HELD_CONSUMABLE)
 	ai_bb_clear(AIBLK_THROW_WINDUP_UNTIL)

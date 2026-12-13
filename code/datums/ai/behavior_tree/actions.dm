@@ -1,6 +1,4 @@
-/// All BT-side visibility scans funnel through these: they cache per viewer per
-/// tick (several actions in one think ask for the same view) and let the bench
-/// count and ablate them. Accepts BYOND's (Dist, Center) or bare (Center) forms.
+/// Cached view()/oview() for BT actions, per viewer per tick
 /proc/ai_view(a, b)
 	return ai_visibility_scan(a, b, FALSE)
 

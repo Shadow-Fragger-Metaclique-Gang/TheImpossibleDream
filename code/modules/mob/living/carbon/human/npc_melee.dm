@@ -45,7 +45,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 	BODY_ZONE_PRECISE_R_FOOT = 15,
 ))
 
-/// Readies a human NPC to fight `target`: hand management, a random attack intent and an opening weakpoint scan.
+/// Readies hands and intent for a fight
 /mob/living/carbon/human/proc/npc_melee_prepare(atom/target)
 	if(incapacitated())
 		return FALSE
@@ -78,7 +78,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 		npc_scan_for_weakpoint(target)
 	return TRUE
 
-/// Everything a human NPC swing does before its reaction delay; returns null to fail, TRUE when a weapon special fired instead, or the click modifiers to swing with.
+/// Pre-swing logic, returns click modifiers
 /mob/living/carbon/human/proc/npc_melee_pre_swing(atom/target, datum/targetting_datum/td, hiding_location_key)
 	if(incapacitated())
 		return null
@@ -129,7 +129,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 			propagate_technique_cd(src, target, AIBLK_HUMAN_NPC_FEINT_COOLDOWN, world.time + feint_cd)
 	return modifiers
 
-/// Everything a human NPC swing does after its click: recovery time, a chance to rescan for weakpoints and a chance to sidestep.
+/// Post-swing recovery, rescan and sidestep
 /mob/living/carbon/human/proc/npc_melee_post_swing(atom/target, list/modifiers, sidesteps_after, sidestep_chance, list/sidestep_offsets, sidestep_seeks_flank)
 	if(next_click < world.time)
 		var/recovery_mult = modifiers[RIGHT_CLICK] ? HUMAN_NPC_FEINT_RECOVERY_MULT : 1.0

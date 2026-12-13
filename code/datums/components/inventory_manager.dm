@@ -217,7 +217,7 @@
 		return FALSE
 	var/obj/item/container = container_refs[slot_flag]
 	if(!container)
-		// Items worn straight in a watched slot are tracked too, so they come off the body instead of out of a container.
+		// Worn items come straight off the body
 		if(it.loc != H || !H.temporarilyRemoveItemFromInventory(it))
 			return FALSE
 		return H.put_in_active_hand(it)

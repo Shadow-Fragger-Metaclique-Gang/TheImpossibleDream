@@ -140,7 +140,7 @@
 		if(T && get_turf(src) != T)
 			var/target = ai_root.target
 			var/obj_target = ai_root.obj_target
-			// Only the brain's own target is a moving goal; any other destination is a tile to step onto, even beside the target.
+			// Only the target counts as a moving goal
 			if(destination != target && destination != obj_target)
 				// Static destination - create simple 1-step path
 				var/has_dense_object = FALSE

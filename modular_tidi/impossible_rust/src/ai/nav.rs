@@ -6,10 +6,10 @@ const STRAIGHT_COST: f32 = 10.0;
 const Z_LEVEL_COST: f32 = 15.0;
 const BLOCKED: f32 = 10000.0;
 pub const MAX_EXPANSIONS: usize = 250_000;
-/// How much further than the first claimed tile in reach a search keeps looking for an unclaimed one (four straight steps).
+/// Extra search cost allowed after the first claimed tile
 pub const CLAIM_FALLBACK_COST: f32 = 4.0 * STRAIGHT_COST;
 
-/// Stops a search at the first tile within `min_dist` (|dx|+|dy|+|dz|, as DM's Distance_cardinal_3d) that no other mob has claimed.
+/// Stop rule for claimed tiles
 pub struct StopRule<'a> {
     pub min_dist: i32,
     pub claims: &'a HashMap<u32, u32>,
@@ -364,7 +364,7 @@ pub fn find_path_stopping(
                 if candidate != goal && avoid.contains(&candidate) {
                     continue;
                 }
-                // Stopping short means standing next to the target, never on its tile.
+                // Never stop on the target's tile
                 if candidate == goal && stop.is_some_and(|rule| rule.min_dist > 0) {
                     continue;
                 }
