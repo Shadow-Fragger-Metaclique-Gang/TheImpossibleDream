@@ -509,7 +509,7 @@
 		if(isliving(user.pulledby))
 			root.set_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET, user.pulledby)
 			root.set_blackboard_key(AIBLK_HIGHEST_THREAT_MOB, user.pulledby)
-		if(!user.doing)
+		if(!user.doing && !blackboard[AIBLK_SWING_AT])
 			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(humanoid_resist), user)
 
 	if(user.npc_stand_wanted(seconds_per_tick))
