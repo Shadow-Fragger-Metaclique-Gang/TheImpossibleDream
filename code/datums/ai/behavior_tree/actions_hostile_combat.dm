@@ -369,7 +369,8 @@
 	finish(user, user.ai_root.blackboard, TRUE)
 
 /bt_action/queued/ability/finished(mob/living/user, list/blackboard, succeeded)
-	if(!isnull(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]) && QDELETED(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]))
+	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	if(!isnull(current_target) && QDELETED(current_target))
 		user.ai_root?.clear_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET)
 
 /proc/bt_circle_target(mob/living/user, datum/behavior_tree/node/parallel/root/root, atom/current_target, minimum_distance)
@@ -554,7 +555,8 @@
 /bt_action/queued/static_melee/evaluate(mob/living/user, atom/target, list/blackboard)
 	if(bt_engaged(user, src))
 		return still_running(user)
-	if(blackboard[AIBLK_TARGET_UNTHOUGHT] || QDELETED(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]))
+	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	if(blackboard[AIBLK_TARGET_UNTHOUGHT] || QDELETED(current_target))
 		return NODE_FAILURE
 	if(!blackboard[AIBLK_TARGETTING_DATUM])
 		CRASH("No target datum was supplied in the blackboard for [user]")
@@ -712,7 +714,8 @@
 /bt_action/queued/ranged/evaluate(mob/living/user, atom/target, list/blackboard)
 	if(bt_engaged(user, src))
 		return still_running(user)
-	if(blackboard[AIBLK_TARGET_UNTHOUGHT] || QDELETED(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]))
+	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	if(blackboard[AIBLK_TARGET_UNTHOUGHT] || QDELETED(current_target))
 		return NODE_FAILURE
 	enqueue(user)
 	return NODE_RUNNING

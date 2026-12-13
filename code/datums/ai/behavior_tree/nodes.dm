@@ -859,7 +859,6 @@
 	return child.evaluate(npc, target, blackboard)
 
 /datum/behavior_tree/node/decorator/observer/target_death/on_signal(datum/source)
-	SIGNAL_HANDLER
 	triggered = TRUE
 
 /datum/behavior_tree/node/decorator/observer/target_death/Destroy()

@@ -298,7 +298,8 @@ GLOBAL_LIST_EMPTY(bt_vm_tree_ids)
 
 /datum/behavior_tree/node/parallel/root/proc/bt_vm_flags()
 	. = 0
-	if(!QDELETED(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]))
+	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	if(!QDELETED(current_target))
 		. |= BT_VM_FLAG_TARGET_LIVE
 	if(blackboard[AIBLK_TARGET_UNTHOUGHT])
 		. |= BT_VM_FLAG_TARGET_UNTHOUGHT

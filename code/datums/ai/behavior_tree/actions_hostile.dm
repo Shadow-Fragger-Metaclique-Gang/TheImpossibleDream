@@ -295,7 +295,8 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 /bt_action/has_current_target/evaluate(mob/living/user, atom/target, list/blackboard)
 	if(blackboard[AIBLK_TARGET_UNTHOUGHT])
 		return NODE_FAILURE
-	return QDELETED(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]) ? NODE_FAILURE : NODE_SUCCESS
+	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	return QDELETED(current_target) ? NODE_FAILURE : NODE_SUCCESS
 
 /bt_action/melee
 	var/sidestep_chance = 15
@@ -404,7 +405,8 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 /bt_action/fleeing/evaluate(mob/living/user, atom/target, list/blackboard)
 	if(blackboard[AIBLK_TARGET_UNTHOUGHT])
 		return NODE_FAILURE
-	if(blackboard[AIBLK_BASIC_MOB_FLEEING] && !QDELETED(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]))
+	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	if(blackboard[AIBLK_BASIC_MOB_FLEEING] && !QDELETED(current_target))
 		return NODE_SUCCESS
 	return NODE_FAILURE
 
@@ -587,7 +589,8 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	return NODE_SUCCESS
 
 /bt_action/find/proc/wants_search(mob/living/user, list/blackboard)
-	return QDELETED(blackboard[set_key])
+	var/datum/found = blackboard[set_key]
+	return QDELETED(found)
 
 /bt_action/find/proc/search(mob/living/user, list/blackboard)
 	return null
@@ -930,7 +933,8 @@ GLOBAL_DATUM_INIT(find_turfs, /datum/find_turfs, new)
 	return user.doing ? NODE_FAILURE : NODE_SUCCESS
 
 /bt_action/food_ready/evaluate(mob/living/user, atom/target, list/blackboard)
-	if(QDELETED(blackboard[AIBLK_BASIC_MOB_FOOD_TARGET]))
+	var/atom/food_target = blackboard[AIBLK_BASIC_MOB_FOOD_TARGET]
+	if(QDELETED(food_target))
 		user.ai_root.clear_blackboard_key(AIBLK_BASIC_MOB_FOOD_TARGET)
 		return NODE_FAILURE
 	if((blackboard[AIBLK_FOOD_READY_AT] || 0) > world.time)
@@ -1071,7 +1075,10 @@ GLOBAL_DATUM_INIT(find_turfs, /datum/find_turfs, new)
 /bt_action/appended/evaluate(mob/living/user, atom/target, list/blackboard)
 	if(!(blackboard[AIBLK_APPENDED] & tail))
 		return NODE_FAILURE
-	if(location_key && QDELETED(blackboard[location_key]))
+	if(!location_key)
+		return NODE_SUCCESS
+	var/atom/location = blackboard[location_key]
+	if(QDELETED(location))
 		return NODE_FAILURE
 	return NODE_SUCCESS
 

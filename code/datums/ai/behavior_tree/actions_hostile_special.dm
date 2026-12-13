@@ -163,7 +163,8 @@
 		return NODE_RUNNING
 	if(blackboard[AIBLK_RAT_SUMMONING])
 		return bt_engaged(user, src) ? NODE_RUNNING : NODE_FAILURE
-	if(blackboard[AIBLK_TARGET_UNTHOUGHT] || QDELETED(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]) || !blackboard[AIBLK_RAT_SUMMON_READY])
+	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	if(blackboard[AIBLK_TARGET_UNTHOUGHT] || QDELETED(current_target) || !blackboard[AIBLK_RAT_SUMMON_READY])
 		return NODE_FAILURE
 	if(user.doing)
 		interruptible = FALSE
@@ -425,7 +426,8 @@
 	return child.evaluate(npc, target, blackboard)
 
 /datum/behavior_tree/node/decorator/service/find_cocoon_target/service_tick(mob/living/npc, list/blackboard)
-	if(!QDELETED(blackboard[AIBLK_BASIC_MOB_COCOON_TARGET]))
+	var/atom/cocoon_target = blackboard[AIBLK_BASIC_MOB_COCOON_TARGET]
+	if(!QDELETED(cocoon_target))
 		return FALSE
 	var/datum/behavior_tree/node/parallel/root/root = npc.ai_root
 	if(npc.doing || (blackboard[AIBLK_COCOON_SEARCH_READY_AT] || 0) > world.time)

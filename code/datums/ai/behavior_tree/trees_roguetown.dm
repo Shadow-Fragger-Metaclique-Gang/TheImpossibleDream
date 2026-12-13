@@ -36,7 +36,8 @@
 	)
 
 /datum/behavior_tree/node/selector/volf_tree/scan_blocked(mob/living/owner, list/blackboard)
-	return blackboard[AIBLK_BASIC_MOB_FLEEING] && !QDELETED(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET])
+	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	return blackboard[AIBLK_BASIC_MOB_FLEEING] && !QDELETED(current_target)
 
 /datum/behavior_tree/node/selector/volf_logic
 	my_nodes = list(
