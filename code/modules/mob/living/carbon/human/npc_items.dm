@@ -2,8 +2,9 @@
 /mob/living/carbon/human/proc/npc_melee_waits_for_weapon()
 	if(ai_npc_has_weapon(src))
 		return FALSE
+	var/unreachable = ai_bb_get(AIBLK_UNREACHABLE_WEAPON)
 	for(var/obj/item/rogueweapon/nearby_weapon in view(7, src))
-		if(isturf(nearby_weapon.loc))
+		if(isturf(nearby_weapon.loc) && nearby_weapon != unreachable)
 			return TRUE
 	return FALSE
 
@@ -18,8 +19,9 @@
 		swap_hand()
 		held_item = get_active_held_item()
 	var/list/weapons = list()
+	var/unreachable = ai_bb_get(AIBLK_UNREACHABLE_WEAPON)
 	for(var/obj/item/local_candidate in oview(search_range, src))
-		if(!istype(local_candidate, weapon_type))
+		if(!istype(local_candidate, weapon_type) || local_candidate == unreachable)
 			continue
 		if(held_item && held_item.force >= local_candidate.force)
 			continue
@@ -30,7 +32,7 @@
 
 /// Checks if an item is a weapon worth getting
 /mob/living/carbon/human/proc/npc_weapon_wanted(atom/movable/checking, weapon_type)
-	if(checking == src || incapacitated() || ai_npc_has_weapon(src))
+	if(checking == src || incapacitated() || ai_npc_has_weapon(src) || checking == ai_bb_get(AIBLK_UNREACHABLE_WEAPON))
 		return FALSE
 	if(!istype(checking, weapon_type))
 		return FALSE

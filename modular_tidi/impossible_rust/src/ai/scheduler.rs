@@ -6,7 +6,7 @@ use std::thread;
 
 use super::grid::GridMirror;
 use super::nav::{find_path_stopping, key, PathProfile, StopRule};
-use super::service::{blockers_near, claims_snapshot, export, snapshot, with_claims};
+use super::service::{blockers_near, claims_snapshot, export, snapshot};
 use crate::byond::{self, Args, Value};
 
 struct Job {
@@ -20,6 +20,8 @@ struct Job {
     avoid: HashSet<u32>,
     use_blockers: bool,
 }
+
+const MAX_REQUEST_ID: u32 = 16_777_215;
 
 static NEXT_ID: AtomicU32 = AtomicU32::new(1);
 static QUEUE: OnceLock<Mutex<Sender<Job>>> = OnceLock::new();
@@ -36,6 +38,14 @@ fn cancelled() -> MutexGuard<'static, Option<HashSet<u32>>> {
 
 fn take_cancelled(id: u32) -> bool {
     cancelled().get_or_insert_with(HashSet::new).remove(&id)
+}
+
+pub fn next_request_id(id: u32) -> u32 {
+    if (1..MAX_REQUEST_ID).contains(&id) {
+        id + 1
+    } else {
+        1
+    }
 }
 
 fn search(grid: &Option<GridMirror>, job: &Job) -> Vec<f32> {
@@ -76,16 +86,12 @@ fn work(jobs: Receiver<Job>) {
             blockers_near(job.start, job.goal, &mut job.avoid);
         }
         let path = search(&grid, &job);
-        if take_cancelled(job.id) {
-            continue;
-        }
-        if job.claimer > 0 && job.min_dist > 0 {
-            if let [.., x, y, z] = path[..] {
-                with_claims(|claims| claims.claim(key(x as i32, y as i32, z as i32), job.claimer));
+        let mut guard = results();
+        match guard.get_or_insert_with(HashMap::new).get_mut(&job.id) {
+            Some(slot) => *slot = Some(path),
+            None => {
+                take_cancelled(job.id);
             }
-        }
-        if let Some(slot) = results().get_or_insert_with(HashMap::new).get_mut(&job.id) {
-            *slot = Some(path);
         }
     }
 }
@@ -103,7 +109,9 @@ fn queue() -> &'static Mutex<Sender<Job>> {
 
 #[allow(clippy::too_many_arguments)]
 pub fn submit(start: (i32, i32, i32), goal: (i32, i32, i32), max_cost: f32, profile: u32, avoid: &[f32], min_dist: i32, claimer: u32, use_blockers: bool) -> Result<u32, String> {
-    let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+    let id = match NEXT_ID.try_update(Ordering::Relaxed, Ordering::Relaxed, |id| Some(next_request_id(id))) {
+        Ok(id) | Err(id) => id,
+    };
     results().get_or_insert_with(HashMap::new).insert(id, None);
     let job = Job {
         id,
@@ -143,9 +151,11 @@ pub fn poll(id: u32) -> Poll {
 }
 
 pub fn cancel(id: u32) {
-    if let Some(None) = results().get_or_insert_with(HashMap::new).remove(&id) {
+    let mut guard = results();
+    if let Some(None) = guard.get_or_insert_with(HashMap::new).remove(&id) {
         cancelled().get_or_insert_with(HashSet::new).insert(id);
     }
+    drop(guard);
 }
 
 fn coords(args: &Args, first: usize) -> Result<(i32, i32, i32), String> {

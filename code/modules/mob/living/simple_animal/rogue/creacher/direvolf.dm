@@ -52,7 +52,7 @@
 	if(prob(33))
 		gender = FEMALE
 	update_icon()
-	ai_bb_set(AIBLK_BASIC_FOODS, food_type)
+	ai_bb_set(AIBLK_BASIC_FOODS, typecacheof(food_type))
 	var/color = pick("brown", "black", "white")
 	icon_state = "direvolf_[color]"
 	icon_living = "direvolf_[color]"

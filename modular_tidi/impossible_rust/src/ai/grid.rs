@@ -62,7 +62,7 @@ pub struct GridMirror {
 
 impl GridMirror {
     pub fn init(&mut self, width: i32, height: i32, levels: i32) -> bool {
-        if width < 1 || height < 1 || levels < 1 || width > 4096 || height > 4096 || levels > 200 {
+        if width < 1 || height < 1 || levels < 1 || width > 4095 || height > 4095 || levels > 127 {
             return false;
         }
         self.width = width;

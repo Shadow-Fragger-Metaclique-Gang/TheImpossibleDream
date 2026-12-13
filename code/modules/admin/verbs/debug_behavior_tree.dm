@@ -55,7 +55,7 @@ GLOBAL_LIST_EMPTY(aiblk_hash_lookup)
 			"[AIBLK_MELEE_PREPARED]" = "AIBLK_MELEE_PREPARED", "[AIBLK_MELEE_READY_AT]" = "AIBLK_MELEE_READY_AT",
 			"[AIBLK_MIGRATION_STEP_READY_AT]" = "AIBLK_MIGRATION_STEP_READY_AT", "[AIBLK_MINION_MODE]" = "AIBLK_MINION_MODE",
 			"[AIBLK_MINION_PASS]" = "AIBLK_MINION_PASS", "[AIBLK_MOB_AGGRO_TABLE]" = "AIBLK_MOB_AGGRO_TABLE",
-			"[AIBLK_MOB_EQUIP_TARGET]" = "AIBLK_MOB_EQUIP_TARGET", "[AIBLK_MOVE_GOAL]" = "AIBLK_MOVE_GOAL",
+			"[AIBLK_MOB_EQUIP_TARGET]" = "AIBLK_MOB_EQUIP_TARGET", "[AIBLK_UNREACHABLE_WEAPON]" = "AIBLK_UNREACHABLE_WEAPON", "[AIBLK_MOVE_GOAL]" = "AIBLK_MOVE_GOAL",
 			"[AIBLK_OBSTACLE_BASH_TARGET]" = "AIBLK_OBSTACLE_BASH_TARGET", "[AIBLK_OBSTACLE_BASH_UNTIL]" = "AIBLK_OBSTACLE_BASH_UNTIL",
 			"[AIBLK_OBSTACLE_READY_AT]" = "AIBLK_OBSTACLE_READY_AT", "[AIBLK_OBSTACLE_TARGETING_WHITELIST]" = "AIBLK_OBSTACLE_TARGETING_WHITELIST",
 			"[AIBLK_PATH_ATTEMPTS]" = "AIBLK_PATH_ATTEMPTS", "[AIBLK_PET_TARGETING_DATUM]" = "AIBLK_PET_TARGETING_DATUM",
@@ -159,16 +159,16 @@ GLOBAL_LIST_EMPTY(aiblk_hash_lookup)
 	if(outline_image)
 		qdel(outline_image)
 		outline_image = null
-	if(target)
-		UnregisterSignal(target, COMSIG_PARENT_QDELETING)
-
+	var/mob/living/old_target = target
 	target = istype(M) && !QDELETED(M) ? M : null
+	if(old_target && old_target != target && !selected_mobs[old_target])
+		UnregisterSignal(old_target, COMSIG_PARENT_QDELETING)
 	if(!target)
 		root = null
 		return
 
 	root = target.ai_root
-	RegisterSignal(target, COMSIG_PARENT_QDELETING, PROC_REF(on_target_deleted))
+	RegisterSignal(target, COMSIG_PARENT_QDELETING, PROC_REF(on_watched_deleted), override = TRUE)
 	outline_holder = image(icon = 'icons/mob/roguehud64.dmi', loc = target, icon_state = "blank")
 	outline_holder.override = TRUE
 	outline_image = new
@@ -179,9 +179,13 @@ GLOBAL_LIST_EMPTY(aiblk_hash_lookup)
 	if(viewer)
 		viewer.images += outline_holder
 
-/datum/behavior_tree_view/proc/on_target_deleted(datum/source)
+/datum/behavior_tree_view/proc/on_watched_deleted(datum/source)
 	SIGNAL_HANDLER
-	set_target(null)
+	if(selected_mobs[source])
+		remove_from_selection(source)
+	if(source == target)
+		set_target(null)
+	SStgui.update_uis(src)
 
 /datum/behavior_tree_view/ui_state(mob/user)
 	return ADMIN_STATE(R_DEBUG)
@@ -396,7 +400,8 @@ GLOBAL_LIST_EMPTY(aiblk_hash_lookup)
 
 /datum/behavior_tree_view/proc/clear_selections()
 	for(var/mob/living/M as anything in selected_mobs)
-		UnregisterSignal(M, COMSIG_PARENT_QDELETING)
+		if(M != target)
+			UnregisterSignal(M, COMSIG_PARENT_QDELETING)
 		var/image/sel_img = selected_mobs[M]
 		if(viewer)
 			viewer.images -= sel_img
@@ -411,7 +416,7 @@ GLOBAL_LIST_EMPTY(aiblk_hash_lookup)
 	sel_img.loc = M
 	sel_img.filters += filter(type = "outline", size = 2, color = "#ffff00")
 	selected_mobs[M] = sel_img
-	RegisterSignal(M, COMSIG_PARENT_QDELETING, PROC_REF(on_selected_deleted))
+	RegisterSignal(M, COMSIG_PARENT_QDELETING, PROC_REF(on_watched_deleted), override = TRUE)
 	if(viewer)
 		viewer.images += sel_img
 
@@ -420,14 +425,10 @@ GLOBAL_LIST_EMPTY(aiblk_hash_lookup)
 	if(!sel_img)
 		return
 	selected_mobs -= M
-	UnregisterSignal(M, COMSIG_PARENT_QDELETING)
+	if(M != target)
+		UnregisterSignal(M, COMSIG_PARENT_QDELETING)
 	if(viewer)
 		viewer.images -= sel_img
-
-/datum/behavior_tree_view/proc/on_selected_deleted(datum/source)
-	SIGNAL_HANDLER
-	remove_from_selection(source)
-	SStgui.update_uis(src)
 
 /datum/behavior_tree_view/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()

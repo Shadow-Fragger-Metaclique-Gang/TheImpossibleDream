@@ -85,7 +85,7 @@
 	if(prob(33))
 		gender = FEMALE
 	update_icon()
-	ai_bb_set(AIBLK_BASIC_FOODS, food_type)
+	ai_bb_set(AIBLK_BASIC_FOODS, typecacheof(food_type))
 
 /mob/living/simple_animal/hostile/retaliate/rogue/mole/death(gibbed)
 	..()

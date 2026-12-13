@@ -98,6 +98,15 @@ pub(super) fn with_mirror<T>(body: impl FnOnce(&mut GridMirror) -> Result<T, Str
     body(grid)
 }
 
+fn change_mirror<T>(body: impl FnOnce(&mut GridMirror) -> Result<T, String>) -> Result<T, String> {
+    let mut guard = mirror();
+    let grid = guard.as_mut().ok_or_else(|| "state:nav grid not initialised".to_string())?;
+    let out = body(grid);
+    changed();
+    drop(guard);
+    out
+}
+
 fn ok() -> Result<Value, String> {
     byond::string("ok")
 }
@@ -124,14 +133,15 @@ pub fn init(width: i32, height: i32, levels: i32, links: &[f32]) -> Result<(), S
             return Err(format!("args:bad z link {} {} {}", link[0], link[1], link[2]));
         }
     }
-    *mirror() = Some(grid);
+    let mut guard = mirror();
+    *guard = Some(grid);
     changed();
+    drop(guard);
     Ok(())
 }
 
 pub fn update_cells(flat: &[f32]) -> Result<usize, String> {
-    changed();
-    with_mirror(|grid| {
+    change_mirror(|grid| {
         Ok(flat
             .as_chunks::<4>()
             .0
@@ -142,8 +152,7 @@ pub fn update_cells(flat: &[f32]) -> Result<usize, String> {
 }
 
 pub fn update_edges(flat: &[f32]) -> Result<usize, String> {
-    changed();
-    with_mirror(|grid| {
+    change_mirror(|grid| {
         Ok(flat
             .as_chunks::<4>()
             .0
@@ -154,8 +163,7 @@ pub fn update_edges(flat: &[f32]) -> Result<usize, String> {
 }
 
 pub fn update_door_integrity(flat: &[f32]) -> Result<usize, String> {
-    changed();
-    with_mirror(|grid| {
+    change_mirror(|grid| {
         Ok(flat
             .as_chunks::<4>()
             .0
@@ -229,8 +237,7 @@ export!(nav_load_rows, |args| {
     let y1 = args.num(2)? as i32;
     let cells = args.text(3)?;
     let edges = args.text(4)?;
-    changed();
-    with_mirror(|grid| grid.load_rows(z, y0, y1, &cells, &edges).map_err(|e| format!("args:{e}")))?;
+    change_mirror(|grid| grid.load_rows(z, y0, y1, &cells, &edges).map_err(|e| format!("args:{e}")))?;
     ok()
 });
 

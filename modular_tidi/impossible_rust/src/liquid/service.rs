@@ -21,6 +21,28 @@ type CellTypes = (i32, Vec<(u16, i16)>);
 #[derive(Default)]
 struct Snapshot {
     cells: HashMap<u32, CellTypes>,
+    size: (i32, i32, i32),
+    mats: usize,
+}
+
+impl Snapshot {
+    fn shape(&mut self, engine: &Engine) {
+        self.size = (engine.grid.w, engine.grid.h, engine.grid.zn);
+        self.mats = engine.mat_count();
+    }
+
+    fn in_bounds(&self, x: i32, y: i32, z: i32) -> bool {
+        (1..=self.size.0).contains(&x) && (1..=self.size.1).contains(&y) && (1..=self.size.2).contains(&z)
+    }
+
+    fn has_mat(&self, mat: i32) -> bool {
+        mat >= 1 && mat as usize <= self.mats
+    }
+
+    fn accepts(&self, chunk: &[f32; 6]) -> bool {
+        self.in_bounds(chunk[1] as i32, chunk[2] as i32, chunk[3] as i32)
+            && engine::accepts_edit(chunk[0] as i32, self.has_mat(chunk[4] as i32), chunk[5] as i32)
+    }
 }
 
 struct Shared {
@@ -51,10 +73,8 @@ fn publish(engine: &mut Engine) {
         .into_iter()
         .map(|k| (k, engine.cell_snapshot(k)))
         .collect();
-    if updates.is_empty() {
-        return;
-    }
     let mut snapshot = relock(&SHARED.snapshot);
+    snapshot.shape(engine);
     for (k, entry) in updates {
         if entry.0 == 0 && entry.1.is_empty() {
             snapshot.cells.remove(&k);
@@ -99,6 +119,8 @@ pub fn init(w: i32, h: i32, zn: i32, links: &[f32]) -> Result<(), String> {
         }
     }
     let engine = Engine::new(grid);
+    let mut shaped = Snapshot::default();
+    shaped.shape(&engine);
     let mut guard = match SHARED.engine.try_lock() {
         Ok(guard) => guard,
         Err(TryLockError::Poisoned(poisoned)) => {
@@ -109,7 +131,7 @@ pub fn init(w: i32, h: i32, zn: i32, links: &[f32]) -> Result<(), String> {
     };
     *guard = Some(engine);
     *relock(&SHARED.staged) = Staged::default();
-    *relock(&SHARED.snapshot) = Snapshot::default();
+    *relock(&SHARED.snapshot) = shaped;
     *relock(&SHARED.result) = None;
     Ok(())
 }
@@ -120,8 +142,12 @@ pub fn edit(flat: &[f32]) -> Result<usize, String> {
     }
     match with_idle_engine(|engine| Ok(engine.apply_edits(flat))) {
         Err(e) if e == BUSY => {
-            relock(&SHARED.staged).edits.extend_from_slice(flat);
-            Ok(flat.len() / 6)
+            let mut staged = relock(&SHARED.staged);
+            let snapshot = relock(&SHARED.snapshot);
+            let accepted = flat.as_chunks::<6>().0.iter().filter(|chunk| snapshot.accepts(chunk)).count();
+            drop(snapshot);
+            staged.edits.extend_from_slice(flat);
+            Ok(accepted)
         }
         other => other,
     }
@@ -172,6 +198,9 @@ pub fn change(op: i32, x: i32, y: i32, z: i32, mat: i32, amount: i32) -> Result<
     let k = key(x, y, z);
     let mut staged = relock(&SHARED.staged);
     let snapshot = relock(&SHARED.snapshot);
+    if !snapshot.in_bounds(x, y, z) || !snapshot.has_mat(mat) {
+        return Ok(0);
+    }
     let (have, total) = adjusted_amount(&staged, &snapshot, k, mat as u16);
     drop(snapshot);
     let moved = if op == OP_TAKE {

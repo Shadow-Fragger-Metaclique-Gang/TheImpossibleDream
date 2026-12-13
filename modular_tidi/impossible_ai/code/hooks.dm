@@ -96,3 +96,15 @@
 /obj/machinery/light/rogue/on_ignited()
 	. = ..()
 	nav_mark_dirty(loc)
+
+/obj/structure/fence/update_cut_status()
+	. = ..()
+	nav_mark_dirty(loc)
+
+/obj/structure/fence/door/update_door_status()
+	. = ..()
+	nav_mark_dirty(loc)
+
+/obj/structure/bars/passage/redstone_triggered()
+	. = ..()
+	nav_mark_dirty(loc)

@@ -193,7 +193,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	for(var/mob/living/living_target in shitlist)
 		if(living_target.rogue_sneaking)
 			continue
-		if(!npc.npc_detect_sneak(living_target, (npc.health <= npc.maxHealth * 50) ? 30 : 0))
+		if(!npc.npc_detect_sneak(living_target, (npc.health <= npc.maxHealth * 0.5) ? 30 : 0))
 			continue
 		if(!targetting_datum.can_attack(npc, living_target))
 			continue

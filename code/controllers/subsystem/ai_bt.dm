@@ -10,6 +10,7 @@ PROCESSING_SUBSYSTEM_DEF(ai)
 
 	var/list/active_mobs = list()
 	var/list/sleeping_mobs = list()
+	var/list/off_mobs = list()
 	var/list/unregister_queue = list()
 
 	var/alist/claimed_turfs
@@ -34,6 +35,7 @@ PROCESSING_SUBSYSTEM_DEF(ai)
 	switch(new_status)
 		if(AI_STATUS_ON)
 			sleeping_mobs -= M
+			off_mobs -= M
 			if(!active_mobs[M])
 				active_mobs[M] = TRUE
 				GLOB.npc_list |= M
@@ -41,11 +43,13 @@ PROCESSING_SUBSYSTEM_DEF(ai)
 				M.ai_root.next_move_tick = world.time
 		if(AI_STATUS_IDLE)
 			active_mobs -= M
+			off_mobs -= M
 			sleeping_mobs[M] = TRUE
 		if(AI_STATUS_OFF)
 			M.ai_root.cancel_actions()
 			active_mobs -= M
 			sleeping_mobs -= M
+			off_mobs[M] = TRUE
 
 /datum/controller/subsystem/processing/ai/proc/Unregister(mob/living/M)
 	if(!M)
@@ -54,6 +58,7 @@ PROCESSING_SUBSYSTEM_DEF(ai)
 	M.ai_root?.stop_brain()
 	active_mobs -= M
 	sleeping_mobs -= M
+	off_mobs -= M
 	GLOB.npc_list -= M
 	if(!M.ai_root)
 		return
@@ -62,9 +67,18 @@ PROCESSING_SUBSYSTEM_DEF(ai)
 	QDEL_NULL(M.ai_root)
 
 /datum/controller/subsystem/processing/ai/fire(resumed)
+	if(!resumed)
+		currentrun = active_mobs.Copy()
 	var/current_time = world.time
+	var/list/current_run = currentrun
 
-	for(var/mob/living/M as anything in active_mobs)
+	while(length(current_run))
+		if(MC_TICK_CHECK)
+			return
+		var/mob/living/M = current_run[length(current_run)]
+		current_run.len--
+		if(!active_mobs[M])
+			continue
 		if(QDELETED(M) || M.stat == DEAD || M.client)
 			unregister_queue |= M
 			continue

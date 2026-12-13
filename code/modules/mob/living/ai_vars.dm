@@ -11,6 +11,7 @@
 // ==============================================================================
 
 /mob/living/proc/RunAI()
+	set waitfor = FALSE
 	if(!ai_root || stat == DEAD)
 		return FALSE
 		

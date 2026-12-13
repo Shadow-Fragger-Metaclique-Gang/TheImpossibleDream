@@ -87,7 +87,7 @@
 	if(prob(33))
 		gender = FEMALE
 	update_icon()
-	ai_bb_set(AIBLK_BASIC_FOODS, food_type)
+	ai_bb_set(AIBLK_BASIC_FOODS, typecacheof(food_type))
 	var/datum/action/cooldown/spell/telegraphed_strike/mob_ability/boar_charge/charge = new charge_type(src)
 	charge.Grant(src)
 

@@ -363,6 +363,7 @@
 #undef MOVESPEED_ID_WHITE_RUSH
 
 /mob/living/carbon/human/species/wildshape/white_stag/noai
+	bt_tree = null
 
 /mob/living/carbon/human/species/wildshape/white_stag/noai/Initialize(mapload) // we override after_creation, and we want it to have the name immediately
 	. = ..()

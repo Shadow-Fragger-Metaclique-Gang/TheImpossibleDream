@@ -75,7 +75,7 @@
 	update_icon()
 	ADD_TRAIT(src, TRAIT_NOPAINSTUN, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_BASHDOORS, TRAIT_GENERIC)
-	ai_bb_set(AIBLK_BASIC_FOODS, food_type)
+	ai_bb_set(AIBLK_BASIC_FOODS, typecacheof(food_type))
 
 	var/datum/action/cooldown/spell/telegraphed_strike/mob_ability/minotaur_charge/charge = new(src)
 	charge.Grant(src)

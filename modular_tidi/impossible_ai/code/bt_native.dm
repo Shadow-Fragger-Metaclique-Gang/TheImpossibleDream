@@ -401,7 +401,7 @@ GLOBAL_LIST_EMPTY(bt_vm_tree_ids)
 					root.target = null
 				if(BT_VM_INTENT_ACTION)
 					var/datum/behavior_tree/node/action/action_node = root.bt_vm_nodes[node_id + 1]
-					var/result = action_node.evaluate(owner, root.target, root.blackboard)
+					var/result = bt_vm_evaluate_action(action_node, owner, root)
 					if(!QDELETED(owner) && owner.ai_root == root && root.bt_vm_id == mob_id)
 						results.Add(mob_id, node_id, result, root.bt_vm_flags())
 				if(BT_VM_INTENT_SERVICE)
@@ -414,3 +414,8 @@ GLOBAL_LIST_EMPTY(bt_vm_tree_ids)
 		step = call_ext(IMPOSSIBLE_RUST, "byond:bt_vm_resume_many")(now, results)
 		bt_vm_steps++
 	impossible_ai_check(step, "bt_vm_resume_many")
+
+/proc/bt_vm_evaluate_action(datum/behavior_tree/node/action/action_node, mob/living/owner, datum/behavior_tree/node/parallel/root/root)
+	set waitfor = FALSE
+	. = NODE_RUNNING
+	. = action_node.evaluate(owner, root.target, root.blackboard)

@@ -24,12 +24,15 @@
 		SSai.Unregister(src)
 	return ..()
 
-/mob/living/simple_animal/hostile/configure_ai_root()
-	ai_root.next_attack_delay = used_intent?.clickcd || CLICK_CD_MELEE
+/mob/living/simple_animal/configure_ai_root()
 	bt_update_move_delay()
 	RegisterSignal(src, COMSIG_MOB_MOVESPEED_UPDATED, PROC_REF(bt_update_move_delay), override = TRUE)
 
-/mob/living/simple_animal/hostile/proc/bt_update_move_delay()
+/mob/living/simple_animal/hostile/configure_ai_root()
+	ai_root.next_attack_delay = used_intent?.clickcd || CLICK_CD_MELEE
+	return ..()
+
+/mob/living/simple_animal/proc/bt_update_move_delay()
 	SIGNAL_HANDLER
 	if(ai_root)
 		ai_root.next_move_delay = CEILING(max(cached_multiplicative_slowdown, SIMPLEMOB_MINIMUM_MOVE_DELAY), world.tick_lag)

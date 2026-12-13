@@ -89,6 +89,7 @@
 	return !QDELETED(current_target) && owner.npc_climb_trunk_for(current_target)
 
 /datum/behavior_tree/node/selector/human_npc_tree/unpossess_pawn(mob/living/owner)
+	humanoid_abort_bow(owner, owner.ai_root?.blackboard)
 	owner.ai_root?.UnregisterSignal(owner, COMSIG_MOB_MOVESPEED_UPDATED)
 	owner.RemoveElement(/datum/element/interrupt_on_damage)
 	qdel(owner.GetComponent(/datum/component/ai_inventory_manager))
@@ -341,8 +342,9 @@
 		root.movement_upkeep(weapon)
 	if(!QDELETED(weapon) && !user.CanReach(weapon))
 		if(isturf(weapon.loc))
-			root.hybrid_move(weapon)
-			return NODE_RUNNING
+			if(root.hybrid_move(weapon))
+				return NODE_RUNNING
+			root.set_blackboard_key(AIBLK_UNREACHABLE_WEAPON, weapon)
 	if(!QDELETED(weapon) && user.CanReach(weapon))
 		user.npc_equip_weapon(weapon)
 	root.clear_blackboard_key(AIBLK_MOB_EQUIP_TARGET)
@@ -417,6 +419,7 @@
 	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
 	if(root && (root.path || root.move_destination) && (blackboard[AIBLK_UTIL_CHOICE] in list(HUMANOID_UTIL_TRAVEL, HUMANOID_UTIL_FOLLOW, HUMANOID_UTIL_CLIMB, HUMANOID_UTIL_EQUIP, HUMANOID_UTIL_LOOT, HUMANOID_UTIL_BOW, HUMANOID_UTIL_RETRIEVE)))
 		user.clear_ai_path()
+	humanoid_abort_bow(user, blackboard)
 
 /proc/humanoid_think_if_due(mob/living/carbon/human/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
 	if(world.time < (blackboard[AIBLK_TECH_THINK_AT] || 0) || blackboard[AIBLK_UTIL_CHOICE] == HUMANOID_UTIL_EQUIP)
@@ -594,6 +597,12 @@
 		return
 	var/list/blackboard = user.ai_root?.blackboard
 	if(QDELETED(user) || !blackboard || blackboard[AIBLK_UTIL_CHOICE] != HUMANOID_UTIL_BOW)
+		return
+	humanoid_leave_bow(user, blackboard)
+	blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_HALT
+
+/proc/humanoid_abort_bow(mob/living/carbon/human/user, list/blackboard)
+	if(blackboard?[AIBLK_UTIL_CHOICE] != HUMANOID_UTIL_BOW)
 		return
 	humanoid_leave_bow(user, blackboard)
 	blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_HALT
@@ -804,8 +813,9 @@ GLOBAL_DATUM_INIT(humanoid_weapon_finder, /bt_action/find/weapon, new)
 		if(attempts >= 12)
 			blackboard -= AIBLK_PATH_ATTEMPTS
 			cancel_actions()
-			return
+			return FALSE
 		user.set_ai_path_to(goal)
+	return TRUE
 
 /bt_action/melee/human/proc/leash_check_due(mob/living/user, atom/approach, list/blackboard)
 	var/turf/target_turf = get_turf(approach)

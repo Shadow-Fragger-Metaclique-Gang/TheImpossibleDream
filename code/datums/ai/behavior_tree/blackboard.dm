@@ -246,35 +246,40 @@
 /datum/behavior_tree/node/parallel/root/proc/sig_remove_from_blackboard(datum/source)
 	SIGNAL_HANDLER
 
-	var/list/list/remove_queue = list(blackboard)
+	var/list/list/remove_queue = list()
+	for(var/key in blackboard)
+		var/value = blackboard[key]
+		if(value == source)
+			blackboard[key] = null
+			mirror_key(key)
+			if(pawn)
+				SEND_SIGNAL(pawn, COMSIG_AI_BLACKBOARD_KEY_CLEARED(key))
+		else if(islist(value) && length(value))
+			UNTYPED_LIST_ADD(remove_queue, value)
 	var/index = 1
 	while(index <= length(remove_queue))
 		var/list/next_to_clear = remove_queue[index]
 		for(var/inner_value in next_to_clear)
 			if(isnum(inner_value))
-				if(inner_value == source)
-					next_to_clear -= inner_value
-					SEND_SIGNAL(pawn, COMSIG_AI_BLACKBOARD_KEY_CLEARED(inner_value))
-			else
-				var/associated_value = next_to_clear[inner_value]
-				// We are a lists of lists, add the next value to the queue so we can handle references in there
-				// (But we only need to bother checking the list if it's not empty.)
-				if(islist(inner_value) && length(inner_value))
-					UNTYPED_LIST_ADD(remove_queue, inner_value)
+				continue
+			var/associated_value = next_to_clear[inner_value]
+			// We are a lists of lists, add the next value to the queue so we can handle references in there
+			// (But we only need to bother checking the list if it's not empty.)
+			if(islist(inner_value) && length(inner_value))
+				UNTYPED_LIST_ADD(remove_queue, inner_value)
 
-				// We found the value that's been deleted. Clear it out from this list
-				else if(inner_value == source)
-					next_to_clear -= inner_value
+			// We found the value that's been deleted. Clear it out from this list
+			else if(inner_value == source)
+				next_to_clear -= inner_value
 
-				// We are an assoc lists of lists, the list at the next value so we can handle references in there
-				// (But again, we only need to bother checking the list if it's not empty.)
-				if(islist(associated_value) && length(associated_value))
-					UNTYPED_LIST_ADD(remove_queue, associated_value)
+			// We are an assoc lists of lists, the list at the next value so we can handle references in there
+			// (But again, we only need to bother checking the list if it's not empty.)
+			if(islist(associated_value) && length(associated_value))
+				UNTYPED_LIST_ADD(remove_queue, associated_value)
 
-				// We found the value that's been deleted, it was an assoc value. Clear it out entirely
-				else if(associated_value == source)
-					next_to_clear -= inner_value
-					SEND_SIGNAL(pawn, COMSIG_AI_BLACKBOARD_KEY_CLEARED(inner_value))
+			// We found the value that's been deleted, it was an assoc value. Clear it out entirely
+			else if(associated_value == source)
+				next_to_clear -= inner_value
 
 		index += 1
 

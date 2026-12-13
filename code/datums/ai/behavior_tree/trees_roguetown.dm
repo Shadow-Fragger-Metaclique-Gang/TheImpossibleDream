@@ -35,6 +35,9 @@
 		AIBLK_BASIC_MOB_TAMED = FALSE,
 	)
 
+/datum/behavior_tree/node/selector/volf_tree/scan_blocked(mob/living/owner, list/blackboard)
+	return blackboard[AIBLK_BASIC_MOB_FLEEING] && !QDELETED(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET])
+
 /datum/behavior_tree/node/selector/volf_logic
 	my_nodes = list(
 		/datum/behavior_tree/node/sequence/flee,

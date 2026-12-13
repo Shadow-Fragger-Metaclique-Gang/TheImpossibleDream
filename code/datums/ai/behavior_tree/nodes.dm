@@ -1008,9 +1008,9 @@
 	if(possessed_tree && pawn)
 		possessed_tree.unpossess_pawn(pawn)
 	for(var/key in blackboard)
-		var/datum/find_watch/watch = blackboard[key]
-		if(istype(watch))
-			qdel(watch)
+		var/datum/owned = blackboard[key]
+		if(istype(owned, /datum/find_watch) || istype(owned, /datum/bt_combat_queue))
+			qdel(owned)
 	possessed_tree = null
 	pawn = null
 	return ..()
