@@ -9,7 +9,7 @@
 	experimental_inhand = TRUE
 	possible_item_intents = list(/datum/intent/use) //If this affects candles lighting anything, remove this entire line to fix it.
 	light_color = LIGHT_COLOR_FIRE
-	light_system = MOVABLE_LIGHT
+//	light_system = MOVABLE_LIGHT //NEEDS REFACTOR, NOW DAMNIT NOW
 	heat = 1000
 	var/wax = 1000
 	var/lit = FALSE

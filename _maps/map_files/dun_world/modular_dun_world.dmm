@@ -289,10 +289,29 @@
 	},
 /turf/open/floor/rogue/wood,
 /area/rogue/outdoors/beach)
+"aaG" = (
+/obj/structure/rack/rogue/shelf/big{
+	icon_state = "shelf_biggest";
+	pixel_y = 0
+	},
+/obj/item/storage/roguebag,
+/obj/item/rogueweapon/hoe,
+/obj/item/rogueweapon/sickle/bronze,
+/obj/item/rogueweapon/pitchfork/bronze,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/town)
 "aaH" = (
 /obj/effect/spawner/roguemap/stump,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods/southwest)
+"aaI" = (
+/obj/effect/decal/edge{
+	color = "#3f3f3f";
+	dir = 8
+	},
+/obj/structure/soil,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/town)
 "aaJ" = (
 /obj/machinery/light/rogue/candle/r,
 /obj/structure/fluff/railing/border/east,
@@ -483,6 +502,14 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/outdoors/rtfield)
+"abh" = (
+/obj/effect/decal/edge{
+	color = "#3f3f3f";
+	dir = 4
+	},
+/obj/structure/composter/full,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/town)
 "abi" = (
 /obj/structure/bed/rogue/inn/wool{
 	dir = 1
@@ -707,6 +734,10 @@
 "abO" = (
 /turf/open/floor/rogue/blocks/green,
 /area/rogue/under/town/basement)
+"abP" = (
+/obj/structure/soil,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/town)
 "abQ" = (
 /obj/structure/fluff/railing/border/east,
 /obj/item/millstone{
@@ -3420,6 +3451,11 @@
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/rtfield/eora)
+"aiU" = (
+/obj/item/natural/stone,
+/obj/structure/soil,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/town)
 "aiV" = (
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
@@ -3581,6 +3617,10 @@
 /obj/structure/roguemachine/escrow,
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue)
+"ajo" = (
+/obj/structure/composter/full,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/town)
 "ajp" = (
 /obj/structure/bars/shoptwo,
 /obj/structure/table/wood/long_table/mid/alt,
@@ -3835,6 +3875,14 @@
 "akf" = (
 /obj/item/roguebin/water/gross,
 /turf/open/floor/rogue/blocks,
+/area/rogue/outdoors/town)
+"akg" = (
+/obj/machinery/light/rogue/torchholder/l,
+/obj/effect/decal/cobble/mossy{
+	dir = 10
+	},
+/obj/structure/composter/full,
+/turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town)
 "akh" = (
 /obj/effect/landmark/start/guildsman,
@@ -27983,14 +28031,6 @@
 /obj/effect/decal/remains/human,
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cavewet/bogcaves/north)
-"deg" = (
-/obj/machinery/light/rogue/torchholder/l,
-/obj/effect/decal/cobble/mossy{
-	dir = 10
-	},
-/obj/structure/composter/halffull,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/town)
 "dek" = (
 /obj/structure/flora/roguegrass,
 /obj/effect/decal/edge{
@@ -34910,13 +34950,6 @@
 /obj/item/reagent_containers/glass/bottle/rogue/healthpot,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/cavewet/bogcaves/south)
-"eFc" = (
-/obj/effect/decal/edge{
-	color = "#3f3f3f";
-	dir = 8
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/town)
 "eFe" = (
 /obj/structure/curtain/black,
 /obj/machinery/light/rogue/candle/blue/l,
@@ -44915,11 +44948,6 @@
 "gKn" = (
 /turf/closed/wall/mineral/rogue/wooddark,
 /area/rogue/outdoors/beach)
-"gKs" = (
-/obj/structure/flora/roguegrass,
-/obj/structure/composter/halffull,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/town)
 "gKt" = (
 /obj/machinery/light/rogue/candle/blue{
 	pixel_y = -32
@@ -86505,15 +86533,6 @@
 /obj/effect/decal/cleanable/blood/old,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/cave)
-"qcw" = (
-/obj/structure/rack/rogue/shelf/big{
-	icon_state = "shelf_biggest";
-	pixel_y = 0
-	},
-/obj/item/storage/roguebag,
-/obj/item/rogueweapon/hoe,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/outdoors/town)
 "qcz" = (
 /obj/structure/flora/roguegrass,
 /obj/structure/fluff/statue/knight/r,
@@ -261270,7 +261289,7 @@ akb
 aju
 ajh
 hIp
-jAA
+abh
 qsU
 qsU
 qsU
@@ -262627,11 +262646,11 @@ ajw
 dNs
 vZg
 xiL
-eFc
-eFc
-eFc
-eFc
-eFc
+aaI
+aaI
+aaI
+aaI
+aaI
 wUp
 kyG
 naG
@@ -263087,7 +263106,7 @@ rJz
 sRA
 kyG
 kyG
-qcw
+aaG
 wLx
 pqE
 hOl
@@ -269360,7 +269379,7 @@ kpB
 aUs
 qom
 naG
-deg
+akg
 lvf
 lvf
 lvf
@@ -269813,7 +269832,7 @@ owt
 owt
 owt
 owt
-gKs
+ajo
 sdY
 xCs
 naG
@@ -270261,13 +270280,13 @@ oVT
 oVT
 oVT
 kpB
-cDa
-cDa
-cDa
-cDa
-cDa
-cDa
-cDa
+abP
+abP
+abP
+abP
+abP
+abP
+abP
 cDa
 kyG
 fzd
@@ -271165,13 +271184,13 @@ oVT
 oVT
 wUp
 eHX
-cDa
-cDa
-cDa
-cDa
-cDa
-cDa
-cDa
+abP
+abP
+abP
+abP
+abP
+abP
+abP
 cDa
 cDa
 cDa
@@ -272069,13 +272088,13 @@ oVT
 wUp
 wUp
 eHX
-cDa
-cDa
-cDa
-cDa
-cDa
-cDa
-lMP
+abP
+abP
+abP
+abP
+abP
+abP
+aiU
 cDa
 cDa
 cDa
