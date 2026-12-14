@@ -384,9 +384,10 @@
 	if(imgui_begin_popup("Surrealis"))
 		ui_time_of_day()
 		ui_highlights()
+		imgui_end_popup()
 //	ui_loot_summary()
 	// Dear ImGui style: end is called even when begin returns false (collapsed window).
-	imgui_end_popup()
+
 
 /datum/demir/surrealis/proc/ui_highlights()
 	imgui_separator("Highlights (Performance Heavy)")
@@ -469,7 +470,7 @@
 // the water pipes above already assume.
 /turf/proc/demir_sees_sky()
 	if(pseudo_roof)
-		return FALSE
+		return FALSE.
 	var/turf/above = locate(x, y, z + 1)
 	if(above)
 		return above.demir_sky_passes()
