@@ -1,5 +1,5 @@
 /mob/living/carbon/human/species/human/northern/conjured_peasant
-	ai_controller = /datum/ai_controller/human_npc/melee
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/melee
 	d_intent = INTENT_PARRY
 	faction = list(FACTION_NEUTRAL)
 	dodgetime = 25

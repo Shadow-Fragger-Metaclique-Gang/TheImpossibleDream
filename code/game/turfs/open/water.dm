@@ -148,7 +148,7 @@
 		if(isliving(user) && !user.is_floor_hazard_immune())
 			if(platform_atom_count > 0)
 				return
-			var/drained = get_stamina_drain(user, get_dir(src, newloc))
+			var/drained = get_stamina_drain(user, get_dir(src, newloc), TRUE)
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// if(drained && !user.stamina_add(drained)) // SURREALIS-EDIT - ORIGINAL
 			if(drained && !user.stamina_add(drained, skill_used = /datum/skill/misc/swimming))
@@ -156,7 +156,7 @@
 				user.Immobilize(30)
 				addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living, Knockdown), 30), 1 SECONDS)
 
-/turf/open/water/proc/get_stamina_drain(mob/living/swimmer, travel_dir)
+/turf/open/water/proc/get_stamina_drain(mob/living/swimmer, travel_dir, grant_experience = FALSE)
 	var/const/BASE_STAM_DRAIN = 15
 	var/const/MIN_STAM_DRAIN = 2
 	var/const/STAM_PER_LEVEL = 5
@@ -194,7 +194,7 @@
 	var/abyssor_swim_bonus = HAS_TRAIT(swimmer, TRAIT_ABYSSOR_SWIM) ? 5 : 0
 	var/swimming_skill_level = swimmer.get_skill_level(/datum/skill/misc/swimming)
 	. = max(base_drain - (swimming_skill_level * STAM_PER_LEVEL) - abyssor_swim_bonus, MIN_STAM_DRAIN)
-	if(swimmer.mind)
+	if(grant_experience && swimmer.mind)
 		swimmer.mind.add_sleep_experience(/datum/skill/misc/swimming, swimmer.STAINT * xpmod)
 //	. += (swimmer.checkwornweight()*2)
 	if(!swimmer.check_armor_skill())

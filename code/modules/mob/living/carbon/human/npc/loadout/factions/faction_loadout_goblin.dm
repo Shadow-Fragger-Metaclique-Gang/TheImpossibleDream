@@ -36,7 +36,7 @@
 	statpack = /datum/npc_statpack/marksman/t0
 	skills = list(/datum/skill/combat/bows = SKILL_LEVEL_APPRENTICE)
 	loadouts = list(/datum/npc_loadout/kit/goblin_bow)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 /datum/npc_archetype/goblin/archer/moon
 	stat_modifiers = list("perception" = -2, "intelligence" = 1)
@@ -49,7 +49,7 @@
 	statpack = /datum/npc_statpack/marksman/t0
 	skills = list(/datum/skill/combat/slings = SKILL_LEVEL_APPRENTICE)
 	loadouts = list(/datum/npc_loadout/kit/goblin_sling)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 /datum/npc_archetype/goblin/slinger/moon
 	stat_modifiers = list("perception" = -2, "intelligence" = 1)

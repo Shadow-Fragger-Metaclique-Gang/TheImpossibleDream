@@ -20,7 +20,7 @@ GLOBAL_LIST_INIT(duelist_aggro, list(
 ))
 
 /mob/living/carbon/human/species/human/northern/outlaw_duelist
-	ai_controller = /datum/ai_controller/human_npc
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	faction = list(FACTION_DUNDEAD)
 	ambushable = FALSE
 	dodgetime = 20

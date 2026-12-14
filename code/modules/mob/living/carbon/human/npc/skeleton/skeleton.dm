@@ -30,7 +30,7 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 
 /mob/living/carbon/human/species/skeleton/npc
 	ambush_faction = "undead"
-	ai_controller = /datum/ai_controller/human_npc
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	skel_fragile = TRUE
 	blood_toll_bucket = STATS_KILLED_DEADITES
 
@@ -108,7 +108,7 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 /mob/living/carbon/human/species/skeleton/after_creation()
 	skeletonize()
 	..()
-	if(ai_controller)
+	if(has_ai_brain())
 		AddComponent(/datum/component/ai_aggro_system)
 		ADD_TRAIT(src, TRAIT_NPC_EXAMINE, TRAIT_GENERIC)
 	if(dna && dna.species)
@@ -209,7 +209,7 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 ////////////////////////////////
 
 /mob/living/carbon/human/species/skeleton/conjured
-	ai_controller = /datum/ai_controller/human_npc/melee
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/melee
 	d_intent = INTENT_PARRY
 	faction = list()
 	ambushable = FALSE

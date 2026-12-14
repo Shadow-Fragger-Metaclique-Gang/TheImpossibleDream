@@ -217,7 +217,10 @@
 		return FALSE
 	var/obj/item/container = container_refs[slot_flag]
 	if(!container)
-		return FALSE
+		// Worn items come straight off the body
+		if(it.loc != H || !H.temporarilyRemoveItemFromInventory(it))
+			return FALSE
+		return H.put_in_active_hand(it)
 	var/datum/component/storage/STR = container.GetComponent(/datum/component/storage)
 	if(STR)
 		STR.remove_from_storage(it, H)

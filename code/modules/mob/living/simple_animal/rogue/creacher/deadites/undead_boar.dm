@@ -8,7 +8,7 @@
 	icon_dead = "boar_dead"
 	health = BOAR_HEALTH_UNDEAD
 	maxHealth = BOAR_HEALTH_UNDEAD
-	ai_controller = /datum/ai_controller/boar/undead
+	bt_tree = /datum/behavior_tree/node/selector/boar_undead_tree
 	move_base_delay = MOVEMENT_DELAY_SLOW
 	charge_type = /datum/action/cooldown/spell/telegraphed_strike/mob_ability/boar_charge/undead
 
@@ -80,7 +80,7 @@
 /mob/living/carbon/human/species/wildshape/terrorhog
 	name = "The Terrorhog"
 	race = /datum/species/terrorhog
-	ai_controller = /datum/ai_controller/human_npc
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	d_intent = INTENT_PARRY
 	dodgetime = 10
 	pixel_x = -16

@@ -16,7 +16,7 @@ GLOBAL_LIST_INIT(ranger_aggro, list(
 ))
 
 /mob/living/carbon/human/species/human/northern/outlaw_ranger
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 	faction = list(FACTION_DUNDEAD)
 	ambushable = FALSE
 	dodgetime = 25

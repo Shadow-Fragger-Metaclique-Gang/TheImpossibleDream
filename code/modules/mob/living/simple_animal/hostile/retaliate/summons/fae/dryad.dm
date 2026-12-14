@@ -50,7 +50,7 @@
 	aggressive = 1
 	ranged = FALSE
 
-	ai_controller = /datum/ai_controller/fae
+	bt_tree = /datum/behavior_tree/node/selector/fae_tree
 
 /mob/living/simple_animal/hostile/retaliate/rogue/fae/dryad/Initialize(mapload)
 	src.adjust_skillrank(/datum/skill/combat/unarmed, 4, TRUE)

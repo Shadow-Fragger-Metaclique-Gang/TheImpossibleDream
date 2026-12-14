@@ -42,21 +42,21 @@
 
 /mob/living/proc/forget_target(mob/living/target)
 	. = FALSE
-	if(ai_controller)
-		var/list/aggro_table = ai_controller.blackboard[BB_MOB_AGGRO_TABLE]
+	if(has_ai_brain())
+		var/list/aggro_table = ai_bb_get(AIBLK_MOB_AGGRO_TABLE)
 		if(aggro_table && (target in aggro_table))
 			aggro_table -= target
 			. = TRUE
-		var/list/retaliate_list = ai_controller.blackboard[BB_BASIC_MOB_RETALIATE_LIST]
+		var/list/retaliate_list = ai_bb_get(AIBLK_BASIC_MOB_RETALIATE_LIST)
 		if(retaliate_list && (target in retaliate_list))
 			retaliate_list -= target
 			. = TRUE
-		if(ai_controller.blackboard[BB_HIGHEST_THREAT_MOB] == target)
-			ai_controller.clear_blackboard_key(BB_HIGHEST_THREAT_MOB)
+		if(ai_bb_get(AIBLK_HIGHEST_THREAT_MOB) == target)
+			ai_bb_clear(AIBLK_HIGHEST_THREAT_MOB)
 			. = TRUE
-		if(ai_controller.blackboard[BB_BASIC_MOB_CURRENT_TARGET] == target)
-			ai_controller.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET)
-			ai_controller.CancelActions()
+		if(ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET) == target)
+			ai_bb_clear(AIBLK_BASIC_MOB_CURRENT_TARGET)
+			ai_cancel_actions()
 			. = TRUE
 	var/mob/living/simple_animal/hostile/hostile_beast = src
 	if(istype(hostile_beast) && hostile_beast.target == target)

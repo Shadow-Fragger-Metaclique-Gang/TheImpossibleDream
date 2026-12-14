@@ -57,7 +57,7 @@
 	STASTR = 16
 	STASPD = 3
 
-	ai_controller = /datum/ai_controller/elemental
+	bt_tree = /datum/behavior_tree/node/selector/elemental_tree
 
 	// Capped, or a long fight buries the party in crawlers.
 	var/list/spawned_crawlers

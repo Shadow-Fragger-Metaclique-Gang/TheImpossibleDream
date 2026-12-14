@@ -2177,6 +2177,9 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 						H.emote("paincrit", TRUE)
 						playsound(H, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
 						user.visible_message(span_notice("[user] rips [I] out of [H]'s [affecting.name]!"), span_notice("I rip [I] from [H]'s [affecting.name]."))
+					// Attacker or weapon may be gone after the sleep
+					if(QDELETED(user) || QDELETED(I))
+						return TRUE
 			I.do_special_attack_effect(user, affecting, intent, H, selzone)
 			if(user.mind)
 				user.dodgetime = (clamp(user.dodgetime - 2, 0, CLICK_CD_DODGE))

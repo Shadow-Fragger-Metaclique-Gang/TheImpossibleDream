@@ -55,7 +55,7 @@
 	STASTR = 13
 	STASPD = 5
 
-	ai_controller = /datum/ai_controller/elemental
+	bt_tree = /datum/behavior_tree/node/selector/elemental_tree
 
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/behemoth/Initialize(mapload)
 	src.adjust_skillrank(/datum/skill/combat/unarmed, 4, TRUE)

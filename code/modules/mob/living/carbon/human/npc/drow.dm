@@ -1,7 +1,7 @@
 GLOBAL_LIST_INIT(drowraider_aggro, world.file2list("strings/rt/drowaggrolines.txt"))
 
 /mob/living/carbon/human/species/elf/dark/drowraider
-	ai_controller = /datum/ai_controller/human_npc
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	faction = list(FACTION_DROW)
 	ambushable = FALSE
 	dodgetime = 30
@@ -160,7 +160,7 @@ GLOBAL_LIST_INIT(drowraider_aggro, world.file2list("strings/rt/drowaggrolines.tx
 			dna.species.soundpack_f = GLOB.voice_packs[/datum/voicepack/female/haughty]
 
 /mob/living/carbon/human/species/elf/dark/drowraider/archer
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 	npc_archetype = /datum/npc_archetype/drow/archer
 
 /mob/living/carbon/human/species/elf/dark/drowraider/archer/ambush

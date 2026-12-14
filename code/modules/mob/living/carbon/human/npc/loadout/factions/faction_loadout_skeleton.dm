@@ -147,7 +147,7 @@
 	brawl = SKILL_LEVEL_APPRENTICE
 	survival = SKILL_LEVEL_APPRENTICE
 	skills = list(/datum/skill/combat/bows = SKILL_LEVEL_JOURNEYMAN)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 	loadouts = list(
 		/datum/npc_loadout/armor/medium/aalloy_archer,
 		/datum/npc_loadout/kit/skeleton_amulet,
@@ -204,7 +204,7 @@
 	threat_point = THREAT_LOW
 	statpack = /datum/npc_statpack/marksman/t1
 	skills = list(/datum/skill/combat/bows = SKILL_LEVEL_JOURNEYMAN)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 	loadouts = list(
 		/datum/npc_loadout/kit/bog_skeleton,
 		/datum/npc_loadout/kit/bog_skeleton_archer,

@@ -45,7 +45,7 @@
 		/datum/npc_loadout/armor/light/bandit/archer,
 		/datum/npc_loadout/weapon/bandit_bow,
 	)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 /datum/npc_archetype/highwayman/light
 	name = "Highwayman Cutpurse"
@@ -73,7 +73,7 @@
 		/datum/npc_loadout/armor/medium/bandit_line/crossbowman,
 		/datum/npc_loadout/weapon/bandit_crossbow,
 	)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 /datum/npc_archetype/highwayman/bulwark
 	name = "Highwayman Bulwark"
@@ -122,7 +122,7 @@
 		/datum/npc_loadout/armor/heavy/iron_chain/cuirass/open_helm,
 		/datum/npc_loadout/weapon/sharpshooter_bow,
 	)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 //** BODY **//
 

@@ -77,8 +77,8 @@
 	// that overrides the normal melee-leash distance checks.
 	if(ismob(target))
 		var/mob/living/living_target = target
-		living_target.ai_controller?.set_blackboard_key("bb_last_ranged_hit_time", world.time)
-		living_target.ai_controller?.set_blackboard_key("bb_last_ranged_attacker", hit_projectile.firer)
+		living_target.ai_bb_set(AIBLK_LAST_RANGED_HIT_TIME, world.time)
+		living_target.ai_bb_set(AIBLK_LAST_RANGED_ATTACKER, hit_projectile.firer)
 	relay_attacker(target, hit_projectile.firer, initial(hit_projectile.damage))
 
 /datum/element/relay_attackers/proc/on_hitby(atom/target, atom/movable/hit_atom, skipcatch = FALSE, hitpush = TRUE, blocked = FALSE, datum/thrownthing/throwingdatum)

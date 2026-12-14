@@ -1,0 +1,416 @@
+use std::collections::{HashMap, HashSet};
+
+use super::grid::{cell, Annotation, GridMirror};
+
+const STRAIGHT_COST: f32 = 10.0;
+const Z_LEVEL_COST: f32 = 15.0;
+const BLOCKED: f32 = 10000.0;
+pub const MAX_EXPANSIONS: usize = 250_000;
+/// Extra search cost allowed after the first claimed tile
+pub const CLAIM_FALLBACK_COST: f32 = 4.0 * STRAIGHT_COST;
+
+/// Stop rule for claimed tiles
+pub struct StopRule<'a> {
+    pub min_dist: i32,
+    pub claims: &'a HashMap<u32, u32>,
+    pub claimer: u32,
+}
+
+#[derive(Clone, Copy, Default, Debug, PartialEq)]
+pub struct PathProfile {
+    pub smash: bool,
+    pub provoked: bool,
+    pub strength_bonus: f32,
+    pub weapon_force: f32,
+    pub no_doors: bool,
+    pub cardinal: bool,
+}
+
+impl PathProfile {
+    pub fn unpack(bits: u32) -> PathProfile {
+        PathProfile {
+            smash: bits & 1 != 0,
+            provoked: bits & 2 != 0,
+            no_doors: bits & 4 != 0,
+            cardinal: bits & 8 != 0,
+            strength_bonus: ((bits >> 4) & 0xFF) as f32,
+            weapon_force: ((bits >> 12) & 0x3FF) as f32,
+        }
+    }
+}
+
+pub fn key(x: i32, y: i32, z: i32) -> u32 {
+    x as u32 | ((y as u32) << 12) | ((z as u32) << 24)
+}
+
+pub(crate) fn key_x(key: u32) -> i32 {
+    (key & 0xFFF) as i32
+}
+
+pub(crate) fn key_y(key: u32) -> i32 {
+    ((key >> 12) & 0xFFF) as i32
+}
+
+pub(crate) fn key_z(key: u32) -> i32 {
+    ((key >> 24) & 0x7F) as i32
+}
+
+fn heuristic(x: i32, y: i32, z: i32, tx: i32, ty: i32, tz: i32) -> f32 {
+    ((x - tx).abs() + (y - ty).abs()) as f32 * STRAIGHT_COST + (z - tz).abs() as f32 * Z_LEVEL_COST
+}
+
+fn laterally_admissible(code: u8, profile: &PathProfile) -> bool {
+    let class = code & cell::CLASS_MASK;
+    if class == cell::CLASS_UNSAFE || code & cell::OPENSPACE != 0 {
+        return false;
+    }
+    if code & cell::TURF_DENSE == 0 {
+        return true;
+    }
+    profile.smash && class == cell::CLASS_WINDOW
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn move_cost(
+    mirror: &GridMirror,
+    _fx: i32,
+    _fy: i32,
+    fz: i32,
+    tx: i32,
+    ty: i32,
+    tz: i32,
+    profile: &PathProfile,
+) -> f32 {
+    let code = mirror.cell_at(tx, ty, tz);
+    if code & cell::TURF_DENSE != 0 {
+        return BLOCKED;
+    }
+    let obstacle = match code & cell::CLASS_MASK {
+        cell::CLASS_NONE => 0.0,
+        cell::CLASS_DOOR => {
+            if profile.no_doors {
+                return BLOCKED;
+            }
+            10.0
+        }
+        cell::CLASS_DOOR_LOCKED => {
+            if !profile.provoked {
+                return BLOCKED;
+            }
+            let mut integrity = mirror.annotation_at(tx, ty, tz, Annotation::DoorIntegrity) as f32;
+            if integrity <= 0.0 {
+                integrity = 100.0;
+            }
+            if profile.weapon_force > 0.0 {
+                let denominator = profile.weapon_force + profile.strength_bonus;
+                let break_difficulty = integrity / if denominator < 1.0 { 1.0 } else { denominator };
+                let cost = 100.0 * break_difficulty;
+                if cost < 50.0 {
+                    50.0
+                } else {
+                    cost
+                }
+            } else if profile.strength_bonus > 20.0 {
+                let cost = 200.0 - profile.strength_bonus;
+                if cost < 100.0 {
+                    100.0
+                } else {
+                    cost
+                }
+            } else {
+                return BLOCKED;
+            }
+        }
+        cell::CLASS_CLIMB => 15.0,
+        cell::CLASS_WINDOW => {
+            let cost = 50.0 - profile.strength_bonus;
+            if cost < 5.0 {
+                5.0
+            } else {
+                cost
+            }
+        }
+        _ => return BLOCKED,
+    };
+    if fz != tz {
+        return Z_LEVEL_COST + obstacle;
+    }
+    STRAIGHT_COST + obstacle
+}
+
+#[derive(Clone, Copy, Default)]
+struct SearchNode {
+    cost: f32,
+    parent: u32,
+    has_parent: bool,
+    closed: bool,
+}
+
+#[derive(Clone, Copy)]
+struct OpenEntry {
+    estimate: f32,
+    key: u32,
+}
+
+#[derive(Default)]
+struct OpenList {
+    heap: Vec<OpenEntry>,
+}
+
+impl OpenList {
+    fn ranks_below(a: &OpenEntry, b: &OpenEntry) -> bool {
+        a.estimate > b.estimate
+    }
+
+    fn is_empty(&self) -> bool {
+        self.heap.is_empty()
+    }
+
+    fn top(&self) -> OpenEntry {
+        self.heap[0]
+    }
+
+    fn push(&mut self, entry: OpenEntry) {
+        self.heap.push(entry);
+        let count = self.heap.len();
+        if count >= 2 {
+            self.sift_up(count - 1, 0, entry);
+        }
+    }
+
+    fn pop(&mut self) {
+        let count = self.heap.len();
+        if count >= 2 {
+            let last = count - 1;
+            let value = self.heap[last];
+            self.heap[last] = self.heap[0];
+            self.sift_hole_down(0, last, value);
+        }
+        self.heap.pop();
+    }
+
+    fn sift_up(&mut self, mut hole: usize, top: usize, value: OpenEntry) {
+        while top < hole {
+            let parent = (hole - 1) >> 1;
+            if !Self::ranks_below(&self.heap[parent], &value) {
+                break;
+            }
+            self.heap[hole] = self.heap[parent];
+            hole = parent;
+        }
+        self.heap[hole] = value;
+    }
+
+    fn sift_hole_down(&mut self, mut hole: usize, bottom: usize, value: OpenEntry) {
+        let top = hole;
+        let mut index = hole;
+        let max_non_leaf = (bottom - 1) >> 1;
+        while index < max_non_leaf {
+            index = 2 * index + 2;
+            if Self::ranks_below(&self.heap[index], &self.heap[index - 1]) {
+                index -= 1;
+            }
+            self.heap[hole] = self.heap[index];
+            hole = index;
+        }
+        if index == max_non_leaf && bottom.is_multiple_of(2) {
+            self.heap[hole] = self.heap[bottom - 1];
+            hole = bottom - 1;
+        }
+        self.sift_up(hole, top, value);
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn find_path(
+    mirror: &GridMirror,
+    sx: i32,
+    sy: i32,
+    sz: i32,
+    tx: i32,
+    ty: i32,
+    tz: i32,
+    max_cost: f32,
+    profile: &PathProfile,
+) -> Vec<f32> {
+    find_path_avoiding(mirror, sx, sy, sz, tx, ty, tz, max_cost, profile, &HashSet::new())
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn find_path_avoiding(
+    mirror: &GridMirror,
+    sx: i32,
+    sy: i32,
+    sz: i32,
+    tx: i32,
+    ty: i32,
+    tz: i32,
+    max_cost: f32,
+    profile: &PathProfile,
+    avoid: &HashSet<u32>,
+) -> Vec<f32> {
+    find_path_stopping(mirror, sx, sy, sz, tx, ty, tz, max_cost, profile, avoid, None)
+}
+
+fn trace_path(nodes: &mut HashMap<u32, SearchNode>, end: u32) -> Vec<f32> {
+    let mut out = Vec::new();
+    let mut reversed = Vec::new();
+    let mut walk = end;
+    loop {
+        reversed.push(walk);
+        let node = *nodes.entry(walk).or_default();
+        if !node.has_parent {
+            break;
+        }
+        walk = node.parent;
+        if reversed.len() > nodes.len() {
+            return out;
+        }
+    }
+    out.reserve(reversed.len() * 3);
+    for &step in reversed.iter().rev() {
+        out.extend_from_slice(&[key_x(step) as f32, key_y(step) as f32, key_z(step) as f32]);
+    }
+    out
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn find_path_stopping(
+    mirror: &GridMirror,
+    sx: i32,
+    sy: i32,
+    sz: i32,
+    tx: i32,
+    ty: i32,
+    tz: i32,
+    max_cost: f32,
+    profile: &PathProfile,
+    avoid: &HashSet<u32>,
+    stop: Option<&StopRule>,
+) -> Vec<f32> {
+    let out = Vec::new();
+    if !mirror.in_bounds(sx, sy, sz) || !mirror.in_bounds(tx, ty, tz) {
+        return out;
+    }
+    let start = key(sx, sy, sz);
+    let goal = key(tx, ty, tz);
+    let mut nodes: HashMap<u32, SearchNode> = HashMap::new();
+    let mut open = OpenList::default();
+    nodes.insert(start, SearchNode::default());
+    open.push(OpenEntry {
+        estimate: heuristic(sx, sy, sz, tx, ty, tz),
+        key: start,
+    });
+
+    let mut expansions = 0usize;
+    let mut neighbors = [0u32; 10];
+    let mut fallback: Option<(u32, f32)> = None;
+    while !open.is_empty() {
+        let current = open.top().key;
+        open.pop();
+
+        let current_node = nodes.entry(current).or_default();
+        if current_node.closed {
+            continue;
+        }
+        current_node.closed = true;
+        let current_cost = current_node.cost;
+
+        if current == goal {
+            return trace_path(&mut nodes, current);
+        }
+        if let Some(rule) = stop {
+            let (cx, cy, cz) = (key_x(current), key_y(current), key_z(current));
+            if (cx - tx).abs() + (cy - ty).abs() + (cz - tz).abs() <= rule.min_dist {
+                match rule.claims.get(&current) {
+                    Some(&owner) if owner != rule.claimer => {
+                        if fallback.is_none() {
+                            fallback = Some((current, current_cost));
+                        }
+                    }
+                    _ => return trace_path(&mut nodes, current),
+                }
+            }
+            if let Some((claimed, claimed_cost)) = fallback {
+                if current_cost > claimed_cost + CLAIM_FALLBACK_COST {
+                    return trace_path(&mut nodes, claimed);
+                }
+            }
+        }
+
+        expansions += 1;
+        if expansions > MAX_EXPANSIONS {
+            return match fallback {
+                Some((claimed, _)) => trace_path(&mut nodes, claimed),
+                None => out,
+            };
+        }
+
+        let (cx, cy, cz) = (key_x(current), key_y(current), key_z(current));
+        let mut neighbor_count = 0;
+        for dy in -1..=1 {
+            for dx in -1..=1 {
+                if (dx == 0 && dy == 0) || (profile.cardinal && dx != 0 && dy != 0) {
+                    continue;
+                }
+                let (nx, ny) = (cx + dx, cy + dy);
+                if !mirror.in_bounds(nx, ny, cz) {
+                    continue;
+                }
+                if !laterally_admissible(mirror.cell_at(nx, ny, cz), profile) {
+                    continue;
+                }
+                let candidate = key(nx, ny, cz);
+                if candidate != goal && avoid.contains(&candidate) {
+                    continue;
+                }
+                // Never stop on the target's tile
+                if candidate == goal && stop.is_some_and(|rule| rule.min_dist > 0) {
+                    continue;
+                }
+                neighbors[neighbor_count] = candidate;
+                neighbor_count += 1;
+            }
+        }
+        if mirror.cell_at(cx, cy, cz) & cell::Z_MOVER != 0 {
+            let above = mirror.z_above(cz);
+            if above != 0 && mirror.in_bounds(cx, cy, above) {
+                neighbors[neighbor_count] = key(cx, cy, above);
+                neighbor_count += 1;
+            }
+            let below = mirror.z_below(cz);
+            if below != 0 && mirror.in_bounds(cx, cy, below) {
+                neighbors[neighbor_count] = key(cx, cy, below);
+                neighbor_count += 1;
+            }
+        }
+
+        for &neighbor in &neighbors[..neighbor_count] {
+            let known = nodes.get(&neighbor).copied();
+            if known.is_some_and(|node| node.closed) {
+                continue;
+            }
+            let (nx, ny, nz) = (key_x(neighbor), key_y(neighbor), key_z(neighbor));
+            let step = move_cost(mirror, cx, cy, cz, nx, ny, nz, profile);
+            let tentative = current_cost + step;
+            if max_cost > 0.0 && tentative > max_cost {
+                continue;
+            }
+            if known.is_some_and(|node| tentative >= node.cost) {
+                continue;
+            }
+            let node = nodes.entry(neighbor).or_default();
+            node.cost = tentative;
+            node.parent = current;
+            node.has_parent = true;
+            open.push(OpenEntry {
+                estimate: tentative + heuristic(nx, ny, nz, tx, ty, tz),
+                key: neighbor,
+            });
+        }
+    }
+    match fallback {
+        Some((claimed, _)) => trace_path(&mut nodes, claimed),
+        None => out,
+    }
+}

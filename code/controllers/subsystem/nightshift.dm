@@ -105,7 +105,7 @@ SUBSYSTEM_DEF(nightshift)
 		if(!cmode)
 			SSdroning.play_area_sound(areal, src.client)
 		SSdroning.play_loop(areal, src.client)
-	if(ai_controller)
+	if(has_ai_brain())
 		return
 	switch(todd)
 		if("day")

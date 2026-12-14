@@ -29,9 +29,6 @@
 	. = ..()
 	dir = pick(GLOB.cardinals)
 	AddElement(/datum/element/mob_overlay_effect, 2, -2,100)
-/turf/open/lava/can_traverse_safely(atom/movable/traveler)
-	return FALSE
-
 /turf/open/lava/ex_act(severity, target)
 	contents_explosion(severity, target)
 

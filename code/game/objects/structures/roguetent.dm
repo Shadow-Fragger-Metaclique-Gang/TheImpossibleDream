@@ -68,6 +68,6 @@
 		return
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		if(!H.ai_controller)
+		if(!H.has_ai_brain())
 			return
 		open_up(user)

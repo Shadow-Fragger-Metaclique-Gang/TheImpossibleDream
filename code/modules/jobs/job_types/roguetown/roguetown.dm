@@ -147,7 +147,7 @@
 
 /datum/outfit/job/roguetown/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	. = ..()
-	if(!visualsOnly && H.real_name && !H.ai_controller)
+	if(!visualsOnly && H.real_name && !H.has_ai_brain())
 		H.faction |= "[H.real_name]_faction"
 	var/datum/patron/old_patron = H.patron
 	if(length(allowed_patrons) && (!old_patron || !(old_patron.type in allowed_patrons)))

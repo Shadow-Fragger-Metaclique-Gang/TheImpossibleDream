@@ -24,7 +24,7 @@
 	new /obj/effect/hotspot(T)
 
 /obj/structure/glowshroom/CanAStarPass(ID, to_dir, caller)
-	return !can_zap(caller)
+	return !can_zap(caller, TRUE)
 
 /obj/structure/glowshroom/CanPass(atom/movable/mover, turf/target)
 	if(isliving(mover) && mover.z == z)
@@ -53,7 +53,7 @@
 			return FALSE
 	. = ..()
 
-/obj/structure/glowshroom/proc/can_zap(atom/movable/movable_victim)
+/obj/structure/glowshroom/proc/can_zap(atom/movable/movable_victim, check_only = FALSE)
 	if(!isliving(movable_victim))
 		return FALSE
 	var/mob/living/victim = movable_victim
@@ -62,7 +62,7 @@
 	if(victim.mind)
 		if(world.time > victim.last_client_interact + 0.2 SECONDS)
 			return FALSE
-	if(victim.throwing)	//Exemption from floor hazard, you're thrown over it.
+	if(victim.throwing && !check_only)	//Exemption from floor hazard, you're thrown over it.
 		victim.throwing.finalize(FALSE)
 	if(ismob(movable_victim))
 		var/mob/mob_victim = movable_victim

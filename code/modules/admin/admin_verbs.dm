@@ -122,6 +122,7 @@ GLOBAL_PROTECT(admin_verbs_admin)
 	/datum/admins/proc/extend_round,
 	/client/proc/cmd_admin_set_ic_date, /* Set custom IC date for events */
 	/client/proc/cmd_view_letter_log,		/*view all HERMES letter and package records this round*/
+	/client/proc/mass_direct,
 	)
 GLOBAL_LIST_INIT(admin_verbs_ban, list(
 	/client/proc/unban_panel,
@@ -240,7 +241,9 @@ GLOBAL_PROTECT(admin_verbs_debug)
 	/client/proc/cmd_admin_quest_debug_panel,
 	/client/proc/cmd_admin_ledger_report,
 	/client/proc/cmd_admin_view_chronicle,
-	/client/proc/cmd_admin_view_economics
+	/client/proc/cmd_admin_view_economics,
+	/client/proc/debug_behavior_tree,
+	/client/proc/debug_ai_tree
 	)
 GLOBAL_LIST_INIT(admin_verbs_possess, list(/proc/possess, GLOBAL_PROC_REF(release)))
 GLOBAL_PROTECT(admin_verbs_possess)

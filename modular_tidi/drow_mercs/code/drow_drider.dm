@@ -29,6 +29,7 @@
 	if(length(enemies))
 		clear_enemies()
 		LoseTarget()
+		ai_calm_down()
 		visible_message(span_notice("[src] calms down."))
 
 /mob/living/simple_animal/hostile/retaliate/rogue/drider/proc/can_climb_with(mob/living/rider)

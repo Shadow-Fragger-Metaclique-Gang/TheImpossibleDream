@@ -77,8 +77,6 @@
 	var/datum/wires/wires = null
 
 	var/list/alternate_appearances
-	///AI controller that controls this atom. type on init, then turned into an instance during runtime
-	var/datum/ai_controller/ai_controller
 
 	// Use SET_BASE_PIXEL(x, y) to set these in typepath definitions, it'll handle pixel_x and y for you
 	///Default pixel x shifting for the atom's icon.
@@ -175,7 +173,7 @@
 
 	SETUP_SMOOTHING()
 	ComponentInitialize()
-	InitializeAIController()
+	init_ai_brain()
 	if(smoothing_flags & SMOOTH_QUEUED)
 		SSicon_smooth.remove_from_queues(src)
 	return INITIALIZE_HINT_NORMAL
@@ -223,7 +221,6 @@
 	LAZYCLEARLIST(overlays)
 
 	QDEL_NULL(light)
-	QDEL_NULL(ai_controller)
 
 	if(smoothing_flags & SMOOTH_QUEUED)
 		SSicon_smooth.remove_from_queues(src)
@@ -1103,14 +1100,9 @@
 /atom/proc/intercept_zImpact(atom/movable/AM, levels = 1)
 	. |= SEND_SIGNAL(src, COMSIG_ATOM_INTERCEPT_Z_FALL, AM, levels)
 
-/**
-* Instantiates the AI controller of this atom. Override this if you want to assign variables first.
-*
-* This will work fine without manually passing arguments.
-+*/
-/atom/proc/InitializeAIController()
-	if(ai_controller)
-		ai_controller = new ai_controller(src)
+/atom/proc/init_ai_brain()
+	return
+
 
 ///Returns a list of all locations (except the area) the movable is within.
 /proc/get_nested_locs(atom/movable/atom_on_location, include_turf = FALSE)

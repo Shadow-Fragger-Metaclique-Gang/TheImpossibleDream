@@ -16,7 +16,7 @@ GLOBAL_LIST_INIT(tank_aggro, list(
 ))
 
 /mob/living/carbon/human/species/human/northern/outlaw_tank
-	ai_controller = /datum/ai_controller/human_npc
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	faction = list(FACTION_DUNDEAD)
 	ambushable = FALSE
 	dodgetime = 40

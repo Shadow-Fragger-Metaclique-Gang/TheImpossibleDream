@@ -157,9 +157,9 @@
 /datum/quest/kill/proc/return_guardian_home(mob/living/M, obj/effect/landmark/quest_spawner/landmark)
 	var/turf/dest = landmark.get_safe_spawn_turf() || get_turf(landmark)
 	M.forceMove(dest)
-	if(M.ai_controller)
-		M.ai_controller.CancelActions()
-		M.ai_controller.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET)
+	if(M.has_ai_brain())
+		M.ai_cancel_actions()
+		M.ai_bb_clear(AIBLK_BASIC_MOB_CURRENT_TARGET)
 
 /datum/quest/kill/proc/any_guardians_alive()
 	for(var/datum/weakref/W in tracked_atoms)
