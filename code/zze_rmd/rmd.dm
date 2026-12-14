@@ -17,6 +17,8 @@
 	bitflag_lists = list()
 	gvars_datum_init_order = list()
 	InitGlobalcardinals()
+	InitGlobaldiagonals()
+	InitGlobalalldirs()
 
 /atom/proc/demir_prepare_smoothing()
 	SETUP_SMOOTHING()
@@ -138,50 +140,6 @@
 
 /obj/item/clothing/head/helmet/leather/shaman_hood/demir_prepare_light_state()
 	light_on = on
-
-// Fluid pipes keep an associative list of connected directions keyed by the
-// direction number, and assemble their icon state from those keys in list
-// order. Each pipe links its neighbors pairwise from Initialize(), and
-// adjacent machines link back from setup_water(). Baking every pipe from its
-// own point of view reaches the same result without a load order.
-/obj/structure/water_pipe/demir_bake_appearance()
-	for(var/key in connected)
-		connected[key] = 0
-
-	for(var/direction in GLOB.cardinals)
-		var/turf/cardinal_turf = get_step(src, direction)
-		if(!cardinal_turf)
-			continue
-
-		var/connects = (locate(/obj/structure/water_pipe) in cardinal_turf)
-		if(!connects)
-			for(var/obj/structure/structure in cardinal_turf)
-				if(!structure.accepts_water_input)
-					continue
-				if(!structure.valid_water_connection(direction, src))
-					continue
-				connects = TRUE
-				break
-
-		if(connects)
-			connected["[direction]"] = 1
-
-	if(locate(/obj/structure/water_pipe) in demir_vertical_turf(1))
-		connected["[UP]"] = 1
-	if(locate(/obj/structure/water_pipe) in demir_vertical_turf(-1))
-		connected["[DOWN]"] = 1
-
-	update_appearance(UPDATE_OVERLAYS)
-
-// `GET_TURF_ABOVE()` reads the mapping subsystem's z level links, which the
-// editor never builds. Adjacent z levels stack instead, the way the viewer
-// draws its underlays.
-/obj/structure/water_pipe/proc/demir_vertical_turf(offset)
-	var/turf/here = get_turf(src)
-	if(!here)
-		return null
-
-	return locate(here.x, here.y, here.z + offset)
 
 #define RMD_LIGHT_CHUNK 8
 
@@ -311,8 +269,9 @@
 // Sunlight is the only thing that reads sun_color, so a slider move only has to redo lighting.
 /datum/demir/surrealis/proc/request_relight()
 	var/kinds = DEMIR_BAKE_LIGHT
-	if(show_ambushable)
+/* 	if(show_ambushable)
 		kinds |= DEMIR_BAKE_HIGHLIGHT // ambush odds read the sun brightness
+*/
 	demir_rebake(kinds)
 
 // Relative ambush odds of a placement from 0 to 1, for the red highlight. A turf can only spawn an
@@ -411,18 +370,18 @@
 
 /datum/demir/surrealis/highlights(atom/target)
 	var/list/regions = list()
-	if(show_ambushable)
+/* 	if(show_ambushable)
 		var/odds = target.demir_ambush_odds()
 		if(odds > 0)
-			regions += list(list("x" = 0, "y" = 0, "width" = 1, "height" = 1, "color" = DEMIR_VANDERLIN_AMBUSH_COLOR, "fill" = 0.08 + (odds * 0.5), "outline" = 1, "when" = DEMIR_HIGHLIGHT_ALWAYS))
+			regions += list(list("x" = 0, "y" = 0, "width" = 1, "height" = 1, "color" = DEMIR_VANDERLIN_AMBUSH_COLOR, "fill" = 0.08 + (odds * 0.5), "outline" = 1, "when" = DEMIR_HIGHLIGHT_ALWAYS)) */
 	if(show_weatherable && target.demir_weatherable())
-		regions += list(list("x" = 0, "y" = 0, "width" = 1, "height" = 1, "color" = DEMIR_VANDERLIN_WEATHER_COLOR, "fill" = 0.25, "outline" = 1, "when" = DEMIR_HIGHLIGHT_ALWAYS))
+		regions += list(list("x" = 0, "y" = 0, "width" = 1, "height" = 1, "color" = "#006affa9", "fill" = 0.25, "outline" = 1, "when" = DEMIR_HIGHLIGHT_ALWAYS))
 	return regions
 
-// The Vanderlin panel. Add a new section by writing a ui_<name>() proc and calling it below.
+// The Surrealis panel. Add a new section by writing a ui_<name>() proc and calling it below.
 /datum/demir/surrealis/ui(atom/target)
 	imgui_set_next_window_size(300, 200)
-	if(imgui_begin_popup("Vanderlin"))
+	if(imgui_begin_popup("Surrealis"))
 		ui_time_of_day()
 		ui_highlights()
 //	ui_loot_summary()
@@ -431,10 +390,10 @@
 
 /datum/demir/surrealis/proc/ui_highlights()
 	imgui_separator("Highlights (Performance Heavy)")
-	var/new_ambushable = imgui_checkbox("Ambushable (red, darker = likelier, doesn't update in real time.)", show_ambushable)
+//	var/new_ambushable = imgui_checkbox("Ambushable (red, darker = likelier, doesn't update in real time.)", show_ambushable)
 	var/new_weatherable = imgui_checkbox("Weatherable (blue)", show_weatherable)
-	if(new_ambushable != show_ambushable || new_weatherable != show_weatherable)
-		show_ambushable = new_ambushable
+	if(/* new_ambushable != show_ambushable || */ new_weatherable != show_weatherable)
+/* 		show_ambushable = new_ambushable */
 		show_weatherable = new_weatherable
 		demir_rebake(DEMIR_BAKE_HIGHLIGHT)
 
