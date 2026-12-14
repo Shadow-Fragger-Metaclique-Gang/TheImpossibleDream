@@ -89,6 +89,7 @@
 	name = "wooden floorboards"
 	desc = "Interlocking wooden floorboards."
 	neighborlay = "boards-diagonal-trim"
+	smoothing_flags = SMOOTH_EDGE | SMOOTH_EDGE_CORNER
 
 /turf/open/floor/rogue/ruinedwood/chevron //I don't have a sprite for this.
 	icon_state = "boards-chevron"
@@ -168,6 +169,14 @@
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_WOOD
 	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS
 
+/turf/open/floor/rogue/wooddiagonal
+	icon = 'icons/turf/roguefloor_new.dmi'
+	icon_state = "boards-diagonal"
+	neighborlay = "boards-diagonal-trim"
+	prettifyturf = TRUE
+	smoothing_flags = SMOOTH_EDGE | SMOOTH_EDGE_CORNER
+	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_WOOD
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS
 
 /turf/open/floor/rogue/woodturned/nosmooth
 	name = "wooden floorboards"
@@ -1196,6 +1205,10 @@
 	desc = "A special waterproof flooring suited for baths and pools. Slippery when wet."
 	icon_state = "bathtile"
 
+
+/turf/open/floor/rogue/tile/stonechecker
+	icon_state = "stone-checker"
+	icon = 'icons/turf/roguefloor_new.dmi'
 
 /turf/open/floor/rogue/tile/brick
 	icon_state = "bricktile"
