@@ -280,13 +280,15 @@
 		last_known = ai_stair_exit_toward(last_known, get_turf(lost), 4)
 		blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC] = last_known
 		blackboard -= AIBLK_PURSUIT_LOST_AT
+		root.path_request_refused = null
 	var/datum/targetting_datum/targetting = blackboard[AIBLK_TARGETTING_DATUM]
 	if(blackboard[AIBLK_BASIC_MOB_FLEEING] || !isliving(lost) || QDELETED(lost) || !last_known || lost.stat == DEAD || (targetting && lost.z == user.z && !targetting.can_attack(user, lost)))
 		forget(user, blackboard)
 		return NODE_FAILURE
 	if(!blackboard[AIBLK_PURSUIT_LOST_AT])
 		blackboard[AIBLK_PURSUIT_LOST_AT] = world.time
-	if(!blackboard[AIBLK_PURSUIT_HOLD] && (root.path_request_refused == last_known || blackboard[AIBLK_FAILED_PATH_DEST] == last_known))
+		root.path_request_refused = null
+	if(!blackboard[AIBLK_PURSUIT_HOLD] && (root.path_request_refused == last_known || (blackboard[AIBLK_FAILED_PATH_DEST] == last_known && blackboard[AIBLK_FAILED_PATH_TIME] >= blackboard[AIBLK_PURSUIT_LOST_AT])))
 		blackboard[AIBLK_PURSUIT_HOLD] = TRUE
 	if(blackboard[AIBLK_PURSUIT_HOLD])
 		if(root.path || root.move_destination)
