@@ -149,7 +149,6 @@
 	tiled_dirt = FALSE
 	landsound = 'sound/foley/jumpland/woodland.wav'
 	icon = 'icons/turf/roguefloor_new.dmi'
-	icon_state = "boards-worn"
 	prettifyturf = TRUE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_WOOD
 	smoothing_list = SMOOTH_GROUP_FLOOR_WOOD
@@ -167,16 +166,16 @@
 	prettifyturf = TRUE
 	smoothing_flags = SMOOTH_EDGE | SMOOTH_EDGE_CORNER
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_WOOD
-	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS + SMOOTH_GROUP_FLOOR_CARPET
 
-/turf/open/floor/rogue/wooddiagonal
+/turf/open/floor/rogue/wood/diagonal
 	icon = 'icons/turf/roguefloor_new.dmi'
 	icon_state = "boards-diagonal"
 	neighborlay = "boards-diagonal-trim"
 	prettifyturf = TRUE
 	smoothing_flags = SMOOTH_EDGE | SMOOTH_EDGE_CORNER
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_WOOD
-	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS + SMOOTH_GROUP_FLOOR_CARPET
 
 /turf/open/floor/rogue/woodturned/nosmooth
 	name = "wooden floorboards"
@@ -487,6 +486,8 @@
 	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_DIRT + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SAND + SMOOTH_GROUP_FLOOR_STONE \
 	+ SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_FLOOR_SNOW+  SMOOTH_GROUP_WALLS + SMOOTH_GROUP_FLOOR_DIRT_ROAD_SNOW
 	winter_type = /turf/open/floor/rogue/dirt/winter
+	track_prob = 10
+
 	var/muddy = FALSE
 	var/bloodiness = 20
 	var/obj/structure/closet/dirthole/holie
@@ -611,7 +612,6 @@
 	landsound = 'sound/foley/jumpland/dirtland.wav'
 	icon = 'icons/turf/roguefloor.dmi'
 	neighborlay = "roadedge"
-
 	prettifyturf = TRUE
 	smoothing_flags = SMOOTH_EDGE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_DIRT_ROAD
@@ -1560,3 +1560,95 @@
 	neighborlay = "brownice"
 	thin_ice = TRUE
 	icon = 'icons/turf/roguefloor.dmi'
+
+
+
+//Track probs, sort these later.
+//
+//Base probabilities to leave a track.
+
+/turf/open/floor/rogue/grass
+	track_prob = 10
+
+/turf/open/floor/rogue/grassyel
+	track_prob = 10
+
+/turf/open/floor/rogue/grassred
+	track_prob = 10
+
+/turf/open/floor/rogue/grasscold
+	track_prob = 10
+
+/turf/open/floor/rogue/snow
+	track_prob = 20
+
+/turf/open/floor/rogue/snowpatchy
+	track_prob = 10
+
+/turf/open/floor/rogue/AzureSand
+	track_prob = 20
+
+/turf/open/floor/rogue/snowrough
+	track_prob = 10
+
+/turf/open/floor/carpet
+	track_prob = 10
+
+/turf/open/floor/rogue/twig
+	track_prob = 5
+
+/turf/open/floor/rogue/wood
+	track_prob = 5
+
+/turf/open/floor/rogue/woodturned
+	track_prob = 5
+
+/turf/open/floor/rogue/ruinedwood
+	track_prob = 5
+
+
+
+/turf/open/floor/rogue/concrete
+	track_prob = 5
+
+/turf/open/floor/rogue/rooftop
+	track_prob = 10
+
+/turf/open/floor/rogue/cobble
+	track_prob = 3
+
+/turf/open/floor/rogue/cobble/mossy
+	track_prob = 10
+
+/turf/open/floor/rogue/blocks
+	track_prob = 10
+
+/turf/open/floor/rogue/tile/bath
+	track_prob = 20
+
+/turf/open/floor/rogue/tile
+	track_prob = 10
+
+/turf/open/floor/rogue/hexstone
+	track_prob = 10
+
+/turf/open/floor/rogue/herringbone
+	track_prob = 10
+
+/turf/open/floor/rogue/churchmarble
+	track_prob = 5
+
+/turf/open/floor/rogue/church
+	track_prob = 5
+
+/turf/open/floor/rogue/churchrough
+	track_prob = 10
+
+/turf/open/floor/rogue/churchbrick
+	track_prob = 5
+
+/turf/open/floor/rogue/cobblerock
+	track_prob = 10
+
+/turf/open/floor/rogue/naturalstone
+	track_prob = 10
