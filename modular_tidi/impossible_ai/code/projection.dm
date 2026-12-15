@@ -30,6 +30,12 @@
 			code |= NAV_CLASS_CLIMB
 	return code
 
+/turf/proc/nav_stair_links()
+	var/obj/structure/stairs/stair = locate() in src
+	var/turf/up = stair?.get_target_loc(stair.dir)
+	var/turf/down = stair?.get_target_loc(REVERSE_DIR(stair.dir))
+	return list(x, y, z, up?.x || 0, up?.y || 0, up?.z || 0, down?.x || 0, down?.y || 0, down?.z || 0)
+
 /obj/proc/nav_obstacle_rank()
 	if(!density)
 		return 0
