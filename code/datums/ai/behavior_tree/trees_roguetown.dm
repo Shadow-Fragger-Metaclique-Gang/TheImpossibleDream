@@ -50,6 +50,7 @@
 
 /datum/behavior_tree/node/selector/appended_tails
 	my_nodes = list(
+		/datum/behavior_tree/node/action/pursue_search,
 		/datum/behavior_tree/node/sequence/appended_travel,
 		/datum/behavior_tree/node/sequence/appended_travel/and_clear_target,
 		/datum/behavior_tree/node/sequence/appended_travel/reinforce,

@@ -102,99 +102,11 @@
 
 /datum/behavior_tree/node/selector/human_npc_logic
 	my_nodes = list(
-		/datum/behavior_tree/node/action/carbon_target_memory,
 		/datum/behavior_tree/node/action/carbon_utilities,
 		/datum/behavior_tree/node/sequence/flee,
 		/datum/behavior_tree/node/sequence/combat_human,
-		/datum/behavior_tree/node/action/carbon_pursue_search,
+		/datum/behavior_tree/node/action/pursue_search,
 	)
-
-/datum/behavior_tree/node/action/carbon_target_memory
-	my_action = /bt_action/carbon_target_memory
-
-/bt_action/carbon_target_memory/evaluate(mob/living/user, atom/target, list/blackboard)
-	var/mob/living/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
-	if(!isliving(current_target) || QDELETED(current_target))
-		return NODE_FAILURE
-	if(blackboard[AIBLK_PURSUIT_SEEN_TARGET] != current_target)
-		blackboard[AIBLK_PURSUIT_SEEN_TARGET] = current_target
-		blackboard[AIBLK_PURSUIT_LAST_SEEN_AT] = world.time
-		blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC] = get_turf(current_target)
-	if(world.time < (blackboard[AIBLK_PURSUIT_MEMORY_AT] || 0))
-		return NODE_FAILURE
-	blackboard[AIBLK_PURSUIT_MEMORY_AT] = world.time + 0.5 SECONDS
-	if(get_dist(user, current_target) > 7 || los_blocked(user, current_target, TRUE))
-		return NODE_FAILURE
-	blackboard[AIBLK_PURSUIT_LAST_SEEN_AT] = world.time
-	blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC] = get_turf(current_target)
-	return NODE_FAILURE
-
-/datum/behavior_tree/node/action/carbon_pursue_search
-	my_action = /bt_action/carbon_pursue_search
-
-/// Goes to the last known location, then searches
-/bt_action/carbon_pursue_search/evaluate(mob/living/user, atom/target, list/blackboard)
-	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
-	if(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET])
-		blackboard -= AIBLK_PURSUIT_LOST_AT
-		blackboard -= AIBLK_PURSUIT_SEARCH_FROM
-		return NODE_FAILURE
-	var/turf/last_known = blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC]
-	if(!last_known)
-		return NODE_FAILURE
-	var/mob/living/lost = blackboard[AIBLK_PURSUIT_SEEN_TARGET]
-	var/datum/targetting_datum/targetting = blackboard[AIBLK_TARGETTING_DATUM]
-	if(blackboard[AIBLK_BASIC_MOB_FLEEING] || QDELETED(lost) || (targetting && !targetting.can_attack(user, lost)))
-		forget(user, blackboard)
-		return NODE_FAILURE
-	if(!blackboard[AIBLK_PURSUIT_LOST_AT])
-		blackboard[AIBLK_PURSUIT_LOST_AT] = world.time
-	if(!blackboard[AIBLK_PURSUIT_SEARCH_FROM])
-		if(world.time - blackboard[AIBLK_PURSUIT_LOST_AT] < 10 SECONDS)
-			if(get_turf(user) == last_known)
-				blackboard[AIBLK_PURSUIT_SEARCH_FROM] = world.time
-				if(root.path || root.move_destination)
-					user.clear_ai_path()
-			else
-				root.hybrid_move(last_known)
-			return NODE_RUNNING
-		blackboard[AIBLK_PURSUIT_SEARCH_FROM] = world.time
-		if(root.path || root.move_destination)
-			user.clear_ai_path()
-	if(world.time - blackboard[AIBLK_PURSUIT_SEARCH_FROM] < 10 SECONDS)
-		search_step(user, root, blackboard)
-		return NODE_RUNNING
-	forget(user, blackboard)
-	return NODE_FAILURE
-
-/bt_action/carbon_pursue_search/proc/search_step(mob/living/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
-	if(world.time < (blackboard[AIBLK_PURSUIT_SEARCH_AT] || 0))
-		return
-	blackboard[AIBLK_PURSUIT_SEARCH_AT] = world.time + 1 SECONDS
-	if(!prob(40) || world.time < root.next_move_tick)
-		return
-	if(user.client || user.incapacitated() || user.pulledby || !isturf(user.loc) || !(user.mobility_flags & MOBILITY_MOVE))
-		return
-	var/turf/step_turf = get_step(user, pick(GLOB.cardinals))
-	if(step_turf && !step_turf.density && user.Move(step_turf, get_dir(user, step_turf)))
-		root.advance_next_move_tick()
-
-/bt_action/carbon_pursue_search/proc/forget(mob/living/user, list/blackboard)
-	SSai.release_claim(user)
-	blackboard -= AIBLK_PURSUIT_SEEN_TARGET
-	blackboard -= AIBLK_PURSUIT_LAST_SEEN_AT
-	blackboard -= AIBLK_PURSUIT_LAST_KNOWN_LOC
-	blackboard -= AIBLK_PURSUIT_LOST_AT
-	blackboard -= AIBLK_PURSUIT_SEARCH_FROM
-	blackboard -= AIBLK_PURSUIT_SEARCH_AT
-	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
-	if(root && (root.path || root.move_destination))
-		user.clear_ai_path()
-
-/bt_action/carbon_pursue_search/abort(mob/living/user, list/blackboard)
-	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
-	if(root && (root.path || root.move_destination))
-		user.clear_ai_path()
 
 /datum/behavior_tree/node/sequence/combat_human
 	my_nodes = list(
@@ -212,6 +124,7 @@
 #define HUMANOID_UTIL_LOOT "loot"
 #define HUMANOID_UTIL_BOW "bow"
 #define HUMANOID_UTIL_RETRIEVE "retrieve"
+#define HUMANOID_UTIL_WANDER "wander"
 
 /datum/behavior_tree/node/action/carbon_techniques
 	my_action = /bt_action/carbon_techniques
@@ -284,9 +197,25 @@
 			return retrieve(user, root, blackboard)
 		if(HUMANOID_UTIL_LOOT)
 			return loot(user, root, blackboard)
+		if(HUMANOID_UTIL_WANDER)
+			return wander(user, root, blackboard)
 		if(HUMANOID_UTIL_HALT)
 			return NODE_RUNNING
 	return NODE_FAILURE
+
+/bt_action/carbon_utilities/proc/wander(mob/living/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
+	var/atom/destination = blackboard[AIBLK_WANDER_POINT]
+	if(QDELETED(destination))
+		blackboard -= AIBLK_UTIL_CHOICE
+		return NODE_FAILURE
+	if(get_turf(user) != get_turf(destination))
+		root.hybrid_move(destination)
+		return NODE_RUNNING
+	root.clear_blackboard_key(AIBLK_WANDER_POINT)
+	blackboard -= AIBLK_UTIL_CHOICE
+	if(root.path || root.move_destination)
+		user.clear_ai_path()
+	return NODE_RUNNING
 
 /bt_action/carbon_utilities/proc/travel(mob/living/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
 	var/atom/destination = blackboard[AIBLK_TRAVEL_DESTINATION]
@@ -417,7 +346,7 @@
 
 /bt_action/carbon_utilities/abort(mob/living/carbon/human/user, list/blackboard)
 	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
-	if(root && (root.path || root.move_destination) && (blackboard[AIBLK_UTIL_CHOICE] in list(HUMANOID_UTIL_TRAVEL, HUMANOID_UTIL_FOLLOW, HUMANOID_UTIL_CLIMB, HUMANOID_UTIL_EQUIP, HUMANOID_UTIL_LOOT, HUMANOID_UTIL_BOW, HUMANOID_UTIL_RETRIEVE)))
+	if(root && (root.path || root.move_destination) && (blackboard[AIBLK_UTIL_CHOICE] in list(HUMANOID_UTIL_TRAVEL, HUMANOID_UTIL_FOLLOW, HUMANOID_UTIL_CLIMB, HUMANOID_UTIL_EQUIP, HUMANOID_UTIL_LOOT, HUMANOID_UTIL_BOW, HUMANOID_UTIL_RETRIEVE, HUMANOID_UTIL_WANDER)))
 		user.clear_ai_path()
 	user.npc_abort_bow(blackboard)
 
@@ -573,6 +502,8 @@
 			return
 
 	npc_think_loot(root, blackboard)
+	if(!current_target && !blackboard[AIBLK_UTIL_CHOICE] && blackboard[AIBLK_WANDER_POINT] && !blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC])
+		blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_WANDER
 
 /// Runs a queued weapon search
 /mob/living/carbon/human/proc/npc_run_queued_find(list/blackboard)
@@ -728,6 +659,7 @@ GLOBAL_DATUM_INIT(humanoid_weapon_finder, /bt_action/find/weapon, new)
 #undef HUMANOID_UTIL_LOOT
 #undef HUMANOID_UTIL_BOW
 #undef HUMANOID_UTIL_RETRIEVE
+#undef HUMANOID_UTIL_WANDER
 
 /datum/behavior_tree/node/sequence/movement_tree/human
 	my_nodes = list(

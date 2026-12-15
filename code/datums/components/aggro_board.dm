@@ -3,8 +3,6 @@
 	var/default_threat_threshold = 10
 	/// Default range at which mobs detect and add threats
 	var/default_aggro_range = 9
-	/// Default range at which mobs maintain aggro before dropping target
-	var/default_maintain_range = 12
 	/// Flat threat removed each decay tick, applied after the proportional decay
 	var/default_decay_rate = AGGRO_THREAT_DECAY_FLAT
 	var/decay_rate
@@ -17,7 +15,7 @@
 	/// Multiplier on threat from an attacker who isn't our current focus
 	var/peel_bonus = AGGRO_THREAT_PEEL_BONUS
 
-/datum/component/ai_aggro_system/Initialize(threat_threshold, aggro_range, maintain_range, decay_rate)
+/datum/component/ai_aggro_system/Initialize(threat_threshold, aggro_range, decay_rate)
 	. = ..()
 	if(!ismob(parent))
 		return COMPONENT_INCOMPATIBLE
@@ -35,7 +33,6 @@
 	src.decay_rate = decay_rate || default_decay_rate
 	living_mob.ai_bb_set(AIBLK_THREAT_THRESHOLD, threat_threshold || default_threat_threshold)
 	living_mob.ai_bb_set(AIBLK_AGGRO_RANGE, aggro_range || default_aggro_range)
-	living_mob.ai_bb_set(AIBLK_AGGRO_MAINTAIN_RANGE, maintain_range || default_maintain_range)
 
 	START_PROCESSING(SSaggro, src)
 	// Register signals
