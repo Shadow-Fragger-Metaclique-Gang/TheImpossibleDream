@@ -339,7 +339,7 @@
 	if(highest_defense <= unarmed_defense || !(mainhand?.can_parry || offhand?.can_parry))
 		defender_skill = unarmed_skill
 		def_roll += unarmed_defense
-		if(!(unarmed_bracers || unarmed_knuckles || unarmed_bandages))
+		if(!(unarmed_bracers || unarmed_knuckles || unarmed_bandages || HAS_TRAIT(defender, TRAIT_CIVILIZEDBARBARIAN)))
 			def_roll -= UNARMED_BARE_PARRY_PENALTY
 		weapon_parry = FALSE
 	else
@@ -349,6 +349,8 @@
 
 	if(used_weapon?.wbalance == WBALANCE_SWIFT && mainhand && !offhand && defender.check_dodge_skill(check_trait = FALSE))
 		def_roll += 2
+	if(istype(defender.rmb_intent, /datum/rmb_intent/riposte))
+		def_roll += DEFEND_STANCE_ROLL_BONUS
 
 	var/obj/item/attacker_weapon = attack_intent.masteritem
 	var/atk_natural = rand(1, 20)
@@ -563,7 +565,8 @@
 			return FALSE
 
 	if(weapon_parry == FALSE)
-		if(do_unarmed_parry(drained, user, untrained_armor))
+		var/block_arm = get_arm_block_zone(unarmed_knuckles)
+		if(do_unarmed_parry(drained, user, untrained_armor, block_arm, unarmed_bracers))
 			//only gain experience if attacker isn't using a non-combat skill for their weapon
 			if(ispath(attacker_skilltype, /datum/skill/combat))
 				if((mobility_flags & MOBILITY_STAND) && !isanimal(attacker))
@@ -575,6 +578,9 @@
 					if(can_train_combat_skill(defender, /datum/skill/combat/unarmed, skill_target))
 						defender.mind?.add_sleep_experience(/datum/skill/combat/unarmed, max(round(STAINT*exp_multi), 0), FALSE)
 
+			if(block_arm)
+				set_arm_block(block_arm, user)
+				return FALSE
 			if(unarmed_bracers)
 				unarmed_bracers.take_damage(INTEG_PARRY_DECAY_NOSHARP, BRUTE)
 			else if(unarmed_knuckles)
@@ -650,7 +656,7 @@
 			playsound(get_turf(src), pick(parry_weapon.parrysound), 100, FALSE)
 		return TRUE
 
-/mob/proc/do_unarmed_parry(parrydrain as num, mob/living/user, untrained_armor = FALSE)
+/mob/proc/do_unarmed_parry(parrydrain as num, mob/living/user, untrained_armor = FALSE, block_arm, obj/item/bracers)
 	if(ishuman(src))
 		var/mob/living/carbon/human/defender_human = src
 		// [SURREALIS-REMOVE] - VRCOMBAT
@@ -665,6 +671,8 @@
 		// [/SURREALIS-EDIT]
 			playsound(get_turf(src), pick(parry_sound), 100, FALSE)
 			var/parry_msg = "<b>[src]</b> parries [user]!"
+			if(block_arm)
+				parry_msg = "<b>[src]</b> blocks [user] with [bracers ? "[p_their()] [bracers.name]" : "[p_their()] [parse_zone(block_arm)]"]!"
 			if(untrained_armor)
 				parry_msg += " Untrained Armor Penalty!"
 			src.visible_message(span_warning(parry_msg))

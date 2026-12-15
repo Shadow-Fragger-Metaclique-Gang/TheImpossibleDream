@@ -102,6 +102,10 @@ GLOBAL_LIST_INIT(our_forest_sex, typecacheof(list(
 #define istabaxi(A) (is_species(A, /datum/species/tabaxi))
 #define isvulp(A) (is_species(A, /datum/species/vulpkanin))
 #define isooze(A) (is_species(A, /datum/species/ooze))
+// [SURREALIS-ADD] - NEW_SPECIES
+#define isdoll(A) (is_species(A, /datum/species/construct/metal/porcelain))
+#define isharpy(A) (is_species(A, /datum/species/harpy))
+// [/SURREALIS-ADD]
 #define isgnoll(A) (is_species(A, /datum/species/gnoll))
 #define iswerewolf(A) (is_species(A, /datum/species/werewolf))
 #define isfamiliar(A) (istype(A, /mob/living/carbon/human/species/familiar))

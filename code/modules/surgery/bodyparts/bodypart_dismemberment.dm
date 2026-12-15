@@ -148,7 +148,7 @@
 		// if they're already spinal-severed, THEN the head is removed.
 		// extra note: we only do this for mobs with a mind, aka not NPCS. npcs always get insta-decapped as before
 		if (owner?.client && !vorpal && !guillotine_execution && two_stage_death && !grievously_wounded)
-			if (HAS_TRAIT(owner, TRAIT_IRONMAN))
+			if (ARTIFICIAL_BODY(owner)) // SURREALIS-EDIT - NEW_SPECIES
 				C.visible_message(span_danger("<B>[C] is <span class='crit'>[pick("ENDED", "TERMINATED", "DEPRECATED","SCRAPPED","DESTROYED","UNDONE","WRECKED","REKT","FRAGGED")]</span> as [C.p_their()] ravaged neck <span class='crit'>BLOSSOMS</span> into wisps of <span class='crit'>SCRAP and MAGIC DUST!</span></B>"))
 				C.death()
 				return
@@ -179,7 +179,7 @@
 	if(!HAS_TRAIT(C, TRAIT_NOPAIN))
 		C.emote("painscream")
 
-	if(!(NOBLOOD in C.dna?.species?.species_traits))
+	if(!skeletonized && !(NOBLOOD in C.dna?.species?.species_traits))
 		add_mob_blood(C)
 
 	if(stress2give && C.mind) //Shouldn't be freaking out over a boglin getting their shit rocked.
@@ -226,7 +226,7 @@
 		return TRUE
 
 	var/turf/location = C.loc
-	if(istype(location))
+	if(istype(location) && !skeletonized)
 		C.add_splatter_floor(location)
 		C.add_splatter_wall(location, force = 2, spill_amount = 3) //Garunteed at least 2 tile distance of blood spattering on the walls, and up to 3 walls to splat.
 	var/direction = pick(GLOB.cardinals)

@@ -21,4 +21,3 @@
 		/datum/advclass/witch,
 		/datum/advclass/woodworker
 	)
-//These should be one class but I don't have the time.

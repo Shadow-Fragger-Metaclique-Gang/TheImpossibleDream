@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 
+use super::nav::key;
+
 pub mod cell {
     pub const CLASS_MASK: u8 = 0x07;
     pub const CLASS_NONE: u8 = 0;
@@ -58,6 +60,7 @@ pub struct GridMirror {
     planes: Vec<Plane>,
     z_above: Vec<i32>,
     z_below: Vec<i32>,
+    stair_links: HashMap<u32, [u32; 2]>,
 }
 
 impl GridMirror {
@@ -78,6 +81,7 @@ impl GridMirror {
             .collect();
         self.z_above = vec![0; levels as usize + 1];
         self.z_below = vec![0; levels as usize + 1];
+        self.stair_links.clear();
         true
     }
 
@@ -123,6 +127,54 @@ impl GridMirror {
         } else {
             0
         }
+    }
+
+    /// Replaces a stair cell's links; links are kept on both ends because stair pairs are symmetric
+    pub fn set_stair_links(&mut self, x: i32, y: i32, z: i32, targets: &[(i32, i32, i32)]) -> bool {
+        if !self.in_bounds(x, y, z) || targets.len() > 2 || targets.iter().any(|&(tx, ty, tz)| !self.in_bounds(tx, ty, tz)) {
+            return false;
+        }
+        let here = key(x, y, z);
+        if let Some(old) = self.stair_links.remove(&here) {
+            for partner in old.into_iter().filter(|&partner| partner != 0) {
+                self.unlink(partner, here);
+            }
+        }
+        for &(tx, ty, tz) in targets {
+            let partner = key(tx, ty, tz);
+            self.link(here, partner);
+            self.link(partner, here);
+        }
+        true
+    }
+
+    fn link(&mut self, from: u32, to: u32) {
+        let slots = self.stair_links.entry(from).or_insert([0; 2]);
+        if slots.contains(&to) {
+            return;
+        }
+        if let Some(free) = slots.iter_mut().find(|slot| **slot == 0) {
+            *free = to;
+        }
+    }
+
+    fn unlink(&mut self, from: u32, to: u32) {
+        let Some(slots) = self.stair_links.get_mut(&from) else {
+            return;
+        };
+        for slot in slots.iter_mut().filter(|slot| **slot == to) {
+            *slot = 0;
+        }
+        if *slots == [0; 2] {
+            self.stair_links.remove(&from);
+        }
+    }
+
+    pub fn stair_links_at(&self, x: i32, y: i32, z: i32) -> [u32; 2] {
+        if self.stair_links.is_empty() {
+            return [0; 2];
+        }
+        self.stair_links.get(&key(x, y, z)).copied().unwrap_or([0; 2])
     }
 
     pub fn in_bounds(&self, x: i32, y: i32, z: i32) -> bool {

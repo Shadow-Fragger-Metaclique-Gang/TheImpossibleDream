@@ -12,7 +12,7 @@
 /datum/sex_action/magic/masturbate_breasts_prestidigitation/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] starts teasing [user.p_their()] breasts with conjured arcyne hands..."), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 	user.sexcon.show_progress = 0
-
+	user.apply_status_effect(/datum/status_effect/debuff/jorking_it)
 /datum/sex_action/magic/masturbate_breasts_prestidigitation/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	var/do_subtle = user.sexcon.do_subtle_action
 	user.sexcon.show_progress = !do_subtle
@@ -28,7 +28,7 @@
 
 /datum/sex_action/magic/masturbate_breasts_prestidigitation/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] lowers [user.p_their()] hands as the prestidigitation fades."), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
-
+	user.remove_status_effect(/datum/status_effect/debuff/jorking_it)
 /datum/sex_action/magic/masturbate_breasts_prestidigitation/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(user.sexcon.finished_check())
 		return TRUE

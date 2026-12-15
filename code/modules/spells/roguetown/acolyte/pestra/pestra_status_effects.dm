@@ -47,7 +47,7 @@
 	return ..()
 
 /datum/status_effect/buff/divine_rebirth_healing/tick()
-	if(HAS_TRAIT(owner, TRAIT_IRONMAN))
+	if(ARTIFICIAL_BODY(owner)) // SURREALIS-EDIT - NEW_SPECIES
 		return
 	// [SURREALIS-EDIT] - PLASMA_OPTS
 	// SURREALIS-EDIT - ORIGINAL
@@ -134,7 +134,7 @@
 	SEND_SIGNAL(owner, COMSIG_LIVING_MIRACLE_HEAL_APPLY, healing_strength, src)
 
 /datum/status_effect/buff/pestra_care/tick()
-	if(HAS_TRAIT(owner, TRAIT_IRONMAN))
+	if(ARTIFICIAL_BODY(owner)) // SURREALIS-EDIT - NEW_SPECIES
 		return
 	var/obj/effect/temp_visual/heal/H = new /obj/effect/temp_visual/heal_rogue(get_turf(owner))
 	H.color = effect_colour

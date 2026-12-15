@@ -7,6 +7,7 @@
 #include "code\armor_pipeline.dm"
 #include "code\precision_strikes.dm"
 #include "code\hit_reactions.dm"
+#include "code\arm_block.dm"
 #include "code\tackle.dm"
 #include "code\coifs.dm"
 #include "code\crit_model.dm"

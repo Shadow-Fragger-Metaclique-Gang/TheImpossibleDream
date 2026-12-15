@@ -25,7 +25,7 @@
 		return null
 	var/turf/start = get_turf(caller)
 	var/turf/goal = get_turf(end)
-	if(!start || !goal || start == goal || start.z != goal.z)
+	if(!start || !goal || start == goal)
 		return null
 	var/budget = maxnodes || maxnodedepth
 	if(budget && start.Distance_cardinal_3d(goal, caller) > budget)
@@ -49,7 +49,7 @@
 		return 0
 	var/turf/start = get_turf(caller)
 	var/turf/goal = get_turf(end)
-	if(!start || !goal || start == goal || start.z != goal.z)
+	if(!start || !goal || start == goal)
 		return 0
 	if(budget && start.Distance_cardinal_3d(goal, caller) > budget)
 		return 0
@@ -89,7 +89,7 @@
 		if(!step_turf)
 			return null
 		path += step_turf
-		if(!stop_rule && mintargetdist && length(path) > 1 && step_turf.Distance_cardinal_3d(goal, caller) <= mintargetdist)
+		if(!stop_rule && mintargetdist && length(path) > 1 && step_turf.z == goal.z && step_turf.Distance_cardinal_3d(goal, caller) <= mintargetdist)
 			break
 	if(budget && length(path) > budget)
 		return null
@@ -101,11 +101,11 @@
 	for(var/i in 2 to length(path))
 		var/turf/from = path[i - 1]
 		var/turf/into = path[i]
-		var/step_dir = get_dir(from, into)
+		var/step_dir = get_dir(from, into) & ~(UP|DOWN)
 		if(!(step_dir in GLOB.cardinals))
 			return FALSE
 		var/obj/structure/stairs/source_stairs = locate() in from
-		if(source_stairs && source_stairs.get_transit_destination(step_dir) != into)
+		if(source_stairs ? source_stairs.get_transit_destination(step_dir) != into : from.z != into.z)
 			return FALSE
 		if(into.density || !into.can_traverse_safely(caller))
 			return FALSE

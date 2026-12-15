@@ -269,20 +269,25 @@ GLOBAL_LIST_INIT(stress_messages, world.file2list("strings/rt/stress_messages.tx
 	if(stat != CONSCIOUS)
 		return
 	emote("scream", forced = TRUE)
-
-/mob/living/carbon/proc/freakout_hud_skew()
+/mob/living/carbon/proc/freakout_hud_sequence(min, max)
+	for(var/i=min, i < max, i++)
+		freakout_hud_skew(i)
+		maptext = "[i]"
+		sleep(12)
+/mob/living/carbon/proc/freakout_hud_skew(factor=2)
 	if(!hud_used)
 		return
 	var/matrix/skew = matrix()
 	skew.Scale(1.5)
+	skew.Translate(factor,0) // the docs are lying this is in lengths when applied to a PM
+
 	var/matrix/newmatrix = skew
 	for(var/C in hud_used.plane_masters)
 		var/atom/movable/screen/plane_master/whole_screen = hud_used.plane_masters[C]
 		if(whole_screen.plane == HUD_PLANE)
 			continue
-		animate(whole_screen, transform = newmatrix, time = 1, easing = QUAD_EASING)
-		animate(transform = -newmatrix, time = 30, easing = QUAD_EASING)
-
+		animate(whole_screen, transform = newmatrix, time = 1, easing = BACK_EASING | EASE_IN | EASE_OUT)
+		animate(transform = -newmatrix, time = 10, easing = BACK_EASING | EASE_IN | EASE_OUT)
 /mob/living/carbon/proc/random_stress_message()
 	if(mob_timers["next_stress_message"])
 		if(world.time < mob_timers["next_stress_message"])

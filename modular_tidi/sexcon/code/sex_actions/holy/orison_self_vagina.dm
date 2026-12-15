@@ -7,7 +7,7 @@
 /datum/sex_action/holy/masturbate_vagina_orison/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] offers a quiet orison and starts massaging [user.p_their()] clit..."), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 	user.sexcon.show_progress = 0
-
+	user.apply_status_effect(/datum/status_effect/debuff/jorking_it)
 /datum/sex_action/holy/masturbate_vagina_orison/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	var/do_subtle = user.sexcon.do_subtle_action
 	var/list/data = modular_get_orison_patron_data(user.patron?.type)
@@ -30,7 +30,7 @@
 
 /datum/sex_action/holy/masturbate_vagina_orison/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] finishes the prayer and eases off [user.p_their()] clit."), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
-
+	user.remove_status_effect(/datum/status_effect/debuff/jorking_it)
 /datum/sex_action/holy/masturbate_vagina_orison/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(user.sexcon.finished_check())
 		return TRUE

@@ -49,3 +49,5 @@
 		/obj/item/roguegem/green = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1
 		)
+	if(H.mind)
+		H.AddComponent(/datum/component/ore_sight)

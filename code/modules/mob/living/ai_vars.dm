@@ -129,7 +129,7 @@
 			return TRUE
 
 	if(ai_root.target && (ai_root.move_destination == ai_root.target || ai_root.move_destination == get_turf(ai_root.target)))
-		if(get_dist(src, ai_root.target) <= 1)
+		if(ai_root.target.z == z && get_dist(src, ai_root.target) <= 1)
 			ai_root.path = null
 			ai_root.move_destination = null
 			return FALSE
@@ -180,7 +180,7 @@
 	var/stop_short = isturf(destination) ? 0 : 1
 	if(ai_root.path_request_id && ai_root.path_request_turf == dest_turf)
 		return TRUE
-	if(start_turf.z == dest_turf.z && get_dist(start_turf, dest_turf) > BT_PATH_SYNC_RANGE && ai_root.path_request_refused != dest_turf && submit_ai_path(destination, dest_turf, stop_short))
+	if(start_turf.Distance_cardinal_3d(dest_turf, src) > BT_PATH_SYNC_RANGE && ai_root.path_request_refused != dest_turf && submit_ai_path(destination, dest_turf, stop_short))
 		return TRUE
 	ai_root.path_request_refused = null
 	ai_root.path = bt_find_path(start_turf, dest_turf, stop_short)
@@ -230,20 +230,10 @@
 		ai_root.blackboard[AIBLK_LAST_TARGET_SWITCH_TIME] = world.time
 
 /mob/living/proc/bt_find_path(turf/start_turf, turf/dest_turf, stop_short = 0)
-	if(start_turf.z != dest_turf.z)
-		return null
 	SSai.path_searches++
 	if(ai_root?.sync_dispatch)
 		return bt_find_path_without_sleeping(start_turf, dest_turf, stop_short)
-	return bt_same_z_path(bt_path_to(src, dest_turf, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d), BT_PATH_MAX_LENGTH, BT_PATH_MAX_LENGTH, stop_short, allow_multiz = FALSE, claimant = src), start_turf)
-
-/mob/living/proc/bt_same_z_path(list/found, turf/start_turf)
-	if(!length(found))
-		return null
-	for(var/turf/step as anything in found)
-		if(step.z != start_turf.z)
-			return null
-	return found
+	return bt_path_to(src, dest_turf, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d), BT_PATH_MAX_LENGTH, BT_PATH_MAX_LENGTH, stop_short, claimant = src)
 
 /mob/living/proc/bt_find_path_without_sleeping(turf/start_turf, turf/dest_turf, stop_short)
 	var/datum/behavior_tree/node/parallel/root/root = ai_root
@@ -252,11 +242,11 @@
 			return null
 		var/list/ready = root.pending_path_result
 		root.clear_pending_path()
-		return bt_same_z_path(ready, start_turf)
+		return ready
 	var/list/native = nav_native_path(src, dest_turf, BT_PATH_MAX_LENGTH, BT_PATH_MAX_LENGTH, stop_short, null, claimant = src)
 	if(islist(native))
 		SSnav.paths_served++
-		return bt_same_z_path(native, start_turf)
+		return native
 	if(SSnav?.native_paths)
 		SSnav.paths_fallback++
 	if(root.pending_path_searching)
@@ -270,10 +260,10 @@
 		return null
 	var/list/finished = root.pending_path_result
 	root.clear_pending_path()
-	return bt_same_z_path(finished, start_turf)
+	return finished
 
 /mob/living/proc/bt_search_path_detached(datum/behavior_tree/node/parallel/root/root, turf/start_turf, turf/dest_turf, stop_short)
-	var/list/found = get_path_to(src, dest_turf, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d), BT_PATH_MAX_LENGTH, BT_PATH_MAX_LENGTH, stop_short, allow_multiz = FALSE, claimant = src, avoid_turfs = bt_path_blockers(src, start_turf, dest_turf, BT_PATH_MAX_LENGTH))
+	var/list/found = get_path_to(src, dest_turf, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d), BT_PATH_MAX_LENGTH, BT_PATH_MAX_LENGTH, stop_short, claimant = src, avoid_turfs = bt_path_blockers(src, start_turf, dest_turf, BT_PATH_MAX_LENGTH))
 	if(QDELETED(src) || ai_root != root || !root.pending_path_searching)
 		return
 	root.pending_path_result = found

@@ -16,8 +16,8 @@
 /datum/surgery_step/extract_lux
 	name = "Extract Lux"
 	implements = list(
-		TOOL_SCALPEL = 80,
-		TOOL_SHARP = 40,
+		/obj/item/rogueweapon/surgery/scalpel = 80,
+		TOOL_KNIFE = 40,
 	)
 	target_mobtypes = list(/mob/living/carbon/human)
 	time = 8 SECONDS

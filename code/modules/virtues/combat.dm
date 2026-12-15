@@ -158,7 +158,7 @@
 	custom_text = "Grants Easy Dismember, Painless, Breathless, Deathless, Poison Immune, Deadite Immune and Silver Weakness. You can also eat brains, you don't suffer nausea, and your heart does not beat."
 	ui_fa_icon = "biohazard"
 	restricted = TRUE
-	races = list(/datum/species/construct/metal, /datum/species/gnoll)
+	races = list(/datum/species/construct/metal, /datum/species/construct/metal/porcelain, /datum/species/gnoll) // SURREALIS-EDIT - NEW_SPECIES: dolls
 
 /datum/virtue/combat/second_chance/apply_to_human(mob/living/carbon/human/recipient)
 	spawn(80)

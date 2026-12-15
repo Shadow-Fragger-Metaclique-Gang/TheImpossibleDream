@@ -177,6 +177,7 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 	eyes.Insert(src)
 	for(var/obj/item/bodypart/B in bodyparts)
 		B.skeletonize(FALSE)
+	ADD_TRAIT(src, TRAIT_BONE_CURSED, TRAIT_GENERIC)
 	update_body()
 
 /mob/living/carbon/human/species/skeleton/npc/no_equipment

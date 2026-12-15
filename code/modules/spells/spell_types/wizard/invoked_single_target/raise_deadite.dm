@@ -53,7 +53,6 @@
 			M.setToxLoss(0, updating_health = FALSE, forced = TRUE)
 			M.adjustBruteLoss(-INFINITY, updating_health = FALSE, forced = TRUE)
 			M.adjustFireLoss(-INFINITY, updating_health = FALSE, forced = TRUE)
-			M.heal_wounds(INFINITY)
 			M.zombie_check_can_convert()
 			var/datum/antagonist/zombie/Z = M.mind.has_antag_datum(/datum/antagonist/zombie)
 			if(Z)

@@ -180,6 +180,9 @@
 	. = ..()
 	if(soundloop)
 		soundloop = new(src, FALSE)
+	if(istype(loc, /obj/machinery/light/rogue/torchholder))
+		light_system = STATIC_LIGHT
+
 
 /obj/item/flashlight/flare/torch/Destroy()
 	GLOB.weather_act_upon_list -= src

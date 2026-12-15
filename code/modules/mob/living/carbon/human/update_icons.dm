@@ -1434,6 +1434,10 @@ There are several things that need to be remembered:
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
 	var/icon/c_mask = taur?.clip_mask
+	// [SURREALIS-ADD] - NEW_SPECIES
+	if(!c_mask && dna?.species)
+		c_mask = dna.species.get_pants_clip_mask(src)
+	// [/SURREALIS-ADD]
 
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_PANTS]

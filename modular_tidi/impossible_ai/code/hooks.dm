@@ -20,6 +20,16 @@
 	nav_mark_dirty(OldLoc)
 	nav_mark_dirty(loc)
 
+/obj/structure/stairs/Initialize(mapload)
+	. = ..()
+	if(isturf(loc))
+		SSnav.stair_turfs[loc] = TRUE
+
+/obj/structure/stairs/Moved(atom/OldLoc, Dir, Forced = FALSE)
+	. = ..()
+	if(isturf(loc))
+		SSnav.stair_turfs[loc] = TRUE
+
 /obj/machinery/Initialize(mapload)
 	. = ..()
 	nav_mark_dirty(loc)

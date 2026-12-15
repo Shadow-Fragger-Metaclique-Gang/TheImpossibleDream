@@ -14,6 +14,7 @@ SUBSYSTEM_DEF(nav)
 	var/load_z = 1
 	var/load_y = 1
 	var/list/dirty_turfs = list()
+	var/list/stair_turfs = list()
 	var/audit_z = 1
 	var/audit_y = 1
 	var/audit_cooldown = 0
@@ -92,6 +93,7 @@ SUBSYSTEM_DEF(nav)
 			if(MC_TICK_CHECK)
 				return
 		mirror_loaded = TRUE
+		push_stairs(stair_turfs.Copy())
 		return
 	flush_dirty()
 	audit_step()
@@ -125,6 +127,18 @@ SUBSYSTEM_DEF(nav)
 		doors += list(T.x, T.y, T.z, (door && !door.brokenstate) ? max(1, door.obj_integrity || door.max_integrity) : 0)
 	impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:nav_update_cells")(cells), "nav_update_cells")
 	impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:nav_update_doors")(doors), "nav_update_doors")
+	push_stairs(batch)
+
+/datum/controller/subsystem/nav/proc/push_stairs(list/turfs)
+	var/list/links = list()
+	for(var/turf/T as anything in turfs)
+		if(!stair_turfs[T])
+			continue
+		links += T.nav_stair_links()
+		if(!(locate(/obj/structure/stairs) in T))
+			stair_turfs -= T
+	if(length(links))
+		impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:nav_update_stairs")(links), "nav_update_stairs")
 
 /datum/controller/subsystem/nav/proc/audit_step()
 	if(audit_cooldown-- > 0)

@@ -181,7 +181,7 @@
 		return FALSE
 	if(mob_timers && amount > 0)
 		mob_timers["lastoxydam"] = world.time
-	if(HAS_TRAIT(src, TRAIT_IRONMAN)) // kinda needed here since we don't breathe at all nor suffocate to death on bloodloss, we die on integrity critzapping us to death
+	if(ARTIFICIAL_BODY(src)) // kinda needed here since Replicae don't breathe at all nor suffocate to death on bloodloss. They die on integrity critzapping em to death. Not necessarily the case anymore with dolls, given that any crit will instakill them. // SURREALIS-EDIT - NEW_SPECIES
 		amount = min(amount, 0)
 	if(has_status_effect(/datum/status_effect/buff/fortify) && amount < 0)
 		amount *= 1.3

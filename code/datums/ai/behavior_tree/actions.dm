@@ -139,11 +139,11 @@
 			return NODE_SUCCESS
 		next_step = root.path[1]
 	root.advance_next_move_tick()
-	if(get_dist(user, next_step) > 1)
+	if(get_dist(current_turf, next_step) > 1)
 		user.clear_ai_path()
 		step_failed(user, root)
 		return NODE_FAILURE
-	if(step(user, get_dir(user, next_step)))
+	if(step(user, get_dir(current_turf, next_step) & ~(UP|DOWN)) || get_turf(user) == next_step)
 		root.path_failures = 0
 		var/turf/landed = get_turf(user)
 		if(landed.z == current_turf.z && landed.x != current_turf.x && landed.y != current_turf.y)

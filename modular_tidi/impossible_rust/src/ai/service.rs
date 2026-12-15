@@ -77,7 +77,7 @@ pub fn blockers_near(start: (i32, i32, i32), goal: (i32, i32, i32), into: &mut H
             continue;
         }
         let (x, y, z) = (super::nav::key_x(blocker), super::nav::key_y(blocker), super::nav::key_z(blocker));
-        if z == start.2 && (x - start.0).abs() <= BLOCKER_RANGE && (y - start.1).abs() <= BLOCKER_RANGE {
+        if (z == start.2 || z == goal.2) && (x - start.0).abs() <= BLOCKER_RANGE && (y - start.1).abs() <= BLOCKER_RANGE {
             into.insert(blocker);
         }
     }
@@ -175,7 +175,26 @@ pub fn update_door_integrity(flat: &[f32]) -> Result<usize, String> {
     })
 }
 
-#[allow(clippy::too_many_arguments)]
+pub fn update_stairs(flat: &[f32]) -> Result<usize, String> {
+    change_mirror(|grid| {
+        Ok(flat
+            .as_chunks::<9>()
+            .0
+            .iter()
+            .filter(|c| {
+                let targets: Vec<(i32, i32, i32)> = c[3..]
+                    .as_chunks::<3>()
+                    .0
+                    .iter()
+                    .filter(|t| t[2] > 0.0)
+                    .map(|t| (t[0] as i32, t[1] as i32, t[2] as i32))
+                    .collect();
+                grid.set_stair_links(c[0] as i32, c[1] as i32, c[2] as i32, &targets)
+            })
+            .count())
+    })
+}
+
 /// `min_dist` > 0 skips claimed tiles
 #[allow(clippy::too_many_arguments)]
 pub fn find(
@@ -263,6 +282,11 @@ export!(nav_update_edges, |args| {
 
 export!(nav_update_doors, |args| {
     let applied = update_door_integrity(&args.nums(0)?)?;
+    byond::num(applied as f32)
+});
+
+export!(nav_update_stairs, |args| {
+    let applied = update_stairs(&args.nums(0)?)?;
     byond::num(applied as f32)
 });
 

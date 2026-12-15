@@ -227,7 +227,6 @@
 #include "code\overrides\items.dm"
 #include "code\overrides\decals.dm"
 #include "code\overrides\stress_positive.dm"
-#include "code\overrides\loadout.dm"
 #include "code\overrides\fullscreen.dm"
 #include "code\overrides\reagents.dm"
 #include "code\overrides\carbon_defines.dm"

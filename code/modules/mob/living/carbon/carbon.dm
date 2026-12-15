@@ -634,7 +634,7 @@
 /mob/living/carbon/proc/handle_nausea()
 	if(stat == DEAD)
 		return TRUE
-	if(HAS_TRAIT(src, TRAIT_ROTMAN) || HAS_TRAIT(src, TRAIT_IRONMAN) || HAS_TRAIT(src, TRAIT_DEADITE))
+	if(HAS_TRAIT(src, TRAIT_ROTMAN) || ARTIFICIAL_BODY(src) || HAS_TRAIT(src, TRAIT_DEADITE)) // SURREALIS-EDIT - NEW_SPECIES
 		add_nausea(-1)
 		return TRUE
 	if(nausea >= 100)
@@ -656,7 +656,7 @@
 
 
 /mob/living/carbon/proc/vomit(lost_nutrition = 50, blood = FALSE, stun = TRUE, distance = 1, message = TRUE, toxic = FALSE, harm = FALSE, force = FALSE)
-	if(HAS_TRAIT(src, TRAIT_IRONMAN))
+	if(ARTIFICIAL_BODY(src)) // SURREALIS-EDIT - NEW_SPECIES
 		return TRUE
 
 	if(HAS_TRAIT(src, TRAIT_TOXINLOVER) && !force)
