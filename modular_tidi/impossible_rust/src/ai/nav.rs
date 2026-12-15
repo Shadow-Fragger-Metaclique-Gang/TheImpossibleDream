@@ -4,6 +4,8 @@ use super::grid::{cell, Annotation, GridMirror};
 
 const STRAIGHT_COST: f32 = 10.0;
 const Z_LEVEL_COST: f32 = 15.0;
+/// Matches the DM A*'s five-fold weight on a z change
+const STAIR_RISE_COST: f32 = 5.0 * STRAIGHT_COST;
 const BLOCKED: f32 = 10000.0;
 pub const MAX_EXPANSIONS: usize = 250_000;
 /// Extra search cost allowed after the first claimed tile
@@ -303,7 +305,7 @@ pub fn find_path_stopping(
     });
 
     let mut expansions = 0usize;
-    let mut neighbors = [0u32; 10];
+    let mut neighbors = [0u32; 12];
     let mut fallback: Option<(u32, f32)> = None;
     while !open.is_empty() {
         let current = open.top().key;
@@ -321,7 +323,7 @@ pub fn find_path_stopping(
         }
         if let Some(rule) = stop {
             let (cx, cy, cz) = (key_x(current), key_y(current), key_z(current));
-            if (cx - tx).abs() + (cy - ty).abs() + (cz - tz).abs() <= rule.min_dist {
+            if cz == tz && (cx - tx).abs() + (cy - ty).abs() <= rule.min_dist {
                 match rule.claims.get(&current) {
                     Some(&owner) if owner != rule.claimer => {
                         if fallback.is_none() {
@@ -347,6 +349,7 @@ pub fn find_path_stopping(
         }
 
         let (cx, cy, cz) = (key_x(current), key_y(current), key_z(current));
+        let stairs = mirror.stair_links_at(cx, cy, cz);
         let mut neighbor_count = 0;
         for dy in -1..=1 {
             for dx in -1..=1 {
@@ -355,6 +358,10 @@ pub fn find_path_stopping(
                 }
                 let (nx, ny) = (cx + dx, cy + dy);
                 if !mirror.in_bounds(nx, ny, cz) {
+                    continue;
+                }
+                // Walking off a stair toward its partner changes z instead
+                if stairs.iter().any(|&link| link != 0 && key_x(link) == nx && key_y(link) == ny) {
                     continue;
                 }
                 if !laterally_admissible(mirror.cell_at(nx, ny, cz), profile) {
@@ -371,6 +378,19 @@ pub fn find_path_stopping(
                 neighbors[neighbor_count] = candidate;
                 neighbor_count += 1;
             }
+        }
+        for &link in stairs.iter().filter(|&&link| link != 0) {
+            if !laterally_admissible(mirror.cell_at(key_x(link), key_y(link), key_z(link)), profile) {
+                continue;
+            }
+            if link != goal && avoid.contains(&link) {
+                continue;
+            }
+            if link == goal && stop.is_some_and(|rule| rule.min_dist > 0) {
+                continue;
+            }
+            neighbors[neighbor_count] = link;
+            neighbor_count += 1;
         }
         if mirror.cell_at(cx, cy, cz) & cell::Z_MOVER != 0 {
             let above = mirror.z_above(cz);
@@ -391,7 +411,11 @@ pub fn find_path_stopping(
                 continue;
             }
             let (nx, ny, nz) = (key_x(neighbor), key_y(neighbor), key_z(neighbor));
-            let step = move_cost(mirror, cx, cy, cz, nx, ny, nz, profile);
+            let step = if nz != cz && (nx != cx || ny != cy) {
+                move_cost(mirror, cx, cy, nz, nx, ny, nz, profile) + STAIR_RISE_COST
+            } else {
+                move_cost(mirror, cx, cy, cz, nx, ny, nz, profile)
+            };
             let tentative = current_cost + step;
             if max_cost > 0.0 && tentative > max_cost {
                 continue;

@@ -130,7 +130,7 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 		if(mintargetdist) // we let you stop early if you aren't on the same z-level because that enables fun shenanigans like taunting and climbing
 			// I lied, this one is also hardcoded; we don't want to use the heuristic for our termination condition,
 			// only the actual distance.
-			closeenough = cur.source.Distance_cardinal_3d(end, caller) <= mintargetdist
+			closeenough = cur.source.Distance_cardinal_3d(end, caller) <= mintargetdist && (!claimant || cur.source.z == end.z)
 			if(closeenough && claimant && SSai.turf_claimed_by(cur.source, claimant))
 				closeenough = FALSE
 				if(!claimed_fallback)
