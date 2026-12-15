@@ -1,6 +1,6 @@
 /datum/map_adjustment/template/hordemode
 	map_file_name = "hordemode.dmm"
-	realm_name = "The Last Lodge"
+	realm_name = "The Last Townhouse"
 	forced_job = /datum/job/roguetown/adventurer
 	slot_adjust = list(
 		/datum/job/roguetown/adventurer = -1,

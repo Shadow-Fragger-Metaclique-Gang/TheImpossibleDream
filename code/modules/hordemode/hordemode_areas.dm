@@ -1,12 +1,12 @@
 /area/rogue/indoors/horde_lodge
-	name = "The Last Lodge"
+	name = "The Last Townhouse"
 	icon_state = "tavern"
 	ambientsounds = AMB_INGEN
 	ambientnight = AMB_INGEN
 	droning_sound = 'sound/silence.ogg'
 	droning_sound_dusk = null
 	droning_sound_night = null
-	first_time_text = "THE LAST LODGE"
+	first_time_text = "THE LAST TOWNHOUSE"
 
 /area/rogue/outdoors/woods/horde_clearing
 	name = "The Lodge Clearing"
@@ -20,3 +20,22 @@
 	. = ..()
 	SShorde.objectives += get_turf(src)
 	return INITIALIZE_HINT_QDEL
+
+/obj/structure/closet/crate/chest/crate/horde_rations
+	name = "ration crate"
+	desc = "Whatever the last occupants could scrounge, packed in a hurry."
+	var/list/rations = list(
+		/obj/item/reagent_containers/food/snacks/rogue/meat/wolf = 2,
+		/obj/item/reagent_containers/food/snacks/rogue/meat/spider = 2,
+		/obj/item/reagent_containers/food/snacks/rogue/meat/steak = 2,
+		/obj/item/reagent_containers/food/snacks/rogue/egg = 3,
+		/obj/item/reagent_containers/food/snacks/grown/potato/rogue = 4,
+		/obj/item/reagent_containers/food/snacks/grown/vegetable/turnip = 4,
+		/obj/item/reagent_containers/food/snacks/grown/onion/rogue = 3,
+		/obj/item/reagent_containers/food/snacks/grown/oat = 4,
+	)
+
+/obj/structure/closet/crate/chest/crate/horde_rations/PopulateContents()
+	for(var/ration_type in rations)
+		for(var/i in 1 to rations[ration_type])
+			new ration_type(src)

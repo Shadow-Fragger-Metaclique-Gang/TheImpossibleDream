@@ -22,45 +22,48 @@ WALL = "/turf/closed/wall/mineral/rogue/wooddark"
 ROOF = "/turf/open/floor/rogue/rooftop/green"
 
 GROUND = [
-    "WWWwWWWwWWWWWWWWWWwWDWWW",
-    "Wb.b.b.b.bW..WBOOH...kkW",
-    "Wl.......lW..W........lW",
-    "W.L.L.L.L.W..W.KKK.PP.Rw",
-    "wC.......CW.SW........RW",
-    "W.L.L.L.L.W.SW.......lXW",
-    "W.........W.SW........Xw",
-    "Wb.b...b.bW..W.........W",
-    "WWWWWDWW$WW..WWWWWDWWWWW",
-    "WRR.....l........F....RW",
-    "w......................w",
-    "W..TTTT.......TTTT.....W",
-    "D..cccc.......cccc.....D",
-    "W..........G...........W",
-    "w..TTTT.......TTTT.....w",
-    "W..cccc.......cccc.....W",
-    "Wl..........X.........lW",
-    "WWWWwWWwWWWDDWWWWwWWwWWW",
+    "WWWwWWWwWWWWWWWWWWwWWWwWWW",
+    "WRRR..XXXWl....WOOHBk...FW",
+    "W........W.....W.........W",
+    "WR......XW.....D........KW",
+    "wR......XW.....W..cccc..PW",
+    "W...l....W..S..W..TTTT...w",
+    "W........W..S..W..cccc..YW",
+    "WWWWWDWWWW..S..W.........W",
+    "W...........S..Wl.......kW",
+    "Wl.............WWWWWDWWWWW",
+    "w..cccc..................W",
+    "W..TTTT.................lW",
+    "W..cccc.............F....W",
+    "D...........G............D",
+    "W..cccc..................W",
+    "W..TTTT..................W",
+    "w..cccc.................Xw",
+    "W......................RRW",
+    "Wl................l......W",
+    "WWWwWWWwW$WWDDWWWWwWWWwWWW",
 ]
-
 UPPER = [
-    "WWwWWwWWwWWwWWwWWwWWwWWW",
-    "Wb.b.b.b.b......RRXX.XXW",
-    "w.....................lw",
-    "Wl..........S..........W",
-    "W...........^..........W",
-    "w...........^.....TT...w",
-    "W...........^.....cc...W",
-    "Wb.b.b.b.b.............W",
-    "W......................W",
-    "w..TTT.................w",
-    "W..ccc...........RR.RR.W",
-    "W......................W",
-    "w..b.b.b.b.......XX.XX.w",
-    "W......................W",
-    "Wl....................lW",
-    "w......................w",
-    "W..........l...........W",
-    "WWwWWwWWwWWwWWwWWwWWwWWW",
+    "oooooooooooooooooooooooooo",
+    "oooooooooooooooooooooooooo",
+    "ooWWWWwWWwWWWWWWWWwWWwWWoo",
+    "ooWb..b...CW..W.R.R.R..Woo",
+    "ooW........WS.W........Doo",
+    "oowb.......W^.D.......XWoo",
+    "ooW.....l..W^.W.......XWoo",
+    "ooWb.......W^.W..l.....Woo",
+    "ooD........W^.W........Woo",
+    "ooW..L.L.L.W..WWWWWWWWWWoo",
+    "ooW........D..W........Woo",
+    "ooW..L.L.L.W..Wl...B..bWoo",
+    "ooWb.......W..W........woo",
+    "oow..L.L...W..D.......bWoo",
+    "ooWb.......W..W........Woo",
+    "ooW.....l..W..W.......bwoo",
+    "ooWb..b...CW..W.MN.....Woo",
+    "ooWWWWwWWwWWWDWWWWwWWwWWoo",
+    "oooooooooooooooooooooooooo",
+    "oooooooooooooooooooooooooo",
 ]
 
 WIDTH = len(GROUND[0])
@@ -70,14 +73,27 @@ LODGE_Y = (SIZE - HEIGHT) // 2 + 1
 CLEARING = 5
 
 
-def window_dir(row, col):
-    if row == 0:
+def window_dir(plan, row, col):
+    if row == 0 or plan[row - 1][col] == "o":
         return 1
-    if row == HEIGHT - 1:
+    if row == HEIGHT - 1 or plan[row + 1][col] == "o":
         return 2
-    if col == 0:
+    if col == 0 or plan[row][col - 1] == "o":
         return 8
     return 4
+
+
+def railings(row, col):
+    sides = []
+    if row == 0:
+        sides.append(1)
+    if row == HEIGHT - 1:
+        sides.append(2)
+    if col == 0:
+        sides.append(8)
+    if col == WIDTH - 1:
+        sides.append(4)
+    return ["/obj/structure/fluff/railing/wood{\n\tdir = %d\n\t}" % side for side in sides]
 
 
 def lodge_tile(plan, row, col, level):
@@ -90,8 +106,10 @@ def lodge_tile(plan, row, col, level):
         return ["/obj/structure/roguemachine/goldface/public", WALL], AREA_LODGE
     if ch == "^":
         return [AIR], AREA_LODGE
+    if ch == "o":
+        return railings(row, col) + [floor], AREA_CLEARING
     if ch == "w":
-        objs.append("/obj/structure/roguewindow/openclose/reinforced{\n\tdir = %d\n\t}" % window_dir(row, col))
+        objs.append("/obj/structure/roguewindow/openclose/reinforced{\n\tdir = %d\n\t}" % window_dir(plan, row, col))
     elif ch == "D":
         objs.append("/obj/structure/mineral_door/wood")
     elif ch == "S":
@@ -128,6 +146,12 @@ def lodge_tile(plan, row, col, level):
         objs.append("/obj/structure/rack/rogue/shelf")
     elif ch == "X":
         objs.append("/obj/structure/closet/crate/chest")
+    elif ch == "Y":
+        objs.append("/obj/structure/closet/crate/chest/crate/horde_rations")
+    elif ch == "M":
+        objs += ["/obj/structure/table/wood/poor", "/obj/item/natural/bundle/cloth/bandage/full", "/obj/item/needle", "/obj/item/natural/cloth", "/obj/item/natural/cloth"]
+    elif ch == "N":
+        objs += ["/obj/structure/table/wood/poor", "/obj/item/reagent_containers/glass/bottle/rogue/healthpot", "/obj/item/reagent_containers/glass/bottle/rogue/healthpot", "/obj/item/reagent_containers/glass/bottle/rogue/antidote"]
     elif ch != ".":
         raise ValueError("unknown plan glyph %r" % ch)
     return objs + [floor], AREA_LODGE
@@ -186,6 +210,9 @@ def tile(x, y, z):
         if z == Z_UPPER:
             return lodge_tile(UPPER, row, col, z)
         if z == Z_ROOF:
+            row, col = plan_cell(UPPER, x, y)
+            if UPPER[row][col] == "o":
+                return [AIR], AREA_CLEARING
             return [ROOF], AREA_ROOF
         return [AIR], AREA_CLEARING
     if z == Z_GROUND:

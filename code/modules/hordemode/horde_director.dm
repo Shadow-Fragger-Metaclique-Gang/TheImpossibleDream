@@ -16,6 +16,10 @@ SUBSYSTEM_DEF(horde)
 	var/march_leg = 24
 	var/stuck_grace = 15 SECONDS
 	var/spawn_ring = 2
+	var/search_radius = 16
+	var/search_spread = 4
+	var/list/floors_by_objective = list()
+	var/list/mob/living/occupants_by_objective = list()
 	var/group_dice = "3d4"
 	var/tier = 1
 	var/waves_spawned = 0
@@ -46,6 +50,7 @@ SUBSYSTEM_DEF(horde)
 	var/turf/waypoint
 	var/turf/last_turf
 	var/still_since = 0
+	var/mob/living/quarry
 
 /datum/horde_march/New(mob/living/new_marcher, turf/new_objective)
 	marcher = new_marcher
@@ -71,6 +76,7 @@ SUBSYSTEM_DEF(horde)
 	if(!next_wave_at)
 		next_wave_at = SSticker.round_start_time + first_wave_delay + rand(1, wave_die) * wave_unit
 	if(world.time >= next_wave_at)
+		floors_by_objective.Cut()
 		spawn_wave()
 		next_wave_at = world.time + rand(1, wave_die) * wave_unit
 	direct_marches()
@@ -144,6 +150,7 @@ SUBSYSTEM_DEF(horde)
 		recruit.ai_reset_status()
 
 /datum/controller/subsystem/horde/proc/direct_marches()
+	occupants_by_objective.Cut()
 	for(var/datum/horde_march/march as anything in marches)
 		var/mob/living/marcher = march.marcher
 		if(QDELETED(marcher) || marcher.stat == DEAD)
@@ -153,7 +160,7 @@ SUBSYSTEM_DEF(horde)
 		var/datum/behavior_tree/node/parallel/root/brain = marcher.ai_root
 		if(!brain)
 			continue
-		if(brain.blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET])
+		if(brain.blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET] || brain.blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC])
 			march.waypoint = null
 			continue
 		var/turf/here = get_turf(marcher)
@@ -162,19 +169,74 @@ SUBSYSTEM_DEF(horde)
 			march.still_since = world.time
 		if(march.waypoint && get_dist(here, march.waypoint) > 1 && world.time - march.still_since < stuck_grace)
 			continue
-		march.waypoint = next_waypoint(here, march.objective)
+		var/turf/next = next_waypoint(march, here)
+		if(!next)
+			continue
+		march.waypoint = next
 		march.still_since = world.time
-		bt_direct_mob_to(marcher, march.waypoint)
+		send_to(marcher, next)
 
-/datum/controller/subsystem/horde/proc/next_waypoint(turf/here, turf/objective)
-	var/distance = get_dist(here, objective)
-	if(distance <= 3)
-		return open_turf_near(locate(objective.x + rand(-6, 6), objective.y + rand(-6, 6), objective.z)) || objective
+/datum/controller/subsystem/horde/proc/send_to(mob/living/marcher, turf/destination)
+	marcher.ai_cancel_actions()
+	marcher.ai_bb_set(AIBLK_WANDER_POINT, destination)
+	marcher.ai_append_tail(BT_TAIL_WANDER)
+	marcher.ai_bb_set(AIBLK_AI_ALERT_MODE_UNTIL, world.time + 30 SECONDS)
+	marcher.ai_wake_for_combat()
+
+/datum/controller/subsystem/horde/proc/next_waypoint(datum/horde_march/march, turf/here)
+	var/turf/objective = march.objective
+	var/distance = max(abs(here.x - objective.x), abs(here.y - objective.y))
+	if(distance <= search_radius || here.z != objective.z)
+		return search_waypoint(march)
 	if(distance <= march_leg)
-		return objective
+		return open_turf_near(objective) || objective
 	var/ratio = march_leg / distance
 	var/turf/leg = locate(here.x + round((objective.x - here.x) * ratio), here.y + round((objective.y - here.y) * ratio), here.z)
 	return open_turf_near(leg) || objective
+
+/datum/controller/subsystem/horde/proc/search_waypoint(datum/horde_march/march)
+	var/turf/objective = march.objective
+	if(!in_building(march.quarry, objective))
+		var/list/quarries = building_occupants(objective)
+		march.quarry = length(quarries) ? pick(quarries) : null
+	if(march.quarry)
+		var/turf/hunted = get_turf(march.quarry)
+		return open_turf_near(locate(hunted.x + rand(-search_spread, search_spread), hunted.y + rand(-search_spread, search_spread), hunted.z))
+	var/list/floors = building_floors(objective)
+	for(var/attempt in 1 to 5)
+		var/turf/spot = open_turf_near(locate(objective.x + rand(-search_radius, search_radius), objective.y + rand(-search_radius, search_radius), pick(floors)))
+		if(spot)
+			return spot
+	return null
+
+/datum/controller/subsystem/horde/proc/in_building(mob/living/player, turf/objective)
+	if(QDELETED(player) || player.stat == DEAD || !isturf(player.loc))
+		return FALSE
+	if(max(abs(player.x - objective.x), abs(player.y - objective.y)) > search_radius)
+		return FALSE
+	return player.z in building_floors(objective)
+
+/datum/controller/subsystem/horde/proc/building_occupants(turf/objective)
+	var/list/occupants = occupants_by_objective[objective]
+	if(occupants)
+		return occupants
+	occupants = list()
+	for(var/mob/living/player in GLOB.player_list)
+		if(in_building(player, objective))
+			occupants += player
+	occupants_by_objective[objective] = occupants
+	return occupants
+
+/datum/controller/subsystem/horde/proc/building_floors(turf/objective)
+	var/list/floors = floors_by_objective[objective]
+	if(floors)
+		return floors
+	floors = list(objective.z)
+	for(var/turf/stair_turf as anything in SSnav.stair_turfs)
+		if(max(abs(stair_turf.x - objective.x), abs(stair_turf.y - objective.y)) <= search_radius)
+			floors |= stair_turf.z
+	floors_by_objective[objective] = floors
+	return floors
 
 /datum/controller/subsystem/horde/proc/open_turf_near(turf/center)
 	if(!center)
