@@ -19,6 +19,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 
 /datum/behavior_tree/node/decorator/service/aggro_scan/service_tick(mob/living/npc, list/blackboard)
 	npc.ai_root?.possessed_tree?.before_scan(npc, blackboard)
+	npc.ai_root?.refresh_target_memory()
 	if((blackboard[AIBLK_SCAN_READY_AT] || 0) > world.time)
 		npc.ai_root.note_queued_behavior(FALSE)
 		return FALSE
@@ -59,17 +60,10 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 			root.clear_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET)
 			current_target = null
 		else
-			var/maintain_range = blackboard[AIBLK_AGGRO_MAINTAIN_RANGE] || 12
 			var/bashing_toward = blackboard[AIBLK_OBSTACLE_BASH_TARGET] == current_target && world.time < (blackboard[AIBLK_OBSTACLE_BASH_UNTIL] || 0)
-			if(!bashing_toward && !targetting_datum.can_attack(living_mob, current_target))
+			if(!bashing_toward && (!targetting_datum.can_attack(living_mob, current_target) || !root.target_tracked(current_target)))
 				root.clear_blackboard_key(AIBLK_HIGHEST_THREAT_MOB)
 				current_target = null
-			if(current_target && get_dist(living_mob, living_target) > maintain_range)
-				var/last_hit = blackboard[AIBLK_LAST_RANGED_HIT_TIME] || 0
-				var/mob/last_shooter = blackboard[AIBLK_LAST_RANGED_ATTACKER]
-				if(last_shooter != current_target || world.time - last_hit >= 15 SECONDS)
-					root.clear_blackboard_key(AIBLK_HIGHEST_THREAT_MOB)
-					current_target = null
 
 	if(current_target)
 		if(current_target == blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET])
@@ -105,6 +99,8 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 			continue
 		if(candidate.rogue_sneaking && !living_mob.npc_detect_sneak(candidate, low_hp ? 30 : 0))
 			continue
+		if(!living_mob.npc_notices(candidate))
+			continue
 		filtered_targets += candidate
 		if(candidate.client)
 			client_targets += candidate
@@ -127,11 +123,12 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 		root.clear_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET)
 		highest_threat = null
 
-	if(highest_threat)
+	if(highest_threat && root.target_tracked(highest_threat))
 		root.set_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET, highest_threat)
 		return NODE_RUNNING
 	if(QDELETED(chosen_target))
 		return NODE_FAILURE
+	root.note_sighting(chosen_target)
 	root.set_blackboard_key(AIBLK_HIGHEST_THREAT_MOB, chosen_target)
 	root.set_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET, chosen_target)
 	return NODE_SUCCESS
@@ -187,9 +184,10 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	var/list/shitlist = blackboard[AIBLK_BASIC_MOB_RETALIATE_LIST]
 	if(!length(shitlist))
 		return
-	if(!QDELETED(targetted) && (locate(targetted) in shitlist) && targetting_datum.can_attack(npc, targetted, vision_range))
+	if(!QDELETED(targetted) && (locate(targetted) in shitlist) && targetting_datum.can_attack(npc, targetted, vision_range) && root.target_tracked(targetted))
 		return
 	var/list/enemies = list()
+	var/grudges = 0
 	for(var/mob/living/living_target in shitlist)
 		if(living_target.rogue_sneaking)
 			continue
@@ -197,12 +195,16 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 			continue
 		if(!targetting_datum.can_attack(npc, living_target))
 			continue
-		enemies += living_target
+		grudges++
+		if(npc.npc_perceives(living_target, vision_range))
+			enemies += living_target
 	if(!length(enemies))
-		root.clear_blackboard_key(AIBLK_BASIC_MOB_RETALIATE_LIST)
+		if(!grudges)
+			root.clear_blackboard_key(AIBLK_BASIC_MOB_RETALIATE_LIST)
 		root.clear_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET)
 		return
 	var/atom/new_target = pick_target(npc, enemies)
+	root.note_sighting(new_target)
 	root.set_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET, new_target)
 	var/atom/hiding = targetting_datum.find_hidden_mobs(npc, new_target)
 	if(hiding)
@@ -260,7 +262,10 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	return NODE_RUNNING
 
 /datum/behavior_tree/node/parallel/root/proc/idle_step()
-	if(!idle_walk_chance || QDELETED(pawn) || pawn.stat >= UNCONSCIOUS)
+	if(QDELETED(pawn) || pawn.stat >= UNCONSCIOUS)
+		return
+	idle_glance()
+	if(!idle_walk_chance)
 		return
 	if(blackboard[AIBLK_BASIC_MOB_FOOD_TARGET])
 		return

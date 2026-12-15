@@ -190,3 +190,157 @@
 	
 	user.ai_root.schedule_next_think()
 	return NODE_SUCCESS
+
+/proc/ai_stair_exit_toward(turf/origin, turf/target_turf, range, mob/watcher)
+	if(!origin || !target_turf || origin.z == target_turf.z || abs(origin.z - target_turf.z) > 1)
+		return
+	var/turf/best
+	var/best_dist = INFINITY
+	for(var/turf/stair_turf as anything in SSnav.stair_turfs)
+		if(stair_turf.z != origin.z || get_dist(origin, stair_turf) > range)
+			continue
+		var/obj/structure/stairs/stair = locate() in stair_turf
+		if(!stair)
+			continue
+		var/turf/exit = stair.get_target_loc(target_turf.z > origin.z ? stair.dir : REVERSE_DIR(stair.dir))
+		if(!exit)
+			continue
+		var/dist = get_dist(exit, target_turf)
+		if(dist >= best_dist || (watcher && !can_see(watcher, stair_turf, range)))
+			continue
+		best = exit
+		best_dist = dist
+	return best
+
+/mob/living/proc/npc_hears(mob/living/target)
+	return world.time - target.last_audible_step <= 1.5 SECONDS && get_dist(src, target) <= (target.m_intent == MOVE_INTENT_RUN ? 5 : 3)
+
+/mob/living/proc/npc_notices(atom/target)
+	if(!fov_hides(target))
+		return TRUE
+	if(!isliving(target))
+		return FALSE
+	var/list/board = ai_root?.blackboard
+	if(board && board[AIBLK_LAST_ATTACKER] == target && world.time - board[AIBLK_LAST_ATTACKED_AT] <= 3 SECONDS)
+		return TRUE
+	return npc_hears(target)
+
+/mob/living/proc/npc_perceives(atom/target, range)
+	if(QDELETED(target) || target.z != z || get_dist(src, target) > range)
+		return FALSE
+	return npc_notices(target) && !los_blocked(src, target, TRUE)
+
+/datum/behavior_tree/node/parallel/root/proc/sight_range()
+	return blackboard[AIBLK_AGGRO_RANGE] || 9
+
+/datum/behavior_tree/node/parallel/root/proc/note_sighting(atom/seen)
+	blackboard[AIBLK_PURSUIT_SEEN_TARGET] = seen
+	blackboard[AIBLK_PURSUIT_LAST_SEEN_AT] = world.time
+	blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC] = get_turf(seen)
+
+/datum/behavior_tree/node/parallel/root/proc/target_tracked(atom/tracked)
+	if(!isliving(tracked))
+		return TRUE
+	if(pawn.npc_perceives(tracked, sight_range()))
+		note_sighting(tracked)
+		return TRUE
+	return blackboard[AIBLK_PURSUIT_SEEN_TARGET] == tracked && world.time - blackboard[AIBLK_PURSUIT_LAST_SEEN_AT] <= 3 SECONDS
+
+/datum/behavior_tree/node/parallel/root/proc/refresh_target_memory()
+	var/atom/held = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	if(!held || world.time < (blackboard[AIBLK_PURSUIT_MEMORY_AT] || 0))
+		return
+	blackboard[AIBLK_PURSUIT_MEMORY_AT] = world.time + 0.5 SECONDS
+	target_tracked(held)
+
+/datum/behavior_tree/node/parallel/root/proc/idle_glance()
+	if(world.time < next_glance || pawn.client || length(path) || pawn.doing || blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET])
+		return
+	next_glance = world.time + rand(3 SECONDS, 8 SECONDS)
+	pawn.setDir(pick(GLOB.cardinals))
+
+/datum/behavior_tree/node/parallel/root
+	var/next_glance = 0
+
+/datum/behavior_tree/node/action/pursue_search
+	my_action = /bt_action/pursue_search
+
+/bt_action/pursue_search/evaluate(mob/living/user, atom/target, list/blackboard)
+	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
+	if(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET])
+		blackboard -= AIBLK_PURSUIT_LOST_AT
+		blackboard -= AIBLK_PURSUIT_SEARCH_FROM
+		blackboard -= AIBLK_PURSUIT_HOLD
+		return NODE_FAILURE
+	var/turf/last_known = blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC]
+	if(!last_known)
+		return NODE_FAILURE
+	var/mob/living/lost = blackboard[AIBLK_PURSUIT_SEEN_TARGET]
+	if(isliving(lost) && !QDELETED(lost) && lost.z != user.z && last_known.z == user.z)
+		last_known = ai_stair_exit_toward(last_known, get_turf(lost), 4)
+		blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC] = last_known
+		blackboard -= AIBLK_PURSUIT_LOST_AT
+	var/datum/targetting_datum/targetting = blackboard[AIBLK_TARGETTING_DATUM]
+	if(blackboard[AIBLK_BASIC_MOB_FLEEING] || !isliving(lost) || QDELETED(lost) || !last_known || lost.stat == DEAD || (targetting && lost.z == user.z && !targetting.can_attack(user, lost)))
+		forget(user, blackboard)
+		return NODE_FAILURE
+	if(!blackboard[AIBLK_PURSUIT_LOST_AT])
+		blackboard[AIBLK_PURSUIT_LOST_AT] = world.time
+	if(!blackboard[AIBLK_PURSUIT_HOLD] && (root.path_request_refused == last_known || blackboard[AIBLK_FAILED_PATH_DEST] == last_known))
+		blackboard[AIBLK_PURSUIT_HOLD] = TRUE
+	if(blackboard[AIBLK_PURSUIT_HOLD])
+		if(root.path || root.move_destination)
+			user.clear_ai_path()
+		if(world.time - blackboard[AIBLK_PURSUIT_LOST_AT] < 20 SECONDS)
+			if(!(user.dir & get_dir(user, last_known)))
+				user.setDir(get_dir(user, last_known))
+			return NODE_RUNNING
+		forget(user, blackboard)
+		return NODE_FAILURE
+	if(!blackboard[AIBLK_PURSUIT_SEARCH_FROM])
+		if(world.time - blackboard[AIBLK_PURSUIT_LOST_AT] < 10 SECONDS)
+			if(get_turf(user) == last_known)
+				blackboard[AIBLK_PURSUIT_SEARCH_FROM] = world.time
+				if(root.path || root.move_destination)
+					user.clear_ai_path()
+			else
+				root.hybrid_move(last_known)
+			return NODE_RUNNING
+		blackboard[AIBLK_PURSUIT_SEARCH_FROM] = world.time
+		if(root.path || root.move_destination)
+			user.clear_ai_path()
+	if(world.time - blackboard[AIBLK_PURSUIT_SEARCH_FROM] < 10 SECONDS)
+		search_step(user, root, blackboard)
+		return NODE_RUNNING
+	forget(user, blackboard)
+	return NODE_FAILURE
+
+/bt_action/pursue_search/proc/search_step(mob/living/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
+	if(world.time < (blackboard[AIBLK_PURSUIT_SEARCH_AT] || 0))
+		return
+	blackboard[AIBLK_PURSUIT_SEARCH_AT] = world.time + 1 SECONDS
+	if(!prob(40) || world.time < root.next_move_tick)
+		return
+	if(user.client || user.incapacitated() || user.pulledby || !isturf(user.loc) || !(user.mobility_flags & MOBILITY_MOVE))
+		return
+	var/turf/step_turf = get_step(user, pick(GLOB.cardinals))
+	if(step_turf && !step_turf.density && user.Move(step_turf, get_dir(user, step_turf)))
+		root.advance_next_move_tick()
+
+/bt_action/pursue_search/proc/forget(mob/living/user, list/blackboard)
+	SSai.release_claim(user)
+	blackboard -= AIBLK_PURSUIT_SEEN_TARGET
+	blackboard -= AIBLK_PURSUIT_LAST_SEEN_AT
+	blackboard -= AIBLK_PURSUIT_LAST_KNOWN_LOC
+	blackboard -= AIBLK_PURSUIT_LOST_AT
+	blackboard -= AIBLK_PURSUIT_SEARCH_FROM
+	blackboard -= AIBLK_PURSUIT_SEARCH_AT
+	blackboard -= AIBLK_PURSUIT_HOLD
+	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
+	if(root && (root.path || root.move_destination))
+		user.clear_ai_path()
+
+/bt_action/pursue_search/abort(mob/living/user, list/blackboard)
+	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
+	if(root && (root.path || root.move_destination))
+		user.clear_ai_path()

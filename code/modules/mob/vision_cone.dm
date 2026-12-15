@@ -253,54 +253,26 @@
 /mob/proc/can_see_cone(mob/L)
 	if(!isliving(src) || !isliving(L))
 		return
-	if(!client)
-		// NPCs without clients use simple directional vision cone
-		if(L.InCone(src, src.dir))
-			return TRUE
-		return FALSE
-	if(hud_used && hud_used.fov)
-		if(hud_used.fov.alpha != 0)
-			var/list/mobs2hide = list()
+	if(client && !(hud_used?.fov?.alpha))
+		return TRUE
+	return !fov_hides(L)
 
-			if(fovangle & FOV_RIGHT)
-				if(fovangle & FOV_LEFT)
-					var/dirlist = list(turn(src.dir, 180),turn(src.dir, -90),turn(src.dir, 90))
-					mobs2hide |= cone(src, dirlist, list(L))
-				else
-					if(fovangle & FOV_BEHIND)
-						var/dirlist = list(turn(src.dir, -90))
-						mobs2hide |= behind(src, list(turn(src.dir, 180)), list(L))
-						mobs2hide |= cone(src, dirlist, list(L))
-					else
-						var/dirlist = list(turn(src.dir, 180),turn(src.dir, -90))
-						mobs2hide |= cone(src, dirlist, list(L))
-			else
-				if(fovangle & FOV_LEFT)
-					if(fovangle & FOV_BEHIND)
-						var/dirlist = list(turn(src.dir, 90))
-						mobs2hide |= behind(src, list(turn(src.dir, 180)), list(L))
-						mobs2hide |= cone(src, dirlist, list(L))
-					else
-						var/dirlist = list(turn(src.dir, 180),turn(src.dir, 90))
-						mobs2hide |= cone(src, dirlist, list(L))
-				else
-					if(fovangle & FOV_BEHIND)
-						mobs2hide |= behind(src, list(turn(src.dir, 180)), list(L))
-					else//default
-						mobs2hide |= cone(src, list(turn(src.dir, 180)), list(L))
-
-			if(L in mobs2hide)
-/*				I = image("split", M)
-				I.override = 1
-				src.client.images += I
-				src.client.hidden_atoms += I
-				if(src.pulling == M)//If we're pulling them we don't want them to be invisible, too hard to play like that.
-					I.override = 0
-				if(src.pulledby == M)
-					I.icon = 'icons/mob/mob.dmi'
-					I.icon_state = "anon"*/
-				return FALSE
-	return TRUE
+/mob/proc/fov_hides(atom/L)
+	var/angle = fovangle || FOV_DEFAULT
+	var/back = turn(dir, 180)
+	if(angle & FOV_RIGHT)
+		if(angle & FOV_LEFT)
+			return L.InCone(src, back) || L.InCone(src, turn(dir, -90)) || L.InCone(src, turn(dir, 90))
+		if(angle & FOV_BEHIND)
+			return L.BehindAtom(src, back) || L.InCone(src, turn(dir, -90))
+		return L.InCone(src, back) || L.InCone(src, turn(dir, -90))
+	if(angle & FOV_LEFT)
+		if(angle & FOV_BEHIND)
+			return L.BehindAtom(src, back) || L.InCone(src, turn(dir, 90))
+		return L.InCone(src, back) || L.InCone(src, turn(dir, 90))
+	if(angle & FOV_BEHIND)
+		return L.BehindAtom(src, back)
+	return L.InCone(src, back)
 
 /mob/proc/update_cone_show()
 	if(!client)
