@@ -219,6 +219,7 @@
 
 /datum/behavior_tree/node/decorator/service/target_scan/evaluate(mob/living/npc, atom/target, list/blackboard)
 	var/datum/behavior_tree/node/parallel/root/root = npc.ai_root
+	root.refresh_target_memory()
 	root.note_queued_behavior((blackboard[AIBLK_TARGET_SCAN_READY_AT] || 0) <= world.time)
 	var/datum/bt_combat_queue/queue = bt_combat_queue_for(npc)
 	queue.queue_scan(src)
@@ -243,7 +244,8 @@
 	var/datum/targetting_datum/targetting_datum = blackboard[AIBLK_TARGETTING_DATUM]
 	if(!targetting_datum)
 		CRASH("No target datum was supplied in the blackboard for [npc]")
-	if(targetting_datum.can_attack(npc, blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]))
+	var/atom/held_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	if(targetting_datum.can_attack(npc, held_target) && root.target_tracked(held_target))
 		return FALSE
 	root.clear_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET)
 	var/list/potential_targets = viewers(vision_range, npc) - npc
@@ -269,6 +271,9 @@
 		if(HAS_TRAIT(living_target, TRAIT_RUN_FOR_IT))
 			filtered_targets -= living_target
 			continue
+		if(!npc.npc_notices(living_target))
+			filtered_targets -= living_target
+			continue
 		if(!living_target.rogue_sneaking)
 			continue
 		if(targets_from_above && (living_target in targets_from_above))
@@ -279,6 +284,7 @@
 	if(!length(filtered_targets))
 		return FALSE
 	var/atom/chosen_target = pick_final_target(npc, filtered_targets)
+	root.note_sighting(chosen_target)
 	root.set_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET, chosen_target)
 	var/atom/hiding_location = targetting_datum.find_hidden_mobs(npc, chosen_target)
 	if(hiding_location)
@@ -726,7 +732,7 @@
 		return TRUE
 	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
 	var/datum/targetting_datum/targetting_datum = blackboard[AIBLK_TARGETTING_DATUM]
-	if(!targetting_datum.can_attack(user, current_target) || current_target == user)
+	if(!targetting_datum.can_attack(user, current_target) || current_target == user || !user.npc_perceives(current_target, user.ai_root.sight_range()))
 		ready_at = world.time + attack_cooldown
 		finish(user, blackboard, FALSE)
 		return TRUE
@@ -782,7 +788,7 @@
 		return TRUE
 	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
 	var/datum/targetting_datum/targetting_datum = blackboard[AIBLK_TARGETTING_DATUM]
-	if(!istype(user, /mob/living/simple_animal/hostile) || QDELETED(current_target) || current_target == user || !targetting_datum?.can_attack(user, current_target))
+	if(!istype(user, /mob/living/simple_animal/hostile) || QDELETED(current_target) || current_target == user || !targetting_datum?.can_attack(user, current_target) || !user.npc_perceives(current_target, user.ai_root.sight_range()))
 		ready_at = world.time + attack_cooldown
 		finish(user, blackboard, FALSE)
 		return TRUE

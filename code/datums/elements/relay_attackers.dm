@@ -96,4 +96,8 @@
 /// Send out a signal identifying whoever just attacked us (usually a mob but sometimes a mech or turret)
 /datum/element/relay_attackers/proc/relay_attacker(atom/victim, atom/attacker, damage)
 	AI_THINK(victim, "RELAY: was_attacked by [attacker] dmg=[damage]")
+	if(ismob(victim) && ismob(attacker))
+		var/mob/struck = victim
+		struck.ai_bb_set(AIBLK_LAST_ATTACKER, attacker)
+		struck.ai_bb_set(AIBLK_LAST_ATTACKED_AT, world.time)
 	SEND_SIGNAL(victim, COMSIG_ATOM_WAS_ATTACKED, attacker, damage)
