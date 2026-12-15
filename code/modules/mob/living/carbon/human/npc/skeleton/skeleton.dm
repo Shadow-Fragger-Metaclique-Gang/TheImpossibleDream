@@ -103,7 +103,8 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 	cut_overlays()
 	if(!npc_archetype)
 		spawn(10) // To prevent dropping weapons
-			after_creation()
+			if(!QDELETED(src))
+				after_creation()
 
 /mob/living/carbon/human/species/skeleton/after_creation()
 	skeletonize()

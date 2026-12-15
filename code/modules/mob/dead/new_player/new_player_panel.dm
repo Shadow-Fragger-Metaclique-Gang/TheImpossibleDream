@@ -115,5 +115,5 @@
 						to_chat(src, span_notice("Thou have been added to the queue to join the game. Your position in queue is [SSticker.queued_players.len]."))
 					return TRUE
 
-			LateChoices()
+			join_round()
 			return TRUE

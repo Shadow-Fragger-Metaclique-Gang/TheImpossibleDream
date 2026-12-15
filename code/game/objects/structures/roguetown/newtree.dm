@@ -170,12 +170,12 @@
 	M.dir = dir
 	. += M
 
-/obj/structure/flora/newtree/Initialize(mapload)
+/obj/structure/flora/newtree/Initialize(mapload, canopy_levels = -1)
 	. = ..()
 	tree_type = rand(1,2)
 	dir = pick(GLOB.cardinals)
 	SStreesetup.initialize_me |= src
-	build_trees(mapload)
+	build_trees(mapload, canopy_levels)
 	update_icon()
 	if(istype(loc, /turf/open/floor/rogue/grass))
 		var/turf/T = loc
@@ -183,10 +183,12 @@
 
 // Grows a canopy cap directly above, if there's room for one - this is the "leafy top" of a tree,
 // a second newtree instance layered on top rather than part of the trunk itself.
-/obj/structure/flora/newtree/proc/build_trees(mapload)
+/obj/structure/flora/newtree/proc/build_trees(mapload, canopy_levels = -1)
+	if(!canopy_levels)
+		return
 	var/turf/target = get_step_multiz(src, UP)
 	if(istype(target, /turf/open/transparent/openspace))
-		var/obj/structure/flora/newtree/T = new(target)
+		var/obj/structure/flora/newtree/T = new(target, canopy_levels - 1)
 		T.has_leaf_overlay = TRUE
 		T.leaf_variant = rand(1,2)
 		T.base_state = "leaf-[FLORA_SEASON_SPRING]-[T.leaf_variant]"

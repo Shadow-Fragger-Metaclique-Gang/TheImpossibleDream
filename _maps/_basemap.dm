@@ -8,6 +8,7 @@
 		// [/SURREALIS-EDIT]
 		#include "map_files\jagged_jaw\jagged_jaw.dmm"
 		#include "map_files\roguetest\roguetest.dmm"
+		#include "map_files\hordemode\hordemode.dmm"
 		#include "map_files\otherz\wretch_coast.dmm"
 
 		#ifdef ALL_TEMPLATES

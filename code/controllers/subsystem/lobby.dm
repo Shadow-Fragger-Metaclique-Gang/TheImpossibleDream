@@ -19,6 +19,10 @@ SUBSYSTEM_DEF(lobbymenu)
 
 	var/list/ready_players_by_job = list()
 	for(var/mob/dead/new_player/player in GLOB.player_list)
+		if(SSjob.forced_job)
+			if(player.ready == PLAYER_READY_TO_PLAY && player.client)
+				LAZYADD(ready_players_by_job[SSjob.forced_job.title], player.client.prefs.real_name)
+			continue
 		var/job_choice = player.client?.prefs?.job_preferences
 		for(var/job_name in job_choice)
 			if(job_choice[job_name] == JP_HIGH)

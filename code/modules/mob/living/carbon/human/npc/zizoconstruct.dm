@@ -24,7 +24,8 @@ GLOBAL_LIST_INIT(zizoconstruct_aggro, world.file2list("strings/rt/zconstructaggr
 	. = ..()
 	cut_overlays()
 	spawn(10)
-		after_creation()
+		if(!QDELETED(src))
+			after_creation()
 
 /mob/living/carbon/human/species/construct/metal/zizoconstruct/after_creation()
 	..()
