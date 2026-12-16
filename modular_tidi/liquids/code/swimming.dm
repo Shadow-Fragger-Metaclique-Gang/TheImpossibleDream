@@ -1,4 +1,3 @@
-/// Basins and painted liquid turfs are contained in their own z-level, so openspace above them, or above more openspace, is air rather than a surface.
 /turf/proc/liquid_bed_below()
 	if(!isopenspace(src))
 		return null

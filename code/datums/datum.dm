@@ -384,15 +384,13 @@
 		return
 	update_filters()
 
-/// Builds a BYOND filter from one filter_data entry.
 /proc/filter_from_data(list/filter_info)
 	var/list/arguments = filter_info.Copy()
 	arguments -= "priority"
 	return filter(arglist(arguments))
 
-/// Writes new values onto the attached filter in place, since only attached filters update the display without a list rebuild.
 /datum/proc/set_attached_filter(name, list/old_info, list/new_info)
-	var/atom/atom_cast = src // filters only work with images or atoms.
+	var/atom/atom_cast = src
 	var/attached = atom_cast.filters[name]
 	if(!attached || old_info["type"] != new_info["type"])
 		update_filters()

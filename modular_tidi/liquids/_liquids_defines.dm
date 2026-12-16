@@ -89,7 +89,6 @@
 #define LIQUID_TIER_3_DEPTH 100
 #define LIQUID_TIER_FOR(depth) ((depth) > LIQUID_TIER_2_DEPTH ? 3 : (depth) > LIQUID_TIER_1_DEPTH ? 2 : (depth) > 0 ? 1 : 0)
 #define WATER_TIER_FLUID_DEPTH(tier) ((tier) >= 3 ? MAX_FLUID_VOLUME : (tier) == 2 ? 85 : 0)
-/// A platform only clears liquid contained below it, so one standing on a flooded floor keeps nobody dry.
 #define PLATFORM_OVER_LIQUID(T) ((T).platform_atom_count > 0 && (isopenspace(T) || (T).liquid_art || (T).liquid_cell?.basin_level))
 #define LIQUID_WADE_DEPTH LIQUID_TIER_1_DEPTH
 #define LIQUID_WETNESS_INTERVAL (3 SECONDS)
@@ -99,7 +98,6 @@
 #define SUBMERSION_PARTIAL 1
 #define SUBMERSION_FULL 2
 #define SUBMERSION_FILTER_ID "submersion_mask"
-#define SUBMERSION_SLIDE_MASK "submersion_mask_slide"
 #define SUBMERSION_EXEMPT_FLIGHT (1<<0)
 #define SUBMERSION_EXEMPT_THROWN (1<<1)
 #define SUBMERSION_EXEMPT_SPECIES (1<<2)
@@ -111,12 +109,18 @@
 #define SUBMERSION_LEVEL_TIME_PER_PX 0.5
 #define SUBMERSION_LEVEL_TIME_MAX (1 SECONDS)
 #define SUBMERSION_ANGLE_STEP 5
-#define SUBMERSION_WIDE_MASK 100
+#define SUBMERSION_CELL_COLUMNS 5
+#define SUBMERSION_CELL_ROWS 4
+#define SUBMERSION_CELL_HOME_COLUMN 3
+#define SUBMERSION_CELL_HOME_ROW 3
+#define SUBMERSION_CELL_COUNT (SUBMERSION_CELL_COLUMNS * SUBMERSION_CELL_ROWS)
+#define SUBMERSION_CELL(dx, dy) (((dy) + SUBMERSION_CELL_HOME_ROW - 1) * SUBMERSION_CELL_COLUMNS + (dx) + SUBMERSION_CELL_HOME_COLUMN)
+#define SUBMERSION_DRY_KEY ",,,,,,,,,,,,,,,,,,,"
+#define SUBMERSION_SHAPE_CACHE_MAX 512
 #define SUBMERSION_SIGNATURE_MAX 255
 #define SUBMERSION_SIGNATURE(depth) (GLOB.submersion_signatures[clamp(round(depth), 0, SUBMERSION_SIGNATURE_MAX) + 1])
 #define LIQUID_DELTA_TICK_CHECK 64
 #define SUBMERSION_WATERLINE(depth) (GLOB.submersion_waterlines[clamp(round(depth), 0, SUBMERSION_SIGNATURE_MAX) + 1])
-#define SUBMERSION_MASK_NAME(dx, dy) (((dx) || (dy)) ? "[SUBMERSION_FILTER_ID]_[dx]_[dy]" : SUBMERSION_FILTER_ID)
 #define SUBMERSION_FLUID_THRESHOLD 80
 #define SUBMERSION_PRONE_FLUID_THRESHOLD FLUID_BAND_EDGE_1
 

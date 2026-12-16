@@ -23,8 +23,8 @@
 /obj/structure/table
 	submersion_tiled = TRUE
 
-/// The tiles a lying body can reach, with how far each sits from the body's own cell.
-GLOBAL_LIST_INIT(submersion_neighbor_dirs, submersion_neighbor_cells())
+GLOBAL_LIST_INIT(submersion_neighbor_dirs, list(SOUTH, EAST, WEST, SOUTHEAST, SOUTHWEST))
+GLOBAL_LIST_INIT(submersion_neighbor_cells, list(-SUBMERSION_CELL_COLUMNS, 1, -1, 1 - SUBMERSION_CELL_COLUMNS, -1 - SUBMERSION_CELL_COLUMNS))
 GLOBAL_LIST_INIT(submersion_signatures, submersion_signature_table())
 GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NORTHEAST))
@@ -141,12 +141,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 		return 0
 	return submersion_waterline_px(depth) + (depth >= SUBMERSION_FLUID_THRESHOLD ? 100 : 0) + (depth >= MAX_FLUID_VOLUME ? 200 : 0)
 
-/proc/submersion_neighbor_cells()
-	var/list/cells = new /list(SOUTHWEST)
-	for(var/step_dir in list(SOUTH, EAST, WEST, SOUTHEAST, SOUTHWEST))
-		cells[step_dir] = 0
-	return cells
-
 /proc/submersion_signature_table()
 	var/list/table = new /list(SUBMERSION_SIGNATURE_MAX + 1)
 	for(var/depth in 0 to SUBMERSION_SIGNATURE_MAX)
@@ -163,7 +157,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 		return phase * SUBMERSION_BOB_HEIGHT / SUBMERSION_BOB_HALF
 	return (SUBMERSION_BOB_HALF * 2 - phase) * SUBMERSION_BOB_HEIGHT / SUBMERSION_BOB_HALF
 
-/// One tile's column of the cutter lowered to the waterline, so it never reaches past its own tile and the fade keeps its drawn size.
 /proc/submersion_tile_mask(height)
 	var/static/list/masks = new /list(world.icon_size)
 	var/icon/mask = masks[height]
@@ -216,34 +209,35 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	var/depth = visual_fluid_depth()
 	return depth > SUBMERSION_PRONE_FLUID_THRESHOLD ? SUBMERSION_WATERLINE(depth) : 0
 
-/// Standing mobs hold things at hand height, so only their own waterline cuts them; lying mobs spread over neighbouring floors, so each wet neighbour cuts its share. Cells already filled keep their line.
 /mob/living/proc/fill_submersion_cells(list/cells, turf/center, own_depth, shift_x, shift_y)
 	if(!isturf(center) || submersion_exempt || (submersion_boat && submersion_level != SUBMERSION_FULL))
 		return
 	var/home = SUBMERSION_CELL(shift_x, shift_y)
-	if(own_depth > SUBMERSION_PRONE_FLUID_THRESHOLD)
-		cells[home] ||= SUBMERSION_WATERLINE(own_depth)
+	if(own_depth > SUBMERSION_PRONE_FLUID_THRESHOLD && !cells[home])
+		cells[home] = SUBMERSION_WATERLINE(own_depth)
 	if(!lying)
 		return
-	for(var/step_dir in GLOB.submersion_neighbor_dirs)
-		var/turf/N = get_step(center, step_dir)
+	for(var/i in 1 to length(GLOB.submersion_neighbor_dirs))
+		var/cell = home + GLOB.submersion_neighbor_cells[i]
+		if(cells[cell])
+			continue
+		var/turf/N = get_step(center, GLOB.submersion_neighbor_dirs[i])
 		if(!N || (!N.liquid_cell && !isopenspace(N)))
 			continue
-		var/cell = home + GLOB.submersion_neighbor_dirs[step_dir]
-		cells[cell] ||= N.submersion_line_for_neighbor()
+		var/line = N.submersion_line_for_neighbor()
+		if(line)
+			cells[cell] = line
 
 /mob/living/proc/submersion_tile_origin()
 	var/list/size = submersion_icon_size()
 	return list(world.icon_size / 2 - size[1] / 2 - pixel_x - pixel_w, world.icon_size / 2 - size[2] / 2 - pixel_y - pixel_z)
 
-/// The cut shape lives on this atom so its transform, which the client interpolates, moves the cut; animating filter values only ever snaps. A mob keeps its one mask for life, because making and deleting them cost more than everything else about wading.
 /obj/effect/submersion_mask
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	vis_flags = VIS_UNDERLAY
 	appearance_flags = RESET_TRANSFORM | KEEP_TOGETHER
 	icon = 'icons/effects/icon_cutter.dmi'
 	icon_state = "icon_cutter"
-	/// Null while the mask is the whole cutter, otherwise the key of the tile bands drawn on it.
 	var/bands
 	var/shown = FALSE
 	var/height = 0
@@ -252,7 +246,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	var/angle = 0
 	var/bobbing = FALSE
 
-/// Draws a set of tile bands as a few overlays: equal neighbours in a row become one wide band, and a tile under an equally deep one is filled solid, since the water does not end between them.
 /proc/submersion_band_overlays(key, list/cells)
 	var/static/list/cache = list()
 	var/static/icon/solid
@@ -292,7 +285,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	cache[key] = drawn
 	return drawn
 
-/// Places a mask at a world-frame offset, then counter-rotates it into the sprite's icon frame. The whole cutter is lowered to the waterline; tile bands are already drawn at theirs.
 /proc/submersion_mask_matrix(rise, offset_x, offset_y, list/frame)
 	var/matrix/placed = matrix(1, 0, offset_x, 0, 1, offset_y + rise)
 	if(frame[1])
@@ -303,7 +295,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 		placed.Scale(-1, 1)
 	return placed
 
-/// Places the full-width cutter, whose opaque lower half ends at its centre, so that edge sits at the waterline, then counter-rotates it into the object's icon frame.
 /proc/submersion_cutter_matrix(waterline, list/frame)
 	var/matrix/placed = matrix()
 	placed.Translate(0, waterline)
@@ -315,7 +306,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 		placed.Scale(-1, 1)
 	return placed
 
-/// Puts the mob's one mask on screen with the wanted shape.
 /mob/living/proc/show_submersion_mask(bands, list/cells)
 	var/static/icon/blank
 	var/obj/effect/submersion_mask/mask = submersion_mask
@@ -335,9 +325,9 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 			mask.icon = initial(mask.icon)
 			mask.overlays = null
 		mask.bands = bands
-	if(!mask.shown)
+	if(!mask.shown || !filters[SUBMERSION_FILTER_ID])
 		mask.shown = TRUE
-		vis_contents += mask
+		vis_contents |= mask
 		add_filter(SUBMERSION_FILTER_ID, 1, alpha_mask_filter(0, 0, null, mask.render_target, MASK_INVERSE))
 		update_vision_cone()
 	return mask
@@ -348,7 +338,8 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	submersion_mask.shown = FALSE
 	remove_filter(SUBMERSION_FILTER_ID)
 	vis_contents -= submersion_mask
-	update_vision_cone()
+	if(!QDELETED(src))
+		update_vision_cone()
 
 /mob/living/proc/update_submersion_filter(level_time = 0)
 	submersion_clear_token++
@@ -362,7 +353,7 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	if(lying)
 		cells = new /list(SUBMERSION_CELL_COUNT)
 		fill_submersion_cells(cells, loc, submersion_depth, 0, 0)
-		height = cells[SUBMERSION_CELL(0, 0)]
+		height = cells[SUBMERSION_CELL(0, 0)] || 0
 		bands = cells.Join(",")
 		if(bands == SUBMERSION_DRY_KEY)
 			hide_submersion_mask()
@@ -409,7 +400,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	animate_submersion_bob(mask, mask.bands ? 0 : mask.height - world.icon_size / 2, mask.base_x, mask.base_y, phase, submersion_frame())
 	mask.bobbing = TRUE
 
-/// Counter-bobs the mask against the body's pixel_z bob so the waterline stays still while the body rises and falls through it.
 /mob/living/proc/animate_submersion_bob(obj/effect/submersion_mask/mask, rise, base_x, base_y, phase, list/frame)
 	var/matrix/rest = submersion_mask_matrix(rise, base_x, base_y, frame)
 	var/matrix/crest = submersion_mask_matrix(rise, base_x, base_y - SUBMERSION_BOB_HEIGHT, frame)
@@ -424,7 +414,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	animate(transform = crest, time = SUBMERSION_BOB_HALF)
 	animate(transform = start, time = phase - SUBMERSION_BOB_HALF)
 
-/// Bands stay fixed over their tiles in world space while the sprite glides, so the body passes under the waterline as it enters and out from under it as it leaves.
 /mob/living/proc/slide_submersion_mask(turf/from, slide)
 	var/obj/effect/submersion_mask/mask = submersion_mask
 	if(!mask?.shown && !submersion_wet_nearby())
@@ -451,7 +440,7 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 		if(bands == SUBMERSION_DRY_KEY)
 			update_submersion_filter()
 			return
-		height = cells[SUBMERSION_CELL(0, 0)]
+		height = cells[SUBMERSION_CELL(0, 0)] || 0
 		start_x = step_x * world.icon_size
 		start_y = step_y * world.icon_size
 		mask = show_submersion_mask(bands, cells)

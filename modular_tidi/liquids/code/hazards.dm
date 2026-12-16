@@ -255,7 +255,6 @@
 			return TRUE
 	return FALSE
 
-/// Bare ground has no fuel of its own, so a flame touching flammable liquid has to supply some for the ignition to take.
 /turf/proc/ignite_liquid()
 	if(liquid_cell?.depth < LIQUID_FLAMMABLE_MIN)
 		return FALSE
@@ -269,7 +268,6 @@
 			return TRUE
 	return FALSE
 
-/// Fuel is topped up rather than added so a full-height fire outlasts a late reaction without banking fuel for after the liquid is gone.
 /turf/proc/burn_liquid(path, list/amounts, list/burning)
 	if(amounts[path] < LIQUID_FLAMMABLE_MIN || quench_total(amounts) >= LIQUID_DOUSE_THRESHOLD || !fire_nearby(burning))
 		return

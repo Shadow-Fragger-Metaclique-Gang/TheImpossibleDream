@@ -287,7 +287,6 @@ SUBSYSTEM_DEF(liquid)
 	if(above && isopenspace(above))
 		submersion_dirty[above] = max(submersion_dirty[above], level_time)
 
-/// Waterline refreshes are deduplicated per fire so a mob next to several changed tiles updates once, with all its tiles easing together.
 /datum/controller/subsystem/liquid/proc/flush_submersion()
 	var/list/dirty = submersion_dirty
 	submersion_dirty = list()
@@ -316,7 +315,6 @@ SUBSYSTEM_DEF(liquid)
 	puddles += T
 	cell.puddle_index = length(puddles)
 
-/// The last puddle takes the freed slot, so removal never shifts or scans the list.
 /datum/controller/subsystem/liquid/proc/remove_puddle(datum/liquid_cell/cell)
 	var/index = cell.puddle_index
 	if(!index)

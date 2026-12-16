@@ -212,7 +212,6 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 		if(fluid)
 			T.take_liquid(fluid.key, LIQUID_EVAP_AMOUNT)
 
-/// Every turf within one tile of a fire, built once per pass so puddles look themselves up instead of scanning their surroundings.
 /datum/controller/subsystem/liquid/proc/heated_turfs()
 	var/list/heated = list()
 	for(var/turf/B as anything in fire_turfs())

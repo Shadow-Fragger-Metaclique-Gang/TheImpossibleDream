@@ -21,7 +21,6 @@ GLOBAL_LIST_INIT(occlusion_watch_dirs, list(SOUTH, SOUTHEAST, SOUTHWEST, EAST, W
 GLOBAL_LIST_INIT(occlusion_front_watchers, list(NORTH, NORTHEAST, NORTHWEST))
 GLOBAL_LIST_INIT(occlusion_side_watchers, list(EAST, WEST))
 
-/// Which watcher rows this occluder sits in front of, decided once from how it actually draws so movement never re-derives it.
 /obj/proc/compute_occlusion_sides()
 	occlusion_sides = NONE
 	if(!occludes || plane > GAME_PLANE || layer >= MOB_LAYER)
@@ -66,7 +65,6 @@ GLOBAL_LIST_INIT(occlusion_side_watchers, list(EAST, WEST))
 	for(var/mob/living/L in src)
 		L.refresh_occlusion()
 
-/// ChangeTurf builds a fresh turf, so the occlusion state has to be carried onto it.
 /turf/ChangeTurf(path, list/new_baseturfs, flags)
 	var/old_near = occlusion_near
 	var/list/old_occluders = occluders
@@ -84,7 +82,6 @@ GLOBAL_LIST_INIT(occlusion_side_watchers, list(EAST, WEST))
 		changed.occlusion_near = old_near
 		changed.refresh_occlusion_watchers()
 
-/// Recounts from the occluders standing here and around, because edits made while the turf was being replaced may have landed on either turf.
 /turf/proc/rebuild_occlusion()
 	occluders = null
 	for(var/obj/O in src)
@@ -138,7 +135,6 @@ GLOBAL_LIST_INIT(occlusion_side_watchers, list(EAST, WEST))
 		compute_occlusion_sides()
 		register_occlusion()
 
-/// Draws an occluder's live render as its own appearance so the mask can be slid by transform, which the client interpolates.
 /obj/effect/occlusion_mask
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	vis_flags = VIS_UNDERLAY
@@ -168,7 +164,6 @@ GLOBAL_LIST_INIT(occlusion_side_watchers, list(EAST, WEST))
 		drop_occlusion_mask(O)
 	occlusion_masks = null
 
-/// Masks this mob's overhang wherever a neighbouring occluder that should be in front of it is drawing, using that occluder's own live render.
 /mob/living/proc/refresh_occlusion(slide = 0, turf/from)
 	occlusion_token++
 	var/turf/T = loc

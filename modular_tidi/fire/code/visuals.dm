@@ -9,7 +9,6 @@
 	alpha = 160
 	var/static/particles/smoke/burning/plume/plume = new
 
-/// One light per cluster is enough, and the check has to come first because the parent creates the light source.
 /obj/effect/hotspot/Initialize(mapload, starting_volume, starting_temperature, life)
 	if(lit_by_neighbor())
 		light_outer_range = 0

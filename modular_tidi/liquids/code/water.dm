@@ -61,7 +61,6 @@
 	var/obj/effect/overlay/water/holder = water_top_overlay || water_overlay
 	holder.add_overlay(edges)
 
-/// Returns whether the tier moved, which is the only thing that changes how deep this water reads.
 /turf/open/water/proc/sync_water_tier()
 	var/tier = LIQUID_TIER_FOR(liquid_cell.depth)
 	if(tier == drawn_tier)
