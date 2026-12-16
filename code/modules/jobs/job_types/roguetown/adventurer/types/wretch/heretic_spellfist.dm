@@ -9,7 +9,10 @@
 	maximum_possible_slots = 2
 	class_select_category = CLASS_CAT_BATTLEMAGE
 	category_tags = list(CTAG_WRETCH)
-	traits_applied = list(TRAIT_CIVILIZEDBARBARIAN, TRAIT_ARCYNE)
+	// [SURREALIS-EDIT] - VRCOMBAT
+	// traits_applied = list(TRAIT_CIVILIZEDBARBARIAN, TRAIT_ARCYNE) // SURREALIS-EDIT - ORIGINAL
+	traits_applied = list(TRAIT_CIVILIZEDBARBARIAN, TRAIT_ARCYNE, TRAIT_MEDIUMARMOR)
+	// [/SURREALIS-EDIT]
 	subclass_stats = list(
 		STATKEY_STR = 2,
 		STATKEY_WIL = 2,

@@ -49,7 +49,7 @@
 	dodgetime = 40
 	aggressive = 1
 
-	ai_controller = /datum/ai_controller/fae/skirmisher/melee
+	bt_tree = /datum/behavior_tree/node/selector/fae_skirmisher_melee_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_10
 
 /mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing/Initialize(mapload)

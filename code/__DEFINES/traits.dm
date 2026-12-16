@@ -117,6 +117,11 @@
 #define TRAIT_CRITICAL_RESISTANCE "Critical Resistance" //shrug off a certain number of crits.
 
 #define TRAIT_IRONMAN "Construct" // basically rotman but not really, used for diff flavor of some things
+// [SURREALIS-ADD] - NEW_SPECIES
+#define TRAIT_MARIONETTE "Marionette" /// Doll's snowflake trait. Shares TRAIT_IRONMAN's integrity wounds n' repair requirements, but not the stuff fit for fragile porcelain nerds. (IE: eating minerals, breaking stone or trees with their bare hands.)
+/// Macro for if the target has an artificial body from either TRAIT_IRONMAN or TRAIT_MARIONETTE.
+#define ARTIFICIAL_BODY(target) (HAS_TRAIT(target, TRAIT_IRONMAN) || HAS_TRAIT(target, TRAIT_MARIONETTE))
+// [/SURREALIS-ADD]
 
 //Near the above, this makes you silver weak + while-sundered ignore paincrit traits, define another w/ TRAIT_LYCANRESILENCE if you need another silver weak, stun immune exemption that still burns from silver.
 #define TRAIT_SILVER_WEAK "Silver Weakness"
@@ -685,6 +690,9 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_ROTMAN = span_necrosis("I am partially undead. My heart does not beat."),
 	TRAIT_DEADITE = span_necrosis("I am a feral deadite, anyone can tell at a glance, regardless of my equipment. I am stiff and unthinking, my trait-defining techniques and smarts in lyfe will not always follow me into this undeath, I cannot benefit from woodwalker or falling immunity. <b>My wounds and injuries will passively regenerate away as long as I am not set ablaze.</b>"),
 	TRAIT_IRONMAN = span_info("I am an artificial being with a physiology unlike that of organics and react very little to physical trauma. Minerals, gems and ingots restore my structure, but electrocution is especially fatal to me. When critically damaged, I can be stabilized through sticks or rocks, but I will rapidly decay otherwise if not repaired in time. I can process certain materials on the go, and with empty hands, Combat Mode active, and a STRONG stance, I can mine mineral walls and topple trees by bumping into them."),
+	// [SURREALIS-ADD] - NEW_SPECIES
+	TRAIT_MARIONETTE = span_info("I am an artificial being, built to serve - and so easy to shatter. My body is brittle and my wounds strike deeper. Miracles, rest and medicine do nothing for me, and I must be repaired by another's hammer or mending magic."),
+	// [/SURREALIS-ADD]
 	TRAIT_EASYDISMEMBER = span_info("My limbs are frail and fragile. They can be dismembered with greater ease, including my neck."),
 	TRAIT_HARDDISMEMBER = span_info("My body is strong and endurant. My limbs are not easily dismembered."),
 	TRAIT_NOPAIN = span_info("I feel no pain. I can endure more burns before collapsing."),

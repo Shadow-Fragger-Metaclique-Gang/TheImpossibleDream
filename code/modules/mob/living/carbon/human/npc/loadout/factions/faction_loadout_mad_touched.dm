@@ -43,7 +43,7 @@
 		/datum/skill/combat/shields = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/bows = SKILL_LEVEL_MASTER,
 	)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 	loadouts = list(
 		/datum/npc_loadout/armor/medium/mad_touched,
 		/datum/npc_loadout/kit/mad_touched,

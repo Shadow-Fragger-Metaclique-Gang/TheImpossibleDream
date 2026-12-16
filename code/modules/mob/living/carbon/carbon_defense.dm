@@ -310,7 +310,10 @@
 	if(!lying_attack_check(user))
 		return FALSE
 
-	if(!get_bodypart(check_zone(user.zone_selected)))
+	// [SURREALIS-EDIT] - VRCOMBAT
+	// if(!get_bodypart(check_zone(user.zone_selected))) // SURREALIS-EDIT - ORIGINAL
+	if(!user.cmode && !get_bodypart(check_zone(user.zone_selected)))
+	// [/SURREALIS-EDIT]
 		to_chat(user, "<span class='warning'>[src] is missing that.</span>")
 		return FALSE
 	// SURGERY

@@ -34,13 +34,27 @@ GLOBAL_LIST_INIT(clamping_tool_behaviors, list(TOOL_HEMOSTAT, TOOL_WIRECUTTER, T
 /obj/item/grabbing/proc/set_bleed_suppressing(amount)
 	bleed_suppressing = amount
 	limb_grabbed?.invalidate_owner_bleed_cache()
+	var/datum/hud/hud_used = limb_grabbed?.owner?.hud_used
+	if(hud_used?.zone_select)
+		hud_used.zone_select.update_limb(limb_grabbed.body_zone)
 
-/obj/item/bodypart/proc/calculate_crit_chance(damage_dividend, dam, resistance, base_multiplier = 10, dam_divisor = 5, resistance_penalty = 10, bonus = 0, armor_resistance = 0)
+/obj/item/bodypart/proc/calculate_crit_chance(damage_dividend, dam, resistance, base_multiplier = 10, dam_divisor = 5, resistance_penalty = 10, bonus = 0, armor_resistance = 0, skeletal_crush = FALSE)
 	var/chance = base_crit_chance(damage_dividend, dam, resistance, base_multiplier, dam_divisor, resistance_penalty, bonus, armor_resistance)
 #ifndef HUGBOX
-	chance = round(chance * crit_curve_mult(damage_dividend, dam) * CRIT_CHANCE_GLOBAL_MULT * (spell_crit_halved ? CRIT_SPELL_MULT : 1), 1)
+	chance = round(chance * (skeletal_crush ? CRIT_SKELETAL_CRUSH_MULT : crit_curve_mult(damage_dividend, dam)) * CRIT_CHANCE_GLOBAL_MULT * (spell_crit_halved ? CRIT_SPELL_MULT : 1), 1)
 #endif
 	return chance
+
+/obj/item/bodypart/proc/is_skeletal_crush(bclass)
+	return (bclass in GLOB.crush_bclasses) && is_skeletal_bone()
+
+/obj/item/bodypart/proc/is_skeletal_bone()
+	if(!skeletonized || !owner)
+		return FALSE
+	var/datum/mind/owner_mind = owner.mind
+	if(!owner_mind)
+		return TRUE
+	return !owner_mind.has_antag_datum(/datum/antagonist/lich) && !owner_mind.has_antag_datum(/datum/antagonist/unbound_death_knight) && !owner_mind.has_antag_datum(/datum/antagonist/unbound_spellblade)
 
 /obj/item/bodypart/proc/base_crit_chance(damage_dividend, dam, resistance, base_multiplier = 10, dam_divisor = 5, resistance_penalty = 10, bonus = 0, armor_resistance = 0)
 	var/con_modifier = STAT_MOD(owner.STACON)

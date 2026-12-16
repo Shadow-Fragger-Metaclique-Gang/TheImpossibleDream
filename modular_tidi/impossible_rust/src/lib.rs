@@ -1,6 +1,7 @@
 #![allow(non_snake_case)]
 #![allow(clippy::missing_safety_doc)]
 
+pub mod ai;
 pub mod byond;
 pub mod fire;
 pub mod liquid;

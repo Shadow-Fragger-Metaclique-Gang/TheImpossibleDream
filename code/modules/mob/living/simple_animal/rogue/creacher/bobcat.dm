@@ -66,7 +66,7 @@
 //new ai, old ai off
 	AIStatus = AI_OFF
 	can_have_ai = FALSE
-	ai_controller = /datum/ai_controller/volf
+	bt_tree = /datum/behavior_tree/node/selector/volf_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_3
 
 /mob/living/simple_animal/hostile/retaliate/rogue/bobcat/Initialize(mapload)
@@ -75,7 +75,7 @@
 	AddElement(/datum/element/ai_flee_while_injured, 0.75, 0.4)
 	gender = pick(MALE, FEMALE)
 	update_icon()
-	ai_controller.set_blackboard_key(BB_BASIC_FOODS, food_type)
+	ai_bb_set(AIBLK_BASIC_FOODS, typecacheof(food_type))
 
 /obj/effect/decal/remains/bobcat
 	name = "remains"

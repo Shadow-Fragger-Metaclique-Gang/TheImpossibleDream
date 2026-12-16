@@ -262,6 +262,12 @@
 		/mob/living/carbon/human/proc/emote_lizard_hiss,
 		/mob/living/carbon/human/proc/emote_lizard_squeal,
 		/mob/living/carbon/human/proc/emote_lizard_thump,
+		// [SURREALIS-ADD] - NEW_SPECIES
+		/mob/living/carbon/human/proc/emote_warble,
+		/mob/living/carbon/human/proc/emote_chirp,
+		/mob/living/carbon/human/proc/emote_hissgrowl,
+		/mob/living/carbon/human/proc/emote_hisspurr,
+		// [/SURREALIS-ADD]
 	)
 
 /obj/item/organ/tongue/moth

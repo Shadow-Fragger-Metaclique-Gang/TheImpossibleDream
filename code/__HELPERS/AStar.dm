@@ -62,14 +62,20 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 	return b.f - a.f
 
 //wrapper that returns an empty list if A* failed to find a path
-/proc/get_path_to(caller, end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = TYPE_PROC_REF(/turf, reachableTurftest), id=null, turf/exclude=null, allow_multiz = TRUE)
+/proc/get_path_to(caller, end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = TYPE_PROC_REF(/turf, reachableTurftest), id=null, turf/exclude=null, allow_multiz = TRUE, mob/living/claimant = null, list/turf/avoid_turfs = null)
+	var/requested_at = world.time
 	var/l = SSpathfinder.mobs.getfree(caller)
 	while(!l)
 		stoplag(3)
 		l = SSpathfinder.mobs.getfree(caller)
-	var/list/path = AStar(caller, end, dist, maxnodes, maxnodedepth, mintargetdist, adjacent,id, exclude)
+	var/token = SSpathfinder.mobs.slot_token(l)
+	// Caller or goal may be gone after the sleep
+	if(world.time != requested_at && (!get_turf(caller) || !get_turf(end)))
+		SSpathfinder.mobs.found(l, token)
+		return list()
+	var/list/path = AStar(caller, end, dist, maxnodes, maxnodedepth, mintargetdist, adjacent,id, exclude, TRUE, claimant, avoid_turfs)
 
-	SSpathfinder.mobs.found(l)
+	SSpathfinder.mobs.found(l, token)
 	if(!path)
 		path = list()
 	return path
@@ -79,13 +85,15 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 	while(!l)
 		stoplag(3)
 		l = SSpathfinder.circuits.getfree(caller)
+	var/token = SSpathfinder.circuits.slot_token(l)
 	var/list/path = AStar(caller, end, dist, maxnodes, maxnodedepth, mintargetdist, adjacent, id, exclude, allow_multiz)
-	SSpathfinder.circuits.found(l)
+	SSpathfinder.circuits.found(l, token)
 	if(!path)
 		path = list()
 	return path
 
-/proc/AStar(caller, _end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = TYPE_PROC_REF(/turf, reachableTurftest), id=null, turf/exclude=null, allow_multiz = TRUE)
+/// Claimant makes it an AI path, same rules as the Rust nav
+/proc/AStar(caller, _end, dist, maxnodes, maxnodedepth = 30, mintargetdist, adjacent = TYPE_PROC_REF(/turf, reachableTurftest), id=null, turf/exclude=null, allow_multiz = TRUE, mob/living/claimant = null, list/turf/avoid_turfs = null)
 	//sanitation
 	var/turf/end = get_turf(_end)
 	var/turf/start = get_turf(caller)
@@ -107,6 +115,7 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 	var/datum/path_minheap/open = new /datum/path_minheap() //the open list
 	var/list/openc = new() //open list for node check
 	var/list/path = null //the returned path, if any
+	var/datum/PathNode/claimed_fallback = null //used if every tile in reach is claimed
 	//initialization
 	var/const/ALL_DIRS = NORTH|SOUTH|EAST|WEST
 	var/datum/PathNode/cur = new /datum/PathNode(start,null,0,call(start,dist)(end, caller),0,ALL_DIRS,1)//current processed turf
@@ -121,7 +130,14 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 		if(mintargetdist) // we let you stop early if you aren't on the same z-level because that enables fun shenanigans like taunting and climbing
 			// I lied, this one is also hardcoded; we don't want to use the heuristic for our termination condition,
 			// only the actual distance.
-			closeenough = cur.source.Distance_cardinal_3d(end, caller) <= mintargetdist
+			closeenough = cur.source.Distance_cardinal_3d(end, caller) <= mintargetdist && (!claimant || cur.source.z == end.z)
+			if(closeenough && claimant && SSai.turf_claimed_by(cur.source, claimant))
+				closeenough = FALSE
+				if(!claimed_fallback)
+					claimed_fallback = cur
+		if(claimed_fallback && cur.nodes_traversed > claimed_fallback.nodes_traversed + 4)
+			cur = claimed_fallback
+			closeenough = TRUE
 
 		//found the target turf (or close enough), let's create the path to it
 		if(cur.source == end || closeenough)
@@ -145,6 +161,9 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 			var/obj/structure/stairs/source_stairs = locate(/obj/structure/stairs) in cur.source
 			if(source_stairs)
 				T = source_stairs.get_transit_destination(dir_to_check)
+			// AI paths stop next to the target and avoid standing mobs
+			if(claimant && ((mintargetdist && T == end) || (T in avoid_turfs)))
+				continue
 			if(T != exclude)
 				var/datum/PathNode/CN = openc[T]	//current checking turf
 				var/reverse = GLOB.reverse_dir[dir_to_check]
@@ -164,6 +183,12 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 						openc[T] = CN
 		cur.bf = 0
 		CHECK_TICK
+	if(!path && claimed_fallback && caller)
+		cur = claimed_fallback
+		path = list(cur.source)
+		while(cur.prevNode)
+			cur = cur.prevNode
+			path.Add(cur.source)
 	//reverse the path to get it from start to finish
 	if(path)
 		var/path_len = length(path)

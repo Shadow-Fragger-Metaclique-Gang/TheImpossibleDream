@@ -27,6 +27,10 @@
 	var/playing = FALSE
 	grid_height = 64
 	grid_width = 32
+	// [SURREALIS-ADD] - NEW_SPECIES
+	/// Instrument is in some other holder such as an organ, so it is never in the player's hands. Plays from the player instead.
+	var/not_held = FALSE
+	// [/SURREALIS-ADD]
 
 /obj/item/rogue/instrument/equipped(mob/living/user, slot)
 	. = ..()
@@ -78,6 +82,10 @@
 		groupplaying = FALSE
 		soundloop.stop()
 		user.remove_status_effect(/datum/status_effect/buff/playing_music)
+		// [SURREALIS-ADD] - NEW_SPECIES
+		if(not_held)
+			user.remove_status_effect(/datum/status_effect/buff/harpy_sing)
+		// [/SURREALIS-ADD]
 		return
 	else
 		var/playdecision = alert(user, "Would you like to start a band?", "Band Play", "Nay", "Yea")
@@ -123,8 +131,7 @@
 			if(!choice || !user)
 				return
 //[SURREALIS-EDIT] - Offhand music.
-//			if(playing || !(src in user.held_items) || user.get_inactive_held_item())
-			if(playing || !(src in user.held_items) || user.get_inactive_held_item() && !can_play_with_occupied_offhand)
+			if(playing || !(src in user.held_items) && !not_held || user.get_inactive_held_item() && !can_play_with_occupied_offhand && !not_held) // SURREALIS-EDIT - NEW_SPECIES
 //[/SURREALIS-EDIT]
 				return
 
@@ -136,7 +143,10 @@
 				var/newfile = music_upload(user, src)
 				if(!newfile)
 					return
-				if(playing || !(src in user.held_items) || user.get_inactive_held_item())
+				// [SURREALIS-EDIT] - NEW_SPECIES
+				// if(playing || !(src in user.held_items) || user.get_inactive_held_item()) // SURREALIS-EDIT - ORIGINAL
+				if(playing || !(src in user.held_items) && !not_held || user.get_inactive_held_item() && !not_held)
+				// [/SURREALIS-EDIT]
 					return
 
 				lastfilechange = world.time
@@ -153,11 +163,14 @@
 				return
 
 			curfile = song_list[choice]
-			if(!user || playing || !(src in user.held_items))
+			// [SURREALIS-EDIT] - NEW_SPECIES
+			// if(!user || playing || !(src in user.held_items)) // SURREALIS-EDIT - ORIGINAL
+			if(!user || playing || !(src in user.held_items) && !not_held)
+			// [/SURREALIS-EDIT]
 				return
 //[SURREALIS-EDIT] - Offhand music.
 //			if(user.get_inactive_held_item())
-			if(user.get_inactive_held_item() && !can_play_with_occupied_offhand)
+			if(user.get_inactive_held_item() && !can_play_with_occupied_offhand && !not_held) // SURREALIS-EDIT - NEW_SPECIES: not_held
 //[/SURREALIS-EDIT]
 
 				playing = FALSE
@@ -168,8 +181,15 @@
 				playing = TRUE
 				soundloop.set_mid_sounds(list(curfile))
 				soundloop.mid_length = rustg_sound_length("[curfile]")
-				soundloop.start()
+				// [SURREALIS-EDIT] - NEW_SPECIES
+				// soundloop.start() // SURREALIS-EDIT - ORIGINAL
+				soundloop.start(not_held ? user : null) // an instrument inside an organ sits in nullspace, so the singer is the source
+				// [/SURREALIS-EDIT]
 				user.apply_status_effect(/datum/status_effect/buff/playing_music, stressevent, note_color)
+				// [SURREALIS-ADD] - NEW_SPECIES
+				if(not_held)
+					user.apply_status_effect(/datum/status_effect/buff/harpy_sing)
+				// [/SURREALIS-ADD]
 				record_round_statistic(STATS_SONGS_PLAYED)
 			else
 				playing = FALSE

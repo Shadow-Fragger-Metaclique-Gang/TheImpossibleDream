@@ -149,7 +149,7 @@
 	fixedeye = was_fixedeye
 	face_atom(target)
 	if(moved)
-		ai_controller?.advance_movement_cooldown()
+		ai_advance_movement_cooldown()
 	return TRUE
 
 /mob/proc/do_dodge(mob/user, turf/dodge_turf)
@@ -244,8 +244,6 @@
 				prob2defend = prob2defend - (attacker.get_wskill(attacker_intent?.masteritem, /datum/skill/combat/unarmed) * 10)
 				prob2defend = prob2defend + (defender_human.get_skill_level(/datum/skill/combat/unarmed) * 10)
 
-
-
 		if(HAS_TRAIT(user, TRAIT_CURSE_RAVOX))
 			prob2defend -= 40
 			ignore_DE_bonus = TRUE
@@ -302,15 +300,18 @@
 		var/legs_armored = istype(defender_human.wear_pants, /obj/item/clothing)
 		var/armor_class = (chest_armored || legs_armored) ? defender_human.highest_ac_worn() : ARMOR_CLASS_NONE
 		var/obj/item/I = attacker_human?.used_intent?.masteritem
-		var/def_roll = get_stat_roll(defender.STASPD)
-		var/atk_roll = get_stat_roll(attacker.STASPD)
+		var/def_roll = get_stat_target(defender.STASPD)
+		var/atk_natural = rand(1, 20)
+		var/atk_roll = atk_natural + STAT_MOD(attacker.STASPD)
 		if(defender_dodge_expert)
 			def_roll += 2
+		if(istype(defender_human.rmb_intent, /datum/rmb_intent/riposte))
+			def_roll += DEFEND_STANCE_ROLL_BONUS
 		if(I)
 			def_roll += dodge_weapon_modifier(attacker, defender_human, I, defender_dodge_expert)
 		else if(attacker_human?.used_intent?.unarmed)
-			def_roll -= (attacker_human.get_skill_level(/datum/skill/combat/unarmed) * 2)
-			def_roll += (defender_human.get_skill_level(/datum/skill/combat/unarmed) * 2)
+			def_roll -= skill_combat_bonus(attacker_human.get_skill_level(/datum/skill/combat/unarmed))
+			def_roll += skill_combat_bonus(defender_human.get_skill_level(/datum/skill/combat/unarmed))
 		if(!(defender.mobility_flags & MOBILITY_STAND))
 			def_roll -= 5
 			ignore_DE_bonus = TRUE
@@ -393,17 +394,18 @@
 		var/obj/item/attacker_mainhand = attacker.get_active_held_item()
 		var/obj/item/attacker_offhand = attacker.get_inactive_held_item()
 		var/attacker_dualw = attacker_mainhand && attacker_offhand && HAS_TRAIT(attacker, TRAIT_DUALWIELDER) && istype(attacker_mainhand, attacker_offhand)
-		var/dodge_success = (def_roll >= atk_roll)
+		var/no_defense = HAS_TRAIT(src, TRAIT_NODEF)
+		var/dodge_success = !no_defense && !contest_won(atk_natural, atk_roll, def_roll)
 		var/dualw_penalty = FALSE
 		if(defender_dualw && !attacker_dualw)
 			if(dodge_success)
 				def_roll -= 4
 				dualw_penalty = TRUE
-				dodge_success = (def_roll >= atk_roll)
+				dodge_success = !contest_won(atk_natural, atk_roll, def_roll)
 		else if(attacker_dualw && !defender_dualw)
 			def_roll -= 4
 			dualw_penalty = TRUE
-			dodge_success = (def_roll >= atk_roll)
+			dodge_success = !no_defense && !contest_won(atk_natural, atk_roll, def_roll)
 		if(src.client?.prefs.showrolls)
 			var/text = "Dodge Roll: [def_roll] vs [HAS_TRAIT(user, TRAIT_DECEIVING_MEEKNESS) ? "???" : atk_roll]"
 			if(dualw_penalty)

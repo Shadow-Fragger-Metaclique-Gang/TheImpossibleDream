@@ -59,9 +59,31 @@ impl Mix {
 
     pub fn clear_vol(&mut self) {
         for e in &mut self.0 {
-            e.1 = 0;
+            e.1 = -e.2.min(0);
         }
         self.0.retain(|e| e.2 != 0);
+    }
+
+    pub fn available(&self, m: usize) -> i32 {
+        self.find(m).map_or(0, |i| self.0[i].1 as i32 + (self.0[i].2 as i32).min(0))
+    }
+
+    pub fn reduce(&mut self, m: usize, amount: i32) -> i32 {
+        let taken = amount.clamp(0, self.available(m).max(0));
+        self.add_vol(m, -taken);
+        taken
+    }
+
+    pub fn set_clamped(&mut self, m: usize, v: i32) {
+        let buf = self.buf(m) as i32;
+        let low = (-buf).clamp(0, i16::MAX as i32);
+        let high = (i16::MAX as i32 - buf.max(0)).max(low);
+        self.set_vol(m, v.clamp(low, high));
+    }
+
+    pub fn put(&mut self, m: usize, amount: i32) {
+        let room = i16::MAX as i32 - self.vol(m) as i32 - (self.buf(m) as i32).max(0);
+        self.add_vol(m, amount.clamp(0, room.max(0)));
     }
 
     pub fn commit(&mut self) {

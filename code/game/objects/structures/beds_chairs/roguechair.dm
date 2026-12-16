@@ -84,7 +84,7 @@
 	density = FALSE
 
 /obj/structure/chair/bench/CanAStarPass(ID, travel_dir, caller)
-	if(travel_dir == dir)
+	if(travel_dir == GLOB.reverse_dir[dir])
 		return FALSE // don't even bother climbing over it
 	return ..()
 

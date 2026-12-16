@@ -1,5 +1,3 @@
-
-
 //these mobs run away when attacked
 /mob/living/simple_animal/hostile/retaliate/rogue
 	turns_per_move = 5
@@ -54,7 +52,7 @@
 	//If you cant act and dont have a player stop moving.
 	if(!can_act && !client)
 		return FALSE
-	..()
+	return ..()
 
 // [SURREALIS-EDIT] - VRCOMBAT
 // /mob/living/simple_animal/hostile/retaliate/rogue/apply_damage(damage = 0,damagetype = BRUTE, def_zone = null, blocked = FALSE, forced = FALSE) // SURREALIS-EDIT - ORIGINAL
@@ -205,6 +203,7 @@
 			clear_enemies()
 			src.visible_message(span_notice("[src] calms down."))
 			LoseTarget()
+			ai_calm_down()
 		else
 			return
 	if(user)
@@ -227,6 +226,7 @@
 						clear_enemies()
 						src.visible_message(span_info("[src] calms down."))
 						LoseTarget()
+						ai_calm_down()
 				else
 					mob_timers["aggro_time"] = world.time
 		else

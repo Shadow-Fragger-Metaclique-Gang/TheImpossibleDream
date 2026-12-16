@@ -2953,66 +2953,72 @@
 	armor = ARMOR_EASTERN
 
 /obj/item/clothing/suit/roguetown/armor/brigandine
-	armor = ARMOR_PLATE
-	armor_class = 3
+	armor = ARMOR_BRIGANDINE
+	armor_class = ARMOR_CLASS_MEDIUM
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/banneret
 	armor = ARMOR_PLATE
+	armor_class = ARMOR_CLASS_HEAVY
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/gronn
-	armor = ARMOR_PLATE
-	armor_class = 2
+	armor = ARMOR_BRIGANDINE
+	armor_class = ARMOR_CLASS_MEDIUM
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/haraate
-	armor = ARMOR_PLATE
-	armor_class = 2
+	armor = ARMOR_BRIGANDINE
+	armor_class = ARMOR_CLASS_MEDIUM
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/heavy
 	armor = ARMOR_PLATE
+	armor_class = ARMOR_CLASS_HEAVY
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/heavy/decorated
 	armor = ARMOR_PLATE
+	armor_class = ARMOR_CLASS_HEAVY
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/heavy/iron
 	armor = ARMOR_PLATE
+	armor_class = ARMOR_CLASS_HEAVY
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/heavy/triumph
 	armor = ARMOR_PLATE
+	armor_class = ARMOR_CLASS_HEAVY
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/light
-	armor = ARMOR_CUIRASS
-	armor_class = 2
+	armor = ARMOR_BRIGANDINE_LIGHT
+	armor_class = ARMOR_CLASS_LIGHT
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/light/donator_rhynn
-	armor = ARMOR_CUIRASS
-	armor_class = 2
+	armor = ARMOR_BRIGANDINE_LIGHT
+	armor_class = ARMOR_CLASS_LIGHT
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/light/retinue
-	armor = ARMOR_CUIRASS
-	armor_class = 2
+	armor = ARMOR_BRIGANDINE_LIGHT
+	armor_class = ARMOR_CLASS_LIGHT
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/light/tyesca
-	armor = ARMOR_CUIRASS
-	armor_class = 2
+	armor = ARMOR_BRIGANDINE_LIGHT
+	armor_class = ARMOR_CLASS_LIGHT
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/light/woodland
-	armor = ARMOR_CUIRASS
-	armor_class = 2
+	armor = ARMOR_BRIGANDINE_LIGHT
+	armor_class = ARMOR_CLASS_LIGHT
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/light/woodland/plackart
-	armor = ARMOR_CUIRASS
-	armor_class = 2
+	armor = ARMOR_BRIGANDINE_LIGHT
+	armor_class = ARMOR_CLASS_LIGHT
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/pyro
 	armor = ARMOR_INSULATED_BRIGANDINE
 	armor_class = 2
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/retinue
-	armor = ARMOR_PLATE
-	armor_class = 3
+	armor = ARMOR_BRIGANDINE
+	armor_class = ARMOR_CLASS_MEDIUM
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/samsibsa
 	armor = ARMOR_PLATE
+	armor_class = ARMOR_CLASS_HEAVY
 
 /obj/item/clothing/suit/roguetown/armor/chainmail
 	armor = ARMOR_MAILLE
@@ -3306,25 +3312,25 @@
 	armor = ARMOR_PLATE
 
 /obj/item/clothing/suit/roguetown/armor/leather
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/bikini
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/cuirass
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/cuirass/triumph
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/cuirass/triumph_padded
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/donator_cuirass
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/donator_girdle
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/druid
 	armor = ARMOR_LEATHER_GOOD
@@ -3334,7 +3340,7 @@
 	integ_armor_mod = 1
 
 /obj/item/clothing/suit/roguetown/armor/leather/heartplate
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy
 	armor = ARMOR_LEATHER_GOOD
@@ -3424,67 +3430,67 @@
 	armor = ARMOR_LEATHER_GOOD
 
 /obj/item/clothing/suit/roguetown/armor/leather/hide
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/hide/bikini
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/hobgoblin
 	armor = ARMOR_LEATHER_NPC
 
 /obj/item/clothing/suit/roguetown/armor/leather/jacket
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/jacket/artijacket
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/jacket/artijacket/lich
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/bikini
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/cuirbouilli
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/donator_cuirass
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/donator_girdle
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/heartplate
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/psyaltrist
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/psyaltrist/donator_cuirass
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/triumph_padded
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/warden
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/warden/upgraded
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/woodland
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/woodland/plackart
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/leather/triumph
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/leather/triumph_padded
-	armor = ARMOR_LEATHER_NPC
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/manual
 	armor = ARMOR_PADDED_GOOD
@@ -3493,10 +3499,10 @@
 	armor = ARMOR_LEATHER_GOOD
 
 /obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/bestowed
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/crystalhide
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/dragonhide
 	armor = ARMOR_DRAGONHIDE
@@ -3517,7 +3523,7 @@
 	armor = ARMOR_PADDED_GOOD
 
 /obj/item/clothing/suit/roguetown/armor/manual/meditation/body/duke
-	armor = ARMOR_LEATHER
+	armor = ARMOR_BRONZE
 
 /obj/item/clothing/suit/roguetown/armor/manual/meditation/body/easttats
 	armor = ARMOR_PADDED_GOOD
@@ -3541,7 +3547,7 @@
 	armor = ARMOR_LEATHER_GOOD
 
 /obj/item/clothing/suit/roguetown/armor/manual/meditation/chest/duke
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/manual/meditation/chest/easttats
 	armor = ARMOR_LEATHER_GOOD
@@ -3550,7 +3556,7 @@
 	armor = ARMOR_LEATHER_GOOD
 
 /obj/item/clothing/suit/roguetown/armor/manual/meditation/chest/easttats/ruma
-	armor = ARMOR_BRIGANDINE
+	armor = ARMOR_LEATHER_STUDDED
 
 /obj/item/clothing/suit/roguetown/armor/manual/meditation/chest/monk
 	armor = ARMOR_LEATHER_GOOD
@@ -3559,7 +3565,7 @@
 	armor = ARMOR_PADDED_GOOD
 
 /obj/item/clothing/suit/roguetown/armor/manual/meditation/legs/duke
-	armor = ARMOR_LEATHER
+	armor = ARMOR_BRONZE
 
 /obj/item/clothing/suit/roguetown/armor/manual/pushups
 	armor = ARMOR_PADDED_GOOD
@@ -3657,7 +3663,7 @@
 	integ_armor_mod = 3
 
 /obj/item/clothing/suit/roguetown/armor/plate/bronze
-	armor = ARMOR_PLATE
+	armor = ARMOR_BRONZE
 
 /obj/item/clothing/suit/roguetown/armor/plate/bronze/light
 	armor = ARMOR_CUIRASS
@@ -3913,10 +3919,10 @@
 	armor = ARMOR_PLATE_BSTEEL
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/bronze
-	armor = ARMOR_PLATE
+	armor = ARMOR_BRONZE
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/bronze/alt
-	armor = ARMOR_PLATE
+	armor = ARMOR_BRONZE
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/corslet
 	armor = ARMOR_PLATE
@@ -4072,10 +4078,10 @@
 	integ_armor_mod = 3
 
 /obj/item/clothing/suit/roguetown/armor/plate/scale/bronze
-	armor = ARMOR_PLATE
+	armor = ARMOR_BRONZE
 
 /obj/item/clothing/suit/roguetown/armor/plate/scale/copper
-	armor = ARMOR_PLATE
+	armor = ARMOR_LEATHER
 
 /obj/item/clothing/suit/roguetown/armor/plate/scale/inqcoat
 	armor = ARMOR_LEATHER_STUDDED
@@ -4119,7 +4125,7 @@
 	armor = ARMOR_PADDED_GOOD
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/disciple/lirvas
-	armor = ARMOR_HEAD_HELMET_VISOR
+	armor = ARMOR_PADDED
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/werewolf_skin
 	armor = ARMOR_WWOLF
@@ -4146,7 +4152,7 @@
 	armor = ARMOR_PLATE
 
 /obj/item/clothing/suit/roguetown/armor/saiga_barding/plate/bronze
-	armor = ARMOR_PLATE
+	armor = ARMOR_BRONZE
 
 /obj/item/clothing/suit/roguetown/armor/saiga_barding/plate/iron
 	armor = ARMOR_PLATE

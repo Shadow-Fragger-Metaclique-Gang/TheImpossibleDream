@@ -18,8 +18,8 @@
 /datum/surgery_step/cutvein
 	name = "Cut vein"
 	implements = list(
-		TOOL_SCALPEL = 75,
-		TOOL_SHARP = 30,
+		/obj/item/rogueweapon/surgery/scalpel = 75,
+		TOOL_KNIFE = 30,
 	)
 	possible_locs = list(
 		BODY_ZONE_R_ARM,

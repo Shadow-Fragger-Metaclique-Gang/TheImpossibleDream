@@ -7,6 +7,10 @@ GLOBAL_LIST_INIT(precision_vulnerable_zones, list(BODY_ZONE_L_ARM = 5,
 										BODY_ZONE_PRECISE_R_EYE = 20,
 										BODY_ZONE_PRECISE_GROIN = 10))
 
+GLOBAL_LIST_INIT(weakpoint_base_chances, list(BODY_ZONE_PRECISE_NECK = WEAKPOINT_BASE_NECK,
+										BODY_ZONE_PRECISE_L_EYE = WEAKPOINT_BASE_EYE,
+										BODY_ZONE_PRECISE_R_EYE = WEAKPOINT_BASE_EYE))
+
 /obj/item
 	var/can_precision_strike = FALSE
 
@@ -24,17 +28,6 @@ GLOBAL_LIST_INIT(precision_vulnerable_zones, list(BODY_ZONE_L_ARM = 5,
 		pen = BLUNT_DEFAULT_PENFACTOR
 	else
 		pen += (user.used_intent?.penfactor || 0) * INTENT_BASE_AP
-#ifdef COMBAT_TEST_TUNING
-	var/stat_delta = 0
-	switch(I.wbalance)
-		if(WBALANCE_HEAVY)
-			stat_delta = user.STASTR - 10
-		if(WBALANCE_NORMAL)
-			stat_delta = ((user.STASTR - 10) + (user.STAPER - 10)) / 2
-		if(WBALANCE_SWIFT)
-			stat_delta = user.STAPER - 10
-	pen *= 1 + stat_delta * AP_STAT_SCALING
-#else
 	var/stat_ap_multiplier = 1.0
 	if(user.used_intent?.penfactor)
 		stat_ap_multiplier = user.used_intent.penfactor
@@ -45,7 +38,6 @@ GLOBAL_LIST_INIT(precision_vulnerable_zones, list(BODY_ZONE_L_ARM = 5,
 			pen += (((user.STASTR - 10) + (user.STAPER - 10)) / 2) * floor((STR_PEN_FACTOR + PER_PEN_FACTOR) / 2) * stat_ap_multiplier
 		if(WBALANCE_SWIFT)
 			pen += (user.STAPER - 10) * PER_PEN_FACTOR * stat_ap_multiplier
-#endif
 	return max(pen, 0)
 
 /obj/item/proc/can_do_precision_strikes()
@@ -77,6 +69,35 @@ GLOBAL_LIST_INIT(precision_vulnerable_zones, list(BODY_ZONE_L_ARM = 5,
 	precision_chance -= max(target_spd, target_con)
 	return clamp(precision_chance, 1, 95)
 
+/mob/living/proc/get_best_defense_skill()
+	. = get_skill_level(/datum/skill/combat/unarmed)
+	for(var/obj/item/held in held_items)
+		. = max(., get_wskill(held))
+
+/proc/weakpoint_strike_chance(base, skill_level, attacker_per, attacker_spd, defender_skill, defender_spd, wlength, wbalance, can_precision_strike, grappling, target_down, target_unbalanced, at_reach)
+	var/skill_factor = clamp((skill_level - WEAKPOINT_SKILL_FLOOR) / WEAKPOINT_SKILL_SPAN, 0, 1) ** 2
+	var/finesse_factor = clamp(WEAKPOINT_FINESSE_FLOOR + ((attacker_per - 10) + (attacker_spd - 10)) / WEAKPOINT_FINESSE_SPAN, WEAKPOINT_FINESSE_FLOOR, WEAKPOINT_FINESSE_CAP)
+	var/guard_factor = max(1 - defender_skill * WEAKPOINT_GUARD_PER_SKILL - max(defender_spd - 10, 0) * WEAKPOINT_GUARD_PER_SPD, WEAKPOINT_GUARD_MIN)
+	var/chance = base * skill_factor * finesse_factor * guard_factor
+	if(!can_precision_strike)
+		chance /= 1 + max(wlength - WLENGTH_SHORT - (wbalance == WBALANCE_SWIFT), 0)
+		if(wbalance == WBALANCE_NORMAL)
+			chance *= WEAKPOINT_UNWIELDY_MULT
+	if(grappling)
+		if(wlength <= WLENGTH_SHORT)
+			chance *= WEAKPOINT_CLINCH_DAGGER_MULT
+		else if(can_precision_strike)
+			chance *= WEAKPOINT_CLINCH_HALFSWORD_MULT
+		else if(wlength >= WLENGTH_LONG)
+			chance *= WEAKPOINT_CLINCH_LONG_MULT
+	if(target_down)
+		chance *= WEAKPOINT_TARGET_DOWN_MULT
+	if(target_unbalanced)
+		chance *= WEAKPOINT_UNBALANCED_MULT
+	if(at_reach)
+		chance *= WEAKPOINT_REACH_MULT
+	return clamp(chance, 1, 95)
+
 /mob/living/carbon/human/proc/try_precision_strike(obj/item/I, mob/living/user, selzone, bladec, pen)
 	var/list/bypassed_armors = list()
 	if(!((I.wbalance != WBALANCE_HEAVY || I.can_precision_strike) && (bladec in GLOB.stab_bclasses)))
@@ -97,7 +118,12 @@ GLOBAL_LIST_INIT(precision_vulnerable_zones, list(BODY_ZONE_L_ARM = 5,
 		guaranteed_strike = TRUE
 	else
 		var/grappling = (user in grabbedby) || (src in user.grabbedby)
-		precision_chance = precision_strike_chance(pen, outer_armor.armor.getRating(I.d_type), GLOB.precision_vulnerable_zones[selzone], I.associated_skill ? user.get_skill_level(I.associated_skill) : 0, grappling, I.wlength, I.wbalance, I.can_precision_strike, user.STAPER, STASPD, STACON)
+		var/attacker_skill = I.associated_skill ? user.get_skill_level(I.associated_skill) : 0
+		if(selzone in GLOB.weakpoint_base_chances)
+			var/unbalanced = IsOffBalanced() || has_status_effect(/datum/status_effect/debuff/exposed) || has_status_effect(/datum/status_effect/debuff/staggered)
+			precision_chance = weakpoint_strike_chance(GLOB.weakpoint_base_chances[selzone], attacker_skill, user.STAPER, user.STASPD, get_best_defense_skill(), STASPD, I.wlength, I.wbalance, I.can_precision_strike, grappling, !(mobility_flags & MOBILITY_STAND), unbalanced, get_dist(user, src) > 1)
+		else
+			precision_chance = precision_strike_chance(pen, outer_armor.armor.getRating(I.d_type), GLOB.precision_vulnerable_zones[selzone], attacker_skill, grappling, I.wlength, I.wbalance, I.can_precision_strike, user.STAPER, STASPD, STACON)
 	if(user.client?.prefs?.showrolls)
 		to_chat(user, span_info("Precision strike: [precision_chance]%"))
 	if(!prob(precision_chance))

@@ -25,6 +25,9 @@
 #define ARMOR_DEGR_PIERCE_MEDIUM 1.0
 #define ARMOR_DEGR_PIERCE_HEAVY 0.75
 
+#define ARMOR_BLOCK_THRESHOLD_RATIO 0.5
+#define SKIN_ARMOR_BLOCK_THRESHOLD_RATIO 0.25
+
 #define ACC_RANGED_FARSIGHT_SKILL_REDUCTION 1.5
 #define ACC_RANGED_FARSIGHT_MIN 1
 
@@ -165,12 +168,26 @@
 #define INFECTION_STAGE_FESTERING 2
 #define INFECTION_STAGE_NECROTIC 3
 #define INFECTION_STAGE_SKELETAL 4
+#define TRAIT_BONE_CURSED "bone_cursed"
+#define INFECTION_FIRST_STAGE_TIME_MULT 1.5
+#define INFECTION_LATER_STAGE_TIME_MULT 2
+#define INFECTION_CLEAN_BASE_CHANCE 70
+#define INFECTION_CLEAN_PER_SKILL 10
+#define FESTERING_ALCOHOL_BASE_CHANCE 20
+#define FESTERING_ALCOHOL_PER_SKILL 15
 /// A gap between living infection ticks longer than this pauses the infection's clock for the gap.
 #define INFECTION_CLOCK_PAUSE_GAP (10 SECONDS)
 /// Shortest time, before the CON modifier, for a fresh infection to fester, and for a corpse's flesh to become infected.
 #define INFECTION_FESTER_MIN_TIME (10 MINUTES)
 /// Longest time, before the CON modifier, for a fresh infection to fester, and for a corpse's flesh to become infected.
 #define INFECTION_FESTER_MAX_TIME (20 MINUTES)
+#define INFECTION_THROB_CHANCE 2
+#define INFECTION_THROB_PAIN 100
+#define INFECTION_THROB_MIN_TIME (3 SECONDS)
+#define INFECTION_THROB_MAX_TIME (6 SECONDS)
+#define BANDAGE_INFECTION_DC 15
+#define BANDAGE_RANCID_TIME (5 MINUTES)
+#define BANDAGE_SOAK_TICK_CAP (10 SECONDS)
 /// The corpse rot processor ticks every 30 seconds, so only a longer gap pauses a corpse's infection clocks.
 #define CORPSE_ROT_CLOCK_GAP (75 SECONDS)
 /// Time an NPC corpse stays bare bone before it crumbles to dust.
@@ -212,6 +229,8 @@
 	#define CRIT_SPELL_MULT				0.5
 	/// Organ penetration chance multiplier for projectiles.
 	#define CRIT_PROJECTILE_ORGAN_MULT	0.5
+	/// Crit chance multiplier for crushing hits on a skeleton's bone.
+	#define CRIT_SKELETAL_CRUSH_MULT			1.75
 #endif
 
 #ifdef HUGBOX
@@ -361,3 +380,35 @@
 #define TRAIT_GIANT_WEAPON_WIELDER "Giant Weapon Wielder" // Allows use of giant weapons without doubling minstr
 #define TRAIT_FILTHY_WEAPON "filthy_weapon"
 #define TRAIT_BP_CRASH "bp_crash" // Blood pressure has crashed.
+
+#define STATIC_DEFENSE_ROLL 10
+#define DEFEND_STANCE_ROLL_BONUS 2
+
+#define OXY_TAPER_PRECRIT_MIN 0.5
+#define OXY_TAPER_CRIT_MULT 0.2
+#define OXY_TAPER_DEATH_MULT 0.05
+
+#define WEAKPOINT_BASE_NECK 40
+#define WEAKPOINT_BASE_EYE 25
+#define WEAKPOINT_SKILL_FLOOR 2
+#define WEAKPOINT_SKILL_SPAN 4
+#define WEAKPOINT_FINESSE_FLOOR 0.1
+#define WEAKPOINT_FINESSE_SPAN 10
+#define WEAKPOINT_FINESSE_CAP 1.5
+#define WEAKPOINT_GUARD_PER_SKILL 0.15
+#define WEAKPOINT_GUARD_PER_SPD 0.05
+#define WEAKPOINT_GUARD_MIN 0.1
+#define WEAKPOINT_UNWIELDY_MULT 0.5
+#define WEAKPOINT_CLINCH_DAGGER_MULT 3
+#define WEAKPOINT_CLINCH_HALFSWORD_MULT 2
+#define WEAKPOINT_CLINCH_LONG_MULT 0.5
+#define WEAKPOINT_TARGET_DOWN_MULT 2.5
+#define WEAKPOINT_UNBALANCED_MULT 1.5
+#define WEAKPOINT_REACH_MULT 0.25
+
+#define UNARMED_BARE_PARRY_PENALTY 4
+#define POINT_BLANK_PARRY_DC 20
+#define OPEN_FRACTURE_CHANCE 25
+#define NPC_UNARMED_OBSTACLE_MULT 2
+#define OBSTACLE_BASH_TARGET_MEMORY (5 SECONDS)
+#define SWIFT_PARRY_SPEED_SCALE 0.375

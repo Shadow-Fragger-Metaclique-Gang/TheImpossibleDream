@@ -228,8 +228,9 @@
 		perc = 0
 	*/
 	skill_factor = (ourskill - theirskill)/2
-	var/user_roll = get_stat_roll(user.STAINT, ourskill)
-	var/target_roll = get_stat_roll(L.STAINT, theirskill)
+	var/feint_natural = rand(1, 20)
+	var/user_roll = feint_natural + STAT_MOD(user.STAINT) + skill_combat_bonus(ourskill)
+	var/target_roll = get_stat_target(L.STAINT, skill_combat_bonus(theirskill))
 	var/autofail = FALSE
 
 	var/special_msg
@@ -262,7 +263,7 @@
 		autofail = TRUE
 		special_msg = span_warning("Too soon! They were expecting it!")
 
-	var/feint_success = !autofail && (user_roll >= target_roll)
+	var/feint_success = !autofail && contest_won(feint_natural, user_roll, target_roll, TRUE)
 		// [/SURREALIS-EDIT]
 	if(L.has_status_effect(/datum/status_effect/buff/clash))
 		L.remove_status_effect(/datum/status_effect/buff/clash)
@@ -322,7 +323,7 @@
 	name = "defend"
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// desc = "No delay between dodge and parry rolls.\n(RMB WHILE NOT GRABBING ANYTHING AND HOLDING A WEAPON)\nEnter a defensive stance, guaranteeing the next hit is defended against.\nTwo people who hit each other with the Guard up will have their weapons Clash, potentially disarming them.\nLetting it expire or hitting someone with it who has no Guard up is tiresome." // SURREALIS-EDIT - ORIGINAL
-	desc = "Reduces the stamina cost of defensive maneuvers.\n(RMB WHILE NOT GRABBING ANYTHING AND HOLDING A WEAPON)\nEnter a defensive stance, guaranteeing the next hit is defended against.\nTwo people who hit each other with the Guard up will have their weapons Clash, potentially disarming them.\nLetting it expire or hitting someone with it who has no Guard up is tiresome."
+	desc = "Reduces the stamina cost of defensive maneuvers and adds +2 to parry and dodge rolls.\n(RMB WHILE NOT GRABBING ANYTHING AND HOLDING A WEAPON)\nEnter a defensive stance, guaranteeing the next hit is defended against.\nTwo people who hit each other with the Guard up will have their weapons Clash, potentially disarming them.\nLetting it expire or hitting someone with it who has no Guard up is tiresome."
 	// [/SURREALIS-EDIT]
 	icon_state = "rmbdef"
 	adjacency = FALSE

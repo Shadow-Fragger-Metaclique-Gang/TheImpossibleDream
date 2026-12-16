@@ -279,16 +279,15 @@ GLOBAL_LIST_INIT(melee_combat_skills, list( \
 /proc/apply_ambush_aggro(mob/living/ambusher, mob/living/victim)
 	if(QDELETED(ambusher) || QDELETED(victim) || ambusher.stat == DEAD)
 		return
-	var/datum/ai_controller/controller = ambusher.ai_controller
-	if(!istype(controller))
+	if(!ambusher.has_ai_brain())
 		return
 	var/datum/component/ai_aggro_system/aggro_comp = ambusher.GetComponent(/datum/component/ai_aggro_system)
 	if(aggro_comp)
 		aggro_comp.add_threat_to_mob(victim, AMBUSH_AGGRO_THREAT)
 		return
-	controller.set_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET, victim)
-	controller.wake_for_combat()
-	controller.CancelActions()
+	ambusher.ai_bb_set(AIBLK_BASIC_MOB_CURRENT_TARGET, victim)
+	ambusher.ai_wake_for_combat()
+	ambusher.ai_cancel_actions()
 
 /proc/add_ambush_purchase(entry, list/mobs_to_spawn)
 	if(ispath(entry, /mob/living))

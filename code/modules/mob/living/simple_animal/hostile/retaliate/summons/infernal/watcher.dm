@@ -48,7 +48,7 @@
 	dodgetime = 30
 	aggressive = 1
 //	stat_attack = UNCONSCIOUS
-	ai_controller = /datum/ai_controller/infernal/harasser
+	bt_tree = /datum/behavior_tree/node/selector/infernal_harasser_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_10
 
 /mob/living/simple_animal/hostile/retaliate/rogue/infernal/watcher/Initialize(mapload)

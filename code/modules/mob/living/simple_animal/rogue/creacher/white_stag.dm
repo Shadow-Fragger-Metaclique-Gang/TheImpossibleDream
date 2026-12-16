@@ -37,7 +37,7 @@
 	name = "The White Stag"
 	threat_point = THREAT_LEGENDARY
 	race = /datum/species/white_stag
-	ai_controller = /datum/ai_controller/human_npc
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	d_intent = INTENT_PARRY
 	dodgetime = 10
 	pixel_x = -16
@@ -363,7 +363,7 @@
 #undef MOVESPEED_ID_WHITE_RUSH
 
 /mob/living/carbon/human/species/wildshape/white_stag/noai
-	ai_controller = null
+	bt_tree = null
 
 /mob/living/carbon/human/species/wildshape/white_stag/noai/Initialize(mapload) // we override after_creation, and we want it to have the name immediately
 	. = ..()

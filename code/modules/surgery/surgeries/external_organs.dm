@@ -3,10 +3,10 @@
 	time = 5.0 SECONDS
 	accept_hand = FALSE
 	implements = list(
-		TOOL_SCALPEL = 80,
+		/obj/item/rogueweapon/surgery/scalpel = 80,
 		TOOL_SAW = 60,
 		TOOL_IMPROVISED_SAW = 50,
-		TOOL_SHARP = 40,
+		TOOL_KNIFE = 40,
 	)
 	target_mobtypes = list(/mob/living/carbon/human)
 	surgery_flags = SURGERY_INCISED

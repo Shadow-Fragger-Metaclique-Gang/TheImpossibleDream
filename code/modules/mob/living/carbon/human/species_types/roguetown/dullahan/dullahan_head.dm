@@ -374,8 +374,9 @@
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// used = round(damage_dividend * 20 + (dam / 3)) // SURREALIS-EDIT - ORIGINAL
 		used = calculate_crit_chance(damage_dividend, dam, resistance, armor_resistance = armor_resistance)
+		// if(HAS_TRAIT(src, TRAIT_BRITTLE)) // SURREALIS-EDIT - ORIGINAL
+		if(HAS_TRAIT(src, TRAIT_BRITTLE) || HAS_TRAIT(owner, TRAIT_BRITTLE))
 		// [/SURREALIS-EDIT]
-		if(HAS_TRAIT(src, TRAIT_BRITTLE))
 			used += 20
 		if(user)
 			if(istype(user.rmb_intent, /datum/rmb_intent/strong) || (user.m_intent == MOVE_INTENT_SNEAK))

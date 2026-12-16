@@ -142,17 +142,12 @@
 		missed_once = FALSE
 		return
 	victim.visible_message(span_userdanger("[boar] gores [victim]!"))
-	if(iscarbon(victim))
-		var/mob/living/carbon/C = victim
-		var/obj/item/bodypart/chest = C.get_bodypart(BODY_ZONE_CHEST)
-		if(chest)
-			chest.add_wound(/datum/wound/slash/boar_gore)
 	victim.Stun(2 SECONDS)
 	victim.apply_status_effect(/datum/status_effect/debuff/exposed, 10 SECONDS)
 	boar.Stun(3 SECONDS)
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// arcyne_strike(boar, victim, null, gore_damage, BODY_ZONE_CHEST, BCLASS_STAB, armor_penetration = PEN_HEAVY, spell_name = name, skip_animation = TRUE, exact_zone = TRUE) // SURREALIS-EDIT - ORIGINAL
-	arcyne_strike(boar, victim, null, gore_damage, BODY_ZONE_CHEST, BCLASS_STAB, armor_penetration = AP_HEAVY, spell_name = name, skip_animation = TRUE, exact_zone = TRUE)
+	arcyne_strike(boar, victim, null, gore_damage, BODY_ZONE_CHEST, BCLASS_STAB, armor_penetration = AP_HEAVY, spell_name = name, skip_animation = TRUE, exact_zone = TRUE, full_crit = TRUE)
 	// [/SURREALIS-EDIT]
 	playsound(victim, 'sound/combat/crit.ogg', 75, TRUE)
 	missed_once = FALSE

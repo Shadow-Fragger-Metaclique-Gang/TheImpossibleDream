@@ -15,6 +15,7 @@ SUBSYSTEM_DEF(pathfinder)
 	var/run
 	var/free
 	var/list/flow
+	var/list/owners
 
 /datum/flowcache/New(n)
 	. = ..()
@@ -22,6 +23,7 @@ SUBSYSTEM_DEF(pathfinder)
 	run = 0
 	free = 1
 	flow = new/list(lcount)
+	owners = new/list(lcount)
 
 /datum/flowcache/proc/getfree(atom/M)
 	if(run < lcount)
@@ -31,16 +33,23 @@ SUBSYSTEM_DEF(pathfinder)
 			free = (free % lcount) + 1
 		var/t = addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/flowcache, toolong), free), 150, TIMER_STOPPABLE)
 		flow[free] = t
-		flow[t] = M
+		owners[free] = M
 		return free
 	else
 		return 0
 
-/datum/flowcache/proc/toolong(l)
-	log_game("Pathfinder route took longer than 150 ticks, src bot [flow[flow[l]]]")
-	found(l)
+/datum/flowcache/proc/slot_token(l)
+	return flow[l]
 
-/datum/flowcache/proc/found(l)
-	deltimer(flow[l])
+/datum/flowcache/proc/toolong(l)
+	log_game("Pathfinder route took longer than 150 ticks, src bot [owners[l]]")
+	found(l, flow[l])
+
+// Don't free a slot a timed-out search no longer owns
+/datum/flowcache/proc/found(l, token)
+	if(!token || flow[l] != token)
+		return
+	deltimer(token)
 	flow[l] = null
+	owners[l] = null
 	run -= 1

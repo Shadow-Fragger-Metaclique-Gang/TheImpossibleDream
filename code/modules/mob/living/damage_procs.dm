@@ -181,7 +181,7 @@
 		return FALSE
 	if(mob_timers && amount > 0)
 		mob_timers["lastoxydam"] = world.time
-	if(HAS_TRAIT(src, TRAIT_IRONMAN)) // kinda needed here since we don't breathe at all nor suffocate to death on bloodloss, we die on integrity critzapping us to death
+	if(ARTIFICIAL_BODY(src)) // kinda needed here since Replicae don't breathe at all nor suffocate to death on bloodloss. They die on integrity critzapping em to death. Not necessarily the case anymore with dolls, given that any crit will instakill them. // SURREALIS-EDIT - NEW_SPECIES
 		amount = min(amount, 0)
 	if(has_status_effect(/datum/status_effect/buff/fortify) && amount < 0)
 		amount *= 1.3
@@ -221,6 +221,8 @@
 
 // [SURREALIS-ADD] - VRCOMBAT
 /mob/living/proc/adjustChokeOxyLoss(amount, updating_health = TRUE, forced = FALSE)
+	if(amount > 0)
+		amount *= dying_oxy_mult()
 	var/before = oxyloss
 	. = adjustOxyLoss(amount, updating_health, forced)
 	if(amount <= 0)
@@ -235,6 +237,7 @@
 		var/heal = min(CHOKE_OXY_RECOVERY_PER_TICK, choke_oxyloss)
 		choke_oxyloss -= heal
 		adjustOxyLoss(-heal)
+	choked_last_tick = choke_oxy_active
 	choke_oxy_active = FALSE
 
 // [/SURREALIS-ADD]

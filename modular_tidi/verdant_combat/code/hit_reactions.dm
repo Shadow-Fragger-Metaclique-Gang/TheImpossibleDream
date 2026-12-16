@@ -111,12 +111,13 @@
 			skill_level = get_skill_level(/datum/skill/combat/unarmed)
 			if(!HAS_TRAIT(src, TRAIT_CIVILIZEDBARBARIAN))
 				skill_level = max(0, skill_level - 2)
-		parry_bonus = skill_level * 4
+		parry_bonus = skill_combat_bonus(skill_level)
 	else if(d_intent == INTENT_DODGE && (mobility_flags & MOBILITY_STAND))
 		is_dodge_attempt = TRUE
 	if(!is_parry_attempt && !is_dodge_attempt)
 		return FALSE
-	var/success = is_parry_attempt ? ((rand(1, 20) + parry_bonus) >= 20) : (get_stat_roll(STASPD) > get_stat_roll(shooter.STASPD))
+	var/reaction_natural = rand(1, 20)
+	var/success = is_parry_attempt ? contest_won(reaction_natural, reaction_natural + parry_bonus, POINT_BLANK_PARRY_DC, TRUE) : !contest_won(reaction_natural, reaction_natural + STAT_MOD(shooter.STASPD), get_stat_target(STASPD), TRUE)
 	if(!success)
 		if(client?.prefs.showrolls)
 			to_chat(src, span_warning("Failed to [is_parry_attempt ? "parry" : "dodge"] point-blank shot!"))
@@ -169,9 +170,9 @@
 	if(I.wbalance == WBALANCE_HEAVY && istype(attacker.rmb_intent, /datum/rmb_intent/strong) && defender.STASPD > attacker.STASPD)
 		. += 2
 	if(!defender_dodge_expert)
-		. -= attacker.get_wskill(I) * 2
+		. -= skill_combat_bonus(attacker.get_wskill(I))
 	if(!I.has_wskill())
 		. += 2
 	else if(!defender_dodge_expert)
-		. += defender.get_wskill(I) * 2
+		. += skill_combat_bonus(defender.get_wskill(I))
 

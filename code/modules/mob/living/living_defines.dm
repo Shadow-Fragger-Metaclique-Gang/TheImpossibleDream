@@ -1,6 +1,7 @@
 
 
 /mob/living
+	var/last_audible_step = 0
 	see_invisible = SEE_INVISIBLE_LIVING
 	sight = 0
 	see_in_dark = 8
@@ -25,6 +26,7 @@
 	// [SURREALIS-ADD] - VRCOMBAT
 	var/choke_oxyloss = 0
 	var/choke_oxy_active = FALSE
+	var/choked_last_tick = FALSE
 	// [/SURREALIS-ADD]
 	var/toxloss = 0		//Toxic damage caused by being poisoned or radiated
 	var/fireloss = 0	//Burn damage caused by being way too hot, too cold or burnt.

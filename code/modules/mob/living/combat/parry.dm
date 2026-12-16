@@ -124,11 +124,11 @@
 		mainhand_buckler.bucklerskill(defender)
 
 	if(mainhand && mainhand.can_parry)
-		mainhand_defense += (defender.get_wskill(mainhand) * 4)
-		mainhand_defense += (mainhand.wdefense_dynamic * 2)
+		mainhand_defense += skill_combat_bonus(defender.get_wskill(mainhand))
+		mainhand_defense += floor(mainhand.wdefense_dynamic / 2)
 	if(offhand && offhand.can_parry)
-		offhand_defense += (defender.get_wskill(offhand) * 4)
-		offhand_defense += (offhand.wdefense_dynamic * 2)
+		offhand_defense += skill_combat_bonus(defender.get_wskill(offhand))
+		offhand_defense += floor(offhand.wdefense_dynamic / 2)
 		// [/SURREALIS-EDIT]
 
 	if(mainhand_defense >= offhand_defense)
@@ -334,13 +334,13 @@
 	else if(istype(hand_item, /obj/item/clothing/gloves/roguetown/bandages))
 		unarmed_bandages = hand_item
 
-	var/def_roll = rand(1, 20)
-	if(highest_defense <= (unarmed_skill * 4))
+	var/def_roll = STATIC_DEFENSE_ROLL
+	var/unarmed_defense = skill_combat_bonus(unarmed_skill)
+	if(highest_defense <= unarmed_defense || !(mainhand?.can_parry || offhand?.can_parry))
 		defender_skill = unarmed_skill
-		if(unarmed_bracers || unarmed_knuckles || unarmed_bandages)
-			def_roll += (unarmed_skill * 6)
-		else
-			def_roll += (unarmed_skill * 2)
+		def_roll += unarmed_defense
+		if(!(unarmed_bracers || unarmed_knuckles || unarmed_bandages || HAS_TRAIT(defender, TRAIT_CIVILIZEDBARBARIAN)))
+			def_roll -= UNARMED_BARE_PARRY_PENALTY
 		weapon_parry = FALSE
 	else
 		defender_skill = used_weapon ? defender.get_wskill(used_weapon) : unarmed_skill
@@ -349,11 +349,13 @@
 
 	if(used_weapon?.wbalance == WBALANCE_SWIFT && mainhand && !offhand && defender.check_dodge_skill(check_trait = FALSE))
 		def_roll += 2
+	if(istype(defender.rmb_intent, /datum/rmb_intent/riposte))
+		def_roll += DEFEND_STANCE_ROLL_BONUS
 
 	var/obj/item/attacker_weapon = attack_intent.masteritem
-	var/atk_roll = rand(1, 20)
+	var/atk_natural = rand(1, 20)
 	attacker_skill = attacker_weapon ? attacker.get_wskill(attacker_weapon) : attacker.get_skill_level(/datum/skill/combat/unarmed)
-	atk_roll += (attacker_skill * 4)
+	var/atk_roll = atk_natural + skill_combat_bonus(attacker_skill)
 	if(attacker.mind)
 		if(attacker_weapon)
 			if(attack_intent.sharpness_penalty)
@@ -368,7 +370,7 @@
 					if(intmod > 0)
 						spdmod -= intmod
 					spdmod = clamp(spdmod, 0, 6)
-				atk_roll += spdmod
+				atk_roll += round(spdmod * SWIFT_PARRY_SPEED_SCALE)
 
 	if(has_status_effect(/datum/status_effect/buff/weapon_binded))
 		def_roll += 4
@@ -407,10 +409,11 @@
 		def_roll = -99
 
 	var/defender_dualw = HAS_TRAIT(src, TRAIT_DUALWIELDER) && src.can_dualwield(mainhand, offhand)
-	var/parry_status = (def_roll >= atk_roll)
+	var/no_defense = HAS_TRAIT(src, TRAIT_NODEF)
+	var/parry_status = !no_defense && !contest_won(atk_natural, atk_roll, def_roll)
 	if(parry_status && defender_dualw)
 		def_roll -= 4
-		parry_status = (def_roll >= atk_roll)
+		parry_status = !contest_won(atk_natural, atk_roll, def_roll)
 
 	if(src.client?.prefs.showrolls)
 		var/text = "Parry Roll: [def_roll] Defense vs [HAS_TRAIT(user, TRAIT_DECEIVING_MEEKNESS) ? "???" : atk_roll] Attack"
@@ -562,7 +565,8 @@
 			return FALSE
 
 	if(weapon_parry == FALSE)
-		if(do_unarmed_parry(drained, user, untrained_armor))
+		var/block_arm = get_arm_block_zone(unarmed_knuckles)
+		if(do_unarmed_parry(drained, user, untrained_armor, block_arm, unarmed_bracers))
 			//only gain experience if attacker isn't using a non-combat skill for their weapon
 			if(ispath(attacker_skilltype, /datum/skill/combat))
 				if((mobility_flags & MOBILITY_STAND) && !isanimal(attacker))
@@ -574,6 +578,9 @@
 					if(can_train_combat_skill(defender, /datum/skill/combat/unarmed, skill_target))
 						defender.mind?.add_sleep_experience(/datum/skill/combat/unarmed, max(round(STAINT*exp_multi), 0), FALSE)
 
+			if(block_arm)
+				set_arm_block(block_arm, user)
+				return FALSE
 			if(unarmed_bracers)
 				unarmed_bracers.take_damage(INTEG_PARRY_DECAY_NOSHARP, BRUTE)
 			else if(unarmed_knuckles)
@@ -605,7 +612,8 @@
 		var/stamina_before = defender_human.stamina
 		var/stamina_held = defender_human.stamina_add(parrydrain, skill_used = defender_human.fatigue_skill_for(parry_weapon))
 		if(parry_weapon && stamina_before + parrydrain >= defender_human.max_stamina && ishuman(user))
-			if(get_stat_roll(user.STASTR) >= get_stat_roll(defender_human.STASTR) + (balance_diff * 3) + 10)
+			var/disarm_natural = rand(1, 20)
+			if(contest_won(disarm_natural, disarm_natural + STAT_MOD(user.STASTR), get_stat_target(defender_human.STASTR) + (balance_diff * 3) + 10, TRUE))
 				return PARRY_DISARM
 		if(stamina_held)
 // [/SURREALIS-EDIT]
@@ -648,7 +656,7 @@
 			playsound(get_turf(src), pick(parry_weapon.parrysound), 100, FALSE)
 		return TRUE
 
-/mob/proc/do_unarmed_parry(parrydrain as num, mob/living/user, untrained_armor = FALSE)
+/mob/proc/do_unarmed_parry(parrydrain as num, mob/living/user, untrained_armor = FALSE, block_arm, obj/item/bracers)
 	if(ishuman(src))
 		var/mob/living/carbon/human/defender_human = src
 		// [SURREALIS-REMOVE] - VRCOMBAT
@@ -663,6 +671,8 @@
 		// [/SURREALIS-EDIT]
 			playsound(get_turf(src), pick(parry_sound), 100, FALSE)
 			var/parry_msg = "<b>[src]</b> parries [user]!"
+			if(block_arm)
+				parry_msg = "<b>[src]</b> blocks [user] with [bracers ? "[p_their()] [bracers.name]" : "[p_their()] [parse_zone(block_arm)]"]!"
 			if(untrained_armor)
 				parry_msg += " Untrained Armor Penalty!"
 			src.visible_message(span_warning(parry_msg))

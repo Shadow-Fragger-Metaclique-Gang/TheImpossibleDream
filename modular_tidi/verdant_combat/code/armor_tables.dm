@@ -3,7 +3,8 @@
 #undef ARMOR_BLACKOAK
 #define ARMOR_BLACKOAK list("blunt" = 52, "slash" = 35, "stab" = 86, "piercing" = 70, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
 #undef ARMOR_BRIGANDINE
-#define ARMOR_BRIGANDINE list("blunt" = 58, "slash" = 55, "stab" = 72, "piercing" = 75, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
+#define ARMOR_BRIGANDINE list("blunt" = 50, "slash" = 69, "stab" = 76, "piercing" = 83, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
+#define ARMOR_BRIGANDINE_LIGHT list("blunt" = 54, "slash" = 62, "stab" = 74, "piercing" = 79, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
 #undef ARMOR_BRONZE
 #define ARMOR_BRONZE list("blunt" = 37, "slash" = 45, "stab" = 67, "piercing" = 55, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
 #undef ARMOR_BUCKET

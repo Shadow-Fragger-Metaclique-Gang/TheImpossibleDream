@@ -129,6 +129,14 @@
 				done_step = possible_steps[possible_steps[1]]
 			if(done_step?.try_op(user, src, user.zone_selected, I, user.used_intent, try_to_fail))
 				return TRUE
+		// [SURREALIS-ADD] - VRCOMBAT
+		else if(istype(I, /obj/item/flashlight/flare/torch) || I.get_temperature() >= FIRE_MINIMUM_TEMPERATURE_TO_EXIST || I.tool_behaviour == TOOL_CAUTERY)
+			var/datum/surgery_step/cauterize/cauterize_step = locate() in GLOB.surgery_steps
+			var/reason = cauterize_step?.explain_infection_failure(user, src, user.zone_selected, I)
+			if(reason)
+				to_chat(user, span_warning(reason))
+				return TRUE
+		// [/SURREALIS-ADD]
 		if(I.item_flags & SURGICAL_TOOL)
 			return TRUE
 	/*
@@ -626,7 +634,7 @@
 /mob/living/carbon/proc/handle_nausea()
 	if(stat == DEAD)
 		return TRUE
-	if(HAS_TRAIT(src, TRAIT_ROTMAN) || HAS_TRAIT(src, TRAIT_IRONMAN) || HAS_TRAIT(src, TRAIT_DEADITE))
+	if(HAS_TRAIT(src, TRAIT_ROTMAN) || ARTIFICIAL_BODY(src) || HAS_TRAIT(src, TRAIT_DEADITE)) // SURREALIS-EDIT - NEW_SPECIES
 		add_nausea(-1)
 		return TRUE
 	if(nausea >= 100)
@@ -648,7 +656,7 @@
 
 
 /mob/living/carbon/proc/vomit(lost_nutrition = 50, blood = FALSE, stun = TRUE, distance = 1, message = TRUE, toxic = FALSE, harm = FALSE, force = FALSE)
-	if(HAS_TRAIT(src, TRAIT_IRONMAN))
+	if(ARTIFICIAL_BODY(src)) // SURREALIS-EDIT - NEW_SPECIES
 		return TRUE
 
 	if(HAS_TRAIT(src, TRAIT_TOXINLOVER) && !force)

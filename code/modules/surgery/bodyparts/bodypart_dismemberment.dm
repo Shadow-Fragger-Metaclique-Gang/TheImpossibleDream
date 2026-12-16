@@ -129,7 +129,10 @@
 		affecting.add_wound(dismember_wound)
 	else if(affecting && dismember_wound && isooze(C))
 		C.visible_message(span_danger("[C]'s wound closes rapidly to stem the flow of plasm."))
-	playsound(C, pick(dismemsound), 50, FALSE, -1)
+	// [SURREALIS-EDIT] - VRCOMBAT
+	// playsound(C, pick(dismemsound), 50, FALSE, -1) // SURREALIS-EDIT - ORIGINAL
+	playsound(C, (bclass in GLOB.crush_bclasses) ? crush_sound() : pick(dismemsound), 50, FALSE, -1)
+	// [/SURREALIS-EDIT]
 
 	var/stress2give = /datum/stressevent/viewdismember
 	var/guillotine_execution = FALSE
@@ -145,7 +148,7 @@
 		// if they're already spinal-severed, THEN the head is removed.
 		// extra note: we only do this for mobs with a mind, aka not NPCS. npcs always get insta-decapped as before
 		if (owner?.client && !vorpal && !guillotine_execution && two_stage_death && !grievously_wounded)
-			if (HAS_TRAIT(owner, TRAIT_IRONMAN))
+			if (ARTIFICIAL_BODY(owner)) // SURREALIS-EDIT - NEW_SPECIES
 				C.visible_message(span_danger("<B>[C] is <span class='crit'>[pick("ENDED", "TERMINATED", "DEPRECATED","SCRAPPED","DESTROYED","UNDONE","WRECKED","REKT","FRAGGED")]</span> as [C.p_their()] ravaged neck <span class='crit'>BLOSSOMS</span> into wisps of <span class='crit'>SCRAP and MAGIC DUST!</span></B>"))
 				C.death()
 				return
@@ -160,10 +163,13 @@
 				return
 		else
 			// we're greviously wounded OR we don't give a shit about two-stage death (guillotines, npcs, etc)
-			C.visible_message(span_danger("<B>[C] is [pick("BRUTALLY","VIOLENTLY","BLOODILY","MESSILY")] DECAPITATED!</B>"))
+			// [SURREALIS-EDIT] - VRCOMBAT
+			// C.visible_message(span_danger("<B>[C] is [pick("BRUTALLY","VIOLENTLY","BLOODILY","MESSILY")] DECAPITATED!</B>")) // SURREALIS-EDIT - ORIGINAL
+			C.visible_message(span_danger("<B>[C] is [decapitation_adverb()] DECAPITATED!</B>"))
+			// [/SURREALIS-EDIT]
 	// [SURREALIS-ADD] - VRCOMBAT
-	else if(bclass in GLOB.fracture_bclasses)
-		C.visible_message(span_danger("<B>[C]'s [src.name] EXPLODES into [pick("a shower of blood and bone", "a pile of gore", "chunks of minced meat")]!</B>"))
+	else if(bclass in GLOB.crush_bclasses)
+		announce_crush(C)
 	else if(bclass in GLOB.charring_bclasses)
 		C.visible_message(span_danger("<B>[C]'s [src.name] [pick("burns to ash", "disintegrates", "is vaporized")]!</B>"))
 	// [/SURREALIS-ADD]
@@ -173,7 +179,7 @@
 	if(!HAS_TRAIT(C, TRAIT_NOPAIN))
 		C.emote("painscream")
 
-	if(!(NOBLOOD in C.dna?.species?.species_traits))
+	if(!skeletonized && !(NOBLOOD in C.dna?.species?.species_traits))
 		add_mob_blood(C)
 
 	if(stress2give && C.mind) //Shouldn't be freaking out over a boglin getting their shit rocked.
@@ -209,13 +215,8 @@
 			remove_wound(wound.type)
 
 	// [SURREALIS-ADD] - VRCOMBAT
-	var/static/list/crushing_classes = list(BCLASS_SMASH, BCLASS_BLUNT, BCLASS_PUNCH)
-	if(bclass in crushing_classes)
-		owner.spawn_limbgore()
-		var/turf/gore_location = C.loc
-		drop_limb(destroy = TRUE)
-		if(istype(gore_location))
-			C.add_splatter_floor(gore_location)
+	if(bclass in GLOB.crush_bclasses)
+		pulp(C)
 		return TRUE
 	// [/SURREALIS-ADD]
 
@@ -225,7 +226,7 @@
 		return TRUE
 
 	var/turf/location = C.loc
-	if(istype(location))
+	if(istype(location) && !skeletonized)
 		C.add_splatter_floor(location)
 		C.add_splatter_wall(location, force = 2, spill_amount = 3) //Garunteed at least 2 tile distance of blood spattering on the walls, and up to 3 walls to splat.
 	var/direction = pick(GLOB.cardinals)

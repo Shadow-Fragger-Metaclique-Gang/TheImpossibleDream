@@ -357,7 +357,10 @@
 	maximum_possible_slots = 1 //Had one dungeoneer before, this is how many we get to keep still.
 
 	category_tags = list(CTAG_MENATARMS)
-	traits_applied = list(TRAIT_CIVILIZEDBARBARIAN, TRAIT_BLOOD_RESISTANCE, TRAIT_NOPAINSTUN)//This is surely going to be funny
+	// [SURREALIS-EDIT] - VRCOMBAT
+	// traits_applied = list(TRAIT_CIVILIZEDBARBARIAN, TRAIT_BLOOD_RESISTANCE, TRAIT_NOPAINSTUN)//This is surely going to be funny // SURREALIS-EDIT - ORIGINAL
+	traits_applied = list(TRAIT_CIVILIZEDBARBARIAN, TRAIT_BLOOD_RESISTANCE, TRAIT_NOPAINSTUN, TRAIT_MEDIUMARMOR)//This is surely going to be funny
+	// [/SURREALIS-EDIT]
 	subclass_stats = list(
 		STATKEY_STR = 3,
 		STATKEY_CON = 2,

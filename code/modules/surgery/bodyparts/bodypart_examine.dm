@@ -64,7 +64,10 @@
 	if(observer_privilege || location_accessible)
 		if(skeletonized)
 			bodypart_status += "[src] is skeletonized."
-		else if(rotted)
+		// [SURREALIS-EDIT] - VRCOMBAT
+		// else if(rotted) // SURREALIS-EDIT - ORIGINAL
+		else if(rotted && (observer_privilege || !bandage))
+		// [/SURREALIS-EDIT]
 			bodypart_status += "[src] is necrotic."
 
 		var/brute = brute_dam
@@ -98,14 +101,12 @@
 		if(bandage || length(wounds))
 			bodypart_status += "<B>Wounds:</B>"
 			if(bandage)
-				var/usedclass = "notice"
-				var/extra_text = ""
-				if(bandage.return_blood_DNA())
-					usedclass = "bloody"
-					extra_text = " (bloodied)"
-				else if(istype(bandage, /obj/item/natural/cloth))
+				var/usedclass = HAS_BLOOD_DNA(bandage) ? "bloody" : "notice"
+				var/extra_text = HAS_BLOOD_DNA(bandage) ? " (bloody)" : ""
+				if(istype(bandage, /obj/item/natural/cloth))
 					var/obj/item/natural/cloth/cloth = bandage
-					if(cloth.medicine_amount)
+					extra_text = cloth.condition_suffix()
+					if(!extra_text && cloth.medicine_amount)
 						extra_text = " (medicated)"
 				bodypart_status += "<a href='?src=[owner_ref];bandage=[REF(bandage)];bandaged_limb=[REF(src)]' class='[usedclass]'>Bandaged[extra_text]</a>"
 			if(!bandage || observer_privilege)
@@ -177,11 +178,13 @@
 					status += span_warning("[light_burn_msg]")
 
 	var/bleed_rate = get_bleed_rate()
+	if(bleed_rate && owner && !owner.get_bleed_rate())
+		bleed_rate = 0
 	if(bleed_rate)
 		if(bleed_rate > 1) //Totally arbitrary value
-			status += span_bloody("<B>BLEEDING</B>")
+			status += wound_tooltip(STATUS_TIP_BLEEDING, span_bloody("<B>BLEEDING</B>"))
 		else
-			status += span_bloody("BLEEDING")
+			status += wound_tooltip(STATUS_TIP_BLEEDING, span_bloody("BLEEDING"))
 
 	var/crazy_infection = FALSE
 	var/list/wound_strings = list()
@@ -192,16 +195,24 @@
 			crazy_infection ||= wound?.has_special_infection()
 			if(!wound.check_name)
 				continue
-			wound_strings |= wound.get_check_name(user)
+			// [SURREALIS-EDIT] - VRCOMBAT
+			// wound_strings |= wound.get_check_name(user) // SURREALIS-EDIT - ORIGINAL
+			var/wound_check_name = wound.get_check_name(user)
+			if(wound_check_name)
+				wound_strings |= wound_check_name
+			// [/SURREALIS-EDIT]
 	status += wound_strings
 
 	if(crazy_infection)
-		status += span_infection("INFECTION")
+		status += wound_tooltip(STATUS_TIP_CURSED, span_infection("CURSED"))
 
 	if(skeletonized)
-		status += span_dead("SKELETON")
+		status += wound_tooltip(skeleton_tip(), span_dead("SKELETON"))
+	// [SURREALIS-EDIT] - VRCOMBAT
+	// else if(rotted) // SURREALIS-EDIT - ORIGINAL
 	else if(rotted)
-		status += span_necrosis("NECROSIS")
+	// [/SURREALIS-EDIT]
+		status += wound_tooltip(necrosis_tip(), span_necrosis("NECROSIS"))
 
 	var/owner_ref = owner ? REF(owner) : REF(src)
 	for(var/obj/item/embedded as anything in embedded_objects)
@@ -211,25 +222,27 @@
 			status += "<a href='?src=[owner_ref];embedded_limb=[REF(src)];embedded_object=[REF(embedded)];' class='info'>[uppertext(embedded.name)]</a>"
 
 	if(bandage)
-		var/usedclass = "info"
-		var/extra_text = ""
-		if(HAS_BLOOD_DNA(bandage))
-			usedclass = "bloody"
-			extra_text = " (bloodied)"
-		else if(istype(bandage, /obj/item/natural/cloth))
+		var/usedclass = HAS_BLOOD_DNA(bandage) ? "bloody" : "info"
+		var/bandage_label = uppertext(bandage.name)
+		var/extra_text = HAS_BLOOD_DNA(bandage) ? " (bloody)" : ""
+		if(istype(bandage, /obj/item/natural/cloth))
 			var/obj/item/natural/cloth/cloth = bandage
-			if(cloth.medicine_amount)
+			bandage_label = uppertext(initial(cloth.name))
+			extra_text = cloth.condition_suffix()
+			if(!extra_text && cloth.medicine_amount)
 				extra_text = " (medicated)"
-		status += "<a href='?src=[owner_ref];bandaged_limb=[REF(src)];bandage=[REF(bandage)]' class='[usedclass]'>[uppertext(bandage.name)][extra_text]</a>"
+		status += "<a href='?src=[owner_ref];bandaged_limb=[REF(src)];bandage=[REF(bandage)]' class='[usedclass]'>[bandage_label][extra_text]</a>"
 
 	if(disabled)
-		status += span_deadsay("CRIPPLED")
+		status += wound_tooltip(STATUS_TIP_CRIPPLED, span_deadsay("CRIPPLED"))
 
-	// Is this bodypart being stemmed, and if so, by how many grabs? Only show this if we're bleeding on that limb.
 	if(bleed_rate)
-		var/stemmed_number = length(grabbedby)
-		if(stemmed_number) // If the wound is being stemmed by a grab, add that to status.
-			status += span_boldgreen("STEMMED*[stemmed_number]")
+		var/stemmed_number = 0
+		for(var/obj/item/grabbing/grab in grabbedby)
+			if(grab.bleed_suppressing < 1)
+				stemmed_number++
+		if(stemmed_number)
+			status += wound_tooltip(STATUS_TIP_STEMMED, span_boldgreen("STEMMED*[stemmed_number]"))
 
 	return status
 

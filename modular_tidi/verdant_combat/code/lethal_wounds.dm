@@ -208,7 +208,7 @@
 	if(!carbon_owner.stat && prob(15))
 		carbon_owner.vomit(1, blood = TRUE, stun = FALSE)
 	if(!HAS_TRAIT(owner, TRAIT_NOBREATH))
-		carbon_owner.adjustOxyLoss(HEART_PENETRATION_OXYLOSS / (get_severity_divisor() ** HEART_PENETRATION_OXYLOSS_EXPONENT))
+		carbon_owner.adjust_dying_oxyloss(HEART_PENETRATION_OXYLOSS / (get_severity_divisor() ** HEART_PENETRATION_OXYLOSS_EXPONENT))
 	if(target_organ && target_organ.damage > round(target_organ.maxHealth / 2))
 		target_organ.applyOrganDamage(1)
 		if(prob(5))

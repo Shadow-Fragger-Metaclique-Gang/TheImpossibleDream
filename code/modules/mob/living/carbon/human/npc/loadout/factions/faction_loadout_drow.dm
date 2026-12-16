@@ -29,7 +29,7 @@
 		/datum/npc_loadout/kit/drow_flavor/archer,
 		/datum/npc_loadout/weapon/drow_bow,
 	)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 /datum/npc_archetype/drow/scourge
 	name = "Drow Scourge"

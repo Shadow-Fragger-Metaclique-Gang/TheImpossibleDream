@@ -147,6 +147,10 @@
 	if(item_flags & NOBLUDGEON)
 		return FALSE
 
+	// [SURREALIS-ADD] - VRCOMBAT
+	if(M == user && user.cmode && (user.client?.prefs?.combat_toggles & CMODE_SELF_ATTACK_BLOCK))
+		return FALSE
+	// [/SURREALIS-ADD]
 	if(force && HAS_TRAIT(user, TRAIT_PACIFISM))
 		to_chat(user, span_warning("I don't want to harm other living beings!"))
 		return
@@ -271,7 +275,11 @@
 
 	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_SUCCESS, M, user)
 	SEND_SIGNAL(M, COMSIG_ITEM_ATTACKED_SUCCESS, src, user)
-	if(M.attacked_by(src, user))
+	var/attack_landed = M.attacked_by(src, user)
+	// attacked_by can sleep, attacker may be gone
+	if(QDELETED(user))
+		return
+	if(attack_landed)
 		M.on_hit_as_pacifist(user)
 
 		// [SURREALIS-EDIT] - VRCOMBAT

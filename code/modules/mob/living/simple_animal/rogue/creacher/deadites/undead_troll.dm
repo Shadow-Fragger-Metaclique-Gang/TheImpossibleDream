@@ -12,7 +12,7 @@
 	pixel_x = -16
 	health = TROLL_HEALTH_UNDEAD
 	maxHealth = TROLL_HEALTH_UNDEAD
-	ai_controller = /datum/ai_controller/undead_troll
+	bt_tree = /datum/behavior_tree/node/selector/undead_troll_tree
 	move_base_delay = MOVEMENT_DELAY_SPD_3
 
 	head_butcher = /obj/item/natural/head/troll/undead

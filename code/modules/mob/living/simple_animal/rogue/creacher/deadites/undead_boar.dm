@@ -8,7 +8,7 @@
 	icon_dead = "boar_dead"
 	health = BOAR_HEALTH_UNDEAD
 	maxHealth = BOAR_HEALTH_UNDEAD
-	ai_controller = /datum/ai_controller/boar/undead
+	bt_tree = /datum/behavior_tree/node/selector/boar_undead_tree
 	move_base_delay = MOVEMENT_DELAY_SLOW
 	charge_type = /datum/action/cooldown/spell/telegraphed_strike/mob_ability/boar_charge/undead
 
@@ -80,7 +80,7 @@
 /mob/living/carbon/human/species/wildshape/terrorhog
 	name = "The Terrorhog"
 	race = /datum/species/terrorhog
-	ai_controller = /datum/ai_controller/human_npc
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	d_intent = INTENT_PARRY
 	dodgetime = 10
 	pixel_x = -16
@@ -455,14 +455,9 @@
 			// You can dodge the projectiles by ducking, but it is risky!
 			if(!(L.mobility_flags & MOBILITY_STAND))
 				L.visible_message(span_userdanger("[src] ruthlessly gores [L]!"))
-				if(iscarbon(L))
-					var/mob/living/carbon/C = L
-					var/obj/item/bodypart/chest = C.get_bodypart(BODY_ZONE_CHEST)
-					if(chest)
-						chest.add_wound(/datum/wound/slash/boar_gore)
+				arcyne_strike(master_hog, L, null, 50, BODY_ZONE_CHEST, BCLASS_STAB, armor_penetration = AP_HEAVY, spell_name = "gore", skip_animation = TRUE, skip_message = TRUE, exact_zone = TRUE, full_crit = TRUE)
 				L.Stun(2 SECONDS)
 				L.apply_status_effect(/datum/status_effect/debuff/exposed, 10 SECONDS)
-				L.adjustBruteLoss(50)
 				playsound(L, 'sound/combat/crit.ogg', 75, TRUE)
 			else
 				L.visible_message("<span class='warning'>The shockwave from [src]'s impact knocks [L] off their feet!</span>")

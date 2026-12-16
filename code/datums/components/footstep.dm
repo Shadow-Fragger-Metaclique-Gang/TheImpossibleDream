@@ -70,10 +70,13 @@
 				return// stealth
 			steps++
 			if(steps&2 == 2) // Hrrghn... Colonel, I'm trying to sneak around, but I'm dummy thicc, and the clap of my asscheeks keeps ALERTING THE GUARDS
+				C.last_audible_step = world.time
 				playsound(C, pick(list('sound/misc/mat/thicc (1).ogg','sound/misc/mat/thicc (2).ogg','sound/misc/mat/thicc (3).ogg','sound/misc/mat/thicc (4).ogg')), 15 * volume)
 			if(steps >= 6)
 				steps = 0
 			return// uhm... stealth?
+	if(!HAS_TRAIT(LM, TRAIT_SILENT_FOOTSTEPS))
+		LM.last_audible_step = world.time
 	steps++
 
 	if(steps >= 6)

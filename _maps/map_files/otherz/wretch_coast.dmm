@@ -619,7 +619,7 @@
 /area/rogue/outdoors/woods/vampire_lair)
 "cA" = (
 /obj/structure/fluff/railing/border/north,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/woods/vampire_lair)
 "cB" = (
@@ -1389,7 +1389,7 @@
 /area/rogue/indoors/banditcamp)
 "gi" = (
 /obj/structure/fluff/railing/border/east,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/vampire_lair)
 "gj" = (
@@ -2378,7 +2378,7 @@
 /area/rogue/under/cave/inhumen)
 "kC" = (
 /obj/structure/fluff/railing/border/north,
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/vampire_lair)
 "kD" = (
@@ -2460,7 +2460,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/vampire_manor)
 "kN" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/woods/vampire_lair)
 "kO" = (
@@ -2990,7 +2990,7 @@
 /area/rogue/outdoors/woods/vampire_lair)
 "nj" = (
 /obj/structure/fluff/railing/border/east,
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/vampire_lair)
 "nk" = (
@@ -3389,7 +3389,7 @@
 /area/rogue/indoors/vampire_manor)
 "ph" = (
 /obj/structure/fluff/railing/border/north,
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/vampire_lair)
 "pi" = (
@@ -3650,7 +3650,7 @@
 /area/rogue/under/cave/inhumen)
 "qb" = (
 /obj/structure/fluff/railing/corner/north_east,
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/woods/vampire_lair)
 "qe" = (
@@ -6870,7 +6870,7 @@
 /turf/open/floor/rogue/tile/bath,
 /area/rogue/indoors/vampire_manor)
 "Ec" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/woods/vampire_lair)
 "Eg" = (
@@ -7010,7 +7010,7 @@
 /obj/structure/fluff/railing/border/west{
 	dir = 2
 	},
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/vampire_lair)
 "ES" = (
@@ -7508,7 +7508,7 @@
 /area/rogue/outdoors/woods/vampire_lair)
 "Hp" = (
 /obj/structure/fluff/railing/border/north,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/woods/vampire_lair)
 "Hq" = (
@@ -8907,7 +8907,7 @@
 /turf/open/floor/rogue/tile,
 /area/rogue/under/cave/inhumen)
 "MY" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/outdoors/woods/vampire_lair)
 "MZ" = (
@@ -9803,7 +9803,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods)
 "RN" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/outdoors/woods/vampire_lair)
 "RP" = (
@@ -10309,7 +10309,7 @@
 /turf/open/floor/rogue/tile/brick,
 /area/rogue/indoors/vampire_manor)
 "Uk" = (
-/obj/structure/flora/ausbushes/lavendergrass,
+/obj/structure/flora/roguegrass/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/vampire_lair)
 "Um" = (
@@ -10788,7 +10788,7 @@
 /area/rogue/indoors/banditcamp)
 "Wz" = (
 /obj/structure/fluff/railing/border/east,
-/obj/structure/flora/ausbushes/ppflowers,
+/obj/structure/flora/roguegrass/ausbushes/ppflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/vampire_lair)
 "WA" = (
@@ -10880,7 +10880,7 @@
 /obj/structure/fluff/railing/border/west{
 	dir = 2
 	},
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/vampire_lair)
 "WS" = (
@@ -10989,7 +10989,7 @@
 /turf/open/floor/rogue/tile,
 /area/rogue/under/cave/inhumen)
 "Xp" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/flora/roguegrass/ausbushes/ywflowers,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/vampire_lair)
 "Xq" = (

@@ -257,7 +257,7 @@
 	slowdown = 0
 	smoothing_flags = SMOOTH_EDGE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_SNOW
-	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_LIQUID
+	smoothing_list = SMOOTH_GROUP_COMPOSITE_FLOOR_SNOW
 	spread_chance = 0
 	snowy = TRUE
 	prettifyturf = TRUE
@@ -303,7 +303,7 @@
 	smoothing_flags = SMOOTH_EDGE
 	prettifyturf = TRUE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_SNOW
-	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_FROZEN
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_SNOW
 	neighborlay = "snowroughedge"
 	spread_chance = 0
 
@@ -321,7 +321,7 @@
 	prettifyturf = TRUE
 	smoothing_flags = SMOOTH_EDGE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_SNOW
-	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_FROZEN
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_SNOW+ SMOOTH_GROUP_CLOSED_WALL
 	neighborlay = "snowpatchy_grassedge"
 
 /turf/open/floor/rogue/grasscold
@@ -337,7 +337,7 @@
 	slowdown = 0
 	smoothing_flags = SMOOTH_EDGE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_GRASS_COLD + SMOOTH_GROUP_FLOOR_GRASS
-	smoothing_list = SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_FROZEN + SMOOTH_GROUP_FLOOR_GRASS_COLD + SMOOTH_GROUP_FLOOR_GRASS_RED +SMOOTH_GROUP_FLOOR_GRASS_YELLOW
+	smoothing_list = SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_GRASS_COLD + SMOOTH_GROUP_FLOOR_GRASS_RED +SMOOTH_GROUP_FLOOR_GRASS_YELLOW + SMOOTH_GROUP_CLOSED_WALL
 	neighborlay = "grass_coldedge"
 	winter_type = /turf/open/floor/rogue/grasscold/winter
 
@@ -353,7 +353,7 @@
 	summer_type = /turf/open/floor/rogue/grasscold
 	snowy = TRUE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_SNOW
-	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_LIQUID
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_CLOSED_WALL
 /turf/open/floor/rogue/grassred
 	name = "red grass"
 	desc = "Grass, ripe with Dendor's blood."
@@ -370,7 +370,7 @@
 	prettifyturf = TRUE
 	smoothing_flags = SMOOTH_EDGE | SMOOTH_EDGE_CORNER
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_GRASS_RED
-	smoothing_list = SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_GRASS_RED + SMOOTH_GROUP_FLOOR_LIQUID
+	smoothing_list = SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_CLOSED_WALL + SMOOTH_GROUP_FLOOR_WOOD
 	winter_type = /turf/open/floor/rogue/grassred/winter
 
 /// See /turf/open/floor/rogue/grasscold/winter for why this exists.
@@ -382,7 +382,7 @@
 	snowy = TRUE
 	icon = 'icons/turf/roguefloor.dmi'
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_SNOW
-	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_LIQUID
+	smoothing_list = SMOOTH_GROUP_COMPOSITE_FLOOR_SNOW + SMOOTH_GROUP_CLOSED_WALL
 
 /turf/open/floor/rogue/grassyel
 	name = "yellow grass"
@@ -401,7 +401,7 @@
 	prettifyturf = TRUE
 	smoothing_flags = SMOOTH_EDGE | SMOOTH_EDGE_CORNER
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_GRASS_YELLOW
-	smoothing_list = SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_GRASS_RED + SMOOTH_GROUP_FLOOR_GRASS_YELLOW + SMOOTH_GROUP_FLOOR_LIQUID
+	smoothing_list = SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_GRASS_RED + SMOOTH_GROUP_FLOOR_GRASS_YELLOW + SMOOTH_GROUP_CLOSED_WALL+ SMOOTH_GROUP_FLOOR_WOOD
 
 
 /// See /turf/open/floor/rogue/grasscold/winter for why this exists.
@@ -413,7 +413,7 @@
 	summer_type = /turf/open/floor/rogue/grassyel
 	snowy = TRUE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_SNOW
-	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_LIQUID
+	smoothing_list = SMOOTH_GROUP_COMPOSITE_FLOOR_SNOW
 /turf/open/floor/rogue/grass
 	name = "grass"
 	desc = "Grass, sodden with mud and bogwater."
@@ -432,7 +432,7 @@
 	prettifyturf = TRUE
 	smoothing_flags = SMOOTH_EDGE | SMOOTH_EDGE_CORNER
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_GRASS
-	smoothing_list = SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_GRASS_RED + SMOOTH_GROUP_FLOOR_GRASS_YELLOW + SMOOTH_GROUP_FLOOR_GRASS_COLD + SMOOTH_GROUP_FLOOR_FROZEN + SMOOTH_GROUP_FLOOR_CARPET + SMOOTH_GROUP_FLOOR_LIQUID
+	smoothing_list = SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_GRASS_RED + SMOOTH_GROUP_FLOOR_GRASS_YELLOW + SMOOTH_GROUP_FLOOR_GRASS_COLD + SMOOTH_GROUP_FLOOR_FROZEN + SMOOTH_GROUP_FLOOR_CARPET
 
 /turf/open/floor/rogue/grass/Initialize(mapload)
 	GLOB.seasonal_grass_turfs |= src
@@ -474,9 +474,10 @@
 	tiled_dirt = FALSE
 	landsound = 'sound/foley/jumpland/dirtland.wav'
 	slowdown = 1
-	neighborlay = "dirtedge"
+	icon = 'icons/turf/roguefloor_new.dmi'
+	icon_state = "dirt"
 	prettifyturf = TRUE
-	smoothing_flags = SMOOTH_EDGE
+//	smoothing_flags = SMOOTH_EDGE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_DIRT
 	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_DIRT + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SAND + SMOOTH_GROUP_FLOOR_STONE \
 	+ SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_FLOOR_SNOW+  SMOOTH_GROUP_WALLS + SMOOTH_GROUP_FLOOR_DIRT_ROAD_SNOW
@@ -625,6 +626,7 @@
 	heavyfootstep = FOOTSTEP_GENERIC_HEAVY
 	tiled_dirt = FALSE
 	landsound = 'sound/foley/jumpland/dirtland.wav'
+	icon = 'icons/turf/roguefloor.dmi'
 	neighborlay = "roadedge"
 
 	prettifyturf = TRUE
@@ -651,12 +653,13 @@
 /turf/open/floor/rogue/dirt/winter
 	name = "snow"
 	desc = "A gentle blanket of snow."
+	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "snow"
 	neighborlay = "snowedge"
 	winter_type = null
 	summer_type = /turf/open/floor/rogue/dirt
 	snowy = TRUE
-	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_SNOW
+	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_DIRT_ROAD
 	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_LIQUID
 
 /// Same reasoning as dirt/winter, for dirt/road - sprite/edge family is snowrough's instead.
@@ -667,8 +670,7 @@
 	summer_type = /turf/open/floor/rogue/dirt/road
 	snowy = TRUE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_DIRT_ROAD + SMOOTH_GROUP_FLOOR_DIRT_ROAD_SNOW
-	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_SAND \
-	+ SMOOTH_GROUP_FLOOR_STONE
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_STONE
 /turf/open/floor/rogue/sand
 	name = "sand"
 	desc = "Fine grains shift and hiss softly beneath your step."
@@ -820,11 +822,11 @@
 	icon = 'icons/turf/roguefloor.dmi'
 
 /turf/open/floor/rogue/blocks/paving
-	icon_state = "paving"
-	icon = 'icons/turf/roguefloor.dmi'
+	icon_state = "stone-paver"
+	icon = 'icons/turf/roguefloor_new.dmi'
 /turf/open/floor/rogue/blocks/paving/vert
-	icon_state = "paving-t"
-	icon = 'icons/turf/roguefloor.dmi'
+	icon_state = "stone-paver-t"
+	icon = 'icons/turf/roguefloor_new.dmi'
 
 /turf/open/floor/rogue/blocks/platform
 	icon = 'icons/turf/roguefloor.dmi'
@@ -1009,7 +1011,7 @@
 	winter_type = /turf/open/floor/rogue/cobble/winter
 
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_STONE
-	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_STONE + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_SAND + SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_STONE + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_SAND + SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS + SMOOTH_GROUP_FLOOR_CARPET
 	prettifyturf = TRUE
 
 /// Same subtype-not-icon-swap approach as dirt/winter, kept for one shared SSseason code path.
@@ -1112,17 +1114,20 @@
 	clawfootstep = FOOTSTEP_HARD_CLAW
 	heavyfootstep = FOOTSTEP_GENERIC_HEAVY
 	landsound = 'sound/foley/jumpland/stoneland.wav'
-	neighborlay = "cobblerockedge"
+	icon = 'icons/turf/roguefloor_new.dmi'
+	icon_state = "cobblerock"
+	neighborlay = "cobblerock-trim"
 	winter_type = /turf/open/floor/rogue/cobblerock/winter
 	smoothing_flags = SMOOTH_EDGE
 	prettifyturf = TRUE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_STONE
-	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_DIRT + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_STONE + SMOOTH_GROUP_FLOOR_SAND +SMOOTH_GROUP_FLOOR_WOOD+ SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_STONE + SMOOTH_GROUP_FLOOR_SAND +SMOOTH_GROUP_FLOOR_WOOD+ SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS + SMOOTH_GROUP_FLOOR_CARPET
 
 
 
 /// See /turf/open/floor/rogue/dirt/winter for why this is a subtype rather than an icon swap.
 /turf/open/floor/rogue/cobblerock/winter
+	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "snowcobblerock"
 	neighborlay = "snowcobblerockedge"
 	winter_type = null
@@ -1347,6 +1352,11 @@
 	if((isliving(AM))&&(!AM.movement_type == FLYING)) //if we're flying over something we shouldn't be making noise.
 		if(istype(oldLoc, type))
 			playsound(AM, "plantcross", 100, TRUE)
+/turf/open/floor/rogue/shroud/get_slowdown(mob/user)
+	. = ..()
+	if((user.movement_type == FLYING) || HAS_TRAIT(user, TRAIT_LONGSTRIDER))
+		. -= 4
+	return max(., 0)
 
 /turf/open/floor/rogue/shroud/Initialize(mapload)
 	. = ..()
@@ -1427,7 +1437,9 @@
 /turf/open/floor/rogue/frozen_water
 	name = "ice"
 	desc = "The shallows have frozen over, milky and clouded with trapped air."
+	icon = 'icons/turf/roguefloor_new.dmi'
 	icon_state = "ice"
+	neighborlay = null
 	layer = MID_TURF_LAYER
 	footstep = FOOTSTEP_STONE
 	barefootstep = FOOTSTEP_HARD_BAREFOOT
@@ -1443,7 +1455,7 @@
 	/*canSmoothWith = list(/turf/open/floor/rogue/frozen_water,
 						/turf/open/floor/rogue/grass,
 						/turf/open/floor/rogue/grasscold,)*/
-	smoothing_flags = SMOOTH_EDGE
+//	smoothing_flags = SMOOTH_EDGE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR +  SMOOTH_GROUP_FLOOR_FROZEN
 	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_FROZEN + SMOOTH_GROUP_OPEN_FLOOR
 
@@ -1545,7 +1557,7 @@
 	icon_state = "darkice"
 	neighborlay = "darkice"
 	thin_ice = TRUE
-
+	icon = 'icons/turf/roguefloor.dmi'
 /turf/open/floor/rogue/frozen_water/mire
 	name = "frozen mire"
 	desc = "The bog has set into a rimed, hummocked crust, dead reeds still standing through it."
@@ -1553,10 +1565,11 @@
 	neighborlay = "bogice"
 	slowdown = 1
 	slippery_ice = FALSE
-
+	icon = 'icons/turf/roguefloor.dmi'
 /turf/open/floor/rogue/frozen_water/mire/deep
 	name = "thin mire crust"
 	desc = "A dark, sodden crust over deep bog. It sags underfoot."
 	icon_state = "brownice"
 	neighborlay = "brownice"
 	thin_ice = TRUE
+	icon = 'icons/turf/roguefloor.dmi'

@@ -3,6 +3,25 @@
 		return STAT_MOD(stat_value) + skill_value
 	return rand(1, 20) + STAT_MOD(stat_value) + skill_value
 
+/proc/get_stat_target(stat_value, skill_value = 0)
+	return STATIC_DEFENSE_ROLL + STAT_MOD(stat_value) + skill_value
+
+GLOBAL_LIST_INIT(skill_combat_bonus, list(0, 1, 2, 3, 5, 7, 9))
+
+/proc/skill_combat_bonus(level)
+	level = clamp(level, 0, length(GLOB.skill_combat_bonus) - 1)
+	var/low = floor(level)
+	if(low == level)
+		return GLOB.skill_combat_bonus[low + 1]
+	return floor(GLOB.skill_combat_bonus[low + 1] + (GLOB.skill_combat_bonus[low + 2] - GLOB.skill_combat_bonus[low + 1]) * (level - low))
+
+/proc/contest_won(natural, total, target, ties_win = FALSE)
+	if(natural >= 20)
+		return TRUE
+	if(natural <= 1)
+		return FALSE
+	return ties_win ? total >= target : total > target
+
 /proc/get_stamina_cost(obj/item/I, mob/living/user)
 	if(!I || !user)
 		return 0

@@ -290,6 +290,9 @@
 			)
 			attached_count++
 			to_chat(user, span_green("Successfully attached [limb]"))
+			// [SURREALIS-ADD] - VRCOMBAT
+			limb.rot_festering_flesh()
+			// [/SURREALIS-ADD]
 			missing_limbs -= limb.body_zone
 		else
 			to_chat(user, span_warning("Failed to attach [limb]"))
@@ -342,16 +345,14 @@
 			to_chat(user, span_warning("Failed to attach [organ]"))
 
 	if(attached_count > 0)
+		// [SURREALIS-REMOVE] - VRCOMBAT
+		/*
 		if(!(human_target.mob_biotypes & MOB_UNDEAD))
 			for(var/obj/item/bodypart/limb in human_target.bodyparts)
-				// [SURREALIS-EDIT] - VRCOMBAT
-				// SURREALIS-EDIT - ORIGINAL
-				/*
 				limb.rotted = FALSE
 				limb.skeletonized = FALSE
-				*/
-				limb.cure_rot()
-				// [/SURREALIS-EDIT]
+		*/
+		// [/SURREALIS-REMOVE]
 		human_target.update_body()
 	else
 		to_chat(user, span_warning("No body parts were attached."))
@@ -414,6 +415,9 @@
 			return TRUE
 		M.visible_message(span_warning("[M] is surrounded by a cloud of pestilent vermin!"), span_notice("You surround [M] in a cloud of pestilent vermin!"))
 		M.apply_status_effect(/datum/status_effect/buff/infestation/) //apply debuff
+		// [SURREALIS-ADD] - VRCOMBAT
+		M.vermin_strip_rot()
+		// [/SURREALIS-ADD]
 		SEND_SIGNAL(src, COMSIG_INFESTATION_CHARGE_ADD, 10)
 		if(!M.mind)
 			M.visible_message(span_necrosis("The infestation contaminates [M] with a rapidly spreading disease."))

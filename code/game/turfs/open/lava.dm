@@ -33,8 +33,6 @@
 	AddElement(/datum/element/mob_overlay_effect, 2, -2,100)
 	*/
 	// [/SURREALIS-REMOVE]
-/turf/open/lava/can_traverse_safely(atom/movable/traveler)
-	return FALSE
 
 /turf/open/lava/ex_act(severity, target)
 	contents_explosion(severity, target)

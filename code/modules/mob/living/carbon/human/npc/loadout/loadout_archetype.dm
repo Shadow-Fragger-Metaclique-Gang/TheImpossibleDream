@@ -51,7 +51,7 @@ GLOBAL_LIST_INIT(npc_crafting_skills, list(
 	var/outfit_type = /datum/outfit/npc
 	var/list/loadouts
 	var/list/variants
-	var/ai_controller
+	var/bt_tree
 	var/list/traits
 	var/taur_type
 	var/list/taur_colors
@@ -81,8 +81,8 @@ GLOBAL_LIST_INIT(npc_crafting_skills, list(
 		npc_statpack.apply(H)
 	apply_skills(H)
 	apply_armor_training(H)
-	if(ai_controller)
-		H.upgrade_ai_controller(ai_controller)
+	if(bt_tree)
+		H.upgrade_ai_tree(bt_tree)
 	// Before the outfit, as Taurize drops worn shoes
 	if(taur_type)
 		H.Taurize(taur_type, length(taur_colors) ? pick(taur_colors) : "#ffffff")

@@ -1,0 +1,7 @@
+#include "_impossible_ai_defines.dm"
+#include "code\library.dm"
+#include "code\projection.dm"
+#include "code\subsystem.dm"
+#include "code\hooks.dm"
+#include "code\adapter.dm"
+#include "code\bt_native.dm"

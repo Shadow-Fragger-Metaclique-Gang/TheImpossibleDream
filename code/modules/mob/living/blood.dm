@@ -120,7 +120,10 @@
 			return
 		else
 			// handle just the oxyloss, and then abort. nothing else in here is relevant to us
-			adjustOxyLoss(blood_volume <= BLOOD_VOLUME_SURVIVE ? 3 : 1)
+			// [SURREALIS-EDIT] - VRCOMBAT
+			// adjustOxyLoss(blood_volume <= BLOOD_VOLUME_SURVIVE ? 3 : 1) // SURREALIS-EDIT - ORIGINAL
+			adjust_dying_oxyloss(blood_volume <= BLOOD_VOLUME_SURVIVE ? 3 : 1)
+			// [/SURREALIS-EDIT]
 			return
 
 	//Blood regeneration if there is some space
@@ -219,11 +222,11 @@
 				adjustOxyLoss(oxy_amt)
 				*/
 				if(blood_volume <= 40)
-					adjustOxyLoss(2)
+					adjust_dying_oxyloss(2)
 				else if(blood_volume <= soft_crit_threshold)
-					adjustOxyLoss(0.4)
+					adjust_dying_oxyloss(0.4)
 				else
-					adjustOxyLoss(0.2)
+					adjust_dying_oxyloss(0.2)
 				// [/SURREALIS-EDIT]
 				if(world.time >= last_gasp)
 					last_gasp = world.time + rand(3 SECONDS, 9 SECONDS)
@@ -239,7 +242,10 @@
 			// else if((blood_volume > BLOOD_VOLUME_SURVIVE) || HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE)) // SURREALIS-EDIT - ORIGINAL
 			else if((blood_volume > soft_crit_threshold) || HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE))
 			// [/SURREALIS-EDIT]
-				if(getOxyLoss())
+				// [SURREALIS-EDIT] - VRCOMBAT
+				// if(getOxyLoss()) // SURREALIS-EDIT - ORIGINAL
+				if(getOxyLoss() && !choke_oxy_active && !choked_last_tick)
+				// [/SURREALIS-EDIT]
 					adjustOxyLoss(-1.6)
 
 	//Bleeding out
@@ -249,7 +255,17 @@
 			// bodypart.process_bandage(bodypart.bleeding) // SURREALIS-EDIT - ORIGINAL
 			bodypart.process_bandage()
 			// [/SURREALIS-EDIT]
+		// [SURREALIS-ADD] - VRCOMBAT
+		if(bodypart.bandage && HAS_BLOOD_DNA(bodypart.bandage))
+			bodypart.process_bloody_bandage()
+		// [/SURREALIS-ADD]
 	bleed_rate = get_bleed_rate() // expensive proc, but we zero it on bled-out mobs
+	var/losing_blood = bleed_rate > 0
+	if(losing_blood != hud_losing_blood)
+		hud_losing_blood = losing_blood
+		if(hud_used?.zone_select)
+			for(var/obj/item/bodypart/bodypart as anything in bodyparts)
+				hud_used.zone_select.update_limb(bodypart.body_zone)
 	if(HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH))
 		bleed_rate = FALSE
 	// [SURREALIS-EDIT] - VRCOMBAT
@@ -354,9 +370,12 @@
 		var/plug_amount = 0
 		for(var/obj/item/embedded as anything in bodypart.embedded_objects)
 			plug_amount += embedded.embed_bleed_contribution
+		var/bandage_holds = bodypart.is_bandaged() && !bodypart.try_bandage_expire()
 		for(var/datum/wound/wound as anything in bodypart.wounds)
 			var/wound_bleed = wound.bleed_rate
 			if(!wound_bleed)
+				continue
+			if(bandage_holds && wound.bandaged_over && !wound.is_hidden_bleed())
 				continue
 			if(plug_amount && istype(wound, /datum/wound/dynamic/puncture))
 				wound_bleed = max(wound_bleed - plug_amount, 0)
@@ -372,9 +391,6 @@
 		if(bodypart.is_clamped())
 			hidden = min(hidden, 0.5)
 		total_hidden += hidden
-		if(bodypart.is_bandaged())
-			if(!bodypart.try_bandage_expire())
-				continue
 		var/list/grabs = SANITIZE_LIST(bodypart.grabbedby)
 		for(var/obj/item/grabbing/grab in grabs)
 			total_grab_suppress *= grab.bleed_suppressing

@@ -46,6 +46,9 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	// [/SURREALIS-ADD]
 	apply_charflaw_equipment(character, player)
 	apply_prefs_virtue(character, player)
+	// [SURREALIS-ADD] - NEW_SPECIES
+	character.dna?.species?.after_post_equipment(character)
+	// [/SURREALIS-ADD]
 	apply_prefs_race_bonus(character, player)
 	if(!HAS_TRAIT(character, TRAIT_NO_VOICEPACK_OVERRIDE)) //Only roundstart roles that jobload in, should use this. Prevents prefloaded voicepacks overriding yours.
 		apply_voicepacks(character, player)
@@ -60,11 +63,9 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		var/datum/loadout_item/LI = GLOB.loadout_items_by_name[item_name]
 		if(!LI)
 			continue
-		if(LI.triumph_cost)
-			// Tag triumph cost items so that it is charged properly
-			character.mind.special_items["[LI.name][TRIUMPH_STASH_SUFFIX]"] = LI.path
-		else
-			character.mind.special_items[LI.name] = LI.path
+		var/stash_key = LI.triumph_cost ? "[LI.name][TRIUMPH_STASH_SUFFIX]" : LI.name
+		character.mind.special_items[stash_key] = LI.path
+		character.mind.loadout_stash_keys[stash_key] = LI.path
 		character.mind.special_items_metadata[LI.name] = player.prefs.gear_list[item_name]
 	var/datum/job/assigned_job = SSjob.GetJob(character.mind?.assigned_role)
 	if(assigned_job)

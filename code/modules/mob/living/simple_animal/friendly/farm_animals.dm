@@ -57,6 +57,7 @@
 		if(enemies.len && prob(10))
 			clear_enemies()
 			LoseTarget()
+			ai_calm_down()
 			src.visible_message(span_notice("[src] calms down."))
 	if(stat == CONSCIOUS)
 		udder.generateMilk()

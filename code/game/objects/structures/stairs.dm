@@ -15,6 +15,7 @@
 	nomouseover = TRUE
 	plane = FLOOR_PLANE
 	pass_flags = LETPASSTHROW
+	flags_1 = CHECK_RICOCHET_1 | ON_BORDER_1
 
 /obj/structure/stairs/Initialize(mapload)
 	. = ..()

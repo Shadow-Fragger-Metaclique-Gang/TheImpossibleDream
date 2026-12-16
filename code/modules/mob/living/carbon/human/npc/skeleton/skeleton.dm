@@ -30,7 +30,7 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 
 /mob/living/carbon/human/species/skeleton/npc
 	ambush_faction = "undead"
-	ai_controller = /datum/ai_controller/human_npc
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	skel_fragile = TRUE
 	blood_toll_bucket = STATS_KILLED_DEADITES
 
@@ -108,7 +108,7 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 /mob/living/carbon/human/species/skeleton/after_creation()
 	skeletonize()
 	..()
-	if(ai_controller)
+	if(has_ai_brain())
 		AddComponent(/datum/component/ai_aggro_system)
 		ADD_TRAIT(src, TRAIT_NPC_EXAMINE, TRAIT_GENERIC)
 	if(dna && dna.species)
@@ -137,9 +137,18 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 	ADD_TRAIT(src, TRAIT_NPC_EXAMINE, TRAIT_GENERIC)
 	if(skel_untamable) //For Re-Factionised Groups
 		ADD_TRAIT(src, TRAIT_NOZIZORECRUIT, TRAIT_GENERIC)
+	// [SURREALIS-EDIT] - VRCOMBAT
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	if(skel_fragile)
 		ADD_TRAIT(src, TRAIT_CRITICAL_WEAKNESS, TRAIT_GENERIC)
 	else
+	*/
+	if(skel_fragile)
+		ADD_TRAIT(src, TRAIT_BRITTLE, TRAIT_GENERIC)
+		ADD_TRAIT(src, TRAIT_SHATTER_KILL, TRAIT_GENERIC)
+	else
+	// [/SURREALIS-EDIT]
 		ADD_TRAIT(src, TRAIT_SELF_SUSTENANCE, TRAIT_GENERIC) // If not fragile, then you're summoned by a real antag
 		// Therefore you get the trait to grind up to Jman.
 
@@ -167,6 +176,7 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 	eyes.Insert(src)
 	for(var/obj/item/bodypart/B in bodyparts)
 		B.skeletonize(FALSE)
+	ADD_TRAIT(src, TRAIT_BONE_CURSED, TRAIT_GENERIC)
 	update_body()
 
 /mob/living/carbon/human/species/skeleton/npc/no_equipment
@@ -199,7 +209,7 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 ////////////////////////////////
 
 /mob/living/carbon/human/species/skeleton/conjured
-	ai_controller = /datum/ai_controller/human_npc/melee
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/melee
 	d_intent = INTENT_PARRY
 	faction = list()
 	ambushable = FALSE

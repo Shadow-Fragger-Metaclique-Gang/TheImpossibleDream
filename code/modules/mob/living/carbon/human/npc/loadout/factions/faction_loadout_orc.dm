@@ -33,7 +33,7 @@
 		/datum/npc_loadout/kit/orc_flavor/archer,
 		/datum/npc_loadout/weapon/orc_bow,
 	)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 // Underarmored orc with incomplete protection, bone axe / spear, and slow speed
 /datum/npc_archetype/orc/footsoldier

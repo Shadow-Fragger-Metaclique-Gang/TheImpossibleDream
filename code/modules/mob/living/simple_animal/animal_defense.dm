@@ -190,7 +190,8 @@
 				var/shove_blocked = FALSE //Used to check if a shove is blocked so that if it is knockdown logic can be applied
 				// [SURREALIS-EDIT] - VRCOMBAT
 				// if(prob(30 + generic_stat_comparison(user.STASTR, target.STACON) ))//check if we actually shove them // SURREALIS-EDIT - ORIGINAL
-				if(get_stat_roll(user.STASTR) >= get_stat_roll(target.STACON) + 4)//check if we actually shove them
+				var/shove_natural = rand(1, 20)
+				if(contest_won(shove_natural, shove_natural + STAT_MOD(user.STASTR), get_stat_target(target.STACON) + 4, TRUE))//check if we actually shove them
 				// [/SURREALIS-EDIT]
 					target_collateral_mob = locate(/mob/living) in target_shove_turf.contents
 					if(target_collateral_mob)

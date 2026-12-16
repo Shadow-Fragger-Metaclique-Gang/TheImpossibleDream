@@ -321,6 +321,14 @@
 	torchy.spark_act()
 	torchy.weather_resistant = TRUE
 	. = ..()
+/obj/machinery/light/rogue/torchholder/Entered(obj/O, oldloc)
+	. = ..()
+	if(istype(O, /obj/item/flashlight/flare/torch))
+		O.light_system = STATIC_LIGHT
+/obj/machinery/light/rogue/torchholder/Exited(obj/O, atom/newLoc)
+	. = ..()
+	if(istype(O, /obj/item/flashlight/flare/torch))
+		O.light_system = MOVABLE_LIGHT
 
 /obj/machinery/light/rogue/torchholder/OnCrafted(dirin, user)
 	if(dirin == NORTH)
@@ -903,7 +911,7 @@
 		var/list/hearers_in_range = get_hearers_in_LOS(healing_range, src, RECURSIVE_CONTENTS_CLIENT_MOBS)
 		for(var/mob/living/carbon/human/human in hearers_in_range)
 			var/distance = get_dist(src, human)
-			if(distance > healing_range || HAS_TRAIT(human, TRAIT_IRONMAN) || HAS_TRAIT(human, TRAIT_NOREGEN))
+			if(distance > healing_range || ARTIFICIAL_BODY(human) || HAS_TRAIT(human, TRAIT_NOREGEN)) // SURREALIS-EDIT - NEW_SPECIES
 				continue
 			if(!human.has_status_effect(/datum/status_effect/buff/campfire_stamina))
 				to_chat(human, span_info("The warmth of the fire comforts me, affording me a short rest. I would need to lie down on a bed to get a better rest."))

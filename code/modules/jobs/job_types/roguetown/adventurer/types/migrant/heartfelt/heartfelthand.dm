@@ -116,7 +116,10 @@
 	Pressed once more into service by tragedy, you climb towards the Peaks."
 	outfit = /datum/outfit/job/roguetown/heartfelt/hand/steward
 	category_tags = list(CTAG_HFT_HAND)
-	traits_applied = list(TRAIT_SEEPRICES, TRAIT_HEARTFELT)
+	// [SURREALIS-EDIT] - VRCOMBAT
+	// traits_applied = list(TRAIT_SEEPRICES, TRAIT_HEARTFELT) // SURREALIS-EDIT - ORIGINAL
+	traits_applied = list(TRAIT_SEEPRICES, TRAIT_HEARTFELT, TRAIT_MEDIUMARMOR)
+	// [/SURREALIS-EDIT]
 	subclass_stats = list(
 		STATKEY_SPD = 2,
 		STATKEY_INT = 2,

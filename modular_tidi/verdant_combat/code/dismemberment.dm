@@ -39,19 +39,12 @@
 				nuforce *= 1.1
 		if(nuforce < 10)
 			return 0
-		if(is_sharp)
-			probability = nuforce * (total_dam / max_damage)
-		else
-			if(brute_dam < max_damage)
-				return 0
-			if(damage_dealt < max_damage * 0.25)
-				return 0
-			probability = (damage_dealt / max_damage) * 30
+		probability = nuforce * (total_dam / max_damage)
 		var/multiplied = FALSE
-		if(is_blunt)
-			multiplied = HAS_TRAIT(src, TRAIT_BRITTLE) || HAS_TRAIT(owner, TRAIT_BRITTLE)
-		else
+		if(is_sharp)
 			multiplied = HAS_TRAIT(owner, TRAIT_EASYDECAPITATION) && zone_precise == BODY_ZONE_PRECISE_NECK
+		else
+			multiplied = HAS_TRAIT(src, TRAIT_BRITTLE) || HAS_TRAIT(owner, TRAIT_BRITTLE)
 		if(hard_dismember)
 			probability *= 0.25
 		else if(easy_dismember)
@@ -69,14 +62,45 @@
 		else if(easy_dismember)
 			probability *= 1.5
 
-	if(armor_block > 0 && raw_damage > 0)
-		if(damage_dealt < armor_block)
-			return 0
-		probability *= (1 - (armor_block / raw_damage)) ** 2
+	if(armor_block > 0)
+		probability *= (1 - min(armor_block, 100) / 100) ** 2
 	return probability
 
 /mob/living/proc/spawn_limbgore()
 	new /obj/effect/gibspawner/part(drop_location(), src)
+
+/obj/item/bodypart/proc/bleeds_on_hit()
+	return status == BODYPART_ORGANIC && !skeletonized
+
+/obj/item/bodypart/proc/crush_sound()
+	return skeletonized ? "fracturedry" : pick(dismemsound)
+
+/obj/item/bodypart/proc/decapitation_adverb()
+	var/mob/living/carbon/human/victim = owner
+	if(istype(victim) && victim.job == "Jester")
+		return pick("HILARIOUSLY", "HYSTERICALLY")
+	if(skeletonized)
+		return pick("BRUTALLY", "VIOLENTLY", "CLEANLY")
+	return pick("BRUTALLY", "VIOLENTLY", "BLOODILY", "MESSILY")
+
+/obj/item/bodypart/proc/announce_crush(mob/living/carbon/victim)
+	if(skeletonized)
+		victim.visible_message(span_danger("<B>[victim]'s [name] [pick("pops apart into dry splinters", "shatters into dust", "crumbles away to nothing")]!</B>"))
+		return
+	victim.visible_message(span_danger("<B>[victim]'s [name] EXPLODES into [pick("a shower of blood and bone", "a pile of gore", "chunks of minced meat")]!</B>"))
+
+/obj/item/bodypart/proc/pulp(mob/living/carbon/victim)
+	var/bare_bone = skeletonized
+	var/turf/remains = victim.loc
+	if(!bare_bone)
+		victim.spawn_limbgore()
+	drop_limb(destroy = TRUE)
+	if(!istype(remains))
+		return
+	if(bare_bone)
+		new /obj/effect/temp_visual/small_smoke/halfsecond(remains)
+		return
+	victim.add_splatter_floor(remains)
 
 /obj/effect/gibspawner/part
 	gibtypes = list(/obj/effect/decal/cleanable/blood/gibs, /obj/effect/decal/cleanable/blood/gibs/core, /obj/effect/decal/cleanable/blood/gibs, /obj/effect/decal/cleanable/blood/gibs/core, /obj/effect/decal/cleanable/blood/gibs)

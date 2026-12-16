@@ -93,7 +93,7 @@
 		owner.playsound_local(owner, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 		return TRUE
 
-	if(HAS_TRAIT(spelltarget, TRAIT_IRONMAN))
+	if(ARTIFICIAL_BODY(spelltarget)) // SURREALIS-EDIT - NEW_SPECIES
 		spelltarget.visible_message(span_info("[spelltarget] doesn't seem to be organic, the miracle dissipates."), span_blue("A dull warmth never meets your non-existent heart, it fades as quickly as it arrives."))
 		owner.playsound_local(owner, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 		playsound(spelltarget, 'sound/magic/PSY.ogg', 100, FALSE, -1)
@@ -207,7 +207,7 @@
 		playsound(spelltarget, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 		return TRUE
 
-	if(HAS_TRAIT(spelltarget, TRAIT_IRONMAN))
+	if(ARTIFICIAL_BODY(spelltarget)) // SURREALIS-EDIT - NEW_SPECIES
 		spelltarget.visible_message(span_info("[spelltarget] doesn't seem to be organic, the miracle dissipates."), span_blue("A dull warmth never meets your non-existent heart, it fades as quickly as it arrives."))
 		owner.playsound_local(owner, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 		playsound(spelltarget, 'sound/magic/PSY.ogg', 100, FALSE, -1)
@@ -299,8 +299,14 @@
 		if(!do_after(owner, (delay - (0.5 SECONDS * HU.get_skill_level(associated_skill)))))
 			to_chat(owner, span_warning("We were interrupted!"))
 			return FALSE
+		// [SURREALIS-ADD] - VRCOMBAT
+		var/restored = affecting.miracle_restore_limb()
+		// [/SURREALIS-ADD]
 		var/foundwound = FALSE
-		if(length(affecting.wounds))
+		// [SURREALIS-EDIT] - VRCOMBAT
+		// if(length(affecting.wounds)) // SURREALIS-EDIT - ORIGINAL
+		if(length(affecting.wounds) || restored)
+		// [/SURREALIS-EDIT]
 			for(var/datum/wound/wound in affecting.wounds)
 				if(!isnull(wound) && wound.healable_by_miracles)
 					wound.heal_wound(wound.whp)
@@ -647,7 +653,7 @@
 	target.mind.remove_antag_datum(/datum/antagonist/zombie)
 	target.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)	//Removes the rotted-zombie debuff if they have it - Failsafe for it.
 	target.apply_status_effect(/datum/status_effect/debuff/revived)	//Temp debuff on revive, your stats get hit temporarily. Doubly so if having rotted.
-	if(HAS_TRAIT(target, TRAIT_IRONMAN))
+	if(ARTIFICIAL_BODY(target)) // SURREALIS-EDIT - NEW_SPECIES
 		target.apply_status_effect(/datum/status_effect/debuff/integrity_rig, 11 MINUTES)
 		target.visible_message(span_danger("[target] is looking on the verge of exploding again! Their core may need an extra whack from a hammer."))
 

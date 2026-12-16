@@ -135,10 +135,11 @@
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/bow/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("My <b>ARCHERY</b> skill defines how precise my shots are and how fast I can draw.")
-	. += span_info("Bows increase in damage the higher your <b>PERCEPTION</b>.")
+	. += span_info("My <b>ARCHERY</b> skill defines how precise my shots are, how fast I can draw, and how often I roll high damage.")
+	. += span_info("Bows also roll higher damage the higher your <b>PERCEPTION</b>.")
 	. += span_info("When I shoot a target too close or too far away, I will only hit the chest.")
 	. += span_info("Bows with a heavy draw, such as longbows, have an increased draw time for characters with low <b>STRENGTH</b>.")
+	. += span_info("Damage rolls with heavy draw bows also benefit from <b>STRENGTH</b>.")
 	. += span_info("Nocking straight from a quiver requires my other hand to be free.")
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/bow/Initialize(mapload)

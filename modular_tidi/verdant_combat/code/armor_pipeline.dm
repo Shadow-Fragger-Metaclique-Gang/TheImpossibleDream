@@ -96,8 +96,8 @@ GLOBAL_LIST_INIT(armor_type_by_bclass, list(
 		blunt_modifier -= armor_penalty
 	return blunt_modifier
 
-/proc/armor_actual_damage(raw_damage, armor, damage_type)
-	var/damage_threshold = armor / 2
+/proc/armor_actual_damage(raw_damage, armor, damage_type, threshold_ratio = ARMOR_BLOCK_THRESHOLD_RATIO)
+	var/damage_threshold = armor * threshold_ratio
 	if(raw_damage < damage_threshold)
 		return 0
 	var/is_burn = (damage_type == "fire") || (damage_type in GLOB.charring_bclasses)
@@ -134,7 +134,10 @@ GLOBAL_LIST_INIT(armor_type_by_bclass, list(
 				return BODY_ZONE_R_LEG
 	return def_zone
 
-/mob/living/carbon/human/proc/blunt_vital_bonus_applies(obj/item/used_weapon, mob/living/attacker)
+/mob/living/carbon/human/proc/blunt_vital_bonus_applies(obj/item/used_weapon, mob/living/attacker, def_zone)
+	var/obj/item/bodypart/struck = def_zone && get_bodypart(check_zone(def_zone))
+	if(struck?.is_skeletal_bone())
+		return FALSE
 	var/is_unarmed_weapon = FALSE
 	if(istype(used_weapon, /obj/item/rogueweapon))
 		var/obj/item/rogueweapon/RW = used_weapon
@@ -203,7 +206,7 @@ GLOBAL_LIST_INIT(armor_type_by_bclass, list(
 		playsound(loc, get_armor_sound(PLATEHIT, blade_dulling), 100)
 
 	var/blunt_applies = d_type == "blunt"
-	var/apply_vital_bonus = blunt_applies && blunt_vital_bonus_applies(used_weapon, attacker)
+	var/apply_vital_bonus = blunt_applies && blunt_vital_bonus_applies(used_weapon, attacker, def_zone)
 	var/no_crush = istype(used_weapon, /obj/projectile/magic)
 	var/list/covering = covering_armor(def_zone, d_type, armor_penetration, bypass_item, blunt_applies, TRUE, apply_vital_bonus, no_crush)
 	var/obj/item/clothing/used
@@ -273,6 +276,9 @@ GLOBAL_LIST_INIT(armor_type_by_bclass, list(
 	var/depth = 1
 	var/static/list/cursed_ingots = list(/obj/item/ingot/aaslag, /obj/item/ingot/aalloy, /obj/item/ingot/purifiedaalloy, /obj/item/ingot/component/zizo, /obj/item/ingot/component/graggar, /obj/item/ingot/component/matthios, /obj/item/ingot/component/baotha, /obj/item/ingot/avantyne, /obj/item/ingot/vampire)
 	for(var/obj/item/clothing/layer as anything in layers)
+		if(layer.resistance_flags & INDESTRUCTIBLE)
+			depth++
+			continue
 		var/layer_damage = intdamage / depth
 		if(istype(used_weapon) && used_weapon.is_silver && ((layer.smeltresult in cursed_ingots) || layer.GetComponent(/datum/component/cursed_item)))
 			var/datum/component/silverbless/bless = used_weapon.GetComponent(/datum/component/silverbless)
@@ -300,7 +306,31 @@ GLOBAL_LIST_INIT(armor_type_by_bclass, list(
 	return max(floor(raw_damage * (100 - clamp(armor, 0, 100)) / 100), 0)
 
 /mob/living/carbon/human/armor_reduced_damage(raw_damage, armor, damage_type)
-	return armor_actual_damage(raw_damage, armor, damage_type)
+	var/obj/item/clothing/struck = last_armor_hit?.resolve()
+	return armor_actual_damage(raw_damage, armor, damage_type, struck?.skin_armor_piece ? SKIN_ARMOR_BLOCK_THRESHOLD_RATIO : ARMOR_BLOCK_THRESHOLD_RATIO)
+
+/obj/item/clothing
+	var/skin_armor_piece = FALSE
+
+/obj/item/clothing/Initialize(mapload)
+	. = ..()
+	if(skin_armor_piece)
+		resistance_flags |= INDESTRUCTIBLE
+
+/obj/item/clothing/suit/roguetown/armor/manual
+	skin_armor_piece = TRUE
+
+/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward
+	skin_armor_piece = FALSE
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin
+	skin_armor_piece = TRUE
+
+/obj/item/clothing/suit/roguetown/armor/vampiric
+	skin_armor_piece = TRUE
+
+/obj/item/clothing/suit/roguetown/armor/skin_armor
+	skin_armor_piece = TRUE
 
 /proc/shield_degradation_mult(obj/item/shield, attacker_bclass)
 	if(!attacker_bclass || !shield)

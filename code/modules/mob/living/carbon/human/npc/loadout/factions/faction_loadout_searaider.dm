@@ -31,7 +31,7 @@
 		/datum/npc_loadout/kit/searaider_flavor/archer,
 		/datum/npc_loadout/weapon/searaider_bow,
 	)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 /datum/npc_archetype/searaider/archer/scarce
 	name = "Sea Raider Archer (Scarce Arrows)"

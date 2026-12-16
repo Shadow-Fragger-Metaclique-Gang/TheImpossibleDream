@@ -29,6 +29,7 @@
 	eyes.Insert(src)
 	for(var/obj/item/bodypart/B in bodyparts)
 		B.skeletonize(FALSE)
+	ADD_TRAIT(src, TRAIT_BONE_CURSED, TRAIT_GENERIC)
 	src.base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB, /datum/intent/unarmed/claw)
 	update_a_intents()
 

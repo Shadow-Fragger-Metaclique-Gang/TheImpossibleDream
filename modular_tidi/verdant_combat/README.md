@@ -23,6 +23,7 @@ Port of Verdant Retreat's combat, armor and health reworks to Surrealis: percent
 - `code/upstream_features.dm`: A few misc. things like the giant weapon trait definition and effects and eyepatch vision effects and also harakiri with certain weapons, all ported from Scarlet Reach.
 - `code/crit_model.dm`: new crit chance calculation and thresholds, crit armor, scarring, stamina loss on some hits.
 - `code/lethal_wounds.dm`, `code/elemental_burns.dm`, `code/infections.dm`: new wound types and infections.
+- `code/rotten_flesh.dm`: excising rotten flesh, vermin stripping corpses, miracle-attached festering limbs and Intervention restoring a limb's flesh, infection and organs.
 - `code/dismemberment.dm`: shared dismember probability and limb gore procs.
 - `code/burn_healing.dm`: burn treatments and recipes.
 - `code/construct_surgery.dm`: construct-only surgery steps ported from Scarlet Reach.
@@ -31,7 +32,11 @@ Port of Verdant Retreat's combat, armor and health reworks to Surrealis: percent
 - `code/fatigue.dm`: handles skill-scaled energy cost of stamina use and battering (temporary stamina loss).
 - `code/fatigue_hud.dm`: handles an alpha mask for the stamina and energy bars. Displays battering as a red band rising from the bottom of the stamina bar.
 - `code/missing_organs.dm`: per-tick effects of missing organs moved here for the sake of decluttering.
+- `code/oxy_taper.dm`: dying oxygen loss slows near death unless the heart or brain is gone.
+- `code/open_fractures.dm`: fractures don't bleed and can cause a puncture where the bone breaks the skin.
+- `code/bandage_coverage.dm`: bandages only cover wounds that existed when applied.
 - `code/deadite_undeath.dm`: deadites only die when the brain is destroyed or the head comes off, and ignore wound, poison and blood loss debuffs.
+- `code/npc_obstacle_bash.dm`: unarmed human NPCs bash obstacles instead of knocking.
 - `code/prevent_crits_values`: override values for armor crit protection types.
 - `code/retune_values`: override values for armor and weapons.
 
@@ -379,3 +384,15 @@ Port of Verdant Retreat's combat, armor and health reworks to Surrealis: percent
 - `code/modules/mob/living/carbon/human/exercise.dm`: EDIT near `/mob/living/carbon/human/proc/execute_pushups`
 - `code/modules/roguetown/roguejobs/gravedigger/hole.dm`: EDIT near `/obj/structure/closet/dirthole/attackby`
 - `code/game/objects/structures/stairs.dm`: ADD near `/proc/movable_travel_z_level`
+- `code/datums/ai/subtrees/attack_obstacle_in_path.dm`: ADD near `/datum/ai_behavior/attack_obstructions/proc/attack_in_direction`
+- `code/datums/ai/behaviors/hostile/find_highest_aggro.dm`: EDIT near `/datum/ai_behavior/find_aggro_targets/perform`
+- `code/modules/jobs/job_types/roguetown/adventurer/types/migrant/heartfelt/heartfelthand.dm`: EDIT near `/datum/advclass/heartfelt/hand/steward`
+- `code/modules/jobs/job_types/roguetown/adventurer/types/wretch/heretic_spellfist.dm`: EDIT near `/datum/advclass/wretch/heretic_spellfist`
+- `code/modules/jobs/job_types/roguetown/garrison/manatarms.dm`: EDIT near `/datum/advclass/manorguard/bailiff`
+- `code/modules/jobs/job_types/roguetown/sidefolk/mercenary/forlorn.dm`: EDIT near `/datum/advclass/mercenary/forlorn`
+- `code/modules/jobs/job_types/roguetown/sidefolk/mercenary/grenzelhoft.dm`: ADD near `/datum/outfit/job/roguetown/mercenary/grenzelhoft_crossbowman/pre_equip`, EDIT near `/datum/advclass/mercenary/grenzelhoft_mage`
+- `code/modules/mob/living/carbon/human/npc/skeleton/skeleton.dm`: EDIT near `/mob/living/carbon/human/species/skeleton/after_creation`
+- `code/modules/surgery/bodyparts/bodypart_examine.dm`: ADD near `/obj/item/bodypart/proc/inspect_limb`, EDIT near `/obj/item/bodypart/proc/get_injury_status`, EDIT near `/obj/item/bodypart/proc/inspect_limb`
+- `code/modules/jobs/job_types/roguetown/other/siege_skeleton.dm`: EDIT near `/datum/outfit/job/roguetown/greater_skeleton/siege_skeleton/pre_equip`
+- `code/modules/mob/living/carbon/human/npc/dwarfskeleton.dm`: EDIT near `/mob/living/carbon/human/species/dwarfskeleton/after_creation`
+- `code/modules/spells/roguetown/acolyte/general.dm`: ADD near `/datum/action/cooldown/spell/miracle/intervention/cast`, EDIT near `/datum/action/cooldown/spell/miracle/intervention/cast`

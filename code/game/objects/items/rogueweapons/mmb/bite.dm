@@ -119,6 +119,11 @@
 				def_zone = BODY_ZONE_L_LEG
 
 	var/obj/item/bodypart/affecting = get_bodypart(def_zone)
+	// [SURREALIS-ADD] - VRCOMBAT
+	if(!affecting)
+		def_zone = BODY_ZONE_CHEST
+		affecting = get_bodypart(BODY_ZONE_CHEST)
+	// [/SURREALIS-ADD]
 	if(!affecting)
 		to_chat(user, span_warning("Nothing to bite."))
 		return
@@ -187,6 +192,10 @@
 		caused_wound = affecting.bodypart_attacked_by(BCLASS_BITE, dam2do, user, def_zone, crit_message = TRUE)
 	visible_message(span_danger("[user] bites [src]'s [parse_zone(def_zone)]![next_attack_msg.Join()]"), \
 					span_userdanger("[user] bites my [parse_zone(def_zone)]![next_attack_msg.Join()]"))
+	// [SURREALIS-ADD] - VRCOMBAT
+	if(VISMSG_ARMOR_BLOCKED in next_attack_msg)
+		to_chat(user, span_warning("My teeth can't get through [p_their()] armor."))
+	// [/SURREALIS-ADD]
 
 	next_attack_msg.Cut()
 //nodmg if they don't have an open wound

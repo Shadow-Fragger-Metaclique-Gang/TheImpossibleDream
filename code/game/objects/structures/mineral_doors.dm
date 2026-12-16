@@ -310,7 +310,7 @@
 	if(ishuman(user))
 		var/mob/living/carbon/human/human_user = user
 		// must have a client or be trying to pass through the door
-		if(!human_user.client && !human_user.ai_controller)
+		if(!human_user.client && !human_user.has_ai_brain())
 			return FALSE
 		if(human_user.handcuffed)
 			return FALSE

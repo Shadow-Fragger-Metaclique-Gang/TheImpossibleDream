@@ -55,6 +55,6 @@
 	. = ..()
 	H.STAPER = 12
 	H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, SKILL_LEVEL_JOURNEYMAN, TRUE)
-	H.upgrade_ai_controller(/datum/ai_controller/human_npc/archer)
+	H.upgrade_ai_tree(/datum/behavior_tree/node/selector/human_npc_tree/archer)
 	backr = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/aalloy
 	backl = /obj/item/quiver/bolt/conjured

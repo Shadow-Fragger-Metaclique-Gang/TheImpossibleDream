@@ -1,5 +1,5 @@
 /mob/living/carbon/human/species/human/northern/thief //I'm a thief, give me your shit
-	ai_controller = /datum/ai_controller/human_npc
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	faction = list(FACTION_THIEVES)
 	ambushable = FALSE
 	dodgetime = 30

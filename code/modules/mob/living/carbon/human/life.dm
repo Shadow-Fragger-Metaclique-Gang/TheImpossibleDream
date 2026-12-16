@@ -28,7 +28,7 @@
 
 	// Sleep gate: skip Life() for idle NPCs to save cycles, but only if fully conscious.
 	// If not conscious, we must run Life() so update_stat() can transition us back and re-wake the AI.
-	if(!client && stat == CONSCIOUS && ai_controller && ai_controller.ai_status != AI_STATUS_ON)
+	if(!client && stat == CONSCIOUS && has_ai_brain() && ai_current_status() != AI_STATUS_ON)
 		return
 
 	. = ..()
@@ -71,8 +71,11 @@
 		if(!cf.ephemeral && mind)
 			cf.flaw_on_life(src)
 	if(health <= 0)
-		adjustOxyLoss(0.5)
-	if(!client && !ai_controller && !HAS_TRAIT(src, TRAIT_NOSLEEP))
+		// [SURREALIS-EDIT] - VRCOMBAT
+		// adjustOxyLoss(0.5) // SURREALIS-EDIT - ORIGINAL
+		adjust_dying_oxyloss(0.5)
+		// [/SURREALIS-EDIT]
+	if(!client && !has_ai_brain() && !HAS_TRAIT(src, TRAIT_NOSLEEP))
 		if(mob_timers["slo"])
 			if(world.time > mob_timers["slo"] + 90 SECONDS)
 				Sleeping(100)
@@ -338,7 +341,10 @@
 		return
 
 	if(we_breath)
-		adjustOxyLoss(8)
+		// [SURREALIS-EDIT] - VRCOMBAT
+		// adjustOxyLoss(8) // SURREALIS-EDIT - ORIGINAL
+		adjust_dying_oxyloss(8)
+		// [/SURREALIS-EDIT]
 		Unconscious(80)
 	// Tissues die without blood circulation
 	adjustBruteLoss(2)

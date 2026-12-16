@@ -7,6 +7,7 @@ GLOBAL_LIST_INIT(deadite_shrugged_traits, list(
 	TRAIT_DEAF,
 	TRAIT_BRITTLE,
 	TRAIT_FINGERLESS,
+	TRAIT_NO_BITE,
 ))
 
 GLOBAL_LIST_INIT(deadite_immune_effects, typecacheof(list(

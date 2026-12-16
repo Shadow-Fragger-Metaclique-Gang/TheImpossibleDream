@@ -21,27 +21,31 @@
 	always_show_on_latechoices = TRUE
 	same_job_respawn_delay = 0
 	cmode_music = 'sound/music/cmode/towner/combat_towner.ogg'
+/datum/job/roguetown/villager
+//Basically just paring this down.
 	job_subclasses = list(
-		/datum/advclass/barbersurgeon,
-		/datum/advclass/blacksmith,
-		/datum/advclass/cheesemaker,
+//		/datum/advclass/barbersurgeon, //Play a doctor class.
+//		/datum/advclass/blacksmith, //Play blacksmith.
+		/datum/advclass/cheesemaker, // Only TENTATIVELY allowing this.
 		/datum/advclass/drunkard,
 		/datum/advclass/fisher,
-		/datum/advclass/homesteader,
-		/datum/advclass/hunter,
-		/datum/advclass/hunter/spear,
+//		/datum/advclass/homesteader, //SHITS ALL OVER THE GAME DESIGN, NEVER TURN THIS BACK ON
+		/datum/advclass/hunter, //These should be one class but I don't have the time.
+		/datum/advclass/hunter/spear, //These should be one class but I don't have the time.
 		/datum/advclass/miner,
 		/datum/advclass/minstrel,
-		/datum/advclass/peasant,
+//		/datum/advclass/peasant, //Play soilson.
 		/datum/advclass/potter,
-		/datum/advclass/seamstress,
+//		/datum/advclass/seamstress, //Go play tailor.
 		/datum/advclass/thug/goon,
 		/datum/advclass/thug/wiseguy,
 		/datum/advclass/thug/bigman,
-		/datum/advclass/levy,
+		/datum/advclass/levy, //Leaving this on but please play MAA. Please.
 		/datum/advclass/witch,
 		/datum/advclass/woodworker
 	)
+//These should be one class but I don't have the time.
+
 	default_subprefs = list("favorite_advclass" = null, "witch_type" = null, "witch_form" = null, "witch_skills" = null)
 
 // towners are so many roles in a trenchcoat that we're going to _only_ render the prefs relevant to the selected advclass

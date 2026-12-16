@@ -325,11 +325,9 @@ DEFINE_BITFIELD(smoothing_junction, list(
 
 
 		var/turf/neighbortest = get_step(src, testing_dir) //Neighbor we're testing.
-		if(iswallturf(neighbortest))//Can't neighbor onto a wall, otherwise we would need a LOT more assets.
+		if(iswallturf(neighbortest) || !neighbortest) //Can't neighbor onto a wall, otherwise we would need a LOT more assets. 	// A neighboring turf may not have completed Initialize().
+			adjacencies["[testing_dir]"] = FALSE
 			continue
-		if(!neighbortest)
-			continue
-		// A neighboring turf may not have completed Initialize().
 		if(type == neighbortest.type)
 			adjacencies["[testing_dir]"] = FALSE
 			continue
@@ -337,8 +335,11 @@ DEFINE_BITFIELD(smoothing_junction, list(
 		neighborlay_blocked = FALSE
 		//Check for any neighborlay blockers blocking the check.
 		for(var/obj/O in contents)
-
-			if(O.blocks_neighborlays || O.flags_1&ON_BORDER_1)
+			if(O.flags_1&ON_BORDER_1)
+				adjacencies["[testing_dir]"] = FALSE
+				neighborlay_blocked = TRUE
+				break
+			if(O.blocks_neighborlays)
 				if(O.dir == testing_dir)
 					adjacencies["[testing_dir]"] = FALSE
 					neighborlay_blocked = TRUE
@@ -346,8 +347,12 @@ DEFINE_BITFIELD(smoothing_junction, list(
 			//Find any neighborlay blockers in the checked turf and see if they are facing us, in which case, block it
 		if(!neighborlay_blocked) //Skip it. Ideally we would just skip a labelled loop but there's nothing in the docs on how you DO that?
 			for(var/obj/O2 in neighbortest.contents)
-				if(O2.blocks_neighborlays  || O2.flags_1&ON_BORDER_1)
-					if(get_step(O2, GLOB.reverse_dir[O2.dir] == src))
+				if(O2.flags_1&ON_BORDER_1)
+					adjacencies["[testing_dir]"] = FALSE
+					neighborlay_blocked = TRUE
+					break
+				if(O2.blocks_neighborlays)
+					if(testing_dir == GLOB.reverse_dir[O2.dir])
 						adjacencies["[testing_dir]"] = FALSE
 						neighborlay_blocked = TRUE
 						break

@@ -43,7 +43,7 @@
 		/datum/npc_loadout/kit/deserter_flavor/ranged,
 		/datum/npc_loadout/weapon/deserter_bow,
 	)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 /datum/npc_archetype/bog_deserter/tosser
 	name = "Bog Deserter (Tosser)"
@@ -54,7 +54,7 @@
 		/datum/npc_loadout/kit/throwing_knives,
 		/datum/npc_loadout/weapon/deserter_melee,
 	)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 /datum/npc_archetype/bog_deserter/tosser/better_gear
 	name = "Bog Deserter (Tosser, Better Gear)"
@@ -106,7 +106,7 @@
 		/datum/npc_loadout/kit/deserter_flavor/ranged,
 		/datum/npc_loadout/weapon/deserter_bow,
 	)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 /datum/npc_archetype/bog_deserter/crossbowman
 	name = "Bog Crossbowman"
@@ -118,7 +118,7 @@
 		/datum/npc_loadout/kit/deserter_flavor,
 		/datum/npc_loadout/weapon/deserter_crossbow,
 	)
-	ai_controller = /datum/ai_controller/human_npc/archer
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
 
 //** BODY **//
 

@@ -18,7 +18,9 @@
 	return pickweight(eligible)
 
 /datum/controller/subsystem/economy/proc/roll_blockade(replenish = FALSE)
-	var/list/candidates = list()
+	return null
+
+/* 	var/list/candidates = list()
 	for(var/region_id in GLOB.economic_regions)
 		var/datum/economic_region/ER = GLOB.economic_regions[region_id]
 		if(!ER.threat_region_id)
@@ -45,7 +47,7 @@
 	var/fid = pick_blockade_faction_for(TR)
 	if(!fid)
 		return null
-	return place_blockade(chosen_id, fid)
+	return place_blockade(chosen_id, fid) */
 
 /datum/controller/subsystem/economy/proc/place_blockade(region_id, faction_id)
 	var/datum/economic_region/ER = GLOB.economic_regions[region_id]

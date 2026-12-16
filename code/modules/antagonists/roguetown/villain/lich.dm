@@ -145,6 +145,7 @@
 
 	for (var/obj/item/bodypart/B in L.bodyparts)
 		B.skeletonize(FALSE)
+	ADD_TRAIT(L, TRAIT_BONE_CURSED, TRAIT_GENERIC)
 
 	owner.current.forceMove(pick(GLOB.lich_starts)) // as opposed to spawning at their normal role spot as a skeleton; which is le bad
 	equip_and_traits()
@@ -338,6 +339,7 @@
 
 	for (var/obj/item/bodypart/body_part in new_body.bodyparts)
 		body_part.skeletonize(FALSE)
+	ADD_TRAIT(new_body, TRAIT_BONE_CURSED, TRAIT_GENERIC)
 
 	replace_eyes(new_body)
 	set_stats()

@@ -21,10 +21,11 @@
 		return FALSE
 	if (!isturf(target.loc)) // z check will always fail if target is in a mech
 		return FALSE
-	if (!living_mob.ai_controller) // How did you get here?
+	var/list/board = living_mob.ai_blackboard()
+	if (!board)
 		return FALSE
 
-	if (!(target in living_mob.ai_controller.blackboard[BB_FRIENDS_LIST]))
+	if (!(target in board[AIBLK_FRIENDS_LIST]))
 		// We don't have any friends, anything's fair game
 		// OR This is not our friend, fire at will
 		return TRUE

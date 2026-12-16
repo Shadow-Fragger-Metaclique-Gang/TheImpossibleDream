@@ -329,9 +329,19 @@
 	affecting = get_bodypart(check_zone(useder)) //precise attacks, on yourself or someone you are grabbing
 //	else
 //		affecting = get_bodypart_complex(user.used_intent.height2limb(user.aimheight)) //this proc picks a bodypart at random as long as it's in the height list
+	// [SURREALIS-EDIT] - VRCOMBAT
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	if(!affecting) //missing limb
 		to_chat(user, span_warning("Unfortunately, there's nothing there."))
 		return 0
+	*/
+	if(!affecting)
+		useder = BODY_ZONE_CHEST
+		affecting = get_bodypart(BODY_ZONE_CHEST)
+	if(!affecting)
+		return 0
+	// [/SURREALIS-EDIT]
 
 	SEND_SIGNAL(I, COMSIG_ITEM_ATTACK_ZONE, src, user, affecting)
 
@@ -354,14 +364,15 @@
 		var/damage = rand(M.melee_damage_lower, M.melee_damage_upper)
 		if(check_shields(M, damage, "the [M.name]", MELEE_ATTACK, M.armor_penetration))
 			return FALSE
-		var/zones = M.zone_selected
-		if(!M.ckey)
+		var/blocked_arm = consume_arm_block(M)
+		var/zones = blocked_arm || M.zone_selected
+		if(!M.ckey && !blocked_arm)
 			zones = M.get_attack_zone(src)
 		var/dam_zone = dismembering_strike(M, zones)
 		if(!dam_zone) //Dismemberment successful
 			return TRUE
 
-		var/obj/item/bodypart/affecting = get_bodypart(M.ckey ? ran_zone(dam_zone) : check_zone(dam_zone))
+		var/obj/item/bodypart/affecting = get_bodypart((M.ckey && !blocked_arm) ? ran_zone(dam_zone) : check_zone(dam_zone))
 		if(!affecting)
 			affecting = get_bodypart(BODY_ZONE_CHEST)
 		// [SURREALIS-EDIT] - VRCOMBAT
@@ -382,7 +393,7 @@
 		var/armor = run_armor_check(affecting, M.d_type, armor_penetration = ap, damage = damage)
 		next_attack_msg.Cut()
 
-		var/actual_damage = armor_actual_damage(damage, armor, M.d_type)
+		var/actual_damage = armor_reduced_damage(damage, armor, M.d_type)
 		var/nodmg = FALSE
 		if(!apply_damage(actual_damage, M.melee_damage_type, affecting, 0))
 			nodmg = TRUE

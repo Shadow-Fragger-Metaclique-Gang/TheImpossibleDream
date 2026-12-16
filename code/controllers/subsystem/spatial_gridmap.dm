@@ -365,7 +365,6 @@ SUBSYSTEM_DEF(spatial_grid)
 				GRID_CELL_SET(intersecting_cell.hearing_contents, new_target_contents[SPATIAL_GRID_CONTENTS_TYPE_HEARING])
 				SEND_SIGNAL(intersecting_cell, SPATIAL_GRID_CELL_ENTERED(SPATIAL_GRID_CONTENTS_TYPE_HEARING), new_target_contents[SPATIAL_GRID_CONTENTS_TYPE_HEARING])
 
-
 ///acts like enter_cell() but only adds the target to a specified type of grid cell contents list
 /datum/controller/subsystem/spatial_grid/proc/add_single_type(atom/movable/new_target, turf/target_turf, exclusive_type)
 	if(!initialized)
@@ -760,7 +759,29 @@ SUBSYSTEM_DEF(spatial_grid)
 	[cells_with_clients] cells have clients, [cells_with_hearables] have hearables\
 	the average client distance is: [average_client_distance], the average hearable_distance is [average_hearable_distance]")
 
+#undef NUMBER_OF_PREGENERATED_ORANGES_EARS
+
+// ==============================================================================
+// ==============================================================================
+
+/datum/controller/subsystem/spatial_grid/proc/living_mobs_in_square(turf/center_turf, range)
+	. = list()
+	if(!center_turf)
+		return
+	var/center_x = center_turf.x
+	var/center_y = center_turf.y
+	var/center_z = center_turf.z
+	var/list/grid_level = grids_by_z_level[center_z]
+	for(var/row in BOUNDING_BOX_MIN(center_y) to BOUNDING_BOX_MAX(center_y, cells_on_y_axis))
+		var/list/grid_row = grid_level[row]
+		for(var/x_index in BOUNDING_BOX_MIN(center_x) to BOUNDING_BOX_MAX(center_x, cells_on_x_axis))
+			var/datum/spatial_grid_cell/cell = grid_row[x_index]
+			for(var/atom/movable/hearer as anything in cell.hearing_contents)
+				if(!isliving(hearer))
+					continue
+				var/turf/hearer_turf = get_turf(hearer)
+				if(hearer_turf && hearer_turf.z == center_z && abs(hearer_turf.x - center_x) <= range && abs(hearer_turf.y - center_y) <= range)
+					. += hearer
+
 #undef BOUNDING_BOX_MAX
 #undef BOUNDING_BOX_MIN
-
-#undef NUMBER_OF_PREGENERATED_ORANGES_EARS

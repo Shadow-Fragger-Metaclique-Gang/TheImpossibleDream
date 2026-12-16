@@ -401,7 +401,10 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 		if(HT.apply_damage(dam, W.damtype, affecting, 0))
 			affecting.bodypart_attacked_by(bclass, dam, howner, armor_block = armor_block, crit_message = TRUE, weapon = W)
 		// [/SURREALIS-EDIT]
-			msg += "<b> It pierces through to their flesh!</b>"
+			// [SURREALIS-EDIT] - VRCOMBAT
+			// msg += "<b> It pierces through to their flesh!</b>" // SURREALIS-EDIT - ORIGINAL
+			msg += "<b> It pierces through to their [affecting.skeletonized ? "bone" : (affecting.is_organic_limb() ? "flesh" : "frame")]!</b>"
+			// [/SURREALIS-EDIT]
 			playsound(HT, pick(W.hitsound), 80, TRUE)
 	else
 		target.attacked_by(W, howner)
