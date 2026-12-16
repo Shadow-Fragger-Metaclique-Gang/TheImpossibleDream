@@ -23,12 +23,12 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 		CALCULATE_ADJACENT_TURFS(newT)
 
 /turf/proc/copyTurf(turf/T)
-	if(T.type != type)
+	if(SURFACE_OF(T) != SURFACE_OF(src))
 		var/obj/O
 		if(underlays.len)	//we have underlays, which implies some sort of transparency, so we want to a snapshot of the previous turf as an underlay
 			O = new()
 			O.underlays.Add(T)
-		T.ChangeTurf(type)
+		T.ChangeTurf(SURFACE_OF(src))
 		if(underlays.len)
 			T.underlays = O.underlays
 	if(T.icon_state != icon_state)
@@ -212,7 +212,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 					if(C.above_floor)
 						turf_type = C.above_floor
 					else
-						turf_type = type
+						turf_type = SURFACE_OF(src)
 //				else
 //					var/area/old_area = below.loc
 //					var/area/new_area = loc
@@ -239,7 +239,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 				if(C.above_floor)
 					used_type = C.above_floor
 				else
-					used_type = type
+					used_type = SURFACE_OF(src)
 //			else
 //				var/area/old_area = below.loc
 //				var/area/new_area = loc
@@ -294,7 +294,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 				baseturfs = list(baseturfs)
 			var/list/old_baseturfs = baseturfs.Copy()
 			if(!istype(src, /turf/closed))
-				old_baseturfs += type
+				old_baseturfs += SURFACE_OF(src)
 			newT = ChangeTurf(fake_turf_type, null, flags)
 			newT.assemble_baseturfs(initial(fake_turf_type.baseturfs)) // The baseturfs list is created like roundstart
 			if(!length(newT.baseturfs))
@@ -305,14 +305,14 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 		if(!length(baseturfs))
 			baseturfs = list(baseturfs)
 		if(!istype(src, /turf/closed))
-			new_baseturfs = list(type) + new_baseturfs
+			new_baseturfs = list(SURFACE_OF(src)) + new_baseturfs
 		baseturfs = baseturfs_string_list(baseturfs + new_baseturfs, src)
 
 		return ChangeTurf(fake_turf_type, null, flags)
 	if(!length(baseturfs))
 		baseturfs = list(baseturfs)
 	if(!istype(src, /turf/closed))
-		baseturfs = baseturfs_string_list(baseturfs + type, src)
+		baseturfs = baseturfs_string_list(baseturfs + SURFACE_OF(src), src)
 	var/turf/change_type
 	if(length(new_baseturfs))
 		change_type = new_baseturfs[new_baseturfs.len]
@@ -337,7 +337,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 /turf/proc/CopyOnTop(turf/copytarget, ignore_bottom=1, depth=INFINITY, copy_air = FALSE)
 	var/list/new_baseturfs = list()
 	new_baseturfs += baseturfs
-	new_baseturfs += type
+	new_baseturfs += SURFACE_OF(src)
 
 	if(depth)
 		var/list/target_baseturfs

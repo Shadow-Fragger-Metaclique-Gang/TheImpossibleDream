@@ -16,6 +16,11 @@
 	plane = FLOOR_PLANE
 	pass_flags = LETPASSTHROW
 	flags_1 = CHECK_RICOCHET_1 | ON_BORDER_1
+	blade_dulling = DULLING_BASHCHOP
+	hammer_repair = /datum/skill/craft/carpentry
+	destroy_sound = 'sound/combat/hits/onwood/destroywalldoor.ogg'
+	attacked_sound = 'sound/combat/hits/onwood/woodimpact (1).ogg'
+	var/stonework = FALSE
 
 /obj/structure/stairs/Initialize(mapload)
 	. = ..()
@@ -60,17 +65,59 @@
 		return TRUE
 	return FALSE
 
+/obj/structure/stairs/attacked_by(obj/item/I, mob/living/user)
+	var/suited
+	if(stonework)
+		suited = istype(I, /obj/item/rogueweapon/hammer) || istype(I, /obj/item/rogueweapon/mace/maul)
+	else
+		suited = (istype(I, /obj/item/rogueweapon/stoneaxe) || istype(I, /obj/item/rogueweapon/greataxe)) && user.used_intent.blade_class == BCLASS_CHOP
+	if(suited || (resistance_flags & INDESTRUCTIBLE))
+		return ..()
+	resistance_flags |= INDESTRUCTIBLE
+	. = ..()
+	resistance_flags &= ~INDESTRUCTIBLE
+
+/obj/structure/stairs/obj_destruction(damage_flag)
+	var/list/joined = list()
+	for(var/way in list(dir, REVERSE_DIR(dir)))
+		var/turf/far_end = get_target_loc(way)
+		if(!far_end)
+			continue
+		for(var/obj/structure/stairs/partner in far_end)
+			if(partner.dir == dir && !(partner.resistance_flags & INDESTRUCTIBLE))
+				joined += partner
+	visible_message(span_danger("[src] collapse!"))
+	. = ..()
+	QDEL_LIST(joined)
+
+/obj/structure/stairs/get_mechanics_examine(mob/user)
+	. = ..()
+	if(resistance_flags & INDESTRUCTIBLE)
+		return
+	. += span_info(stonework ? "These can be brought down with a hammer or a maul." : "These can be chopped down with an axe.")
+
 /obj/structure/stairs/stone
 	name = "stone stairs"
 	icon = 'icons/obj/stairs.dmi'
 	icon_state = "stonestairs"
 	max_integrity = 600
+	stonework = TRUE
+	blade_dulling = DULLING_BASH
+	hammer_repair = /datum/skill/craft/masonry
+	destroy_sound = 'sound/combat/hits/onstone/stonedeath.ogg'
+	attacked_sound = 'sound/combat/hits/onstone/wallhit.ogg'
 
 //	climb_offset = 10
 	//RTD animate climbing offset so this can be here
 
 /obj/structure/stairs/fancy
 	icon_state = "fancy_stairs"
+	max_integrity = 600
+	stonework = TRUE
+	blade_dulling = DULLING_BASH
+	hammer_repair = /datum/skill/craft/masonry
+	destroy_sound = 'sound/combat/hits/onstone/stonedeath.ogg'
+	attacked_sound = 'sound/combat/hits/onstone/wallhit.ogg'
 
 /obj/structure/stairs/fancy/c
 	icon_state = "fancy_stairs_c"

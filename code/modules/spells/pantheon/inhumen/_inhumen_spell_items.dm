@@ -1879,7 +1879,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 			C.ChangeTurf(/turf/open/floor/rogue/dirt)
 			continue
 
-		if(istype(affected, /turf/open) && !istype(affected, /turf/open/floor/rogue/dirt))
+		if(istype(affected, /turf/open) && !is_dirt_floor(affected))
 			var/turf/open/O = affected
 			O.ChangeTurf(/turf/open/floor/rogue/dirt)
 

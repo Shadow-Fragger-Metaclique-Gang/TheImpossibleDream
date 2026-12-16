@@ -272,7 +272,7 @@
 			work_time = 0.5 SECONDS //if legendary skill, do_afters take half a second instead of 3
 
 		user.changeNext_move(CLICK_CD_INTENTCAP)
-		if(istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/grassred) || istype(T, /turf/open/floor/rogue/grassyel) || istype(T, /turf/open/floor/rogue/grasscold) || istype(T, /turf/open/floor/rogue/snow) || istype(T, /turf/open/floor/rogue/snowrough) || istype(T, /turf/open/floor/rogue/snowpatchy))
+		if(is_grass_floor(T) || is_snow_floor(T))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 			if (do_after(user, work_time, target = src))
 				apply_farming_fatigue(user, 10)
@@ -282,7 +282,7 @@
 				T.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
 				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 			return
-		if(istype(T, /turf/open/floor/rogue/dirt))
+		if(is_dirt_floor(T))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 			if(do_after(user, work_time, target = src))
 				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)

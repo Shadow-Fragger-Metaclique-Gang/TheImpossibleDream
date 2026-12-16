@@ -54,6 +54,7 @@
 	var/neighborlay
 	var/list/neighborlay_list
 	var/neighborlay_override
+	var/surface
 	var/teleport_restricted = FALSE //whether turf teleport spells are forbidden from teleporting to this turf
 
 	// Pathfinding variables.

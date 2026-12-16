@@ -9,50 +9,51 @@ Z_TOP = Z_ROOF + 2
 
 AREA_LODGE = "/area/rogue/indoors/horde_lodge"
 AREA_CLEARING = "/area/rogue/outdoors/woods/horde_clearing"
-AREA_FOREST = "/area/rogue/outdoors/woods/procedural"
+AREA_FOREST = "/area/rogue/outdoors/woods/procedural/horde"
 AREA_ROOF = "/area/rogue/outdoors/town/roofs"
-AREA_ROCK = "/area/rogue/under/cave"
+AREA_ROCK = "/area/rogue/under/strata/horde"
 
-ROCK = "/turf/closed/mineral/random/rogue"
+ROCK = "/turf/closed/mineral/rogue"
 GRASS = "/turf/open/floor/rogue/grass"
 ROAD = "/turf/open/floor/rogue/dirt/road"
 AIR = "/turf/open/transparent/openspace"
 WOOD = "/turf/open/floor/rogue/wood"
 WALL = "/turf/closed/wall/mineral/rogue/wooddark"
 ROOF = "/turf/open/floor/rogue/rooftop/green"
+CELLAR = "/turf/open/floor/rogue/blocks"
 
 GROUND = [
     "WWWwWWWwWWWWWWWWWWwWWWwWWW",
-    "WRRR..XXXWl....WOOHBk...FW",
-    "W........W.....W.........W",
-    "WR......XW.....D........KW",
-    "wR......XW.....W..cccc..PW",
-    "W...l....W..S..W..TTTT...w",
-    "W........W..S..W..cccc..YW",
-    "WWWWWDWWWW..S..W.........W",
-    "W...........S..Wl.......kW",
+    "WRR.ZRXXXWl....WOOHBk...FW",
+    "W...^....W.....W.........W",
+    "Wr......XW.....D........KW",
+    "wr......XW.....W..cccc..PW",
+    "W.....l..W..S..W..TTTT...w",
+    "W........W.....W..cccc..YW",
+    "WWWWWDWWWW.....W.........W",
+    "W.i....i.......Wl.......kW",
     "Wl.............WWWWWDWWWWW",
-    "w..cccc..................W",
+    "w..cccc..........F.....F.W",
     "W..TTTT.................lW",
-    "W..cccc.............F....W",
-    "D...........G............D",
+    "W..cccc..................W",
+    "D.......l...G....l.......D",
     "W..cccc..................W",
     "W..TTTT..................W",
     "w..cccc.................Xw",
-    "W......................RRW",
+    "W......................rrW",
     "Wl................l......W",
-    "WWWwWWWwW$WWDDWWWWwWWWwWWW",
+    "WWWwWWWwWWWWDDWWWWwWWWwWWW",
 ]
 UPPER = [
     "oooooooooooooooooooooooooo",
     "oooooooooooooooooooooooooo",
     "ooWWWWwWWwWWWWWWWWwWWwWWoo",
-    "ooWb..b...CW..W.R.R.R..Woo",
-    "ooW........WS.W........Doo",
+    "ooWb..b...CW..W.RR..R..Woo",
+    "ooW........WZ.W........Doo",
     "oowb.......W^.D.......XWoo",
-    "ooW.....l..W^.W.......XWoo",
-    "ooWb.......W^.W..l.....Woo",
-    "ooD........W^.W........Woo",
+    "ooW.....l..W..W.......XWoo",
+    "ooWb.......W..W..l.....Woo",
+    "ooD........W..W........Woo",
     "ooW..L.L.L.W..WWWWWWWWWWoo",
     "ooW........D..W........Woo",
     "ooW..L.L.L.W..Wl...B..bWoo",
@@ -66,21 +67,21 @@ UPPER = [
     "oooooooooooooooooooooooooo",
 ]
 
+CELLAR_PLAN = [
+    "##########################",
+    "#qq.......pp##############",
+    "#q..S.....pp##############",
+    "#......l...+##############",
+    "#q.........p##############",
+    "#l......l..p##############",
+]
+CELLAR_PLAN += ["#" * 26] * (20 - len(CELLAR_PLAN))
+
 WIDTH = len(GROUND[0])
 HEIGHT = len(GROUND)
 LODGE_X = (SIZE - WIDTH) // 2 + 1
 LODGE_Y = (SIZE - HEIGHT) // 2 + 1
 CLEARING = 5
-
-
-def window_dir(plan, row, col):
-    if row == 0 or plan[row - 1][col] == "o":
-        return 1
-    if row == HEIGHT - 1 or plan[row + 1][col] == "o":
-        return 2
-    if col == 0 or plan[row][col - 1] == "o":
-        return 8
-    return 4
 
 
 def railings(row, col):
@@ -96,23 +97,40 @@ def railings(row, col):
     return ["/obj/structure/fluff/railing/wood{\n\tdir = %d\n\t}" % side for side in sides]
 
 
+def stair_railings(plan, row, col):
+    sides = []
+    if plan[row][col] == "S":
+        sides = [side for side, step in ((4, 1), (8, -1)) if plan[row][col + step] not in "W#"]
+    elif plan[row][col] not in "W#^oZ":
+        if col > 0 and plan[row][col - 1] == "^":
+            sides.append(8)
+        if col < WIDTH - 1 and plan[row][col + 1] == "^":
+            sides.append(4)
+        if row > 0 and plan[row - 1][col] == "^":
+            sides.append(1)
+    return ["/obj/structure/fluff/railing/wood{\n\tdir = %d\n\t}" % side for side in sides]
+
+
 def lodge_tile(plan, row, col, level):
     ch = plan[row][col]
     floor = WOOD
+    area = AREA_LODGE
+    if level == ROCK_LEVELS:
+        floor = CELLAR
     objs = []
     if ch == "W":
-        return [WALL], AREA_LODGE
-    if ch == "$":
-        return ["/obj/structure/roguemachine/goldface/public", WALL], AREA_LODGE
+        return [WALL], area
+    if ch == "#":
+        return [ROCK], AREA_ROCK
     if ch == "^":
-        return [AIR], AREA_LODGE
+        return [AIR], area
     if ch == "o":
         return railings(row, col) + [floor], AREA_CLEARING
     if ch == "w":
-        objs.append("/obj/structure/roguewindow/openclose/reinforced{\n\tdir = %d\n\t}" % window_dir(plan, row, col))
+        objs.append("/obj/structure/roguewindow")
     elif ch == "D":
         objs.append("/obj/structure/mineral_door/wood")
-    elif ch == "S":
+    elif ch in ("S", "Z"):
         objs.append("/obj/structure/stairs{\n\tdir = 1\n\t}")
     elif ch == "b":
         objs += ["/obj/structure/bed/rogue/inn", "/obj/item/bedsheet/rogue/fabric"]
@@ -144,17 +162,27 @@ def lodge_tile(plan, row, col, level):
         objs.append("/obj/structure/closet/crate/roguecloset/inn")
     elif ch == "R":
         objs.append("/obj/structure/rack/rogue/shelf")
+    elif ch == "r":
+        objs.append("/obj/structure/rack/rogue/shelf/biggest")
+    elif ch == "i":
+        objs.append("/obj/machinery/light/rogue/candle")
     elif ch == "X":
         objs.append("/obj/structure/closet/crate/chest")
     elif ch == "Y":
         objs.append("/obj/structure/closet/crate/chest/crate/horde_rations")
+    elif ch == "p":
+        objs.append("/obj/structure/closet/crate/chest/crate/horde_rations/provisions")
+    elif ch == "q":
+        objs.append("/obj/structure/fermentation_keg/water")
+    elif ch == "+":
+        objs.append("/obj/effect/landmark/strata_origin")
     elif ch == "M":
         objs += ["/obj/structure/table/wood/poor", "/obj/item/natural/bundle/cloth/bandage/full", "/obj/item/needle", "/obj/item/natural/cloth", "/obj/item/natural/cloth"]
     elif ch == "N":
         objs += ["/obj/structure/table/wood/poor", "/obj/item/reagent_containers/glass/bottle/rogue/healthpot", "/obj/item/reagent_containers/glass/bottle/rogue/healthpot", "/obj/item/reagent_containers/glass/bottle/rogue/antidote"]
     elif ch != ".":
         raise ValueError("unknown plan glyph %r" % ch)
-    return objs + [floor], AREA_LODGE
+    return stair_railings(plan, row, col) + objs + [floor], area
 
 
 def in_lodge(x, y):
@@ -202,6 +230,9 @@ def ground_path(x, y):
 
 def tile(x, y, z):
     if z <= ROCK_LEVELS:
+        if z == ROCK_LEVELS and in_lodge(x, y):
+            row, col = plan_cell(CELLAR_PLAN, x, y)
+            return lodge_tile(CELLAR_PLAN, row, col, z)
         return [ROCK], AREA_ROCK
     if in_lodge(x, y):
         row, col = plan_cell(GROUND, x, y)
@@ -237,14 +268,20 @@ def key_name(index):
 
 
 def build():
-    for plan in (GROUND, UPPER):
+    for plan in (CELLAR_PLAN, GROUND, UPPER):
         assert len(plan) == HEIGHT and all(len(r) == WIDTH for r in plan), "plan rows must be %dx%d" % (WIDTH, HEIGHT)
-    for row, line in enumerate(GROUND):
-        for col, ch in enumerate(line):
-            if ch == "S":
-                assert UPPER[row][col] == "^", "upper floor needs an opening above the stair at row %d col %d" % (row, col)
-                top = min(r for r, l in enumerate(GROUND) if l[col] == "S")
-                assert UPPER[top - 1][col] == "S", "upper floor needs a landing stair north of the flight in col %d" % col
+    for plan in (CELLAR_PLAN, GROUND, UPPER):
+        for row, line in enumerate(plan):
+            for col, ch in enumerate(line):
+                if ch in "FRi":
+                    assert plan[row - 1][col] in "W#", "%s at row %d col %d needs a wall to its north" % (ch, row, col)
+    for lower, upper in ((CELLAR_PLAN, GROUND), (GROUND, UPPER)):
+        for row, line in enumerate(lower):
+            for col, ch in enumerate(line):
+                if ch == "S":
+                    assert upper[row][col] == "^", "floor above needs an opening over the stair at row %d col %d" % (row, col)
+                    top = min(r for r, l in enumerate(lower) if l[col] == "S")
+                    assert upper[top - 1][col] == "Z", "floor above needs a landing stair north of the flight in col %d" % col
     keys = {}
     grid = {}
     for z in range(1, Z_TOP + 1):

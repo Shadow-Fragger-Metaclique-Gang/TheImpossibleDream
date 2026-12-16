@@ -42,6 +42,8 @@
 /obj/item/rogueweapon/shovel/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Left-click a patch of dirt, while the 'SCOOP' intent is selected, to begin digging. Left-click on another tile to deposit whatever you've scooped up.")
+	. += span_info("Grass, snow and sand must be scooped away first, which bares the dirt beneath.")
+	. += span_info("A full-sized pit opens into any hollow directly beneath it. If there is solid rock below instead, a pick can carve a staircase down from the pit.")
 	. += span_info("Once a patch of dirt is cleared, left-clicking it again will dig a small hole. Left-click the hole while a scoop of dirt is still on the shovel to fill it up.")
 	. += span_info("By repeatedly digging-and-refilling a small hole, you can root around the patch of dirt for any subterranean delights: stones, clay, worms, and more.")
 	. += span_info("Left-click the hole to widen it. Once it has been dug out to its maximum size, click-drag an adjacent structure, item, or body onto it to shove it inside.")
@@ -102,29 +104,39 @@
 		heldclod = null
 		update_icon()
 
+/obj/item/rogueweapon/shovel/proc/strip_ground(turf/T, mob/living/user)
+	var/grassy = is_grass_floor(T)
+	if(!grassy && !is_snow_floor(T) && !is_surface(T, /turf/open/floor/rogue/sand) && !is_surface(T, /turf/open/floor/rogue/AzureSand))
+		return FALSE
+	var/turf/open/floor/rogue/soil/ground = T
+	var/cleared = ground.name
+	for(var/obj/structure/flora/roguegrass/tuft in ground)
+		if(tuft.type == /obj/structure/flora/roguegrass)
+			qdel(tuft)
+	ground.set_surface(/turf/open/floor/rogue/dirt)
+	playsound(ground, grassy ? "plantcross" : 'sound/items/dig_shovel.ogg', 100, TRUE)
+	to_chat(user, span_notice("I clear away the [cleared], baring the dirt."))
+	return TRUE
+
 /obj/item/rogueweapon/shovel/attack_turf(turf/T, mob/living/user)
 	user.changeNext_move(user.used_intent.clickcd)
 
 	if(user.used_intent.type == /datum/intent/shovelscoop)
-		if(istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/grassred) || istype(T, /turf/open/floor/rogue/grassyel) || istype(T, /turf/open/floor/rogue/grasscold))
-			to_chat(user, span_warning("There is grass in the way."))
+		if(!heldclod && strip_ground(T, user))
 			return
 
-		if(istype(T, /turf/open/floor/rogue/snow) || istype(T, /turf/open/floor/rogue/snowrough) || istype(T, /turf/open/floor/rogue/snowpatchy))
-			T.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
-			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			to_chat(user, span_notice("You scoop away the snow."))
-			return
-
-		if(SSseason.thaw_path_turf(T))
+		if(!heldclod && SSseason.thaw_path_turf(T))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 			to_chat(user, span_notice("You scoop away the snow."))
 			return
 
 		switch(curr_mode_index)
 			if(MODE_HOLE)
-				if(istype(T, /turf/open/floor/rogue/dirt))
-					var/turf/open/floor/rogue/dirt/D = T
+				if(is_dirt_floor(T))
+					var/turf/open/floor/rogue/soil/D = T
+					if(!heldclod && !D.holie && (locate(/obj/structure/stairs) in D))
+						to_chat(user, span_warning("There are stairs in the way."))
+						return
 
 					if(!heldclod && user && istype(user.rmb_intent, /datum/rmb_intent/strong) && HAS_TRAIT(user, TRAIT_GRAVEROBBER))
 						if(D.holie && D.holie.stage >= 3)
@@ -133,19 +145,12 @@
 						to_chat(user, span_notice("I tear into the earth, carving out a pit!"))
 
 						if(do_after(user, 2 SECONDS, target = T))
-							var/obj/structure/closet/dirthole/H = null
-
-							if(istype(T, /turf/open/floor/rogue/dirt))
-								var/turf/open/floor/rogue/dirt/curD = T
-								H = curD.holie
-
+							if(!is_dirt_floor(D))
+								return
+							var/obj/structure/closet/dirthole/H = D.holie
 							if(!H)
-								if(istype(T, /turf/open/floor/rogue/dirt/road))
-									H = new /obj/structure/closet/dirthole(T)
-								else
-									T.ChangeTurf(/turf/open/floor/rogue/dirt/road, flags = CHANGETURF_INHERIT_AIR)
-									var/turf/open/floor/rogue/dirt/newD = T
-									H = newD.holie
+								D.set_surface(/turf/open/floor/rogue/dirt/road)
+								H = new /obj/structure/closet/dirthole(D)
 
 							if(H)
 								H.stage = 3
@@ -183,7 +188,7 @@
 							D.holie.attackby(src, user)
 						else
 							// Prevent deleting graves by changing the turf it's on if there is a grave on the turf
-							if(istype(T, /turf/open/floor/rogue/dirt/road) && !D.holie)
+							if(is_surface(T, /turf/open/floor/rogue/dirt/road) && !D.holie)
 								qdel(heldclod)
 								T.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
 							else if (!D.holie)
@@ -199,7 +204,7 @@
 						if(D.holie)
 							D.holie.attackby(src, user)
 						else
-							if(istype(T, /turf/open/floor/rogue/dirt/road))
+							if(is_surface(T, /turf/open/floor/rogue/dirt/road))
 								new /obj/structure/closet/dirthole(T)
 							else
 								T.ChangeTurf(/turf/open/floor/rogue/dirt/road, flags = CHANGETURF_INHERIT_AIR)
@@ -222,9 +227,9 @@
 					return
 
 			if(MODE_SOLIDS)
-				if(!istype(T, /turf/open/floor/rogue/dirt))
+				if(!is_dirt_floor(T))
 					return
-				var/turf/open/floor/rogue/dirt/TD = T
+				var/turf/open/floor/rogue/soil/TD = T
 				var/min_loot = 1
 				var/skill_influence = min(user.get_skill_level(/datum/skill/craft/ceramics) + user.get_skill_level(/datum/skill/labor/mining), 6)
 				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
@@ -247,9 +252,9 @@
 					playsound(T,'sound/items/empty_shovel.ogg', 100, TRUE)
 
 			if(MODE_BAIT)
-				if(!istype(T, /turf/open/floor/rogue/dirt))
+				if(!is_dirt_floor(T))
 					return
-				var/turf/open/floor/rogue/dirt/TD = T
+				var/turf/open/floor/rogue/soil/TD = T
 				var/min_loot = 1
 				var/skill_influence = min(user.get_skill_level(/datum/skill/labor/fishing) + user.get_skill_level(/datum/skill/misc/medicine), 6)
 				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)

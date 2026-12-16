@@ -5,9 +5,6 @@
 // - Flora: tree canopy leaf objects/overlays swap sprites via apply_flora_season().
 // - Water: turfs with freeze_type gain/lose an ice layer in Mid/Late Winter via PlaceOnTop()/
 //   ScrapeAway(), which lets the original water subtype ride along on baseturfs.
-// - Paths: dirt/dirt-road/cobble/cobblerock (anything with winter_type set) ChangeTurf() into a
-//   Winter sibling turf rather than an icon swap, since dirt carries per-instance state a bare
-//   icon swap can't safely coexist with. See apply_season_to_path().
 // - Decals: map-placed decorative decals with a winter_icon_state get a direct icon_state swap.
 //   See sync_seasonal_decals().
 
@@ -18,7 +15,7 @@
 	return !!turf_area?.outdoors
 
 /// Shuffles `things` in SEASON_SHUFFLE_CHUNK-tile blocks instead of tile-by-tile, so a
-/// conversion scatters across the map without scattering each tile's ChangeTurf() neighbors
+/// conversion scatters across the map without scattering each tile's neighbors
 /// across the whole drain - SSicon_smooth only dedups within a short window, so per-tile
 /// shuffling would turn every converted tile's smoothing into several separate resmooths
 /// instead of one shared one. Contiguous blocks also read as patchy snowfall, not static.
@@ -302,15 +299,7 @@ SUBSYSTEM_DEF(season)
 /datum/controller/subsystem/season/proc/apply_season_to_turf(turf/open/floor/rogue/T)
 	if(!T.is_seasonally_exposed())
 		return
-	var/target_type = get_target_turf_type()
-	if(T.type == target_type)
-		return
-	// ChangeTurf() destroys T and constructs a new turf at the same location, which runs
-	// Destroy() and drops the old object from GLOB.seasonal_grass_turfs (see the Destroy()
-	// overrides in roguefloor.dm) - re-add the result so it stays tracked for future seasons.
-	var/turf/new_turf = T.ChangeTurf(target_type)
-	if(new_turf)
-		GLOB.seasonal_grass_turfs |= new_turf
+	T.set_surface(get_target_turf_type(), TRUE)
 
 /// Returns the lowercase leaf-sprite season name ("spring"/"summer"/"fall"/"winter") matching current_season.
 /datum/controller/subsystem/season/proc/get_target_flora_season()
@@ -359,16 +348,10 @@ SUBSYSTEM_DEF(season)
 /datum/controller/subsystem/season/proc/should_show_snow_icons()
 	return current_season == SEASON_WINTER
 
-/// ChangeTurf()s a winter_type turf between summer/Winter forms, like apply_season_to_turf()
-/// does for grass - but direction is read off the turf's own winter_type/summer_type, since
-/// these are a summer/winter pair specific to one turf rather than a single global target.
-///
-/// dirt (and dirt/road) carries per-instance state (water, mud, blood, an active dig hole) that
-/// ChangeTurf() would otherwise drop - carried over explicitly below. A tile with a `holie`
-/// (/obj/structure/closet/dirthole) is skipped entirely, not requeued: holie is set for the
-/// hole's whole lifetime including a permanent finished grave (see hole.dm), so requeueing once
-/// turned every grave tile into a permanent busy-loop, re-adding itself every fire() tick. A
-/// skipped tile just picks up the swap at the next real season change.
+/// A tile with a `holie` (/obj/structure/closet/dirthole) is skipped entirely, not requeued: holie
+/// is set for the hole's whole lifetime including a permanent finished grave (see hole.dm), so
+/// requeueing once turned every grave tile into a permanent busy-loop, re-adding itself every
+/// fire() tick. A skipped tile just picks up the swap at the next real season change.
 /datum/controller/subsystem/season/proc/apply_season_to_path(turf/open/floor/rogue/T)
 	if(!T.is_seasonally_exposed())
 		return
@@ -390,38 +373,15 @@ SUBSYSTEM_DEF(season)
 	return !!swap_path_turf(RT, RT.summer_type)
 
 /// Shared by apply_season_to_path() (automatic seasonal cycling) and thaw_path_turf() (manual,
-/// shovel-forced) - ChangeTurf()s T into target_type, carrying over dirt's per-instance state
-/// either caller needs preserved. Returns the new turf on success, null otherwise.
+/// shovel-forced). Returns the new turf on success, null otherwise.
 /datum/controller/subsystem/season/proc/swap_path_turf(turf/open/floor/rogue/T, target_type)
-	if(!target_type || T.type == target_type)
+	if(!target_type || SURFACE_OF(T) == target_type)
 		return
-	var/turf/open/floor/rogue/dirt/old_dirt
-	if(istype(T, /turf/open/floor/rogue/dirt))
-		old_dirt = T
-		if(old_dirt.holie)
+	if(istype(T, /turf/open/floor/rogue/soil))
+		var/turf/open/floor/rogue/soil/ground = T
+		if(ground.holie)
 			return
-	var/turf/new_turf = T.ChangeTurf(target_type)
-	if(!new_turf)
-		return
-	GLOB.seasonal_icon_turfs |= new_turf
-	if(old_dirt && istype(new_turf, /turf/open/floor/rogue/dirt))
-		var/turf/open/floor/rogue/dirt/new_dirt = new_turf
-		new_dirt.water_level = old_dirt.water_level
-		new_dirt.muddy = old_dirt.muddy
-		new_dirt.bloodiness = old_dirt.bloodiness
-		new_dirt.dirt_amt = old_dirt.dirt_amt
-		if(old_dirt.muddy)
-			// become_muddy() touches more than the plain data above - carry those over too,
-			// rather than letting the new type's (dry) compile-time defaults quietly take over
-			// while the tile still displays a mud puddle.
-			new_dirt.icon_state = "mud[rand(1,3)]"
-			new_dirt.name = old_dirt.name
-			new_dirt.slowdown = old_dirt.slowdown
-			new_dirt.footstep = old_dirt.footstep
-			new_dirt.barefootstep = old_dirt.barefootstep
-			new_dirt.heavyfootstep = old_dirt.heavyfootstep
-			new_dirt.track_prob = old_dirt.track_prob
-	return new_turf
+	return T.set_surface(target_type, TRUE)
 
 /// Map-placed decals with a winter_icon_state get swapped directly - no smoothing, and few
 /// enough of them that converting all at once costs nothing worth budgeting for. Called

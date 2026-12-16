@@ -1644,7 +1644,7 @@
 
 /datum/crafting_recipe/roguetown/structure/spike_pit/TurfCheck(mob/user, turf/T)
 	var/turf/to_check = get_step(user.loc, user.dir)
-	if(!istype(to_check, /turf/open/floor/rogue/dirt))
+	if(!is_dirt_floor(to_check))
 		to_chat(user, span_info("I need a dirt floor to do this."))
 		return FALSE
 	for(var/obj/O in T.contents)

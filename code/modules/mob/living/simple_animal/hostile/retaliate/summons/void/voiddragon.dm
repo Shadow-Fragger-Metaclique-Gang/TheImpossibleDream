@@ -498,7 +498,7 @@ It will also call down lightning strikes from the sky, and fling people with it'
 	// changes turf to lava temporarily
 	if(!T.density && !islava(T))
 		var/lava_turf = /turf/open/lava
-		var/reset_turf = T.type
+		var/reset_turf = SURFACE_OF(T)
 		T.ChangeTurf(lava_turf)
 		sleep(reset_time)
 		T.ChangeTurf(reset_turf)

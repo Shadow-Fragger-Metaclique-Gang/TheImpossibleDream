@@ -22,7 +22,8 @@
 /obj/item/rogueweapon/hammer/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Left-click a damaged item made of metal - such as a weapon, armorpiece, or prosthetic - to repair it. Repairs work best when done on an anvil, but a regular old table can suffice in a pinch.")
-	. += span_info("Left-click a damaged structure to repair it. Like with repairing items, the chance to successfully repair some integrity on each strike scales with the appropriate skill; the Carpentry skill for structures, Weaponsmithing for weapons, etcetera.")
+	. += span_info("Outside of combat mode, right-click a damaged structure, wall or floor to repair it. Each strike restores more with a higher skill; Carpentry for wood, Masonry for stone.")
+	. += span_info("Keep striking a wooden or stone floor, or a stone staircase, to break through it. A broken floor leaves a hole if there is open space below, and bare dirt otherwise.")
 
 /obj/item/rogueweapon/hammer/getonmobprop(tag)
 	. = ..()
@@ -54,8 +55,8 @@
 		repair_item(attacked_object, user)
 		return
 
-	if(isstructure(attacked_object) && !user.cmode)
-		repair_structure(attacked_object, user)
+	if(isstructure(attacked_object) && !istype(attacked_object, /obj/structure/stairs) && !user.cmode)
+		try_repair(attacked_object, user)
 		return
 
 	. = ..()
@@ -177,30 +178,69 @@
 	while(do_after(user, CLICK_CD_QUICK, target = attacked_item))
 	repair_busy = FALSE
 
-/obj/item/rogueweapon/hammer/proc/repair_structure(obj/structure/attacked_structure, mob/living/user)
-	if(!attacked_structure.hammer_repair || !attacked_structure.max_integrity)
-		return
-	if(user.get_skill_level(attacked_structure.hammer_repair) <= 0)
+/obj/item/rogueweapon/hammer/proc/try_repair(atom/damaged, mob/living/user)
+	var/skill = damaged.get_repair_skill()
+	if(!skill || damaged.get_repair_fraction() >= 1)
+		return FALSE
+	var/skill_level = user.get_skill_level(skill)
+	if(skill_level <= 0)
 		to_chat(user, span_warning("I don't know how to repair this.."))
-		return
+		return TRUE
 	if(repair_busy)
-		return
+		return TRUE
 	repair_busy = TRUE
-
 	do
-		var/repair_percent = get_repair_percent(attacked_structure)
-		repair_percent *= user.get_skill_level(attacked_structure.hammer_repair) * attacked_structure.max_integrity
-		var/exp_gained = min(attacked_structure.obj_integrity + repair_percent, attacked_structure.max_integrity) - attacked_structure.obj_integrity
-		attacked_structure.obj_integrity = min(attacked_structure.obj_integrity + repair_percent, attacked_structure.max_integrity)
-		user.mind.add_sleep_experience(attacked_structure.hammer_repair, exp_gained) //We gain as much exp as we fix
-		playsound(src,'sound/items/bsmithfail.ogg', 100, FALSE)
-		user.visible_message(span_info("[user] repairs [attacked_structure]!"))
-
-		if(attacked_structure.obj_integrity >= attacked_structure.max_integrity)
-			break
-
-	while(do_after(user, CLICK_CD_MELEE, target = attacked_structure))
+		damaged.restore_fraction(0.025 * skill_level)
+		user.mind?.add_sleep_experience(skill, user.STAINT * 0.2)
+		playsound(src, 'sound/items/bsmithfail.ogg', 100, FALSE)
+		user.visible_message(span_info("[user] repairs [damaged]!"))
+	while(damaged.get_repair_fraction() < 1 && do_after(user, CLICK_CD_MELEE, target = damaged) && damaged.get_repair_skill() == skill)
 	repair_busy = FALSE
+	return TRUE
+
+/atom/proc/get_repair_skill()
+	return
+
+/atom/proc/get_repair_fraction()
+	return 1
+
+/atom/proc/restore_fraction(amount)
+	return
+
+/obj/structure/get_repair_skill()
+	if(obj_broken || obj_destroyed || !max_integrity)
+		return
+	if(hammer_repair)
+		return hammer_repair
+	switch(blade_dulling)
+		if(DULLING_BASHCHOP)
+			return /datum/skill/craft/carpentry
+		if(DULLING_BASH)
+			return /datum/skill/craft/masonry
+
+/obj/structure/get_repair_fraction()
+	return obj_integrity / max_integrity
+
+/obj/structure/restore_fraction(amount)
+	set_integrity(obj_integrity + max_integrity * amount)
+
+/obj/structure/mineral_door/get_repair_skill()
+	if(brokenstate || repair_state)
+		return
+	return repair_skill || ..()
+
+/turf/get_repair_fraction()
+	return max_integrity ? turf_integrity / max_integrity : 1
+
+/turf/restore_fraction(amount)
+	turf_integrity = min(turf_integrity + max_integrity * amount, max_integrity)
+
+/turf/closed/wall/get_repair_skill()
+	return blade_dulling == DULLING_BASHCHOP ? /datum/skill/craft/carpentry : /datum/skill/craft/masonry
+
+/turf/open/floor/rogue/get_repair_skill()
+	if(worked || demolition_only)
+		return is_timber() ? /datum/skill/craft/carpentry : /datum/skill/craft/masonry
 
 /obj/item/rogueweapon/hammer/attack(mob/living/M, mob/user)
 

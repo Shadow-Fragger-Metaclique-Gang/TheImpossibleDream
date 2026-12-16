@@ -262,7 +262,7 @@ DEFINE_BITFIELD(smoothing_junction, list(
 
 	var/edge_layer = TURF_DECAL_LAYER
 
-	if(istype(src, /turf/open/floor/rogue/grass) || istype(src, /turf/open/water))
+	if(ispath(SURFACE_OF(src), /turf/open/floor/rogue/grass) || istype(src, /turf/open/water))
 		edge_layer += 0.0005
 
 	var/image/overlay = image(
@@ -328,7 +328,7 @@ DEFINE_BITFIELD(smoothing_junction, list(
 		if(iswallturf(neighbortest) || !neighbortest) //Can't neighbor onto a wall, otherwise we would need a LOT more assets. 	// A neighboring turf may not have completed Initialize().
 			adjacencies["[testing_dir]"] = FALSE
 			continue
-		if(type == neighbortest.type)
+		if(SURFACE_OF(src) == SURFACE_OF(neighbortest))
 			adjacencies["[testing_dir]"] = FALSE
 			continue
 

@@ -229,7 +229,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	if(blackboard[AIBLK_RECOVERING])
 		return NODE_RUNNING
 	var/turf/current_turf = get_turf(user)
-	if(user.doing || !user.get_bleed_rate() || !user.getBruteLoss() || !current_turf?.can_traverse_safely(user))
+	if(user.doing || blackboard[AIBLK_BASIC_MOB_FLEEING] || !user.get_bleed_rate() || !user.getBruteLoss() || !current_turf?.can_traverse_safely(user))
 		return NODE_FAILURE
 	if((blackboard[AIBLK_RECOVER_READY_AT] || 0) > world.time)
 		return NODE_RUNNING

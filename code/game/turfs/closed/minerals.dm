@@ -10,7 +10,7 @@
 	smoothing_list = SMOOTH_GROUP_MINERAL_WALLS
 	flags_1 = CHECK_RICOCHET_1
 
-	baseturfs = /turf/open/floor/rogue/naturalstone
+	baseturfs = /turf/open/floor/rogue/dirt/road
 	opacity = 1
 	density = TRUE
 //	layer = EDGED_TURF_LAYER
@@ -295,7 +295,7 @@
 	wallclimb = TRUE
 	turf_type = /turf/open/floor/rogue/naturalstone
 	above_floor = /turf/open/floor/rogue/naturalstone
-	baseturfs = /turf/open/floor/rogue/naturalstone
+	baseturfs = /turf/open/floor/rogue/dirt/road
 	mineralSpawnChanceList = list(
 		/turf/closed/mineral/rogue/salt = 5,
 		/turf/closed/mineral/rogue/iron = 15,
@@ -348,7 +348,7 @@
 	smoothing_list = SMOOTH_GROUP_MINERAL_WALLS
 	wallclimb = TRUE
 	turf_type = /turf/open/floor/rogue/naturalstone
-	baseturfs = /turf/open/floor/rogue/naturalstone
+	baseturfs = /turf/open/floor/rogue/dirt/road
 	mineralAmt = 1
 	above_floor = /turf/open/floor/rogue/naturalstone
 	mineralType = null

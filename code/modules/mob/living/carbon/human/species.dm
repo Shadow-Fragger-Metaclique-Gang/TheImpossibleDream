@@ -1847,7 +1847,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 			if(HAS_TRAIT(user, TRAIT_STRONGKICK))
 				target.Knockdown(SHOVE_KNOCKDOWN_HUMAN)
 				target.drop_all_held_items()
-				var/throwtarget = get_edge_target_turf(user, get_dir(user, get_step_away(target, user)))
+				var/throwtarget = get_edge_target_turf(user, get_dir(user, target))
 				if(target.pulling && target.grab_state < GRAB_AGGRESSIVE)
 					target.throw_at(throwtarget, 2, 2)
 				target.visible_message(span_danger("[user.name] kicks [target.name], knocking them back!"),

@@ -179,7 +179,7 @@
 	SStreesetup.initialize_me |= src
 	build_trees(mapload, canopy_levels)
 	update_icon()
-	if(istype(loc, /turf/open/floor/rogue/grass))
+	if(is_surface(loc, /turf/open/floor/rogue/grass))
 		var/turf/T = loc
 		T.ChangeTurf(/turf/open/floor/rogue/dirt)
 

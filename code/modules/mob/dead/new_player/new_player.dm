@@ -268,6 +268,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		return JOB_UNAVAILABLE_GENERIC
 	if(SSjob.forced_job && rank != SSjob.forced_job.title)
 		return JOB_UNAVAILABLE_GENERIC
+	if(latejoin && SShorde.joins_closed())
+		return JOB_UNAVAILABLE_GENERIC
 	if(rank == "Siege Skeleton")
 		return has_world_trait(/datum/world_trait/skeleton_siege) ? JOB_AVAILABLE : JOB_UNAVAILABLE_GENERIC
 	if(rank == "Goblin")
@@ -424,6 +426,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		character.client.update_ooc_verb_visibility()
 
 /mob/dead/new_player/proc/join_round()
+	if(SShorde.joins_closed())
+		to_chat(src, span_warning("The horde is abroad. No one may join the vigil until dawn."))
+		return
 	if(SSjob.forced_job)
 		AttemptLateSpawn(SSjob.forced_job.title)
 		return

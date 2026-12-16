@@ -1,145 +1,594 @@
 #define HORDE_TRAIT "horde"
 #define HORDE_FACTION "horde"
 
+#define HORDE_BUILD "build"
+#define HORDE_PEAK "peak"
+#define HORDE_RELAX "relax"
+
 SUBSYSTEM_DEF(horde)
 	name = "Horde"
 	wait = 2 SECONDS
 	runlevels = RUNLEVEL_GAME
 	var/enabled = FALSE
 	var/list/turf/objectives = list()
-	var/list/turf/spawn_turfs
 	var/list/datum/horde_march/marches = list()
-	var/first_wave_delay = 5 MINUTES
-	var/wave_unit = 1 MINUTES
-	var/wave_die = 6
-	var/tier_die = 6
 	var/march_leg = 24
 	var/stuck_grace = 15 SECONDS
-	var/spawn_ring = 2
+	var/spawn_distance = 10
+	var/spawn_reach = 50
+	var/ambush_reach = 18
+	var/sight_reach = 18
+	var/alert_range = 10
+	var/alert_quiet = 5 MINUTES
+	var/list/last_alerts = list()
 	var/search_radius = 16
 	var/search_spread = 4
+	var/sight_range = 8
 	var/list/floors_by_objective = list()
 	var/list/mob/living/occupants_by_objective = list()
-	var/group_dice = "3d4"
-	var/tier = 1
-	var/waves_spawned = 0
-	var/waves_until_upgrade = 0
-	var/next_wave_at = 0
-	var/list/tiers = list(
-		list(
-			/mob/living/simple_animal/hostile/retaliate/rogue/wolf,
-			/mob/living/simple_animal/hostile/retaliate/rogue/spider,
-		),
-		list(
-			/mob/living/carbon/human/species/goblin/npc,
-			/mob/living/carbon/human/species/skeleton/npc,
-		),
-		list(
-			/mob/living/carbon/human/species/orc/npc,
-			/mob/living/carbon/human/species/human/northern/highwayman,
-		),
-		list(
-			/mob/living/simple_animal/hostile/retaliate/rogue/troll,
-			/mob/living/simple_animal/hostile/retaliate/rogue/minotaur,
-		),
+	var/forest_z
+	var/forest_min_x
+	var/forest_min_y
+	var/forest_max_x
+	var/forest_max_y
+	var/last_tod
+	var/datum/horde_night/night
+	var/list/datum/horde_night/history = list()
+	var/nights = 0
+	var/budget_base = 50
+	var/budget_per_player = 45
+	var/budget_growth = 0.35
+	var/cap_base = 4
+	var/cap_per_player = 3
+	var/cap_growth = 1
+	var/cap_max = 45
+	var/haven_radius = 22
+	var/ambush_base = 10
+	var/ambush_growth = 2
+	var/ambush_max = 20
+	var/ambush_wave = 3
+	var/ambush_alive_max = 40
+	var/list/tier_by_night = list(10, 15, 20, 25, 30, 40, 50, 80)
+	var/tier_bias_growth = 0.25
+	var/tier_bias_max = 1.5
+	var/mutator_chance = 35
+	var/gap_min = 8 SECONDS
+	var/gap_max = 20 SECONDS
+	var/relax_min = 30 SECONDS
+	var/relax_max = 45 SECONDS
+	var/peak_max = 90 SECONDS
+	var/intensity_high = 70
+	var/intensity_low = 35
+	var/intensity_per_damage = 1.5
+	var/intensity_per_foe = 2
+	var/intensity_decay = 5
+	var/foe_range = 3
+	var/remnant_fraction = 0.25
+	var/list/intensity = list()
+	var/list/last_damage = list()
+	var/list/cost_overrides = list(
+		/mob/living/carbon/human/species/npc/deadite = THREAT_LOW,
+		/mob/living/carbon/human/species/goblin/npc/archer = THREAT_TRASH,
+		/mob/living/simple_animal/hostile/rogue/haunt = THREAT_LOW,
 	)
+	var/list/datum/horde_theme/themes = list()
+	var/list/datum/horde_mutator/mutators = list()
 
 /datum/horde_march
 	var/mob/living/marcher
 	var/turf/objective
 	var/turf/waypoint
 	var/turf/last_turf
+	var/turf/exit
 	var/still_since = 0
 	var/mob/living/quarry
+	var/ambusher = FALSE
+	var/mob/living/prey
 
 /datum/horde_march/New(mob/living/new_marcher, turf/new_objective)
 	marcher = new_marcher
 	objective = new_objective
 	still_since = world.time
 
+/datum/horde_night
+	var/number
+	var/players
+	var/budget
+	var/spent = 0
+	var/cap
+	var/tier_cap
+	var/tier_bias
+	var/tier_floor = 0
+	var/cost_mult = 1
+	var/group_min
+	var/group_max
+	var/kinship
+	var/spawn_gap = 0
+	var/calm = FALSE
+	var/flavor
+	var/datum/horde_theme/theme
+	var/datum/horde_mutator/mutator
+	var/list/roster
+	var/list/weights
+	var/list/rear_units
+	var/list/pending
+	var/pending_cost = 0
+	var/stage = HORDE_BUILD
+	var/stage_ends = 0
+	var/wave = 1
+	var/total_spent = 0
+	var/next_group_at = 0
+	var/list/stragglers
+
+/datum/horde_night/proc/cost_of(unit_type)
+	return max(1, round(SShorde.unit_cost(unit_type) * cost_mult))
+
+/datum/horde_night/proc/build_weights()
+	weights = list()
+	var/top_cost = 0
+	var/cheapest
+	for(var/unit in roster)
+		var/cost = SShorde.unit_cost(unit)
+		if(!cheapest || cost < SShorde.unit_cost(cheapest))
+			cheapest = unit
+		if(cost <= tier_cap)
+			top_cost = max(top_cost, cost)
+	for(var/unit in roster)
+		var/cost = SShorde.unit_cost(unit)
+		if(cost > tier_cap || cost < top_cost * tier_floor)
+			continue
+		weights[unit] = max(1, round(roster[unit] * ((cost / tier_cap) ** tier_bias) * 100))
+	if(!length(weights))
+		weights[cheapest] = 1
+
+/datum/horde_night/proc/advance_stage(foes)
+	var/pressure = SShorde.mean_intensity()
+	switch(stage)
+		if(HORDE_BUILD)
+			if(spent >= budget || pressure >= SShorde.intensity_high)
+				stage = HORDE_PEAK
+				stage_ends = world.time + SShorde.peak_max
+		if(HORDE_PEAK)
+			if(world.time >= stage_ends || (foes <= cap * SShorde.remnant_fraction && pressure <= SShorde.intensity_low))
+				stage = HORDE_RELAX
+				stage_ends = world.time + rand(SShorde.relax_min, SShorde.relax_max) * (calm ? 2 : 1)
+		if(HORDE_RELAX)
+			if(world.time >= stage_ends)
+				stage = HORDE_BUILD
+				wave++
+				spent = 0
+				pending = null
+				pending_cost = 0
+
+/datum/horde_night/proc/build_group(headroom)
+	var/remaining = budget - spent
+	var/lead = pickweight(weights)
+	if(cost_of(lead) > remaining)
+		lead = null
+		for(var/unit in weights)
+			if(cost_of(unit) <= remaining && (!lead || cost_of(unit) < cost_of(lead)))
+				lead = unit
+		if(!lead)
+			return null
+	var/size = rand(group_min, group_max)
+	if(SShorde.unit_cost(lead) >= THREAT_DEADLY)
+		size = max(1, round(size / 2))
+	var/list/members = list()
+	var/total = 0
+	for(var/i in 1 to min(size, headroom))
+		var/recruit = (i == 1 || prob(kinship)) ? lead : pickweight(weights)
+		var/cost = cost_of(recruit)
+		if(total + cost > remaining)
+			break
+		members += recruit
+		total += cost
+	pending_cost = total
+	return members
+
 /datum/controller/subsystem/horde/Initialize(timeofday)
 	if(!enabled)
 		can_fire = FALSE
 		return ..()
 	SSmigrants.can_fire = FALSE
-	waves_until_upgrade = rand(1, tier_die)
+	for(var/theme_type in subtypesof(/datum/horde_theme))
+		themes += new theme_type
+	for(var/mutator_type in subtypesof(/datum/horde_mutator))
+		mutators += new mutator_type
+	validate_costs()
 	return ..()
+
+/datum/controller/subsystem/horde/proc/validate_costs()
+	var/list/checked = list()
+	for(var/datum/horde_theme/theme as anything in themes)
+		checked |= theme.all_units()
+	for(var/datum/horde_mutator/mutator as anything in mutators)
+		if(mutator.units)
+			checked |= mutator.units
+	for(var/unit in checked)
+		if(unit_cost(unit) <= 0)
+			stack_trace("Horde unit [unit] has no threat cost")
+
+/datum/controller/subsystem/horde/proc/unit_cost(unit_type)
+	return cost_overrides[unit_type] || get_threat_point(unit_type)
 
 /datum/controller/subsystem/horde/stat_entry(msg)
 	if(enabled)
-		msg += "Tier [tier] | Wave [waves_spawned] | Next in [max(0, round((next_wave_at - world.time) / 10))]s | Marching [length(marches)]"
+		if(night)
+			msg += "Night [night.number] [night.theme.name][night.mutator ? " / [night.mutator.name]" : ""] | [night.spent]/[night.budget] TP | [length(marches)]/[night.cap] | Wave [night.wave] [night.stage], intensity [round(mean_intensity())]"
+		else
+			msg += "[GLOB.tod] | Nights [nights] | Marching [length(marches)]"
 	return ..()
 
 /datum/controller/subsystem/horde/fire(resumed)
 	if(!SSticker.round_start_time)
 		return
-	if(!next_wave_at)
-		next_wave_at = SSticker.round_start_time + first_wave_delay + rand(1, wave_die) * wave_unit
-	if(world.time >= next_wave_at)
-		floors_by_objective.Cut()
-		spawn_wave()
-		next_wave_at = world.time + rand(1, wave_die) * wave_unit
+	check_tod()
+	if(night)
+		feed_night()
+		feed_ambushes()
 	direct_marches()
 
-/datum/controller/subsystem/horde/proc/spawn_wave()
+/datum/controller/subsystem/horde/proc/check_tod()
+	var/tod = GLOB.tod
+	if(tod == last_tod)
+		return
+	var/previous = last_tod
+	last_tod = tod
+	if(tod == "night")
+		begin_night()
+		return
+	if(night)
+		end_night()
+	if(tod == "dusk" && previous)
+		tell_living(span_userdanger("Dusk settles over the wood. Return to the lodge before nightfall, or the wood will take you."))
+
+/datum/controller/subsystem/horde/proc/count_living_players()
+	. = 0
+	for(var/mob/living/carbon/human/player in GLOB.player_list)
+		if(player.stat != DEAD && player.mind)
+			.++
+
+/datum/controller/subsystem/horde/proc/begin_night()
+	if(night)
+		return
 	if(!length(objectives))
-		CRASH("Horde wave due but the map has no /obj/effect/landmark/horde_objective")
-	var/turf/objective = pick(objectives)
-	if(isnull(spawn_turfs))
-		find_spawn_turfs(objective.z)
-	var/groups = 1
+		CRASH("Horde night began but the map has no /obj/effect/landmark/horde_objective")
+	nights++
+	var/datum/horde_night/tonight = plan_night(nights, max(1, count_living_players()))
+	var/datum/horde_mutator/mutator = tonight.mutator
+	night = tonight
+	floors_by_objective.Cut()
+	for(var/datum/horde_march/march as anything in marches)
+		if(march.exit && !QDELETED(march.marcher) && march.marcher.stat != DEAD)
+			rally(march)
+	if(!forest_z)
+		find_forest(objectives[1].z)
+	var/list/lines = list(span_userdanger("Night [nights] falls. The horde wakes."))
+	if(!mutator?.replaces_theme)
+		lines += span_danger(tonight.flavor || tonight.theme.announcement)
+	if(mutator)
+		lines += span_danger(mutator.announcement)
+	tell_living(lines.Join("\n"))
+	mark_stragglers()
+	to_chat(world, span_notice("No soul may join the vigil until dawn."))
+	log_game("Horde night [nights]: [tonight.theme.name][mutator ? " / [mutator.name]" : ""], [tonight.players] players, budget [tonight.budget], cap [tonight.cap], tier cap [tonight.tier_cap]")
+
+/datum/controller/subsystem/horde/proc/plan_night(number, players)
+	var/datum/horde_night/tonight = new
+	tonight.number = number
+	tonight.players = players
+	tonight.tier_cap = tier_by_night[min(number, length(tier_by_night))]
+	tonight.theme = roll_theme(tonight.tier_cap)
+	tonight.mutator = roll_mutator(tonight)
+	var/datum/horde_mutator/mutator = tonight.mutator
+	var/growth = 1 + budget_growth * (number - 1)
+	tonight.budget = round((budget_base + budget_per_player * tonight.players) * growth * (mutator ? mutator.budget_mult : 1))
+	tonight.cap = max(2, round(min(cap_max, cap_base + cap_per_player * tonight.players + cap_growth * (number - 1)) * (mutator ? mutator.cap_mult : 1)))
+	tonight.tier_bias = min(tier_bias_max, tier_bias_growth * (number - 1)) + (mutator ? mutator.tier_bias : 0)
+	tonight.tier_floor = mutator ? mutator.tier_floor : 0
+	tonight.cost_mult = mutator ? mutator.cost_mult : 1
+	tonight.group_min = mutator?.group_min || tonight.theme.group_min
+	tonight.group_max = mutator?.group_max || tonight.theme.group_max
+	tonight.kinship = isnull(mutator?.kinship) ? tonight.theme.kinship : mutator.kinship
+	tonight.spawn_gap = mutator ? mutator.spawn_gap : 0
+	tonight.calm = mutator ? mutator.calm : FALSE
+	tonight.rear_units = mutator?.rear_units
+	tonight.roster = tonight.theme.roll_units(tonight)
+	if(mutator)
+		tonight.tier_cap *= mutator.tier_cap_mult
+	var/list/override = mutator?.roll_units(tonight, history)
+	if(length(override))
+		tonight.roster = override
+	tonight.build_weights()
+	return tonight
+
+/datum/controller/subsystem/horde/proc/roll_theme(tier_cap)
+	var/list/choices = list()
+	var/datum/horde_night/previous = length(history) ? history[length(history)] : null
+	for(var/datum/horde_theme/theme as anything in themes)
+		if((previous && previous.theme == theme) || !fits_tier(theme.all_units(), tier_cap))
+			continue
+		choices[theme] = theme.weight
+	return pickweight(choices)
+
+/datum/controller/subsystem/horde/proc/fits_tier(list/units, tier_cap)
+	for(var/unit in units)
+		if(unit_cost(unit) <= tier_cap)
+			return TRUE
+	return FALSE
+
+/datum/controller/subsystem/horde/proc/pick_warband(list/warbands, tier_cap)
+	var/list/choices = list()
+	for(var/name in warbands)
+		if(fits_tier(warbands[name], tier_cap))
+			choices += name
+	return pick(length(choices) ? choices : warbands)
+
+/datum/controller/subsystem/horde/proc/roll_mutator(datum/horde_night/tonight)
+	if(tonight.number == 1 || !prob(mutator_chance))
+		return null
+	var/list/choices = list()
+	for(var/datum/horde_mutator/mutator as anything in mutators)
+		if(mutator.compatible(tonight.theme, history))
+			choices[mutator] = mutator.weight
+	if(!length(choices))
+		return null
+	return pickweight(choices)
+
+/datum/controller/subsystem/horde/proc/end_night()
+	history += night
+	log_game("Horde night [night.number] ended after [night.wave] waves having spent [night.total_spent] TP")
+	night = null
+	intensity.Cut()
+	last_damage.Cut()
+	last_alerts.Cut()
+	GLOB.job_respawn_delays.Cut()
+	for(var/datum/horde_march/march as anything in marches)
+		begin_retreat(march)
+	tell_living(span_userdanger("Dawn breaks. The horde slinks back into the wood."))
+	for(var/mob/ghost in GLOB.player_list)
+		if(isobserver(ghost) || (isliving(ghost) && ghost.stat == DEAD))
+			to_chat(ghost, span_boldnotice("Dawn has come. The fallen may return to the lobby and rejoin as new souls."))
+
+/datum/controller/subsystem/horde/proc/joins_closed()
+	return enabled && night
+
+/datum/controller/subsystem/horde/proc/tell_living(message)
 	for(var/mob/living/player in GLOB.player_list)
 		if(player.stat != DEAD)
-			groups++
-	var/list/roster = tiers[tier]
-	for(var/group in 1 to groups)
-		spawn_group(pick(roster), roll(group_dice), objective)
-	waves_spawned++
-	to_chat(world, span_userdanger("The horde stirs in the wood! (wave [waves_spawned], [groups] packs)"))
-	if(--waves_until_upgrade <= 0 && tier < length(tiers))
-		tier++
-		waves_until_upgrade = rand(1, tier_die)
-		to_chat(world, span_userdanger("Something worse answers the horde's call."))
+			to_chat(player, message)
 
-/datum/controller/subsystem/horde/proc/find_spawn_turfs(z)
-	spawn_turfs = list()
-	var/min_x = world.maxx
-	var/min_y = world.maxy
-	var/max_x = 1
-	var/max_y = 1
-	var/list/forest_floor = list()
+/datum/controller/subsystem/horde/proc/feed_night()
+	var/datum/horde_night/tonight = night
+	var/foes = length(marches) - count_ambushers()
+	gauge_intensity()
+	tonight.advance_stage(foes)
+	if(tonight.stage != HORDE_BUILD || tonight.spent >= tonight.budget || world.time < tonight.next_group_at)
+		return
+	var/headroom = tonight.cap - foes
+	if(headroom <= 0)
+		return
+	if(!tonight.pending)
+		tonight.pending = tonight.build_group(tonight.cap)
+		if(!length(tonight.pending))
+			tonight.pending = null
+			tonight.spent = tonight.budget
+			return
+	if(length(tonight.pending) > headroom || !spawn_group(tonight.pending, pick_target(), tonight.rear_units))
+		return
+	tonight.spent += tonight.pending_cost
+	tonight.total_spent += tonight.pending_cost
+	tonight.pending = null
+	tonight.pending_cost = 0
+	tonight.next_group_at = world.time + max(tonight.spawn_gap, rand(gap_min, gap_max))
+
+/datum/controller/subsystem/horde/proc/gauge_intensity()
+	var/list/gauged = list()
+	var/list/wounds = list()
+	for(var/mob/living/player in GLOB.player_list)
+		if(player.stat == DEAD)
+			continue
+		var/damage = player.getBruteLoss() + player.getFireLoss()
+		var/hurt = max(0, damage - (isnull(last_damage[player]) ? damage : last_damage[player]))
+		wounds[player] = damage
+		if(player.stat != CONSCIOUS)
+			gauged[player] = 100
+			continue
+		var/foes = 0
+		var/mob/living/prowler
+		for(var/datum/horde_march/march as anything in marches)
+			var/mob/living/marcher = march.marcher
+			if(QDELETED(marcher) || marcher.stat == DEAD || marcher.z != player.z)
+				continue
+			var/distance = get_dist(marcher, player)
+			if(distance <= foe_range)
+				foes++
+			if(distance <= alert_range)
+				prowler = marcher
+		if(prowler)
+			warn_player(player, ishuman(prowler))
+		var/level = intensity[player] + hurt * intensity_per_damage + foes * intensity_per_foe
+		if(!hurt && !foes)
+			level -= intensity_decay
+		gauged[player] = clamp(level, 0, 100)
+	intensity = gauged
+	last_damage = wounds
+
+/datum/controller/subsystem/horde/proc/mean_intensity()
+	if(!length(intensity))
+		return 0
+	. = 0
+	for(var/player in intensity)
+		. += intensity[player]
+	. /= length(intensity)
+
+/datum/controller/subsystem/horde/proc/near_haven(mob/living/player)
+	var/turf/here = get_turf(player)
+	if(!here)
+		return TRUE
+	for(var/turf/objective as anything in objectives)
+		if(max(abs(here.x - objective.x), abs(here.y - objective.y)) <= haven_radius)
+			return TRUE
+	return FALSE
+
+/datum/controller/subsystem/horde/proc/count_ambushers()
+	. = 0
+	for(var/datum/horde_march/march as anything in marches)
+		if(march.ambusher)
+			.++
+
+/datum/controller/subsystem/horde/proc/mark_stragglers()
+	night.stragglers = list()
+	var/pack = min(ambush_max, ambush_base + ambush_growth * (night.number - 1))
+	for(var/mob/living/player in GLOB.player_list)
+		if(player.stat == DEAD || near_haven(player))
+			continue
+		night.stragglers[player] = pack
+		to_chat(player, span_userdanger("You are too far from the lodge. Eyes open in the dark all around you."))
+		log_game("Horde ambush: [key_name(player)] caught out at [AREACOORD(player)], [pack] hunters")
+
+/datum/controller/subsystem/horde/proc/feed_ambushes()
+	if(!length(night.stragglers))
+		return
+	var/headroom = ambush_alive_max - count_ambushers()
+	for(var/mob/living/straggler as anything in night.stragglers)
+		if(QDELETED(straggler) || straggler.stat == DEAD || near_haven(straggler) || night.stragglers[straggler] <= 0)
+			night.stragglers -= straggler
+			continue
+		if(headroom <= 0)
+			continue
+		var/sprung = spring_ambush(straggler, min(ambush_wave, headroom, night.stragglers[straggler]))
+		night.stragglers[straggler] -= sprung
+		headroom -= sprung
+
+/datum/controller/subsystem/horde/proc/spring_ambush(mob/living/straggler, amount)
+	var/list/members = list()
+	for(var/i in 1 to amount)
+		members += pickweight(night.weights)
+	return spawn_group(members, straggler, night.rear_units, TRUE) ? amount : 0
+
+/datum/controller/subsystem/horde/proc/find_forest(z)
+	forest_z = z
+	forest_min_x = world.maxx
+	forest_min_y = world.maxy
+	forest_max_x = 1
+	forest_max_y = 1
 	for(var/area/rogue/outdoors/woods/procedural/forest in world)
 		for(var/turf/open/floor/ground in forest)
 			if(ground.z != z)
 				continue
-			forest_floor += ground
-			min_x = min(min_x, ground.x)
-			min_y = min(min_y, ground.y)
-			max_x = max(max_x, ground.x)
-			max_y = max(max_y, ground.y)
-	for(var/turf/open/floor/ground as anything in forest_floor)
-		if(ground.x - min_x < spawn_ring || ground.y - min_y < spawn_ring || max_x - ground.x < spawn_ring || max_y - ground.y < spawn_ring)
-			spawn_turfs += ground
+			forest_min_x = min(forest_min_x, ground.x)
+			forest_min_y = min(forest_min_y, ground.y)
+			forest_max_x = max(forest_max_x, ground.x)
+			forest_max_y = max(forest_max_y, ground.y)
 
-/datum/controller/subsystem/horde/proc/spawn_group(recruit_type, count, turf/objective)
-	var/turf/origin
-	for(var/attempt in 1 to 20)
-		var/turf/candidate = pick(spawn_turfs)
-		if(!candidate.is_blocked_turf(TRUE))
-			origin = candidate
-			break
-	if(!origin)
-		return
-	var/list/spots = list()
-	for(var/turf/open/floor/spot in range(2, origin))
-		if(!spot.is_blocked_turf(TRUE))
-			spots += spot
-	for(var/i in 1 to count)
-		var/mob/living/recruit = new recruit_type(length(spots) ? pick(spots) : origin)
-		marches += new /datum/horde_march(recruit, objective)
+/datum/controller/subsystem/horde/proc/pick_target()
+	var/list/candidates = list()
+	for(var/mob/living/player in GLOB.player_list)
+		if(player.stat != DEAD && get_turf(player))
+			candidates += player
+	return length(candidates) ? pick(candidates) : null
+
+/datum/controller/subsystem/horde/proc/seen_turfs(turf/center, radius)
+	. = list()
+	for(var/mob/living/player in GLOB.player_list)
+		if(player.stat == DEAD)
+			continue
+		var/turf/eye = get_turf(player)
+		if(!eye || abs(eye.z - center.z) > 1 || max(abs(eye.x - center.x), abs(eye.y - center.y)) > sight_reach + radius)
+			continue
+		if(eye.z >= center.z)
+			for(var/turf/visible in view(sight_reach, eye))
+				if(eye.z == center.z)
+					.[visible] = TRUE
+				else if(isopenspace(visible))
+					.[GET_TURF_BELOW(visible)] = TRUE
+		for(var/turf/close in range(spawn_distance - 1, locate(eye.x, eye.y, center.z)))
+			.[close] = TRUE
+
+/datum/controller/subsystem/horde/proc/hidden_spots(turf/center, radius)
+	. = list()
+	var/list/seen = seen_turfs(center, radius)
+	for(var/turf/open/floor/spot in range(radius, center))
+		if(!seen[spot] && !istype(spot.loc, /area/rogue/indoors/horde_lodge) && !spot.is_blocked_turf(TRUE))
+			.[spot] = TRUE
+
+/datum/controller/subsystem/horde/proc/scatter_spots(turf/center, reach)
+	for(var/attempt in 1 to 30)
+		var/distance = rand(spawn_distance, reach)
+		var/angle = rand(0, 359)
+		var/turf/open/floor/spot = locate(round(center.x + cos(angle) * distance, 1), round(center.y + sin(angle) * distance, 1), center.z)
+		if(!istype(spot) || istype(spot.loc, /area/rogue/indoors/horde_lodge))
+			continue
+		var/list/spots = hidden_spots(spot, 3)
+		if(length(spots))
+			return spots
+
+/datum/controller/subsystem/horde/proc/tunnel_spots(turf/center)
+	. = list()
+	var/furthest = 2
+	for(var/turf/open/floor/spot in range(ambush_reach, center))
+		var/distance = get_dist(spot, center)
+		if(distance < furthest || istype(spot.loc, /area/rogue/indoors/horde_lodge) || spot.is_blocked_turf(TRUE))
+			continue
+		if(distance > furthest)
+			furthest = distance
+			. = list()
+		.[spot] = TRUE
+
+/datum/controller/subsystem/horde/proc/spawn_group(list/members, mob/living/target, list/rear_units, ambush = FALSE)
+	var/turf/center = get_turf(target)
+	if(!center)
+		return FALSE
+	var/turf/surface = locate(center.x, center.y, objectives[1].z)
+	if(center.z > surface.z || (!ambush && center.z < surface.z))
+		center = surface
+	var/list/spots
+	if(center.z < surface.z)
+		spots = hidden_spots(center, ambush_reach)
+		if(!length(spots))
+			spots = tunnel_spots(center)
+	else
+		spots = scatter_spots(center, ambush ? ambush_reach : spawn_reach)
+	if(!length(spots))
+		return FALSE
+	var/turf/origin = pick(spots)
+	var/turf/rear = get_ranged_target_turf(origin, get_dir(center, origin), 3) || origin
+	var/list/front_spots = list()
+	var/list/rear_spots = list()
+	for(var/turf/spot as anything in spots)
+		if(get_dist(spot, origin) <= 2)
+			front_spots += spot
+		if(get_dist(spot, rear) <= 2)
+			rear_spots += spot
+	if(!length(rear_spots))
+		rear_spots = front_spots
+	for(var/recruit_type in members)
+		var/mob/living/recruit = new recruit_type(pick((recruit_type in rear_units) ? rear_spots : front_spots))
+		var/datum/horde_march/march = new(recruit, pick(objectives))
+		march.ambusher = ambush
+		if(!near_haven(target))
+			march.prey = target
+		marches += march
 		enlist(recruit)
+	return TRUE
+
+/datum/controller/subsystem/horde/proc/warn_player(mob/living/player, human)
+	if(player.cmode || (player.in_combat_until && world.time < player.in_combat_until + alert_quiet))
+		return
+	if(last_alerts[player] && world.time < last_alerts[player] + alert_quiet)
+		return
+	last_alerts[player] = world.time
+	to_chat(player, span_userdanger(human ? "Footsteps in the dark. Someone is closing in on you!" : "Something is moving in the dark, and it is close!"))
+	if(human)
+		player.playsound_local(player, pick('sound/misc/jumphumans (1).ogg', 'sound/misc/jumphumans (2).ogg', 'sound/misc/jumphumans (3).ogg'), 100)
+	else
+		player.playsound_local(player, pick('sound/misc/jumpscare (1).ogg', 'sound/misc/jumpscare (2).ogg', 'sound/misc/jumpscare (3).ogg', 'sound/misc/jumpscare (4).ogg'), 100)
+	shake_camera(player, 2, 2)
 
 /datum/controller/subsystem/horde/proc/enlist(mob/living/recruit)
+	recruit.faction -= FACTION_NEUTRAL
+	recruit.faction -= FACTION_STATION
 	if(!(HORDE_FACTION in recruit.faction))
 		recruit.faction += HORDE_FACTION
 	if(!HAS_TRAIT_FROM(recruit, TRAIT_BASHDOORS, HORDE_TRAIT))
@@ -149,12 +598,82 @@ SUBSYSTEM_DEF(horde)
 		brain.can_idle = FALSE
 		recruit.ai_reset_status()
 
+/datum/controller/subsystem/horde/proc/begin_retreat(datum/horde_march/march)
+	var/mob/living/fleer = march.marcher
+	if(QDELETED(fleer) || fleer.stat == DEAD)
+		return
+	march.exit = nearest_exit(get_turf(fleer))
+	march.waypoint = null
+	march.quarry = null
+	march.prey = null
+	pacify(fleer)
+	march.waypoint = leg_toward(get_turf(fleer), march.exit)
+	send_to(fleer, march.waypoint)
+	march.still_since = world.time
+
+/datum/controller/subsystem/horde/proc/rally(datum/horde_march/march)
+	var/mob/living/marcher = march.marcher
+	march.exit = null
+	march.waypoint = null
+	marcher.pet_passive = FALSE
+	marcher.ai_bb_clear(AIBLK_BASIC_MOB_FLEEING)
+	enlist(marcher)
+	marcher.ai_cancel_actions()
+
+/datum/controller/subsystem/horde/proc/pacify(mob/living/fleer)
+	fleer.pet_passive = TRUE
+	fleer.faction |= FACTION_NEUTRAL
+	fleer.ai_calm_down()
+	fleer.ai_bb_set(AIBLK_BASIC_MOB_FLEEING, TRUE)
+	fleer.ai_bb_clear(AIBLK_PURSUIT_LAST_KNOWN_LOC)
+	fleer.ai_bb_clear(AIBLK_PURSUIT_SEEN_TARGET)
+
+/datum/controller/subsystem/horde/proc/nearest_exit(turf/here)
+	if(!forest_z)
+		find_forest(objectives[1].z)
+	var/x = here.x
+	var/y = here.y
+	var/west = here.x - forest_min_x
+	var/east = forest_max_x - here.x
+	var/south = here.y - forest_min_y
+	var/north = forest_max_y - here.y
+	var/closest = min(west, east, south, north)
+	if(closest == west)
+		x = forest_min_x
+	else if(closest == east)
+		x = forest_max_x
+	else if(closest == south)
+		y = forest_min_y
+	else
+		y = forest_max_y
+	var/turf/edge = locate(x, y, forest_z)
+	return open_turf_near(edge) || edge
+
+/datum/controller/subsystem/horde/proc/watched(mob/living/fleer)
+	var/turf/here = get_turf(fleer)
+	if(!here)
+		return FALSE
+	for(var/mob/living/player in GLOB.player_list)
+		if(player.stat == DEAD)
+			continue
+		var/turf/eye = get_turf(player)
+		if(!eye || max(abs(eye.x - here.x), abs(eye.y - here.y)) > sight_range)
+			continue
+		if(eye.z == here.z + 1)
+			return TRUE
+		if(eye.z == here.z && (fleer in view(sight_range, player)))
+			return TRUE
+	return FALSE
+
 /datum/controller/subsystem/horde/proc/direct_marches()
 	occupants_by_objective.Cut()
 	for(var/datum/horde_march/march as anything in marches)
 		var/mob/living/marcher = march.marcher
 		if(QDELETED(marcher) || marcher.stat == DEAD)
 			marches -= march
+			continue
+		if(march.exit)
+			direct_retreat(march)
 			continue
 		enlist(marcher)
 		var/datum/behavior_tree/node/parallel/root/brain = marcher.ai_root
@@ -176,6 +695,29 @@ SUBSYSTEM_DEF(horde)
 		march.still_since = world.time
 		send_to(marcher, next)
 
+/datum/controller/subsystem/horde/proc/direct_retreat(datum/horde_march/march)
+	var/mob/living/fleer = march.marcher
+	if(!watched(fleer))
+		marches -= march
+		qdel(fleer)
+		return
+	var/turf/here = get_turf(fleer)
+	if(here != march.last_turf)
+		march.last_turf = here
+		march.still_since = world.time
+	if(!fleer.ai_bb_get(AIBLK_BASIC_MOB_FLEEING))
+		fleer.ai_bb_set(AIBLK_BASIC_MOB_FLEEING, TRUE)
+	if(get_dist(here, march.exit) <= 1)
+		return
+	var/distracted = fleer.ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET) || fleer.ai_bb_get(AIBLK_HIGHEST_THREAT_MOB) || fleer.ai_bb_get(AIBLK_PURSUIT_LAST_KNOWN_LOC)
+	if(distracted)
+		pacify(fleer)
+	else if(march.waypoint && get_dist(here, march.waypoint) > 1 && world.time - march.still_since < stuck_grace)
+		return
+	march.waypoint = leg_toward(here, march.exit)
+	march.still_since = world.time
+	send_to(fleer, march.waypoint)
+
 /datum/controller/subsystem/horde/proc/send_to(mob/living/marcher, turf/destination)
 	marcher.ai_cancel_actions()
 	marcher.ai_bb_set(AIBLK_WANDER_POINT, destination)
@@ -184,15 +726,23 @@ SUBSYSTEM_DEF(horde)
 	marcher.ai_wake_for_combat()
 
 /datum/controller/subsystem/horde/proc/next_waypoint(datum/horde_march/march, turf/here)
+	if(march.prey)
+		if(!QDELETED(march.prey) && march.prey.stat != DEAD && !near_haven(march.prey))
+			return leg_toward(here, get_turf(march.prey))
+		march.prey = null
 	var/turf/objective = march.objective
 	var/distance = max(abs(here.x - objective.x), abs(here.y - objective.y))
 	if(distance <= search_radius || here.z != objective.z)
 		return search_waypoint(march)
+	return leg_toward(here, objective)
+
+/datum/controller/subsystem/horde/proc/leg_toward(turf/here, turf/goal)
+	var/distance = max(abs(here.x - goal.x), abs(here.y - goal.y))
 	if(distance <= march_leg)
-		return open_turf_near(objective) || objective
+		return open_turf_near(goal) || goal
 	var/ratio = march_leg / distance
-	var/turf/leg = locate(here.x + round((objective.x - here.x) * ratio), here.y + round((objective.y - here.y) * ratio), here.z)
-	return open_turf_near(leg) || objective
+	var/turf/leg = locate(here.x + round((goal.x - here.x) * ratio), here.y + round((goal.y - here.y) * ratio), here.z)
+	return open_turf_near(leg) || goal
 
 /datum/controller/subsystem/horde/proc/search_waypoint(datum/horde_march/march)
 	var/turf/objective = march.objective
@@ -246,5 +796,8 @@ SUBSYSTEM_DEF(horde)
 			return spot
 	return null
 
+#undef HORDE_BUILD
+#undef HORDE_PEAK
+#undef HORDE_RELAX
 #undef HORDE_TRAIT
 #undef HORDE_FACTION

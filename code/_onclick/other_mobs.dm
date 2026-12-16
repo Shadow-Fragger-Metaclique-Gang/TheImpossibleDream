@@ -142,6 +142,10 @@
 		to_chat(src, span_warning("[pulledby] is restraining my arm!"))
 		return
 
+	var/obj/item/rogueweapon/hammer/hammer = get_active_held_item()
+	if(!cmode && istype(hammer) && hammer.try_repair(A, src))
+		return
+
 	A.attack_right(src, params)
 
 /mob/living/attack_right(mob/user, params)

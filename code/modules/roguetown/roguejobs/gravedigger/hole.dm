@@ -6,7 +6,7 @@
 	icon = 'icons/turf/roguefloor.dmi'
 	var/stage = 1
 	var/mutable_appearance/abovemob
-	var/turf/open/floor/rogue/dirt/mastert
+	var/turf/open/floor/rogue/soil/mastert
 	var/faildirt = 0
 	mob_storage_capacity = 3
 	allow_dense = TRUE
@@ -209,6 +209,11 @@
 	record_round_statistic(STATS_GRAVES_CONSECRATED)
 
 /obj/structure/closet/dirthole/attackby(obj/item/attacking_item, mob/user, params)
+	if(istype(attacking_item, /obj/item/rogueweapon/pick) || istype(attacking_item, /obj/item/rogueweapon/contraption/pick/drill))
+		if(stage == 3 && (istype(user.used_intent, /datum/intent/pick) || istype(user.used_intent, /datum/intent/drill)))
+			carve_stairs(attacking_item, user)
+			return TRUE
+		return ..()
 	if(!istype(attacking_item, /obj/item/rogueweapon/shovel))
 		return ..()
 	var/obj/item/rogueweapon/shovel/attacking_shovel = attacking_item
@@ -247,16 +252,20 @@
 		return
 	else
 		if(stage == 3)
-			var/turf/underT = get_step_multiz(src, DOWN)
-			if(underT && isopenturf(underT) && mastert)
-				var/area/rogue/underA = underT.loc
-				if((underA && !underA.ceiling_protected) || !underA)
-					attacking_shovel.heldclod = new(attacking_shovel)
-					attacking_shovel.update_icon()
-					playsound(mastert,'sound/items/dig_shovel.ogg', 100, TRUE)
-					mastert.ChangeTurf(/turf/open/transparent/openspace)
-					return
-			to_chat(user, span_warning("I can't dig myself any deeper."))
+			var/turf/below = get_step_multiz(src, DOWN)
+			if(!below)
+				to_chat(user, span_warning("I've hit bedrock, it's TOO HARD!"))
+				return
+			if(!isopenturf(below))
+				to_chat(user, span_warning("There is something solid below, I need a pick to carve it out."))
+				return
+			if(!can_dig_into(below))
+				to_chat(user, span_warning("I can't dig myself any deeper."))
+				return
+			attacking_shovel.heldclod = new(attacking_shovel)
+			attacking_shovel.update_icon()
+			playsound(mastert,'sound/items/dig_shovel.ogg', 100, TRUE)
+			mastert.ChangeTurf(/turf/open/transparent/openspace)
 			return
 		var/used_str = 10
 		if(iscarbon(user))
@@ -293,6 +302,73 @@
 		attacking_shovel.update_icon()
 		playsound(loc,'sound/items/dig_shovel.ogg', 100, TRUE)
 		return
+
+/obj/structure/closet/dirthole/proc/can_dig_into(turf/below)
+	if(!mastert)
+		return FALSE
+	var/area/rogue/hollow = below.loc
+	return !istype(hollow) || !hollow.ceiling_protected
+
+/obj/structure/closet/dirthole/proc/can_carve_stairs(mob/living/user)
+	var/turf/below = get_step_multiz(src, DOWN)
+	var/facing = get_dir(user, src)
+	var/turf/way_out = below && get_step(below, facing)
+	var/complaint
+	if(!below)
+		complaint = "I've hit bedrock, it's TOO HARD!"
+	else if(!can_dig_into(below))
+		complaint = "I can't dig myself any deeper."
+	else if(isopenturf(below))
+		complaint = "I need something solid below to carve out a staircase."
+	else if(!ismineralturf(below))
+		complaint = "Worked walls lie below, a pick won't carve a staircase out of those."
+	else if(!(facing in GLOB.cardinals) || !isfloorturf(user.loc))
+		complaint = "I need to stand on solid floor, squarely at the edge of the pit."
+	else if(!way_out || !can_dig_into(way_out))
+		complaint = "I can't carve a staircase in that direction."
+	else if(!ismineralturf(way_out) && (!isfloorturf(way_out) || way_out.is_blocked_turf(TRUE) || (locate(/obj/structure/stairs) in way_out)))
+		complaint = "Something is in the way where the staircase would come out."
+	else if(locate(/mob/living) in mastert)
+		complaint = "Someone is in the pit."
+	if(!complaint)
+		return TRUE
+	to_chat(user, span_warning(complaint))
+	return FALSE
+
+/obj/structure/closet/dirthole/proc/carve_stairs(obj/item/rogueweapon/tool, mob/living/user)
+	if(!can_carve_stairs(user))
+		return
+	var/obj/item/rogueweapon/contraption/pick/drill/drill = tool
+	if(istype(drill) && drill.current_charge < 10)
+		to_chat(user, span_warning("Not enough fuel."))
+		return
+	user.visible_message(span_notice("[user] starts carving a staircase down into the rock."), span_notice("I start carving a staircase down into the rock."))
+	playsound(src, pick(user.used_intent.hitsound), 100, TRUE)
+	if(!do_after(user, (10 - user.get_skill_level(/datum/skill/labor/mining)) SECONDS, TRUE, src))
+		return
+	if(QDELETED(src) || stage != 3 || !can_carve_stairs(user))
+		return
+	if(istype(drill))
+		drill.current_charge -= 10
+	else
+		user.stamina_add(25, skill_used = /datum/skill/labor/mining)
+	var/turf/open/floor/rogue/pit = mastert
+	var/climb_dir = get_dir(pit, user)
+	var/turf/way_out = get_step(get_step_multiz(pit, DOWN), REVERSE_DIR(climb_dir))
+	if(ismineralturf(way_out))
+		var/turf/closed/mineral/rock = way_out
+		playsound(pit, rock.break_sound, 100, TRUE)
+		rock.lastminer = user
+		rock.gets_drilled(user)
+	qdel(src)
+	for(var/turf/step_turf as anything in list(pit, way_out))
+		var/obj/structure/stairs/stone/flight = new(step_turf)
+		flight.setDir(climb_dir)
+		var/turf/open/floor/rogue/footing = step_turf
+		if(istype(footing))
+			footing.mineshaft_floor = FALSE
+	user.visible_message(span_notice("[user] carves a staircase down into the rock."), span_notice("I carve a staircase down into the rock."))
+	log_craft("[user.real_name], ([user.ckey]) has carved stairs at [AREACOORD(pit)]")
 
 /datum/status_effect/debuff/cursed
 	id = "cursed"
@@ -406,8 +482,8 @@
 	abovemob = mutable_appearance('icons/turf/roguefloor.dmi', "grave_above")
 	abovemob.layer = ABOVE_MOB_LAYER
 	update_icon()
-	var/turf/open/floor/rogue/dirt/T = loc
-	if(istype(T))
+	var/turf/open/floor/rogue/soil/T = loc
+	if(is_dirt_floor(T))
 		mastert = T
 		T.holie = src
 		if(T.muddy)
