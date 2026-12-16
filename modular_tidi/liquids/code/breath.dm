@@ -15,7 +15,11 @@
 /mob/living/carbon/proc/is_holding_breath()
 	return holding_breath && breath_remaining > 0
 
-/mob/living/carbon/proc/drown_tick()
+/mob/living/carbon/proc/drown_tick(in_smoke = FALSE)
+	if(in_smoke)
+		adjustChokeOxyLoss(clamp(DROWN_DAMAGE_BASE - STACON, DROWN_DAMAGE_MIN, DROWN_DAMAGE_BASE) * SMOKE_CHOKE_MULT)
+		INVOKE_ASYNC(src, PROC_REF(emote), "choke")
+		return
 	adjustChokeOxyLoss(get_drown_damage())
 	if(stat == DEAD && client)
 		record_round_statistic(STATS_PEOPLE_DROWNED)
@@ -27,7 +31,11 @@
 
 /mob/living/carbon/human/proc/handle_breath()
 	var/max_breath = get_breath_max()
-	if(HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_WATERBREATHING))
+	var/smoke = smoke_exposure()
+	if(smoke)
+		breathe_smoke(smoke)
+	var/airless = smoke >= SMOKE_BAND_THICK
+	if(HAS_TRAIT(src, TRAIT_NOBREATH) || (!airless && HAS_TRAIT(src, TRAIT_WATERBREATHING)))
 		breath_remaining = max_breath
 		drowning_active = FALSE
 		hud_used?.shutdown_breath_meter()
@@ -54,16 +62,21 @@
 			if(!underwater)
 				INVOKE_ASYNC(src, PROC_REF(emote), "gasp")
 				to_chat(src, span_userdanger("I can't hold my breath any longer!"))
-	if(underwater && !is_holding_breath())
+	else if(airless)
+		breath_remaining = max(0, breath_remaining - BREATH_DRAIN_PER_TICK * (HAS_TRAIT(src, TRAIT_HOLDBREATH) ? 1 : SMOKE_GASPING_DRAIN))
+	if(underwater ? !is_holding_breath() : (airless && breath_remaining <= 0))
 		if(!drowning_active)
 			drowning_active = TRUE
-			playsound(src, 'sound/foley/waterenter.ogg', 100, TRUE)
 			INVOKE_ASYNC(src, PROC_REF(emote), "gasp")
-			to_chat(src, span_userdanger("Water floods my lungs!"))
-		drown_tick()
+			if(airless)
+				to_chat(src, span_userdanger("There is no air in this smoke, I'm choking!"))
+			else
+				playsound(src, 'sound/foley/waterenter.ogg', 100, TRUE)
+				to_chat(src, span_userdanger("Water floods my lungs!"))
+		drown_tick(airless)
 	else
 		drowning_active = FALSE
-	if(!holding_breath && !underwater)
+	if(!holding_breath && !underwater && !airless)
 		breath_remaining = min(max_breath, breath_remaining + BREATH_REGEN_PER_TICK)
 	update_breath_meter(max_breath)
 

@@ -21,9 +21,6 @@
 /turf/open/floor/rogue/break_tile()
 	return //unbreakable
 
-/turf/open/floor/rogue/burn_tile()
-	return //unburnable
-
 /turf/open/floor/rogue/Initialize(mapload)
 	if(prettifyturf)
 		dir = pick(NORTH, SOUTH, EAST, WEST)

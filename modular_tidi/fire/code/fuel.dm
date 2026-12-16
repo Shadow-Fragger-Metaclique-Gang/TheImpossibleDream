@@ -42,10 +42,56 @@
 	burn_power = 6
 	spread_chance = 15
 
-/turf/proc/fire_catch_chance()
-	if(burn_power <= 0 || liquid_douse_depth())
-		return 0
-	var/chance = clamp(spread_chance, 0, FIRE_MAX_SPREAD)
-	if(SSfire.last_rain && outdoor_effect && !outdoor_effect.weatherproof)
-		chance /= 2
-	return chance
+/turf/closed/wall/mineral/rogue/wood
+	burn_power = 90
+	spread_chance = 4
+
+/turf/closed/wall/mineral/rogue/wooddark
+	burn_power = 90
+	spread_chance = 4
+
+/turf/closed/wall/mineral/rogue/woodbark
+	burn_power = 90
+	spread_chance = 4
+
+/turf/closed/wall/mineral/rogue/roofwall
+	burn_power = 90
+	spread_chance = 4
+
+/turf/closed/wall/mineral/rogue/decowood
+	burn_power = 90
+	spread_chance = 4
+
+/turf/closed/wall/mineral/rogue/tent
+	burn_power = 40
+	spread_chance = 9
+
+/turf/closed/wall/burn_tile()
+	if(burn_power <= 0)
+		return
+	if(break_sound)
+		playsound(src, break_sound, 100, TRUE)
+	turf_destruction("fire")
+
+/turf/open/floor/rogue/burn_tile()
+	scorch()
+
+/turf/open/floor/carpet/burn_tile()
+	scorch()
+
+/turf/open/floor/proc/scorch()
+	if(burnt)
+		return
+	burnt = TRUE
+	burn_power = 0
+	add_atom_colour(FIRE_SCORCH_COLOR, FIXED_COLOUR_PRIORITY)
+
+/turf/proc/die_to_embers()
+	return
+
+/turf/closed/wall/die_to_embers()
+	if(burn_power <= 0)
+		return
+	var/list/state = call_ext(IMPOSSIBLE_RUST, "byond:fire_at")(x, y, z)
+	if(islist(state) && state[2] <= burn_power * FIRE_CHARRED)
+		burn_tile()

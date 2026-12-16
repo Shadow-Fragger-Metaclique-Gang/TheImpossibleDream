@@ -245,7 +245,7 @@
 
 /turf/proc/fire_nearby(list/burning)
 	var/turf/open/here = src
-	if(burning[src] || (istype(here) && here.active_hotspot?.engine_managed))
+	if(burning[src] || SSfire.ember_turfs[src] || (istype(here) && here.active_hotspot?.engine_managed))
 		return TRUE
 	for(var/direction in GLOB.cardinals)
 		var/turf/open/neighbor = get_step(src, direction)

@@ -41,7 +41,7 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	if(!SSfire.live || !engine_managed || . == INITIALIZE_HINT_QDEL)
 		return
 	SShotspots.hotspots -= src
-	if(SSfire.applying)
+	if(SSfire.applying == loc)
 		return
 	fire_queue(FIRE_OP_IGNITE, loc, firelevel)
 	if(SSfire.engine_hotspot(loc) != src)
@@ -49,22 +49,33 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	addtimer(CALLBACK(src, PROC_REF(expire_unadopted)), FIRE_ADOPT_TIMEOUT)
 
 /obj/effect/hotspot/proc/expire_unadopted()
-	if(!QDELETED(src) && !SSfire.active_fire_turfs[loc])
+	if(!QDELETED(src) && !SSfire.active_fire_turfs[loc] && !SSfire.ember_turfs[loc])
 		qdel(src)
 
 /obj/effect/hotspot/Destroy()
-	if(SSfire.live && engine_managed && !SSfire.applying && isturf(loc) && !SSfire.engine_hotspot(loc))
+	if(SSfire.live && engine_managed && isturf(loc) && SSfire.applying != loc && !SSfire.engine_hotspot(loc))
 		fire_queue(FIRE_OP_EXTINGUISH, loc)
 	return ..()
 
-/obj/fire_act(added, maxstacks)
-	var/was_burning = resistance_flags & ON_FIRE
-	. = ..()
-	if(!was_burning && (resistance_flags & ON_FIRE) && isturf(loc))
-		fire_add_fuel(loc, clamp(round(max_integrity / 10), 2, 30))
+/obj/effect/hotspot/perform_exposure()
+	if(!SSfire.live || !engine_managed)
+		return ..()
+	if(SSfire.applying == loc)
+		return
+	var/turf/open/location = loc
+	if(istype(location))
+		location.active_hotspot = src
+		for(var/mob/living/L in location)
+			try_fire_act(L, 1, 20)
 
-/turf/proc/expose_to_flame()
-	if(ignite_liquid() || prob(fire_catch_chance()))
+/obj/effect/hotspot/Crossed(atom/movable/AM, oldLoc)
+	if(!SSfire.live || !engine_managed || !isliving(AM))
+		return ..()
+	var/mob/living/L = AM
+	L.burn_on_tile(firelevel)
+
+/turf/proc/expose_to_flame(lights_objects = FALSE)
+	if(ignite_liquid() || prob(fire_catch_chance(lights_objects)))
 		fire_queue(FIRE_OP_IGNITE, src, 1)
 
 /turf/hotspot_expose(added, maxstacks, soh = 0)
@@ -78,13 +89,32 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 		expose_to_flame()
 
 /turf/ChangeTurf(path, list/new_baseturfs, flags)
+	var/old_smoke = smoke_band
 	. = ..()
 	var/turf/changed = .
 	if(!changed || !SSfire.live)
 		return
+	if(changed.smoke_band != old_smoke)
+		changed.set_smoke_band(old_smoke)
 	fire_queue(FIRE_OP_SET_FUEL, changed, clamp(changed.burn_power, 0, 255))
 	fire_queue(FIRE_OP_SET_SPREAD, changed, clamp(changed.spread_chance, 0, FIRE_MAX_SPREAD))
-	fire_queue(FIRE_OP_SET_EXPOSED, changed, (changed.outdoor_effect && !changed.outdoor_effect.weatherproof) ? 1 : 0)
+	fire_queue(FIRE_OP_SET_EXPOSED, changed, changed.fire_exposed() ? 1 : 0)
+
+/turf/update_sky_and_weather_states()
+	var/was_exposed = fire_exposed() ? 1 : 0
+	. = ..()
+	var/is_exposed = fire_exposed() ? 1 : 0
+	if(is_exposed != was_exposed)
+		fire_queue(FIRE_OP_SET_EXPOSED, src, is_exposed)
+
+/datum/reagent/water/reaction_turf(turf/T, reac_volume)
+	. = ..()
+	if(isopenturf(T))
+		return
+	var/obj/effect/hotspot/hotspot = locate() in T
+	if(hotspot)
+		new /obj/effect/temp_visual/small_smoke(T)
+		qdel(hotspot)
 
 /obj/item/open_flame(flame_heat = 700)
 	return
@@ -93,7 +123,7 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	if(!SSfire.live || !isturf(loc))
 		return
 	var/turf/T = loc
-	T.expose_to_flame()
+	T.expose_to_flame(TRUE)
 
 /obj/item/flashlight/flare/torch/lantern/open_flame(flame_heat = 700)
 	return

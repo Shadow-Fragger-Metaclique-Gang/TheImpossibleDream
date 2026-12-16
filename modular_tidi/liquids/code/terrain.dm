@@ -22,7 +22,9 @@
 /proc/liquid_terrain_changed(turf/T)
 	if(!SSliquid.live || !isturf(T))
 		return
-	liquid_edit(LIQUID_OP_SET_TERRAIN, T, T.liquid_terrain())
+	var/code = T.liquid_terrain()
+	liquid_edit(LIQUID_OP_SET_TERRAIN, T, code)
+	fire_queue(FIRE_OP_SET_TERRAIN, T, code)
 
 /turf/ChangeTurf(path, list/new_baseturfs, flags)
 	var/datum/liquid_cell/carried = liquid_cell
