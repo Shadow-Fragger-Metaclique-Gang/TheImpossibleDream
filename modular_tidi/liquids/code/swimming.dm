@@ -1,14 +1,21 @@
+/// Basins and painted liquid turfs are contained in their own z-level, so openspace above them, or above more openspace, is air rather than a surface.
+/turf/proc/liquid_bed_below()
+	if(!isopenspace(src))
+		return null
+	var/turf/below = GET_TURF_BELOW(src)
+	if(!below || isopenspace(below) || below.liquid_art || below.liquid_cell?.basin_level)
+		return null
+	return below
+
 /turf/proc/surface_swimmable()
-	if(istype(src, /turf/open/water))
-		return water_tier() >= 3
 	return fluid_depth() >= SUBMERSION_FLUID_THRESHOLD
 
 /turf/open/transparent/openspace/proc/swim_bed()
-	var/turf/below = GET_TURF_BELOW(src)
-	return below?.surface_swimmable() ? below : null
+	var/turf/bed = liquid_bed_below()
+	return bed?.surface_swimmable() ? bed : null
 
 /turf/open/transparent/openspace/can_zFall(atom/movable/A, levels = 1, turf/target)
-	if(isliving(A) && target?.surface_swimmable())
+	if(isliving(A) && swim_bed())
 		var/mob/living/L = A
 		if(L.stat == CONSCIOUS && !L.incapacitated(ignore_restraints = TRUE))
 			return FALSE
@@ -16,7 +23,7 @@
 
 /turf/open/transparent/openspace/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
-	if(!isliving(AM) || AM.throwing || !swim_bed())
+	if(!isliving(AM) || AM.throwing || !swim_surface_bed())
 		return
 	var/mob/living/L = AM
 	if(HAS_TRAIT(L, TRAIT_CURSE_ABYSSOR))
@@ -36,7 +43,7 @@
 	. = ..()
 	if(!isliving(AM) || AM.throwing)
 		return
-	var/turf/bed = swim_bed()
+	var/turf/bed = swim_surface_bed()
 	if(!bed)
 		return
 	var/mob/living/user = AM
@@ -53,9 +60,6 @@
 	var/const/MIN_STAM_DRAIN = 1
 	var/const/STAM_PER_LEVEL = 5
 	var/const/UNSKILLED_ARMOR_PENALTY = 40
-	if(istype(bed, /turf/open/water))
-		var/turf/open/water/water_turf = bed
-		return water_turf.get_stamina_drain(swimmer, travel_dir)
 	if(!isliving(swimmer) || swimmer.submersion_exempt || swimmer.buckled)
 		return 0
 	if(bed.liquid_cell?.flow_dir && travel_dir == bed.liquid_cell.flow_dir)
@@ -73,7 +77,7 @@
 /turf/open/transparent/openspace/get_heuristic_slowdown(mob/traverser, travel_dir)
 	var/const/LOW_STAM_PENALTY = 7
 	. = ..()
-	var/turf/bed = swim_bed()
+	var/turf/bed = swim_surface_bed()
 	if(!bed || !isliving(traverser) || HAS_TRAIT(traverser, TRAIT_INFINITE_STAMINA))
 		return
 	var/mob/living/L = traverser
@@ -85,12 +89,12 @@
 		return null
 	var/turf/bed = src
 	if(isopenspace(src))
-		bed = GET_TURF_BELOW(src)
+		bed = liquid_bed_below()
 		if(!bed?.surface_swimmable())
 			return null
 	else if(LIQUID_DEPTH(src) < SUBMERSION_FLUID_THRESHOLD || !surface_swimmable())
 		return null
-	if(holds_up_swimmers())
+	if(platform_atom_count > 0)
 		return null
 	return bed
 
@@ -109,10 +113,8 @@
 
 /turf/open/get_slowdown(mob/user)
 	. = ..()
-	var/turf/bed = swim_surface_bed()
-	if(!bed)
-		return
-	. = max(., istype(bed, /turf/open/water) ? bed.get_slowdown(user) : liquid_swim_slowdown(user))
+	if(swim_surface_bed())
+		. = max(., liquid_swim_slowdown(user))
 
 /mob/living/jump_action(atom/A)
 	var/turf/T = get_turf(src)

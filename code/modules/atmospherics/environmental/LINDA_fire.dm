@@ -140,8 +140,6 @@
 		qdel(src)
 		return
 
-	icon_state = "[rand(1,3)]"
-
 	life--
 
 	if(life <= 0)

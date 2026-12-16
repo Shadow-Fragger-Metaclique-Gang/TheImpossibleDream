@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Sender};
 use std::sync::{LazyLock, Mutex, MutexGuard, TryLockError};
@@ -23,6 +23,7 @@ struct Snapshot {
     cells: HashMap<u32, CellTypes>,
     size: (i32, i32, i32),
     mats: usize,
+    non_dousing: HashSet<u16>,
 }
 
 impl Snapshot {
@@ -249,6 +250,36 @@ pub fn total(x: i32, y: i32, z: i32) -> i32 {
     let staged = relock(&SHARED.staged);
     let snapshot = relock(&SHARED.snapshot);
     adjusted_amount(&staged, &snapshot, k, 0).1
+}
+
+pub fn set_mat_douses(mat: i32, douses: bool) -> bool {
+    let mut snapshot = relock(&SHARED.snapshot);
+    if !snapshot.has_mat(mat) {
+        return false;
+    }
+    if douses {
+        snapshot.non_dousing.remove(&(mat as u16));
+    } else {
+        snapshot.non_dousing.insert(mat as u16);
+    }
+    true
+}
+
+pub fn dousing(x: i32, y: i32, z: i32) -> i32 {
+    let k = key(x, y, z);
+    let staged = relock(&SHARED.staged);
+    let snapshot = relock(&SHARED.snapshot);
+    let douses = |mat: &u16| !snapshot.non_dousing.contains(mat);
+    let settled: i32 = snapshot.cells.get(&k).map_or(0, |(_, types)| {
+        types.iter().filter(|(m, _)| douses(m)).map(|(_, a)| *a as i32).sum()
+    });
+    let pending: i32 = staged
+        .escrow
+        .iter()
+        .filter(|((ek, m), _)| *ek == k && douses(m))
+        .map(|(_, d)| *d)
+        .sum();
+    settled + pending
 }
 
 fn run_tick() {

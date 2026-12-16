@@ -7,10 +7,8 @@ SUBSYSTEM_DEF(liquid)
 	runlevels = RUNLEVELS_DEFAULT
 	var/live = FALSE
 	var/list/pending_edits = list()
-	var/list/wet_turfs = list()
+	var/wet_count = 0
 	var/list/puddles = list()
-	var/list/dried_turfs = list()
-	var/next_dry_flush = 0
 	var/list/submersion_dirty = list()
 	var/batching_edits = FALSE
 	var/list/overlay_appearance_cache = list()
@@ -37,7 +35,7 @@ SUBSYSTEM_DEF(liquid)
 	if(!live)
 		msg += "OFF"
 	else
-		msg += "wet:[length(wet_turfs)]|backlog:[delta_backlog]"
+		msg += "wet:[wet_count]|backlog:[delta_backlog]"
 	return ..()
 
 /datum/controller/subsystem/liquid/proc/z_links()
@@ -117,6 +115,7 @@ SUBSYSTEM_DEF(liquid)
 	if(fluid.color)
 		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_color")(id, hex2num(copytext(fluid.color, 2, 8))), "liquid_mat_color")
 	liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_flow")(id, fluid.flow_permille), "liquid_mat_flow")
+	liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_douses")(id, fluid.douses), "liquid_mat_douses")
 	return TRUE
 
 /datum/controller/subsystem/liquid/proc/register_pending_mats()
@@ -157,7 +156,6 @@ SUBSYSTEM_DEF(liquid)
 			return
 	if(length(submersion_dirty))
 		flush_submersion()
-	flush_dried()
 	if(length(redraw_queue))
 		var/list/redraws = redraw_queue
 		redraw_queue = list()
@@ -222,24 +220,27 @@ SUBSYSTEM_DEF(liquid)
 		result_cursor = 0
 
 /datum/controller/subsystem/liquid/proc/apply_total(turf/T, sum)
-	var/datum/liquid_cell/cell = T.get_liquid_cell()
+	var/datum/liquid_cell/cell = T.liquid_cell || T.get_liquid_cell()
 	var/old_sum = cell.depth
 	var/old_level = FLUID_LEVEL_FROM_SUM(old_sum)
 	cell.depth = sum
 	cell.synced = TRUE
-	if(istype(T, /turf/open/water))
-		var/turf/open/water/W = T
-		W.sync_water_tier()
 	if(sum >= MIN_FLUID_VOLUME)
 		if(old_sum < MIN_FLUID_VOLUME)
-			wet_turfs[T] = TRUE
+			wet_count++
 			if(!T.liquid_art)
-				puddles[T] = TRUE
+				add_puddle(T, cell)
 	else if(old_sum >= MIN_FLUID_VOLUME)
-		dried_turfs[T] = TRUE
+		wet_count--
+		remove_puddle(cell)
 	if(sum > old_sum && (cell.basin_level || sum >= LIQUID_TIER_2_DEPTH))
 		wake_art_basins(T, cell, sum)
-	if(max(old_sum, sum, cell.vis_depth) > SUBMERSION_PRONE_FLUID_THRESHOLD)
+	if(istype(T, /turf/open/water))
+		var/turf/open/water/W = T
+		var/old_reading = WATER_TIER_FLUID_DEPTH(W.drawn_tier)
+		if(W.sync_water_tier())
+			refresh_submersion_around(T, submersion_level_time(old_reading, WATER_TIER_FLUID_DEPTH(W.drawn_tier)))
+	else if(max(old_sum, sum, cell.vis_depth) > SUBMERSION_PRONE_FLUID_THRESHOLD)
 		var/old_visual = cell.vis_depth >= 0 ? cell.vis_depth : old_sum
 		var/new_visual = cell.vis_depth >= 0 ? cell.vis_depth : sum
 		if(SUBMERSION_SIGNATURE(old_sum) != SUBMERSION_SIGNATURE(sum) || SUBMERSION_SIGNATURE(old_visual) != SUBMERSION_SIGNATURE(new_visual))
@@ -309,30 +310,32 @@ SUBSYSTEM_DEF(liquid)
 	for(var/mob/living/L as anything in beside)
 		L.update_submersion_filter(beside[L])
 
-/// Dried turfs leave the wet lists in one linear pass, since removing assoc keys one by one is linear per removal.
-/datum/controller/subsystem/liquid/proc/flush_dried()
-	if(!length(dried_turfs) || world.time < next_dry_flush)
+/datum/controller/subsystem/liquid/proc/add_puddle(turf/T, datum/liquid_cell/cell)
+	if(cell.puddle_index)
 		return
-	next_dry_flush = world.time + LIQUID_DRY_FLUSH_INTERVAL
-	var/list/kept_wet = list()
-	for(var/turf/T as anything in wet_turfs)
-		if(!dried_turfs[T] || LIQUID_DEPTH(T) >= MIN_FLUID_VOLUME)
-			kept_wet[T] = TRUE
-	var/list/kept_puddles = list()
-	for(var/turf/T as anything in puddles)
-		if(!dried_turfs[T] || LIQUID_DEPTH(T) >= MIN_FLUID_VOLUME)
-			kept_puddles[T] = TRUE
-	wet_turfs = kept_wet
-	puddles = kept_puddles
-	dried_turfs = list()
+	puddles += T
+	cell.puddle_index = length(puddles)
+
+/// The last puddle takes the freed slot, so removal never shifts or scans the list.
+/datum/controller/subsystem/liquid/proc/remove_puddle(datum/liquid_cell/cell)
+	var/index = cell.puddle_index
+	if(!index)
+		return
+	var/last_index = length(puddles)
+	if(index != last_index)
+		var/turf/last = puddles[last_index]
+		puddles[index] = last
+		last.get_liquid_cell().puddle_index = index
+	puddles.len--
+	cell.puddle_index = 0
 
 /datum/controller/subsystem/liquid/proc/apply_band(turf/T, band, mat, rgb, vis = -1)
-	var/datum/liquid_cell/cell = T.get_liquid_cell()
+	var/datum/liquid_cell/cell = T.liquid_cell || T.get_liquid_cell()
 	if(cell.vis_depth != vis)
 		var/old_visual = cell.vis_depth >= 0 ? cell.vis_depth : cell.depth
 		cell.vis_depth = vis
 		var/new_visual = vis >= 0 ? vis : cell.depth
-		if(SUBMERSION_SIGNATURE(old_visual) != SUBMERSION_SIGNATURE(new_visual))
+		if(SUBMERSION_SIGNATURE(old_visual) != SUBMERSION_SIGNATURE(new_visual) && !istype(T, /turf/open/water))
 			refresh_submersion_around(T, submersion_level_time(old_visual, new_visual))
 	if(cell.band == band && cell.band_mat == mat && cell.band_rgb == rgb)
 		return
@@ -357,7 +360,7 @@ SUBSYSTEM_DEF(liquid)
 	var/turf/above = get_step_multiz(bed, UP)
 	if(!above || !isopenspace(above))
 		return
-	var/feeding = bed.liquid_cell?.source_rate && get_vis_fluid_level(bed) >= FLUID_FULL
+	var/feeding = bed.liquid_cell?.source_rate && above.liquid_bed_below() && get_vis_fluid_level(bed) >= FLUID_FULL
 	if(feeding && !above.liquid_cell?.sink_rate)
 		above.make_liquid_sink(LIQUID_SURFACE_SINK_RATE)
 	else if(!feeding && above.liquid_cell?.sink_rate == LIQUID_SURFACE_SINK_RATE)

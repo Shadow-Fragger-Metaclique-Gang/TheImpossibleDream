@@ -11,7 +11,8 @@
 	user.jump_action(target)
 
 /mob/living/proc/jump_action(atom/A)
-	if(istype(get_turf(src), /turf/open/water))
+	var/turf/standing_on = get_turf(src)
+	if(istype(standing_on, /turf/open/water) && !PLATFORM_OVER_LIQUID(standing_on))
 		to_chat(src, span_warning("I can't jump while floating."))
 		return FALSE
 
@@ -215,7 +216,7 @@
 /// Performs a jump. Used by the jump MMB intent. Returns TRUE if a jump was performed.
 /mob/living/proc/can_jump(atom/A)
 	var/turf/our_turf = get_turf(src)
-	if(istype(our_turf, /turf/open/water))
+	if(istype(our_turf, /turf/open/water) && !PLATFORM_OVER_LIQUID(our_turf))
 		to_chat(src, span_warning("I'm floating in [our_turf]."))
 		return FALSE
 	if(!A || QDELETED(A) || !A.loc)

@@ -115,7 +115,7 @@
 	ChangeTurf(/turf/open/transparent/openspace, null, CHANGETURF_IGNORE_AIR)
 
 /turf/proc/current_dir()
-	var/turf/bed = isopenspace(src) ? GET_TURF_BELOW(src) : src
+	var/turf/bed = isopenspace(src) ? liquid_bed_below() : src
 	if(!bed?.liquid_cell?.flow_dir || istype(bed, /turf/open/water) || LIQUID_DEPTH(bed) < SUBMERSION_FLUID_THRESHOLD)
 		return 0
 	return bed.liquid_cell.flow_dir
@@ -131,7 +131,7 @@
 	for(var/turf/T as anything in currents)
 		var/direction = T.current_dir()
 		var/pushed = FALSE
-		if(direction && !T.holds_up_swimmers())
+		if(direction && !T.platform_atom_count)
 			for(var/atom/movable/AM as anything in T)
 				if(AM.anchored || iseffect(AM) || AM.throwing)
 					continue

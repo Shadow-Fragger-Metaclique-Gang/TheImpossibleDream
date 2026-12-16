@@ -34,7 +34,7 @@
 		"Library: [GLOB.impossible_rust_version || "not loaded"]",
 		"Engine: [live ? "live, [world.maxx]x[world.maxy]x[engine_zn][tick_in_flight ? ", tick in flight" : ""]" : "off"]",
 		"Liquids: [fixed] fixed, [length(GLOB.liquid_mat_paths) - fixed] spilled, [length(pending_mats)] awaiting registration",
-		"Wet turfs: [length(wet_turfs)], drying ground: [length(wet_ground)], reactive: [length(reactive_turfs)], currents: [length(currents)]",
+		"Wet turfs: [wet_count], drying ground: [length(wet_ground)], reactive: [length(reactive_turfs)], currents: [length(currents)]",
 		"Sources: [length(sources)], sinks: [length(sinks)]",
 		"Backlog: [delta_backlog] deltas, [length(pending_edits) / 6] buffered edits, [length(idle_queries)] queued queries",
 	)
@@ -155,7 +155,7 @@
 		"pending_mats" = length(SSliquid.pending_mats),
 		"backlog" = SSliquid.delta_backlog,
 		"pending_edits" = length(SSliquid.pending_edits) / 6,
-		"wet" = length(SSliquid.wet_turfs),
+		"wet" = SSliquid.wet_count,
 		"reactive" = length(SSliquid.reactive_turfs),
 		"currents" = length(SSliquid.currents),
 		"sources" = length(SSliquid.sources),

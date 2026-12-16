@@ -497,6 +497,8 @@
 	// [/SURREALIS-ADD]
 
 /turf/open/water/get_slowdown(mob/user)
+	if(platform_atom_count > 0)
+		return 0
 	var/returned = slowdown
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
@@ -864,6 +866,8 @@
 	if(!oldLoc)
 		return
 	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE) || HAS_TRAIT(AM, TRAIT_BOGWALKER))
+		return
+	if(PLATFORM_OVER_LIQUID(src))
 		return
 	if(isliving(AM) && !AM.throwing)
 		if(ishuman(AM))

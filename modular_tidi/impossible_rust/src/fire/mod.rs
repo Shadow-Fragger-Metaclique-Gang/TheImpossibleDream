@@ -82,7 +82,7 @@ export!(fire_tick, |args| {
     let _ = args.len();
     let mut out = Vec::new();
     with_fire(|engine| {
-        engine.tick(service::total, &mut out);
+        engine.tick(service::dousing, &mut out);
         Ok(())
     })?;
     byond::list_of_nums(&out)

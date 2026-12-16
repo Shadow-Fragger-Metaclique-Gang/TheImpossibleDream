@@ -13,6 +13,7 @@
 	var/basin_type
 	var/synced = FALSE
 	var/vis_depth = -1
+	var/puddle_index = 0
 
 /turf
 	var/datum/liquid_cell/liquid_cell
@@ -147,6 +148,7 @@
 	cell.basin_type = liquid_type
 	liquid_edit(LIQUID_OP_SET_BASIN, src, mat, level)
 	SSliquid.track_liquid(src, liquid_type)
+	refresh_liquid_surface()
 
 /turf/proc/clear_liquid_basin()
 	if(!liquid_cell?.basin_level)
@@ -154,3 +156,14 @@
 	liquid_cell.basin_level = 0
 	liquid_cell.basin_type = null
 	liquid_edit(LIQUID_OP_SET_BASIN, src, 0, 0)
+	refresh_liquid_surface()
+
+/turf/proc/refresh_liquid_surface()
+	if(!SSliquid.live)
+		return
+	var/turf/above = GET_TURF_ABOVE(src)
+	if(!isopenspace(above))
+		return
+	SSliquid.update_surface_above(src)
+	SSliquid.update_surface_sink(src)
+	above.refresh_submersion()

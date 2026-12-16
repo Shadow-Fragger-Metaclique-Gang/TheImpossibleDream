@@ -92,6 +92,9 @@
 	return TRUE
 
 /mob/living/carbon/human/proc/try_attach_leech(deep)
+	var/turf/T = loc
+	if(isturf(T) && PLATFORM_OVER_LIQUID(T))
+		return FALSE
 	if(HAS_TRAIT(src, TRAIT_LEECHIMMUNE) || HAS_TRAIT(src, TRAIT_BOGWALKER))
 		return FALSE
 	if(istype(buckled, /obj/vehicle/ridden) || isliving(buckled))
@@ -252,13 +255,30 @@
 			return TRUE
 	return FALSE
 
-/turf/proc/burn_liquid(path, amount, list/burning)
-	if(amount < LIQUID_FLAMMABLE_MIN || !fire_nearby(burning))
+/// Bare ground has no fuel of its own, so a flame touching flammable liquid has to supply some for the ignition to take.
+/turf/proc/ignite_liquid()
+	if(liquid_cell?.depth < LIQUID_FLAMMABLE_MIN)
+		return FALSE
+	var/list/amounts = liquid_amounts()
+	if(quench_total(amounts) >= LIQUID_DOUSE_THRESHOLD)
+		return FALSE
+	for(var/path in amounts)
+		var/datum/liquid/fluid = GLOB.liquid_types[path]
+		if((fluid?.fluid_flags & FLUID_FLAMMABLE) && amounts[path] >= LIQUID_FLAMMABLE_MIN)
+			fire_queue(FIRE_OP_MIN_FUEL, src, LIQUID_FIRE_FUEL)
+			return TRUE
+	return FALSE
+
+/// Fuel is topped up rather than added so a full-height fire outlasts a late reaction without banking fuel for after the liquid is gone.
+/turf/proc/burn_liquid(path, list/amounts, list/burning)
+	if(amounts[path] < LIQUID_FLAMMABLE_MIN || quench_total(amounts) >= LIQUID_DOUSE_THRESHOLD || !fire_nearby(burning))
 		return
 	var/turf/open/here = src
-	fire_add_fuel(src, LIQUID_BURN_RATE)
+	fire_queue(FIRE_OP_MIN_FUEL, src, LIQUID_FIRE_FUEL)
 	if(istype(here) && !here.active_hotspot)
 		new /obj/effect/hotspot(src)
+	else if(!SSfire.active_fire_turfs[src])
+		fire_queue(FIRE_OP_IGNITE, src, 1)
 	take_liquid(path, LIQUID_BURN_RATE)
 
 /datum/controller/subsystem/liquid
@@ -307,7 +327,7 @@
 			if(fluid.fluid_flags & FLUID_FLAMMABLE)
 				if(isnull(burning))
 					burning = fire_turfs()
-				T.burn_liquid(path, amounts[path], burning)
+				T.burn_liquid(path, amounts, burning)
 				active = TRUE
 			else if(fluid.reactive && fluid.react(T, amounts[path], amounts))
 				active = TRUE
@@ -326,10 +346,10 @@
 		if(M.stat == DEAD || !M.reagents)
 			continue
 		var/turf/T = M.loc
-		if(!isturf(T) || !puddles[T])
+		if(!isturf(T) || !T.liquid_cell?.puddle_index)
 			continue
 		var/depth = LIQUID_DEPTH(T)
-		if(depth < MIN_FLUID_VOLUME || T.liquid_art)
+		if(depth < MIN_FLUID_VOLUME || T.liquid_art || PLATFORM_OVER_LIQUID(T))
 			continue
 		var/list/amounts = T.liquid_amounts()
 		for(var/path in amounts)
@@ -353,6 +373,7 @@
 	if(liquid_art)
 		return
 	var/depth = liquid_cell.depth
+	var/touches = isliving(AM) && !PLATFORM_OVER_LIQUID(src)
 	var/list/amounts = liquid_amounts()
 	for(var/path in amounts)
 		var/datum/liquid/fluid = GLOB.liquid_types[path]
@@ -361,5 +382,5 @@
 		fluid.on_enter(AM, src, amounts[path], depth)
 		if(QDELETED(AM) || AM.loc != src)
 			return
-		if(isliving(AM))
+		if(touches)
 			fluid.touch(AM, amounts[path], depth)

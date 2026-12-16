@@ -14,8 +14,9 @@
 			code |= LIQUID_TERRAIN_BLOCKS
 		else if(istype(O, /obj/structure/mineral_door))
 			code |= LIQUID_TERRAIN_BLOCKS
-		if(O.dir == NORTH || O.dir == SOUTH || O.dir == EAST || O.dir == WEST)
-			code |= O.dir
+		else if((O.flags_1 & ON_BORDER_1) || istype(O, /obj/structure/fluff/railing))
+			if(!ISDIAGONALDIR(O.dir))
+				code |= O.dir
 	return code
 
 /proc/liquid_terrain_changed(turf/T)
@@ -39,9 +40,7 @@
 	if(was_dense && !changed.density)
 		changed.check_rim_breach()
 	changed.refresh_submersion()
-	var/turf/above = GET_TURF_ABOVE(changed)
-	if(above && isopenspace(above))
-		above.refresh_submersion()
+	changed.refresh_liquid_surface()
 
 /turf/proc/adopt_liquid_cell(datum/liquid_cell/carried)
 	var/datum/liquid_cell/cell = get_liquid_cell()
@@ -61,13 +60,19 @@
 		liquid_edit(LIQUID_OP_SET_BASIN, src, 0, 0)
 		liquid_edit(LIQUID_OP_CLEAR, src)
 		cell.depth = 0
+		if(carried.depth >= MIN_FLUID_VOLUME)
+			SSliquid.wet_count--
 	else if(carried.basin_type && cell.basin_type && carried.basin_type != cell.basin_type)
 		liquid_edit(LIQUID_OP_CLEAR, src)
-	if(cell.depth >= MIN_FLUID_VOLUME)
-		SSliquid.wet_turfs[src] = TRUE
-		if(!liquid_art)
-			SSliquid.puddles[src] = TRUE
-		SSliquid.update_cell_image(src)
+	cell.puddle_index ||= carried.puddle_index
+	if(cell.depth < MIN_FLUID_VOLUME)
+		SSliquid.remove_puddle(cell)
+		return
+	if(liquid_art)
+		SSliquid.remove_puddle(cell)
+	else
+		SSliquid.add_puddle(src, cell)
+	SSliquid.update_cell_image(src)
 
 /obj/structure/Initialize(mapload)
 	. = ..()

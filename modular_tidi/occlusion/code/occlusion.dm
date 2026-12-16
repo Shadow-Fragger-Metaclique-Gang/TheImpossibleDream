@@ -16,6 +16,7 @@
 	var/list/occlusion_masks
 	var/occlusion_token = 0
 
+GLOBAL_VAR_INIT(occlusion_edits, 0)
 GLOBAL_LIST_INIT(occlusion_watch_dirs, list(SOUTH, SOUTHEAST, SOUTHWEST, EAST, WEST))
 GLOBAL_LIST_INIT(occlusion_front_watchers, list(NORTH, NORTHEAST, NORTHWEST))
 GLOBAL_LIST_INIT(occlusion_side_watchers, list(EAST, WEST))
@@ -47,6 +48,7 @@ GLOBAL_LIST_INIT(occlusion_side_watchers, list(EAST, WEST))
 	adjust_occlusion_watchers(T, -1)
 
 /obj/proc/adjust_occlusion_watchers(turf/T, amount)
+	GLOB.occlusion_edits++
 	if(occlusion_sides & OCCLUSION_FRONT_ROW)
 		for(var/step_dir in GLOB.occlusion_front_watchers)
 			var/turf/W = get_step(T, step_dir)
@@ -63,6 +65,46 @@ GLOBAL_LIST_INIT(occlusion_side_watchers, list(EAST, WEST))
 /turf/proc/refresh_occlusion_watchers()
 	for(var/mob/living/L in src)
 		L.refresh_occlusion()
+
+/// ChangeTurf builds a fresh turf, so the occlusion state has to be carried onto it.
+/turf/ChangeTurf(path, list/new_baseturfs, flags)
+	var/old_near = occlusion_near
+	var/list/old_occluders = occluders
+	var/old_edits = GLOB.occlusion_edits
+	. = ..()
+	var/turf/changed = .
+	if(!changed)
+		return
+	if(old_edits != GLOB.occlusion_edits)
+		changed.rebuild_occlusion()
+		return
+	if(old_occluders)
+		changed.occluders = old_occluders
+	if(changed.occlusion_near != old_near)
+		changed.occlusion_near = old_near
+		changed.refresh_occlusion_watchers()
+
+/// Recounts from the occluders standing here and around, because edits made while the turf was being replaced may have landed on either turf.
+/turf/proc/rebuild_occlusion()
+	occluders = null
+	for(var/obj/O in src)
+		if(O.occlusion_turf == src)
+			LAZYADD(occluders, O)
+	occlusion_near = 0
+	for(var/step_dir in GLOB.occlusion_watch_dirs)
+		var/turf/N = get_step(src, step_dir)
+		if(!N)
+			continue
+		var/side = (step_dir & SOUTH) ? OCCLUSION_FRONT_ROW : OCCLUSION_SIDE_ROW
+		for(var/obj/O in N)
+			if(O.occlusion_turf == N && (O.occlusion_sides & side))
+				occlusion_near++
+	refresh_occlusion_watchers()
+	if(!occluders)
+		return
+	for(var/step_dir in GLOB.occlusion_front_watchers + GLOB.occlusion_side_watchers)
+		var/turf/W = get_step(src, step_dir)
+		W?.refresh_occlusion_watchers()
 
 /obj/proc/watch_occlusion()
 	if(!occlusion_watchers++)

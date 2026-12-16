@@ -63,15 +63,19 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	if(!was_burning && (resistance_flags & ON_FIRE) && isturf(loc))
 		fire_add_fuel(loc, clamp(round(max_integrity / 10), 2, 30))
 
+/turf/proc/expose_to_flame()
+	if(ignite_liquid() || prob(fire_catch_chance()))
+		fire_queue(FIRE_OP_IGNITE, src, 1)
+
 /turf/hotspot_expose(added, maxstacks, soh = 0)
 	. = ..()
-	if((!soh || GLOB.burning_mobs_ignite) && SSfire.live && prob(fire_catch_chance()))
-		fire_queue(FIRE_OP_IGNITE, src, 1)
+	if((!soh || GLOB.burning_mobs_ignite) && SSfire.live)
+		expose_to_flame()
 
 /turf/open/hotspot_expose(added, maxstacks, soh)
 	. = ..()
-	if((!soh || GLOB.burning_mobs_ignite) && SSfire.live && prob(fire_catch_chance()))
-		fire_queue(FIRE_OP_IGNITE, src, 1)
+	if((!soh || GLOB.burning_mobs_ignite) && SSfire.live)
+		expose_to_flame()
 
 /turf/ChangeTurf(path, list/new_baseturfs, flags)
 	. = ..()
@@ -89,8 +93,7 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	if(!SSfire.live || !isturf(loc))
 		return
 	var/turf/T = loc
-	if(prob(T.fire_catch_chance()))
-		fire_queue(FIRE_OP_IGNITE, T, 1)
+	T.expose_to_flame()
 
 /obj/item/flashlight/flare/torch/lantern/open_flame(flame_heat = 700)
 	return

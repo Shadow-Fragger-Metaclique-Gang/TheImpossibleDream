@@ -88,6 +88,9 @@
 #define LIQUID_TIER_2_DEPTH 50
 #define LIQUID_TIER_3_DEPTH 100
 #define LIQUID_TIER_FOR(depth) ((depth) > LIQUID_TIER_2_DEPTH ? 3 : (depth) > LIQUID_TIER_1_DEPTH ? 2 : (depth) > 0 ? 1 : 0)
+#define WATER_TIER_FLUID_DEPTH(tier) ((tier) >= 3 ? MAX_FLUID_VOLUME : (tier) == 2 ? 85 : 0)
+/// A platform only clears liquid contained below it, so one standing on a flooded floor keeps nobody dry.
+#define PLATFORM_OVER_LIQUID(T) ((T).platform_atom_count > 0 && (isopenspace(T) || (T).liquid_art || (T).liquid_cell?.basin_level))
 #define LIQUID_WADE_DEPTH LIQUID_TIER_1_DEPTH
 #define LIQUID_WETNESS_INTERVAL (3 SECONDS)
 #define LIQUID_WETNESS_DRY_STEP 10
@@ -111,8 +114,9 @@
 #define SUBMERSION_WIDE_MASK 100
 #define SUBMERSION_SIGNATURE_MAX 255
 #define SUBMERSION_SIGNATURE(depth) (GLOB.submersion_signatures[clamp(round(depth), 0, SUBMERSION_SIGNATURE_MAX) + 1])
-#define LIQUID_DRY_FLUSH_INTERVAL (1 SECONDS)
 #define LIQUID_DELTA_TICK_CHECK 64
+#define SUBMERSION_WATERLINE(depth) (GLOB.submersion_waterlines[clamp(round(depth), 0, SUBMERSION_SIGNATURE_MAX) + 1])
+#define SUBMERSION_MASK_NAME(dx, dy) (((dx) || (dy)) ? "[SUBMERSION_FILTER_ID]_[dx]_[dy]" : SUBMERSION_FILTER_ID)
 #define SUBMERSION_FLUID_THRESHOLD 80
 #define SUBMERSION_PRONE_FLUID_THRESHOLD FLUID_BAND_EDGE_1
 
@@ -142,6 +146,7 @@
 #define LIQUID_FLAMMABLE_BOOZEPWR 40
 #define LIQUID_FLAMMABLE_LIQUOR_BOOZEPWR 55
 #define LIQUID_BURN_RATE 3
+#define LIQUID_FIRE_FUEL (FIRE_MAX_LEVEL * 2 * LIQUID_REACTION_INTERVAL / (1 SECONDS) + 1)
 #define LIQUID_TOUCH_DOSE 0.05
 #define LIQUID_SKIN_DOSE 0.3
 #define LIQUID_AQUIFER_RATE 2

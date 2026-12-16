@@ -3,7 +3,7 @@
 		return fluid_depth() >= SHOCK_CONDUCT_MIN_DEPTH
 	var/turf/holder = src
 	if(isopenspace(src) && LIQUID_DEPTH(src) < SHOCK_CONDUCT_MIN_DEPTH)
-		holder = GET_TURF_BELOW(src)
+		holder = liquid_bed_below()
 	if(!holder || LIQUID_DEPTH(holder) < SHOCK_CONDUCT_MIN_DEPTH)
 		return FALSE
 	var/list/amounts = holder.liquid_amounts()
@@ -14,7 +14,7 @@
 	return FALSE
 
 /proc/conduct_shock(mob/living/source_mob, turf/start, shock_damage, siemens_coeff)
-	if(!start || shock_damage < SHOCK_CONDUCT_MIN_POWER || !start.conducts_shock())
+	if(!start || shock_damage < SHOCK_CONDUCT_MIN_POWER || !start.conducts_shock() || PLATFORM_OVER_LIQUID(start))
 		return FALSE
 	var/list/queue = list(start)
 	var/list/power = list()
@@ -24,8 +24,9 @@
 	while(i <= length(queue))
 		var/turf/current = queue[i++]
 		var/strength = power[current]
+		var/held_up = PLATFORM_OVER_LIQUID(current)
 		for(var/mob/living/target in current)
-			if(target == source_mob || target.throwing)
+			if(held_up || target == source_mob || target.throwing)
 				continue
 			var/adjusted = round(min(strength * ((target.resting || target.lying) ? 1.25 : 1), shock_damage))
 			if(adjusted < SHOCK_CONDUCT_MIN_POWER)

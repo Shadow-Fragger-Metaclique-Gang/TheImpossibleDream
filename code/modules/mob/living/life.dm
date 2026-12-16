@@ -149,7 +149,7 @@
 	// [SURREALIS-EDIT] - LIQUIDS
 	// if(istype(loc, /turf/open/water)) // SURREALIS-EDIT - ORIGINAL
 	var/turf/here = loc
-	if(isturf(here) && (here.liquid_cell || istype(here, /turf/open/water) || isopenspace(here)) && here.water_tier())
+	if(isturf(here) && (here.liquid_cell || istype(here, /turf/open/water) || isopenspace(here)) && here.water_tier() && !PLATFORM_OVER_LIQUID(here))
 	// [/SURREALIS-EDIT]
 		handle_inwater(loc)
 
@@ -168,7 +168,7 @@
 				handle_inwater(drownrelay.loc, extinguish = FALSE, force_drown = TRUE)
 			// if(istype(loc, /turf/open/water)) // SURREALIS-EDIT - ORIGINAL
 			var/turf/body_turf = loc
-			if(isturf(body_turf) && (body_turf.liquid_cell || istype(body_turf, /turf/open/water) || isopenspace(body_turf)) && body_turf.water_tier()) // Extinguish ourselves if our body is in water.
+			if(isturf(body_turf) && (body_turf.liquid_cell || istype(body_turf, /turf/open/water) || isopenspace(body_turf)) && body_turf.water_tier() && !PLATFORM_OVER_LIQUID(body_turf)) // Extinguish ourselves if our body is in water.
 			// [/SURREALIS-EDIT]
 				extinguish_mob()
 			return
@@ -201,8 +201,9 @@
 		handle_embedded_objects()
 		handle_blood()
 	update_sneak_invis()
-	if(istype(loc, /turf/open/water))
-		handle_inwater(loc)
+	var/turf/open/water/here = loc
+	if(istype(here) && !PLATFORM_OVER_LIQUID(here))
+		handle_inwater(here)
 
 /mob/living/proc/handle_random_events()
 	return

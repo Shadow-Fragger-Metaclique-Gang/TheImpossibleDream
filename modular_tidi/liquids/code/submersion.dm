@@ -7,7 +7,7 @@
 	var/submersion_boat = FALSE
 	var/submersion_bob_start = 0
 	var/submersion_slide_end = 0
-	var/list/submersion_masks
+	var/obj/effect/submersion_mask/submersion_mask
 	var/submersion_size_icon
 	var/list/submersion_size
 
@@ -23,59 +23,47 @@
 /obj/structure/table
 	submersion_tiled = TRUE
 
-GLOBAL_LIST_INIT(submersion_neighbor_dirs, list(SOUTH, EAST, WEST, SOUTHEAST, SOUTHWEST))
+/// The tiles a lying body can reach, with how far each sits from the body's own cell.
+GLOBAL_LIST_INIT(submersion_neighbor_dirs, submersion_neighbor_cells())
 GLOBAL_LIST_INIT(submersion_signatures, submersion_signature_table())
+GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NORTHEAST))
 
 /datum/controller/subsystem/liquid
 	var/list/icon_half_heights = list()
 	var/list/icon_sizes = list()
 
-/turf/proc/holds_up_swimmers()
-	if(platform_atom_count > 0)
-		return TRUE
-	for(var/obj/structure/S in src)
-		if(S.obj_flags & BLOCK_Z_OUT_DOWN)
-			return TRUE
-	return FALSE
-
 /turf/proc/fluid_depth()
 	if(isopenspace(src))
-		var/turf/below = GET_TURF_BELOW(src)
-		return below ? below.fluid_depth() : 0
+		var/turf/bed = liquid_bed_below()
+		return bed ? bed.fluid_depth() : 0
 	return LIQUID_DEPTH(src)
 
 /turf/proc/visual_fluid_depth()
 	if(isopenspace(src))
-		var/turf/below = GET_TURF_BELOW(src)
-		return below ? below.visual_fluid_depth() : 0
+		var/turf/bed = liquid_bed_below()
+		return bed ? bed.visual_fluid_depth() : 0
 	var/datum/liquid_cell/cell = liquid_cell
 	if(!cell)
 		return 0
 	return cell.vis_depth >= 0 ? cell.vis_depth : cell.depth
 
 /turf/open/water/visual_fluid_depth()
-	return fluid_depth()
+	return WATER_TIER_FLUID_DEPTH(drawn_tier)
 
 /turf/open/water/fluid_depth()
-	var/tier = water_tier()
-	if(tier <= 1)
-		return 0
-	return tier >= 3 ? MAX_FLUID_VOLUME : 85
+	return WATER_TIER_FLUID_DEPTH(drawn_tier)
 
 /mob/living/proc/compute_submersion_level(turf/T = loc)
-	if(!isturf(T) || submersion_exempt)
+	if(!isturf(T) || submersion_exempt || PLATFORM_OVER_LIQUID(T))
 		return SUBMERSION_NONE
 	var/prone = !(mobility_flags & MOBILITY_STAND)
 	if(istype(T, /turf/open/water))
-		if(T.water_tier() <= 1 || T.holds_up_swimmers())
+		if(T.water_tier() <= 1)
 			return SUBMERSION_NONE
 		return prone ? SUBMERSION_FULL : SUBMERSION_PARTIAL
 	if(isopenspace(T))
-		if(T.holds_up_swimmers())
-			return SUBMERSION_NONE
-		var/turf/below = GET_TURF_BELOW(T)
-		if(!below || below.fluid_depth() < SUBMERSION_FLUID_THRESHOLD)
+		if(T.fluid_depth() < SUBMERSION_FLUID_THRESHOLD)
 			return SUBMERSION_NONE
 		return prone ? SUBMERSION_FULL : SUBMERSION_PARTIAL
 	var/depth = LIQUID_DEPTH(T)
@@ -86,9 +74,7 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	return SUBMERSION_NONE
 
 /mob/living/proc/compute_submersion_depth(turf/T = loc)
-	if(!isturf(T) || submersion_exempt)
-		return 0
-	if((istype(T, /turf/open/water) || isopenspace(T)) && T.holds_up_swimmers())
+	if(!isturf(T) || submersion_exempt || PLATFORM_OVER_LIQUID(T))
 		return 0
 	return T.visual_fluid_depth()
 
@@ -144,10 +130,22 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 /proc/submersion_waterline_px(depth)
 	return round(submersion_mask_offset(depth)) + world.icon_size / 2
 
+/proc/submersion_waterline_table()
+	var/list/table = new /list(SUBMERSION_SIGNATURE_MAX + 1)
+	for(var/depth in 0 to SUBMERSION_SIGNATURE_MAX)
+		table[depth + 1] = submersion_waterline_px(depth)
+	return table
+
 /proc/submersion_signature(depth)
 	if(depth <= SUBMERSION_PRONE_FLUID_THRESHOLD)
 		return 0
 	return submersion_waterline_px(depth) + (depth >= SUBMERSION_FLUID_THRESHOLD ? 100 : 0) + (depth >= MAX_FLUID_VOLUME ? 200 : 0)
+
+/proc/submersion_neighbor_cells()
+	var/list/cells = new /list(SOUTHWEST)
+	for(var/step_dir in list(SOUTH, EAST, WEST, SOUTHEAST, SOUTHWEST))
+		cells[step_dir] = 0
+	return cells
 
 /proc/submersion_signature_table()
 	var/list/table = new /list(SUBMERSION_SIGNATURE_MAX + 1)
@@ -156,8 +154,8 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	return table
 
 /proc/submersion_level_time(old_depth, new_depth)
-	var/old_line = old_depth > SUBMERSION_PRONE_FLUID_THRESHOLD ? submersion_waterline_px(old_depth) : 0
-	var/new_line = new_depth > SUBMERSION_PRONE_FLUID_THRESHOLD ? submersion_waterline_px(new_depth) : 0
+	var/old_line = old_depth > SUBMERSION_PRONE_FLUID_THRESHOLD ? SUBMERSION_WATERLINE(old_depth) : 0
+	var/new_line = new_depth > SUBMERSION_PRONE_FLUID_THRESHOLD ? SUBMERSION_WATERLINE(new_depth) : 0
 	return min(abs(new_line - old_line) * SUBMERSION_LEVEL_TIME_PER_PX, SUBMERSION_LEVEL_TIME_MAX)
 
 /proc/submersion_bob_offset(phase)
@@ -165,22 +163,17 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 		return phase * SUBMERSION_BOB_HEIGHT / SUBMERSION_BOB_HALF
 	return (SUBMERSION_BOB_HALF * 2 - phase) * SUBMERSION_BOB_HEIGHT / SUBMERSION_BOB_HALF
 
-/// Tokens above SUBMERSION_WIDE_MASK are full sprite width, so a standing mob's held items are cut at its own waterline.
-/proc/submersion_tile_mask(token)
-	var/static/list/masks = list()
-	var/icon/mask = masks["[token]"]
+/// One tile's column of the cutter lowered to the waterline, so it never reaches past its own tile and the fade keeps its drawn size.
+/proc/submersion_tile_mask(height)
+	var/static/list/masks = new /list(world.icon_size)
+	var/icon/mask = masks[height]
 	if(mask)
 		return mask
-	var/wide = token > SUBMERSION_WIDE_MASK
-	var/height = clamp(round(wide ? token - SUBMERSION_WIDE_MASK : token), 1, world.icon_size)
 	mask = icon('icons/effects/icon_cutter.dmi', "icon_cutter")
-	if(wide)
-		mask.Crop(1, 1, world.icon_size * 2, world.icon_size)
-	else
-		mask.Crop(17, 1, 48, 32)
+	mask.Crop(17, 1, 48, 32)
 	if(height < world.icon_size)
 		mask.Shift(SOUTH, world.icon_size - height)
-	masks["[token]"] = mask
+	masks[height] = mask
 	return mask
 
 /mob/living/proc/submersion_icon_size()
@@ -217,55 +210,91 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	var/scale = sqrt(M.b * M.b + M.e * M.e)
 	return list(round(90 - arctan(M.b, M.e), SUBMERSION_ANGLE_STEP), scale || 1, M.a * M.e - M.b * M.d < 0)
 
-/proc/submersion_mask_name(dx, dy)
-	return (dx || dy) ? "[SUBMERSION_FILTER_ID]_[dx]_[dy]" : SUBMERSION_FILTER_ID
-
 /turf/proc/submersion_line_for_neighbor()
-	if(density)
-		return 0
-	if((istype(src, /turf/open/water) || isopenspace(src)) && holds_up_swimmers())
+	if(density || PLATFORM_OVER_LIQUID(src))
 		return 0
 	var/depth = visual_fluid_depth()
-	return depth > SUBMERSION_PRONE_FLUID_THRESHOLD ? submersion_waterline_px(depth) : 0
+	return depth > SUBMERSION_PRONE_FLUID_THRESHOLD ? SUBMERSION_WATERLINE(depth) : 0
 
-/// Standing mobs hold things at hand height, so only their own waterline cuts them; lying mobs spread over neighbouring floors, so each wet neighbour cuts its share.
-/mob/living/proc/submersion_mask_plan(turf/center, own_depth, settled)
-	var/list/plan = list()
+/// Standing mobs hold things at hand height, so only their own waterline cuts them; lying mobs spread over neighbouring floors, so each wet neighbour cuts its share. Cells already filled keep their line.
+/mob/living/proc/fill_submersion_cells(list/cells, turf/center, own_depth, shift_x, shift_y)
 	if(!isturf(center) || submersion_exempt || (submersion_boat && submersion_level != SUBMERSION_FULL))
-		return plan
+		return
+	var/home = SUBMERSION_CELL(shift_x, shift_y)
 	if(own_depth > SUBMERSION_PRONE_FLUID_THRESHOLD)
-		plan[submersion_mask_name(0, 0)] = list(submersion_waterline_px(own_depth) + (settled && !lying ? SUBMERSION_WIDE_MASK : 0), 0, 0)
+		cells[home] ||= SUBMERSION_WATERLINE(own_depth)
 	if(!lying)
-		return plan
+		return
 	for(var/step_dir in GLOB.submersion_neighbor_dirs)
 		var/turf/N = get_step(center, step_dir)
-		var/line = N?.submersion_line_for_neighbor()
-		if(!line)
+		if(!N || (!N.liquid_cell && !isopenspace(N)))
 			continue
-		var/dx = (step_dir & EAST) ? 1 : ((step_dir & WEST) ? -1 : 0)
-		var/dy = (step_dir & NORTH) ? 1 : ((step_dir & SOUTH) ? -1 : 0)
-		plan[submersion_mask_name(dx, dy)] = list(line, dx, dy)
-	return plan
+		var/cell = home + GLOB.submersion_neighbor_dirs[step_dir]
+		cells[cell] ||= N.submersion_line_for_neighbor()
 
 /mob/living/proc/submersion_tile_origin()
 	var/list/size = submersion_icon_size()
 	return list(world.icon_size / 2 - size[1] / 2 - pixel_x - pixel_w, world.icon_size / 2 - size[2] / 2 - pixel_y - pixel_z)
 
-/// The cut shape lives on this atom so its transform, which the client interpolates, moves the cut; animating filter values only ever snaps.
+/// The cut shape lives on this atom so its transform, which the client interpolates, moves the cut; animating filter values only ever snaps. A mob keeps its one mask for life, because making and deleting them cost more than everything else about wading.
 /obj/effect/submersion_mask
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	vis_flags = VIS_UNDERLAY
-	appearance_flags = RESET_TRANSFORM
+	appearance_flags = RESET_TRANSFORM | KEEP_TOGETHER
+	icon = 'icons/effects/icon_cutter.dmi'
+	icon_state = "icon_cutter"
+	/// Null while the mask is the whole cutter, otherwise the key of the tile bands drawn on it.
+	var/bands
+	var/shown = FALSE
+	var/height = 0
+	var/base_x = 0
+	var/base_y = 0
+	var/angle = 0
+	var/bobbing = FALSE
 
-/proc/submersion_band_icon(wide)
-	return submersion_tile_mask(world.icon_size + (wide ? SUBMERSION_WIDE_MASK : 0))
+/// Draws a set of tile bands as a few overlays: equal neighbours in a row become one wide band, and a tile under an equally deep one is filled solid, since the water does not end between them.
+/proc/submersion_band_overlays(key, list/cells)
+	var/static/list/cache = list()
+	var/static/icon/solid
+	. = cache[key]
+	if(.)
+		return
+	if(!solid)
+		solid = icon('icons/effects/icon_cutter.dmi', "icon_cutter")
+		solid.Crop(17, 1, 48, world.icon_size / 2)
+	var/list/drawn = list()
+	for(var/row in 0 to SUBMERSION_CELL_ROWS - 1)
+		var/column = 1
+		while(column <= SUBMERSION_CELL_COLUMNS)
+			var/cell = row * SUBMERSION_CELL_COLUMNS + column
+			var/line = cells[cell]
+			if(!line)
+				column++
+				continue
+			var/joined = row < SUBMERSION_CELL_ROWS - 1 && cells[cell + SUBMERSION_CELL_COLUMNS] == line
+			var/last = column
+			while(last < SUBMERSION_CELL_COLUMNS)
+				var/next_cell = row * SUBMERSION_CELL_COLUMNS + last + 1
+				if(cells[next_cell] != line || joined != (row < SUBMERSION_CELL_ROWS - 1 && cells[next_cell + SUBMERSION_CELL_COLUMNS] == line))
+					break
+				last++
+			var/mutable_appearance/band = new()
+			band.icon = joined ? solid : submersion_tile_mask(line)
+			var/offset_x = ((column + last) / 2 - SUBMERSION_CELL_HOME_COLUMN) * world.icon_size
+			var/offset_y = (row + 1 - SUBMERSION_CELL_HOME_ROW) * world.icon_size
+			if(joined)
+				offset_y += world.icon_size / 4
+			band.transform = matrix(last - column + 1, 0, offset_x, 0, joined ? 2 : 1, offset_y)
+			drawn += band
+			column = last + 1
+	if(length(cache) >= SUBMERSION_SHAPE_CACHE_MAX)
+		cache.Cut()
+	cache[key] = drawn
+	return drawn
 
-/// Places a full-height band scaled to the waterline, anchored at the tile bottom, at a world-frame offset, then counter-rotates it into the sprite's icon frame.
-/proc/submersion_mask_matrix(height, offset_x, offset_y, list/frame)
-	var/height_scale = clamp(height, 1, world.icon_size) / world.icon_size
-	var/matrix/placed = matrix()
-	placed.Scale(1, height_scale)
-	placed.Translate(offset_x, offset_y - (world.icon_size / 2) * (1 - height_scale))
+/// Places a mask at a world-frame offset, then counter-rotates it into the sprite's icon frame. The whole cutter is lowered to the waterline; tile bands are already drawn at theirs.
+/proc/submersion_mask_matrix(rise, offset_x, offset_y, list/frame)
+	var/matrix/placed = matrix(1, 0, offset_x, 0, 1, offset_y + rise)
 	if(frame[1])
 		placed.Turn(-frame[1])
 	if(frame[2] != 1)
@@ -286,116 +315,105 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 		placed.Scale(-1, 1)
 	return placed
 
-/proc/submersion_token_height(token)
-	return token > SUBMERSION_WIDE_MASK ? token - SUBMERSION_WIDE_MASK : token
-
-/mob/living/proc/submersion_mask_atom(name, wide)
-	var/list/state = submersion_masks?[name]
-	var/obj/effect/submersion_mask/mask = state?[5]
+/// Puts the mob's one mask on screen with the wanted shape.
+/mob/living/proc/show_submersion_mask(bands, list/cells)
+	var/static/icon/blank
+	var/obj/effect/submersion_mask/mask = submersion_mask
 	if(!mask)
 		mask = new
 		mask.render_target = "*[REF(mask)]"
-		mask.icon = submersion_band_icon(wide)
+		submersion_mask = mask
+	if(mask.bands != bands)
+		if(bands)
+			if(!mask.bands)
+				if(!blank)
+					blank = icon('icons/effects/icon_cutter.dmi', "icon_cutter")
+					blank.Crop(17, world.icon_size + 1, 48, world.icon_size * 2)
+				mask.icon = blank
+			mask.overlays = submersion_band_overlays(bands, cells)
+		else
+			mask.icon = initial(mask.icon)
+			mask.overlays = null
+		mask.bands = bands
+	if(!mask.shown)
+		mask.shown = TRUE
 		vis_contents += mask
-		add_filter(name, 1, alpha_mask_filter(0, 0, null, mask.render_target, MASK_INVERSE))
-	else if((state[1] > SUBMERSION_WIDE_MASK) != wide)
-		mask.icon = submersion_band_icon(wide)
+		add_filter(SUBMERSION_FILTER_ID, 1, alpha_mask_filter(0, 0, null, mask.render_target, MASK_INVERSE))
+		update_vision_cone()
 	return mask
 
-/mob/living/proc/drop_submersion_mask(name)
-	var/list/state = submersion_masks?[name]
-	remove_filter(name)
-	var/obj/effect/submersion_mask/mask = state?[5]
-	if(mask)
-		vis_contents -= mask
-		qdel(mask)
-	submersion_masks -= name
-
-/// Keeps a replaced mask drawing for one more tick, because a freshly added mask atom's render target is not ready on the frame it appears.
-/mob/living/proc/retire_submersion_mask(name)
-	var/list/state = submersion_masks?[name]
-	if(!state)
+/mob/living/proc/hide_submersion_mask()
+	if(!submersion_mask?.shown)
 		return
-	submersion_masks -= name
-	addtimer(CALLBACK(src, PROC_REF(drop_retired_mask), name, state[5]), world.tick_lag)
-
-/mob/living/proc/drop_retired_mask(name, obj/effect/submersion_mask/mask)
-	if(submersion_masks?[name])
-		return
-	remove_filter(name)
-	if(mask)
-		vis_contents -= mask
-		qdel(mask)
-
-/mob/living/proc/clear_submersion_masks()
-	for(var/name in submersion_masks.Copy())
-		drop_submersion_mask(name)
-	submersion_masks = null
+	submersion_mask.shown = FALSE
+	remove_filter(SUBMERSION_FILTER_ID)
+	vis_contents -= submersion_mask
+	update_vision_cone()
 
 /mob/living/proc/update_submersion_filter(level_time = 0)
 	submersion_clear_token++
 	submersion_slide_end = 0
-	if(!length(submersion_masks) && !submersion_wet_nearby())
+	var/obj/effect/submersion_mask/mask = submersion_mask
+	if(!mask?.shown && !submersion_wet_nearby())
+		return
+	var/height = 0
+	var/bands
+	var/list/cells
+	if(lying)
+		cells = new /list(SUBMERSION_CELL_COUNT)
+		fill_submersion_cells(cells, loc, submersion_depth, 0, 0)
+		height = cells[SUBMERSION_CELL(0, 0)]
+		bands = cells.Join(",")
+		if(bands == SUBMERSION_DRY_KEY)
+			hide_submersion_mask()
+			return
+	else if(submersion_depth > SUBMERSION_PRONE_FLUID_THRESHOLD)
+		height = SUBMERSION_WATERLINE(submersion_depth)
+	else
+		hide_submersion_mask()
 		return
 	var/list/frame = submersion_frame()
-	var/list/plan = submersion_mask_plan(loc, submersion_depth, TRUE)
-	if(!length(plan))
-		if(length(submersion_masks))
-			clear_submersion_masks()
-			update_vision_cone()
-		return
 	var/list/origin = submersion_tile_origin()
+	var/base_x = origin[1]
+	var/base_y = origin[2]
+	var/same_place = mask?.shown && mask.base_x == base_x && mask.base_y == base_y && mask.angle == frame[1]
+	if(same_place && mask.bands == bands && mask.height == height && mask.bobbing == underwater_bobbing)
+		return
+	var/easing = level_time && same_place && !mask.bands == !bands
+	var/old_height = mask?.height
+	mask = show_submersion_mask(bands, cells)
 	var/phase = (world.time - submersion_bob_start) % (SUBMERSION_BOB_HALF * 2)
 	var/bob = underwater_bobbing ? submersion_bob_offset(phase) : 0
-	LAZYINITLIST(submersion_masks)
-	var/reshaped = FALSE
-	for(var/name in submersion_masks.Copy())
-		if(!plan[name])
-			if(name == SUBMERSION_SLIDE_MASK)
-				retire_submersion_mask(name)
-			else
-				drop_submersion_mask(name)
-			reshaped = TRUE
-	for(var/name in plan)
-		var/list/want = plan[name]
-		var/base_x = origin[1] + want[2] * world.icon_size
-		var/base_y = origin[2] + want[3] * world.icon_size
-		var/list/have = submersion_masks[name]
-		if(have && have[1] == want[1] && have[2] == base_x && have[3] == base_y && have[4] == underwater_bobbing && have[6] == frame[1])
-			continue
-		var/wide = want[1] > SUBMERSION_WIDE_MASK
-		var/height = submersion_token_height(want[1])
-		var/easing = level_time && have && (have[1] > SUBMERSION_WIDE_MASK) == wide && have[2] == base_x && have[3] == base_y && have[6] == frame[1]
-		var/obj/effect/submersion_mask/mask = submersion_mask_atom(name, wide)
-		if(!have)
-			reshaped = TRUE
-		if(easing)
-			animate(mask, transform = submersion_mask_matrix(height, base_x, base_y - bob, frame), time = level_time)
-			if(underwater_bobbing)
-				addtimer(CALLBACK(src, PROC_REF(resume_submersion_bob), name, submersion_clear_token), level_time)
-		else
-			mask.transform = submersion_mask_matrix(height, base_x, base_y - bob, frame)
-			if(underwater_bobbing)
-				animate_submersion_bob(mask, height, base_x, base_y, phase, frame)
-		submersion_masks[name] = list(want[1], base_x, base_y, underwater_bobbing && !easing, mask, frame[1])
-	if(reshaped)
-		update_vision_cone()
+	var/rise = bands ? 0 : height - world.icon_size / 2
+	if(easing)
+		if(bands)
+			mask.transform = submersion_mask_matrix(old_height - height, base_x, base_y - bob, frame)
+		animate(mask, transform = submersion_mask_matrix(rise, base_x, base_y - bob, frame), time = level_time)
+		if(underwater_bobbing)
+			addtimer(CALLBACK(src, PROC_REF(resume_submersion_bob), submersion_clear_token), level_time)
+	else if(underwater_bobbing)
+		animate_submersion_bob(mask, rise, base_x, base_y, phase, frame)
+	else
+		mask.transform = submersion_mask_matrix(rise, base_x, base_y, frame)
+	mask.height = height
+	mask.base_x = base_x
+	mask.base_y = base_y
+	mask.angle = frame[1]
+	mask.bobbing = underwater_bobbing && !easing
 
-/mob/living/proc/resume_submersion_bob(name, token)
-	if(token != submersion_clear_token || !underwater_bobbing)
-		return
-	var/list/have = submersion_masks?[name]
-	if(!have)
+/mob/living/proc/resume_submersion_bob(token)
+	var/obj/effect/submersion_mask/mask = submersion_mask
+	if(token != submersion_clear_token || !underwater_bobbing || !mask?.shown)
 		return
 	var/phase = (world.time - submersion_bob_start) % (SUBMERSION_BOB_HALF * 2)
-	animate_submersion_bob(have[5], submersion_token_height(have[1]), have[2], have[3], phase, submersion_frame())
-	have[4] = TRUE
+	animate_submersion_bob(mask, mask.bands ? 0 : mask.height - world.icon_size / 2, mask.base_x, mask.base_y, phase, submersion_frame())
+	mask.bobbing = TRUE
 
-/// Counter-bobs the band against the body's pixel_z bob so the waterline stays still while the body rises and falls through it.
-/mob/living/proc/animate_submersion_bob(obj/effect/submersion_mask/mask, height, base_x, base_y, phase, list/frame)
-	var/matrix/rest = submersion_mask_matrix(height, base_x, base_y, frame)
-	var/matrix/crest = submersion_mask_matrix(height, base_x, base_y - SUBMERSION_BOB_HEIGHT, frame)
-	var/matrix/start = submersion_mask_matrix(height, base_x, base_y - submersion_bob_offset(phase), frame)
+/// Counter-bobs the mask against the body's pixel_z bob so the waterline stays still while the body rises and falls through it.
+/mob/living/proc/animate_submersion_bob(obj/effect/submersion_mask/mask, rise, base_x, base_y, phase, list/frame)
+	var/matrix/rest = submersion_mask_matrix(rise, base_x, base_y, frame)
+	var/matrix/crest = submersion_mask_matrix(rise, base_x, base_y - SUBMERSION_BOB_HEIGHT, frame)
+	var/matrix/start = submersion_mask_matrix(rise, base_x, base_y - submersion_bob_offset(phase), frame)
 	mask.transform = start
 	if(phase < SUBMERSION_BOB_HALF)
 		animate(mask, transform = crest, time = SUBMERSION_BOB_HALF - phase, loop = -1)
@@ -408,63 +426,47 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 
 /// Bands stay fixed over their tiles in world space while the sprite glides, so the body passes under the waterline as it enters and out from under it as it leaves.
 /mob/living/proc/slide_submersion_mask(turf/from, slide)
-	if(!length(submersion_masks) && !submersion_wet_nearby())
+	var/obj/effect/submersion_mask/mask = submersion_mask
+	if(!mask?.shown && !submersion_wet_nearby())
 		update_submersion_filter()
 		return
-	var/list/frame = submersion_frame()
 	var/old_depth = submersion_depth_at(from)
-	submersion_clear_token++
-	var/token = submersion_clear_token
-	submersion_slide_end = world.time + slide
-	var/list/origin = submersion_tile_origin()
+	var/start_x = 0
+	var/start_y = 0
+	var/rise = 0
+	var/start_rise = 0
+	var/height
 	if(!lying && old_depth > SUBMERSION_PRONE_FLUID_THRESHOLD && submersion_depth > SUBMERSION_PRONE_FLUID_THRESHOLD)
-		var/own = submersion_mask_name(0, 0)
-		for(var/name in submersion_masks?.Copy())
-			if(name != own)
-				drop_submersion_mask(name)
-		var/from_token = submersion_waterline_px(old_depth) + SUBMERSION_WIDE_MASK
-		var/to_token = submersion_waterline_px(submersion_depth) + SUBMERSION_WIDE_MASK
-		var/obj/effect/submersion_mask/wading = submersion_mask_atom(own, TRUE)
-		wading.transform = submersion_mask_matrix(submersion_token_height(from_token), origin[1], origin[2], frame)
-		animate(wading, transform = submersion_mask_matrix(submersion_token_height(to_token), origin[1], origin[2], frame), time = slide)
-		LAZYINITLIST(submersion_masks)
-		submersion_masks[own] = list(to_token, origin[1], origin[2], FALSE, wading, frame[1])
-		addtimer(CALLBACK(src, PROC_REF(finish_submersion_slide), token), slide)
-		return
-	var/list/new_plan = submersion_mask_plan(loc, submersion_depth, FALSE)
-	var/list/old_plan = submersion_mask_plan(from, old_depth, FALSE)
-	if(!length(new_plan) && !length(old_plan))
-		update_submersion_filter()
-		return
-	var/step_x = (x - from.x) * world.icon_size
-	var/step_y = (y - from.y) * world.icon_size
-	var/list/sliding = list()
-	for(var/name in new_plan)
-		var/list/want = new_plan[name]
-		sliding[name == SUBMERSION_FILTER_ID ? SUBMERSION_SLIDE_MASK : name] = list(want[1], want[2], want[3])
-	for(var/name in old_plan)
-		var/list/want = old_plan[name]
-		var/name_here = submersion_mask_name(want[2] - step_x / world.icon_size, want[3] - step_y / world.icon_size)
-		if(name_here == SUBMERSION_FILTER_ID)
-			name_here = SUBMERSION_SLIDE_MASK
-		if(!sliding[name_here])
-			sliding[name_here] = list(want[1], want[2] - step_x / world.icon_size, want[3] - step_y / world.icon_size)
-	for(var/name in submersion_masks?.Copy())
-		if(!sliding[name])
-			drop_submersion_mask(name)
-	LAZYINITLIST(submersion_masks)
-	for(var/name in sliding)
-		var/list/want = sliding[name]
-		var/wide = want[1] > SUBMERSION_WIDE_MASK
-		var/height = submersion_token_height(want[1])
-		var/end_x = origin[1] + want[2] * world.icon_size
-		var/end_y = origin[2] + want[3] * world.icon_size
-		var/obj/effect/submersion_mask/mask = submersion_mask_atom(name, wide)
-		mask.transform = submersion_mask_matrix(height, end_x + step_x, end_y + step_y, frame)
-		animate(mask, transform = submersion_mask_matrix(height, end_x, end_y, frame), time = slide)
-		submersion_masks[name] = list(want[1], end_x, end_y, FALSE, mask, frame[1])
-	update_vision_cone()
-	addtimer(CALLBACK(src, PROC_REF(finish_submersion_slide), token), slide)
+		height = SUBMERSION_WATERLINE(submersion_depth)
+		rise = height - world.icon_size / 2
+		start_rise = SUBMERSION_WATERLINE(old_depth) - world.icon_size / 2
+		mask = show_submersion_mask()
+	else
+		var/list/cells = new /list(SUBMERSION_CELL_COUNT)
+		var/step_x = x - from.x
+		var/step_y = y - from.y
+		fill_submersion_cells(cells, loc, submersion_depth, 0, 0)
+		fill_submersion_cells(cells, from, old_depth, -step_x, -step_y)
+		var/bands = cells.Join(",")
+		if(bands == SUBMERSION_DRY_KEY)
+			update_submersion_filter()
+			return
+		height = cells[SUBMERSION_CELL(0, 0)]
+		start_x = step_x * world.icon_size
+		start_y = step_y * world.icon_size
+		mask = show_submersion_mask(bands, cells)
+	submersion_clear_token++
+	submersion_slide_end = world.time + slide
+	var/list/frame = submersion_frame()
+	var/list/origin = submersion_tile_origin()
+	mask.transform = submersion_mask_matrix(start_rise, origin[1] + start_x, origin[2] + start_y, frame)
+	animate(mask, transform = submersion_mask_matrix(rise, origin[1], origin[2], frame), time = slide)
+	mask.height = height
+	mask.base_x = origin[1]
+	mask.base_y = origin[2]
+	mask.angle = frame[1]
+	mask.bobbing = FALSE
+	addtimer(CALLBACK(src, PROC_REF(finish_submersion_slide), submersion_clear_token), slide)
 
 /mob/living/proc/finish_submersion_slide(token)
 	if(token != submersion_clear_token)
@@ -472,8 +474,8 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	update_submersion_filter()
 
 /mob/living/Destroy()
-	if(submersion_masks)
-		clear_submersion_masks()
+	hide_submersion_mask()
+	QDEL_NULL(submersion_mask)
 	return ..()
 
 /obj/proc/update_submersion_cut(level_time = 0)
@@ -496,7 +498,7 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 				submersion_half = I.Height() / 2
 				SSliquid.icon_half_heights[key] = submersion_half
 	var/half = submersion_half
-	var/waterline = submersion_waterline_px(depth) - half - pixel_y
+	var/waterline = SUBMERSION_WATERLINE(depth) - half - pixel_y
 	var/list/frame = submersion_frame()
 	var/frame_key = frame[1] * 2 + (frame[3] ? 1 : 0)
 	if(submersion_cut && submersion_waterline == waterline && submersion_simple == frame_key)
@@ -508,8 +510,6 @@ GLOBAL_LIST_INIT(submersion_watcher_dirs, list(NORTH, WEST, EAST, NORTHWEST, NOR
 	submersion_simple = frame_key
 	if(!submersion_cut_mask)
 		submersion_cut_mask = new
-		submersion_cut_mask.icon = 'icons/effects/icon_cutter.dmi'
-		submersion_cut_mask.icon_state = "icon_cutter"
 		submersion_cut_mask.render_target = "*[REF(submersion_cut_mask)]"
 		vis_contents += submersion_cut_mask
 		add_filter(SUBMERSION_FILTER_ID, 1, alpha_mask_filter(0, 0, null, submersion_cut_mask.render_target, MASK_INVERSE))

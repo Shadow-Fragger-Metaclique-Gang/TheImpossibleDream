@@ -9,6 +9,7 @@ pub const OP_SET_FUEL: i32 = 3;
 pub const OP_SET_SPREAD: i32 = 4;
 pub const OP_SET_EXPOSED: i32 = 5;
 pub const OP_ADD_FUEL: i32 = 6;
+pub const OP_MIN_FUEL: i32 = 7;
 
 const DEFAULT_SEED: u32 = 0x9E37_79B9;
 
@@ -251,6 +252,15 @@ impl FireEngine {
                         false
                     }
                 }
+                OP_MIN_FUEL => {
+                    if (1..=255).contains(&a) {
+                        let c = self.at_mut(k);
+                        c.fuel = c.fuel.max(a as u8);
+                        true
+                    } else {
+                        false
+                    }
+                }
                 _ => false,
             };
             applied += ok as usize;
@@ -271,7 +281,7 @@ impl FireEngine {
         true
     }
 
-    pub fn tick(&mut self, total: impl Fn(i32, i32, i32) -> i32, out: &mut Vec<f32>) {
+    pub fn tick(&mut self, dousing: impl Fn(i32, i32, i32) -> i32, out: &mut Vec<f32>) {
         self.pre_level.clear();
         let mut order: Vec<u32> = self.active.iter().copied().collect();
         order.sort_unstable();
@@ -285,7 +295,7 @@ impl FireEngine {
             }
             self.mark_pre(k, level);
 
-            if total(x, y, z) >= self.douse_threshold {
+            if dousing(x, y, z) >= self.douse_threshold {
                 self.at_mut(k).level = 0;
                 self.active.remove(&k);
                 continue;
@@ -327,7 +337,7 @@ impl FireEngine {
                     if nfuel == 0 || nlevel != 0 {
                         continue;
                     }
-                    if total(nx, ny, z) >= self.douse_threshold {
+                    if dousing(nx, ny, z) >= self.douse_threshold {
                         continue;
                     }
                     if self.roll(nspread as i32, wet) {

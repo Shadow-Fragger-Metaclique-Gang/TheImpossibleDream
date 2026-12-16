@@ -30,8 +30,8 @@
 
 /turf/proc/water_tier()
 	if(isopenspace(src))
-		var/turf/below = GET_TURF_BELOW(src)
-		return below?.water_tier() >= 3 ? 3 : 0
+		var/turf/bed = liquid_bed_below()
+		return bed?.water_tier() >= 3 ? 3 : 0
 	var/depth = swimmable_depth()
 	return depth < LIQUID_WADE_DEPTH ? 0 : LIQUID_TIER_FOR(depth)
 
@@ -40,11 +40,10 @@
 	var/drawn_tier
 
 /turf/open/water/water_tier()
-	if(SSliquid.live && liquid_cell?.synced)
-		return LIQUID_TIER_FOR(LIQUID_DEPTH(src))
-	return LIQUID_TIER_FOR(water_depth)
+	return drawn_tier
 
 /turf/open/water/Initialize(mapload)
+	drawn_tier = LIQUID_TIER_FOR(water_depth)
 	. = ..()
 	var/liquid = basin_liquid || GLOB.liquid_by_reagent[water_reagent] || WATER
 	set_liquid_basin(liquid, water_depth)
@@ -62,16 +61,18 @@
 	var/obj/effect/overlay/water/holder = water_top_overlay || water_overlay
 	holder.add_overlay(edges)
 
+/// Returns whether the tier moved, which is the only thing that changes how deep this water reads.
 /turf/open/water/proc/sync_water_tier()
-	var/tier = water_tier()
+	var/tier = LIQUID_TIER_FOR(liquid_cell.depth)
 	if(tier == drawn_tier)
-		return
+		return FALSE
 	drawn_tier = tier
 	update_icon()
 	if(water_overlay)
 		water_overlay.alpha = tier ? 255 : 0
 	if(water_top_overlay)
 		water_top_overlay.alpha = tier ? 255 : 0
+	return TRUE
 
 /turf/proc/is_basin_rim()
 	if(!liquid_cell?.basin_level)

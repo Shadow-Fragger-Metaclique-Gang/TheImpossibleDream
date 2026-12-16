@@ -84,7 +84,9 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 	water_douse(depth)
 
 /mob/living/liquid_douse(depth)
-	extinguish_mob()
+	var/turf/T = loc
+	if(!isturf(T) || !PLATFORM_OVER_LIQUID(T))
+		extinguish_mob()
 
 /obj/machinery/light/update(trigger = TRUE)
 	. = ..()
@@ -106,8 +108,9 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 	. = ..()
 	if(on_fire && isturf(loc))
 		var/turf/T = loc
-		if(T.liquid_douse_depth())
-			extinguish_mob()
+		var/depth = T.liquid_douse_depth()
+		if(depth)
+			liquid_douse(depth)
 
 /turf/proc/douse_contents()
 	var/depth = dousing_depth()
@@ -119,7 +122,7 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 			O.water_douse(depth)
 		else if(isliving(AM))
 			var/mob/living/L = AM
-			L.extinguish_mob()
+			L.liquid_douse(depth)
 	return TRUE
 
 /datum/controller/subsystem/liquid

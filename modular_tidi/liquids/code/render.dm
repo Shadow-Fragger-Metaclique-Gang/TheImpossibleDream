@@ -34,10 +34,9 @@
 	if(!isturf(here))
 		return
 	var/is_lake_surface = FALSE
-	if(isopenspace(here))
-		var/turf/below = get_step_multiz(here, DOWN)
-		if(below?.liquid_cell && SSliquid.get_vis_fluid_level(below) >= FLUID_FULL)
-			is_lake_surface = TRUE
+	var/turf/bed = here.liquid_bed_below()
+	if(bed?.liquid_cell && SSliquid.get_vis_fluid_level(bed) >= FLUID_FULL)
+		is_lake_surface = TRUE
 	for(var/direction in GLOB.cardinals)
 		var/needed = FALSE
 		if(is_lake_surface)
@@ -166,7 +165,7 @@
 	var/fluid_level = get_vis_fluid_level(T, live_level)
 
 	if(isopenspace(T))
-		var/turf/below = get_step_multiz(T, DOWN)
+		var/turf/below = T.liquid_bed_below()
 		if(below?.liquid_cell && get_vis_fluid_level(below) >= FLUID_FULL)
 			var/state = "together"
 			var/ndir = initial(overlay.dir)
@@ -207,7 +206,7 @@
 
 /datum/controller/subsystem/liquid/proc/update_surface_above(turf/bed)
 	var/turf/above = get_step_multiz(bed, UP)
-	if(!above || !isopenspace(above))
+	if(!above || !isopenspace(above) || (!above.liquid_overlay && !above.liquid_bed_below()))
 		return
 	update_cell_image(above)
 	for(var/direction in GLOB.cardinals)

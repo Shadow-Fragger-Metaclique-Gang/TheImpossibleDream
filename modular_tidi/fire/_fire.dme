@@ -2,3 +2,4 @@
 #include "code\subsystem.dm"
 #include "code\hooks.dm"
 #include "code\fuel.dm"
+#include "code\visuals.dm"
