@@ -24,7 +24,7 @@
 	/obj/structure/flora/roguegrass/herb/random = 5,
 	/obj/structure/leyline/normal/decap = 2,
 	/obj/effect/hunting_track = 3)
-	spawnableTurfs = list(/turf/open/floor/rogue/snowpatchy=15)
+	spawnableTurfs = list(/turf/open/floor/rogue/snow/patchy=15)
 	allowed_areas = list(/area/rogue/outdoors/mountains/decap)
 
 /datum/mapGeneratorModule/decaproad
@@ -35,7 +35,7 @@
 
 /datum/mapGeneratorModule/decapgrass
 	clusterCheckFlags =	CLUSTER_CHECK_SAME_ATOMS
-	allowed_turfs = list(/turf/open/floor/rogue/grass, /turf/open/floor/rogue/grassred, /turf/open/floor/rogue/grassyel, /turf/open/floor/rogue/grasscold)
+	allowed_turfs = list(/turf/open/floor/rogue/grass)
 	excluded_turfs = list()
 	allowed_areas = list(/area/rogue/outdoors/mountains/decap)
 	spawnableAtoms = list(/obj/structure/flora/roguegrass = 25,

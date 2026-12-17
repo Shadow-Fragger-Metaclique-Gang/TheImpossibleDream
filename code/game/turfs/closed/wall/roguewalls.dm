@@ -49,8 +49,8 @@
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
 	//canSmoothWith = list(/turf/closed/wall/mineral/rogue/wood, /obj/structure/roguewindow, /obj/structure/roguetent, /turf/closed/wall/mineral/rogue/wooddark)
 //	sheet_type = /obj/item/grown/log/tree/lumber
-	above_floor = /turf/open/floor/rogue/ruinedwood
-	baseturfs = /turf/open/floor/rogue/ruinedwood
+	above_floor = /turf/open/floor/rogue/wood/ruined
+	baseturfs = /turf/open/floor/rogue/wood/ruined
 	neighborlay = "dirtedge"
 	climbdiff = 3
 
@@ -88,8 +88,8 @@
 	break_sound = 'sound/combat/hits/onwood/destroywalldoor.ogg'
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
 //	sheet_type = /obj/item/grown/log/tree/lumber
-	above_floor = /turf/open/floor/rogue/ruinedwood
-	baseturfs = /turf/open/floor/rogue/ruinedwood
+	above_floor = /turf/open/floor/rogue/wood/ruined
+	baseturfs = /turf/open/floor/rogue/wood/ruined
 	neighborlay = "dirtedge"
 	climbdiff = 3
 	burn_power = 20
@@ -105,8 +105,8 @@
 	max_integrity = 1100
 	break_sound = 'sound/combat/hits/onwood/destroywalldoor.ogg'
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
-	above_floor = /turf/open/floor/rogue/ruinedwood
-	baseturfs = /turf/open/floor/rogue/ruinedwood
+	above_floor = /turf/open/floor/rogue/wood/ruined
+	baseturfs = /turf/open/floor/rogue/wood/ruined
 	neighborlay = "dirtedge"
 	climbdiff = 3
 	burn_power = 20
@@ -154,7 +154,7 @@
 	break_sound = 'sound/combat/hits/onwood/destroywalldoor.ogg'
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
 	above_floor = /turf/open/floor/rogue/rooftop
-	baseturfs = /turf/open/floor/rogue/ruinedwood
+	baseturfs = /turf/open/floor/rogue/wood/ruined
 	neighborlay = "dirtedge"
 	climbdiff = 3
 	burn_power = 20
@@ -209,8 +209,8 @@
 	max_integrity = 1200
 	break_sound = 'sound/combat/hits/onwood/destroywalldoor.ogg'
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
-	above_floor = /turf/open/floor/rogue/ruinedwood
-	baseturfs = /turf/open/floor/rogue/ruinedwood
+	above_floor = /turf/open/floor/rogue/wood/ruined
+	baseturfs = /turf/open/floor/rogue/wood/ruined
 	neighborlay = "dirtedge"
 	climbdiff = 3
 	burn_power = 20
@@ -409,8 +409,8 @@
 	break_sound = 'sound/combat/hits/onstone/stonedeath.ogg'
 	attacked_sound = list('sound/combat/hits/onstone/wallhit.ogg', 'sound/combat/hits/onstone/wallhit2.ogg', 'sound/combat/hits/onstone/wallhit3.ogg')
 	//canSmoothWith = list(/turf/closed/wall/mineral/rogue/brick)
-	above_floor = /turf/open/floor/rogue/tile/brick
-	baseturfs = /turf/open/floor/rogue/tile/brick
+	above_floor = /turf/open/floor/rogue/stone/tile/brick
+	baseturfs = /turf/open/floor/rogue/stone/tile/brick
 	neighborlay = "dirtedge"
 	climbdiff = 4			//Same as stone-brick wall
 	damage_deflection = 20
@@ -439,8 +439,8 @@
 	break_sound = 'sound/combat/hits/onmetal/sheet (1).ogg'
 	attacked_sound = list('sound/combat/hits/onmetal/attackpipewall (1).ogg','sound/combat/hits/onmetal/attackpipewall (2).ogg')
 	//canSmoothWith = list(/turf/closed/wall/mineral/rogue/pipe)
-	above_floor = /turf/open/floor/rogue/concrete
-	baseturfs = /turf/open/floor/rogue/concrete
+	above_floor = /turf/open/floor/rogue/stone/concrete
+	baseturfs = /turf/open/floor/rogue/stone/concrete
 	climbdiff = 4
 	damage_deflection = 20
 

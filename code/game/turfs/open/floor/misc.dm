@@ -77,3 +77,22 @@
 /turf/open/floor/rogue/shroud/Initialize(mapload)
 	. = ..()
 	icon_state = "treetop[rand(1,2)]"
+
+
+/turf/open/floor/rogue/AzureSand
+	name = "sand"
+	desc = "Warm sand that, sadly, has been mixed with dirt."
+	icon_state = "grimshart"
+	layer = MID_TURF_LAYER
+	footstep = FOOTSTEP_SAND
+	barefootstep = FOOTSTEP_SOFT_BAREFOOT
+	heavyfootstep = FOOTSTEP_GENERIC_HEAVY
+	tiled_dirt = FALSE
+	landsound = 'sound/foley/jumpland/grassland.wav'
+	slowdown = 0
+	//smooth = SMOOTH_TRUE
+	//canSmoothWith = list(/turf/open/floor/rogue/AzureSand,)
+	neighborlay = "grimshartedge"
+	smoothing_flags = SMOOTH_EDGE
+	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_SAND
+	smoothing_list = SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SAND +SMOOTH_GROUP_FLOOR_SNOW

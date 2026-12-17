@@ -15,6 +15,7 @@
 	spread_chance = 0
 	snowy = TRUE
 	prettifyturf = TRUE
+	track_prob = 20
 
 
 /turf/open/floor/rogue/snow/attackby(obj/item/C, mob/user, params)
@@ -39,7 +40,7 @@
 	if(water_level)
 		START_PROCESSING(SSwaterlevel, src)
 
-/turf/open/floor/rogue/snowrough
+/turf/open/floor/rogue/snow/rough
 	name = "rough snow"
 	desc = "A rugged blanket of snow."
 	icon_state = "snowrough"
@@ -57,7 +58,7 @@
 	neighborlay = "snowroughedge"
 	spread_chance = 0
 
-/turf/open/floor/rogue/snowpatchy
+/turf/open/floor/rogue/snow/patchy
 	name = "patchy snow"
 	desc = "Half-melted snow revealing the hardy grass underneath."
 	icon_state = "snowpatchy_grass"
@@ -73,3 +74,4 @@
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_SNOW
 	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_SNOW+ SMOOTH_GROUP_CLOSED_WALL
 	neighborlay = "snowpatchy_grassedge"
+	track_prob = 10

@@ -245,6 +245,7 @@
 #include "code\__DEFINES\mobs\simplemob_movement_speed.dm"
 #include "code\game\turfs\open\floor\afterlife.dm"
 #include "code\game\turfs\open\floor\blocks.dm"
+#include "code\game\turfs\open\floor\decals.dm"
 #include "code\game\turfs\open\floor\dirt.dm"
 #include "code\game\turfs\open\floor\grass.dm"
 #include "code\game\turfs\open\floor\ice.dm"

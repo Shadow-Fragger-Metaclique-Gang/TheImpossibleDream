@@ -5,7 +5,7 @@
 //Master wood crafting - standardizes all wood crafting.
 /datum/crafting_recipe/roguetown/turfs/wood
 	name = "wooden floor"
-	result = /turf/open/floor/rogue/ruinedwood
+	result = /turf/open/floor/rogue/wood/ruined
 	reqs = list(/obj/item/grown/log/tree/small = 1)
 	skillcraft = /datum/skill/craft/carpentry
 	verbage_simple = "construct"
@@ -22,7 +22,7 @@
 
 /datum/crafting_recipe/roguetown/turfs/wood/floor
 	name = "floor (crude wood)"
-	result = /turf/open/floor/rogue/ruinedwood
+	result = /turf/open/floor/rogue/wood/ruined
 	reqs = list(/obj/item/natural/wood/plank = 1)
 	category = "Floors"
 
@@ -35,35 +35,35 @@
 
 /* /datum/crafting_recipe/roguetown/turfs/wood/floorhl // I don't have an asset to replace this.
 	name = "floor (herringbone light)"
-	result = /turf/open/floor/rogue/ruinedwood/herringbone_clear
+	result = /turf/open/floor/rogue/wood/ruined/herringbone_clear
 	reqs = list(/obj/item/natural/wood/plank = 1)
 	craftdiff = 4
 	category = "Floors" */
 
 /datum/crafting_recipe/roguetown/turfs/wood/floorhw
 	name = "floor (herringbone weathered)"
-	result = /turf/open/floor/rogue/ruinedwood/herringbone
+	result = /turf/open/floor/rogue/wood/ruined/herringbone
 	reqs = list(/obj/item/natural/wood/plank = 1)
 	craftdiff = 4
 	category = "Floors"
 
 /datum/crafting_recipe/roguetown/turfs/wood/floorhs
 	name = "floor (herringbone stamped)"
-	result = /turf/open/floor/rogue/ruinedwood/chevron
+	result = /turf/open/floor/rogue/wood/ruined/chevron
 	reqs = list(/obj/item/natural/wood/plank = 1)
 	craftdiff = 4
 	category = "Floors"
 
 /datum/crafting_recipe/roguetown/turfs/wood/floorslanted
 	name = "floor (slanted)"
-	result = /turf/open/floor/rogue/ruinedwood/spiral
+	result = /turf/open/floor/rogue/wood/ruined/spiral
 	reqs = list(/obj/item/natural/wood/plank = 1)
 	craftdiff = 3
 	category = "Floors"
 
 /datum/crafting_recipe/roguetown/turfs/wood/platform
 	name = "platform (wood)"
-	result = /turf/open/floor/rogue/ruinedwood/platform
+	result = /turf/open/floor/rogue/wood/ruined/platform
 	reqs = list(/obj/item/natural/wood/plank = 2)
 	craftdiff = 2
 	adminlog = TRUE
@@ -218,7 +218,7 @@
 
 /datum/crafting_recipe/roguetown/turfs/stone/cobble
 	name = "floor (cobblestone)"
-	result = /turf/open/floor/rogue/cobble
+	result = /turf/open/floor/rogue/stone/cobble
 	reqs = list(/obj/item/natural/stone = 1)
 	craftdiff = 1
 	category = "Floors"
@@ -249,13 +249,13 @@
 
 /datum/crafting_recipe/roguetown/turfs/stone/herringbone
 	name = "floor (herringbone)"
-	result = /turf/open/floor/rogue/herringbone
+	result = /turf/open/floor/rogue/stone/herringbone
 	craftdiff = 3
 	category = "Floors"
 
 /datum/crafting_recipe/roguetown/turfs/stone/hexstone
 	name = "floor (hexstone)"
-	result = /turf/open/floor/rogue/hexstone
+	result = /turf/open/floor/rogue/stone/hexstone
 	craftdiff = 4
 	category = "Floors"
 
@@ -336,7 +336,7 @@
 //Needs brick walls, windows, and platforms added at some point but need sprites for this.
 /datum/crafting_recipe/roguetown/turfs/brick/floor
 	name = "floor (brick)"
-	result = /turf/open/floor/rogue/tile/brick
+	result = /turf/open/floor/rogue/stone/tile/brick
 	reqs = list(/obj/item/natural/brick = 1)
 	craftdiff = 1
 	category = "Floors"
@@ -454,7 +454,7 @@
 	if(isclosedturf(T))
 		return
 	if(!istype(T, /turf/open/floor/rogue/dirt))
-		if(!(istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/grassred) || istype(T, /turf/open/floor/rogue/grassyel) || istype(T, /turf/open/floor/rogue/grasscold)))
+		if(!(istype(T, /turf/open/floor/rogue/grass) ))
 			return
 	return TRUE
 

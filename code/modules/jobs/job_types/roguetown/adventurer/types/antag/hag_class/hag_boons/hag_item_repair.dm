@@ -9,8 +9,7 @@
 	/// Valid soil types for the Mossmother's touch
 	var/static/list/natural_turfs = list(
 		/turf/open/floor/rogue/dirt, /turf/open/floor/rogue/snow,
-		/turf/open/floor/rogue/grass, /turf/open/floor/rogue/grassyel,
-		/turf/open/floor/rogue/grassred, /turf/open/floor/rogue/grasscold,
+		/turf/open/floor/rogue/grass,
 		/turf/open/water/swamp
 	)
 
