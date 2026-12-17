@@ -68,7 +68,7 @@
 	var/band = T?.smoke_band
 	if(!band || submersion_level == SUBMERSION_FULL)
 		return 0
-	if(lying)
+	if(lying && stat == CONSCIOUS)
 		band--
 	if(band > 0 && filters_smoke())
 		band--
