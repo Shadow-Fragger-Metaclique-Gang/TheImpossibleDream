@@ -191,7 +191,7 @@
 	smoothing_list = SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_STONE + SMOOTH_GROUP_FLOOR_GRASS
 
 
-/turf/open/floor/rogue/stone/greenstone
+/turf/open/floor/rogue/stone/green
 	icon_state = "greenstone"
 	footstep = FOOTSTEP_STONE
 	barefootstep = FOOTSTEP_HARD_BAREFOOT
@@ -200,25 +200,25 @@
 	landsound = 'sound/foley/jumpland/stoneland.wav'
 	icon = 'icons/turf/greenstone.dmi'
 
-/turf/open/floor/rogue/stone/greenstone/runed
+/turf/open/floor/rogue/stone/green/runed
 	icon_state = "greenstoneruned"
 
-/turf/open/floor/rogue/stone/greenstone/glyph1
+/turf/open/floor/rogue/stone/green/glyph1
 	icon_state = "glyph1"
 
-/turf/open/floor/rogue/stone/greenstone/glyph2
+/turf/open/floor/rogue/stone/green/glyph2
 	icon_state = "glyph2"
 
-/turf/open/floor/rogue/stone/greenstone/glyph3
+/turf/open/floor/rogue/stone/green/glyph3
 	icon_state = "glyph3"
 
-/turf/open/floor/rogue/stone/greenstone/glyph4
+/turf/open/floor/rogue/stone/green/glyph4
 	icon_state = "glyph4"
 
-/turf/open/floor/rogue/stone/greenstone/glyph5
+/turf/open/floor/rogue/stone/green/glyph5
 	icon_state = "glyph5"
 
-/turf/open/floor/rogue/stone/greenstone/glyph6
+/turf/open/floor/rogue/stone/green/glyph6
 	icon_state = "glyph6"
 
 /turf/open/floor/rogue/stone/hexstone
