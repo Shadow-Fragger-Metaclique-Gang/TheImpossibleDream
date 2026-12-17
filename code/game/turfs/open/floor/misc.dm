@@ -23,6 +23,7 @@
 	landsound = 'sound/foley/jumpland/grassland.wav'
 	slowdown = 0
 	prettifyturf = TRUE
+	track_prob = 5
 /turf/open/floor/rogue/twig/platform
 	name = "twig platform"
 	desc = "A destructible platform."
@@ -96,3 +97,4 @@
 	smoothing_flags = SMOOTH_EDGE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_SAND
 	smoothing_list = SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SAND +SMOOTH_GROUP_FLOOR_SNOW
+	track_prob = 20

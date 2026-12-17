@@ -16,7 +16,7 @@
 	spread_chance = 15
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_CARPET
 	smoothing_list = SMOOTH_GROUP_FLOOR_CARPET
-
+	track_prob = 10
 /turf/open/floor/carpet/examine(mob/user)
 	. = ..()
 //	. += "<span class='notice'>There's a <b>small crack</b> on the edge of it.</span>"

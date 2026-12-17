@@ -204,7 +204,7 @@
 
 /datum/crafting_recipe/roguetown/turfs/stone/cobblerock
 	name = "road (cobblerock)"
-	result = /turf/open/floor/rogue/cobblerock
+	result = /turf/open/floor/rogue/stone/cobblerock
 	reqs = list(/obj/item/natural/stone = 1)
 	craftdiff = 0
 	category = "Floors"
