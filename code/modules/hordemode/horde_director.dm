@@ -22,6 +22,7 @@ SUBSYSTEM_DEF(horde)
 	var/alert_quiet = 5 MINUTES
 	var/list/last_alerts = list()
 	var/search_radius = 16
+	var/shore_reach = 12
 	var/search_spread = 4
 	var/sight_range = 8
 	var/list/floors_by_objective = list()
@@ -510,7 +511,7 @@ SUBSYSTEM_DEF(horde)
 	. = list()
 	var/list/seen = seen_turfs(center, radius)
 	for(var/turf/open/floor/spot in range(radius, center))
-		if(!seen[spot] && !istype(spot.loc, /area/rogue/indoors/horde_lodge) && !spot.is_blocked_turf(TRUE))
+		if(!seen[spot] && !istype(spot.loc, /area/rogue/indoors/horde_lodge) && !spot.is_flooded() && !spot.is_blocked_turf(TRUE))
 			.[spot] = TRUE
 
 /datum/controller/subsystem/horde/proc/scatter_spots(turf/center, reach)
@@ -529,7 +530,7 @@ SUBSYSTEM_DEF(horde)
 	var/furthest = 2
 	for(var/turf/open/floor/spot in range(ambush_reach, center))
 		var/distance = get_dist(spot, center)
-		if(distance < furthest || istype(spot.loc, /area/rogue/indoors/horde_lodge) || spot.is_blocked_turf(TRUE))
+		if(distance < furthest || istype(spot.loc, /area/rogue/indoors/horde_lodge) || spot.is_flooded() || spot.is_blocked_turf(TRUE))
 			continue
 		if(distance > furthest)
 			furthest = distance
@@ -647,7 +648,7 @@ SUBSYSTEM_DEF(horde)
 	else
 		y = forest_max_y
 	var/turf/edge = locate(x, y, forest_z)
-	return open_turf_near(edge) || edge
+	return open_turf_near(edge) || open_turf_near(edge, shore_reach) || edge
 
 /datum/controller/subsystem/horde/proc/watched(mob/living/fleer)
 	var/turf/here = get_turf(fleer)
@@ -739,10 +740,10 @@ SUBSYSTEM_DEF(horde)
 /datum/controller/subsystem/horde/proc/leg_toward(turf/here, turf/goal)
 	var/distance = max(abs(here.x - goal.x), abs(here.y - goal.y))
 	if(distance <= march_leg)
-		return open_turf_near(goal) || goal
+		return open_turf_near(goal) || open_turf_near(goal, shore_reach) || goal
 	var/ratio = march_leg / distance
 	var/turf/leg = locate(here.x + round((goal.x - here.x) * ratio), here.y + round((goal.y - here.y) * ratio), here.z)
-	return open_turf_near(leg) || goal
+	return open_turf_near(leg) || open_turf_near(leg, shore_reach) || goal
 
 /datum/controller/subsystem/horde/proc/search_waypoint(datum/horde_march/march)
 	var/turf/objective = march.objective
@@ -788,11 +789,11 @@ SUBSYSTEM_DEF(horde)
 	floors_by_objective[objective] = floors
 	return floors
 
-/datum/controller/subsystem/horde/proc/open_turf_near(turf/center)
+/datum/controller/subsystem/horde/proc/open_turf_near(turf/center, radius = 2)
 	if(!center)
 		return null
-	for(var/turf/open/floor/spot in range(2, center))
-		if(!spot.is_blocked_turf(TRUE))
+	for(var/turf/open/floor/spot in range(radius, center))
+		if(!spot.is_flooded() && !spot.is_blocked_turf(TRUE))
 			return spot
 	return null
 

@@ -140,8 +140,6 @@
 		qdel(src)
 		return
 
-	icon_state = "[rand(1,3)]"
-
 	life--
 
 	if(life <= 0)
@@ -170,6 +168,8 @@
 	light_color = LIGHT_COLOR_FIRE
 	light_outer_range =	LIGHT_RANGE_FIRE
 
+// [SURREALIS-REMOVE] - FIRE
+/*
 /obj/effect/hotspot/proc/handle_automatic_spread()
 	///maybe add sound probably not
 
@@ -205,7 +205,8 @@
 				var/obj/effect/hotspot/located_fire = locate() in ranged_floor
 				if(prob(ranged_floor.spread_chance * modifier) && !located_fire)
 					new /obj/effect/hotspot(ranged_floor, volume, temperature)
-
+*/
+// [/SURREALIS-REMOVE]
 /obj/effect/hotspot/proc/change_firelevel(level = 1)
 	firelevel = level
 	icon_state = "[firelevel]"

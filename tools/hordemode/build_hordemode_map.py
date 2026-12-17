@@ -1,6 +1,6 @@
 import os
 
-SIZE = 128
+SIZE = 256
 ROCK_LEVELS = 3
 Z_GROUND = ROCK_LEVELS + 1
 Z_UPPER = Z_GROUND + 1

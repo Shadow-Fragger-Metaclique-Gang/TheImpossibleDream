@@ -24,9 +24,6 @@
 /turf/open/floor/rogue/break_tile()
 	return //unbreakable
 
-/turf/open/floor/rogue/burn_tile()
-	return //unburnable
-
 /turf/open/floor/rogue/Initialize(mapload)
 	if(prettifyturf)
 		dir = pick(NORTH, SOUTH, EAST, WEST)
@@ -58,6 +55,7 @@
 /turf/open/floor/rogue/proc/set_surface(path, seasonal = FALSE)
 	if(SURFACE_OF(src) == path)
 		return src
+	unscorch()
 	wear_surface(path)
 	if(!seasonal)
 		track_season()
@@ -87,6 +85,7 @@
 	tiled_dirt = initial(look.tiled_dirt)
 	spread_chance = initial(look.spread_chance)
 	burn_power = initial(look.burn_power)
+	liquid_absorption = initial(look.liquid_absorption)
 	snowy = initial(look.snowy)
 	winter_type = initial(look.winter_type)
 	summer_type = initial(look.summer_type)
@@ -409,7 +408,7 @@
 		mineshaft_floor = FALSE
 	muddy = FALSE
 	if(!seasonal)
-		water_level = 0
+		wetness = 0
 		dirt_amt = initial(dirt_amt)
 		bloodiness = initial(bloodiness)
 		color = null
@@ -462,10 +461,6 @@
 		return
 	var/ground = SURFACE_OF(src)
 	var/mob/living/carbon/human/H = O
-	if(ispath(ground, /turf/open/floor/rogue/snow))
-		if(water_level && !HAS_TRAIT(H, TRAIT_LIGHT_STEP))
-			START_PROCESSING(SSwaterlevel, src)
-		return
 	if(!ispath(ground, /turf/open/floor/rogue/dirt))
 		return
 	if(H.shoes && !HAS_TRAIT(H, TRAIT_LIGHT_STEP))
@@ -475,23 +470,20 @@
 		S.bloody_shoes[BLOOD_STATE_MUD] = min(MAX_SHOE_BLOODINESS, S.bloody_shoes[BLOOD_STATE_MUD] + min(bloodiness, BLOOD_GAIN_PER_STEP))
 		S.blood_state = BLOOD_STATE_MUD
 		H.update_inv_shoes()
-	if(water_level)
-		START_PROCESSING(SSwaterlevel, src)
 
 /turf/open/floor/rogue/soil/update_water()
 	if(!is_dirt_floor(src))
 		return ..()
-	water_level = max(water_level - 10, 0)
 	if(!is_surface(src, /turf/open/floor/rogue/dirt/road))
-		color = water_level > 10 ? "#95776a" : null
+		color = wetness > 10 ? "#95776a" : null
 		return TRUE
 	for(var/D in GLOB.cardinals)
 		if(istype(get_step(src, D), /turf/open/water))
 			become_muddy()
 			return TRUE
-	if(water_level > 10)
+	if(wetness > 10)
 		become_muddy()
-	if(muddy && water_level <= 0)
+	if(muddy && wetness <= 0)
 		muddy = FALSE
 		wear_surface(SURFACE_OF(src))
 	return TRUE
@@ -499,7 +491,7 @@
 /turf/open/floor/rogue/soil/proc/become_muddy()
 	if(muddy)
 		return
-	water_level = max(water_level - 100, 0)
+	wetness = max(wetness - 100, 0)
 	bloodiness = 20
 	wear_mud()
 

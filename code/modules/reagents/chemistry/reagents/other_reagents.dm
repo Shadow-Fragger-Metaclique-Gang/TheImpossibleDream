@@ -215,25 +215,54 @@
  */
 
 /turf/open
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	var/water_level = 0
 	var/last_water_update
 	var/max_water = 500
+	*/
+	var/wetness = 0
+	var/last_water_update
+	var/max_wetness = 500
+	// [/SURREALIS-EDIT]
 
 /turf/open/proc/add_water(amt)
 	if(!amt)
 		return
 	var/shouldupdate = FALSE
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	if(water_level <= 0)
 		if(amt > 0)
 			shouldupdate = TRUE
 	var/newwater = water_level + amt
 	if(newwater >= max_water)
 		water_level = max_water
+	*/
+	if(wetness <= 0)
+		if(amt > 0)
+			shouldupdate = TRUE
+	var/newwater = wetness + amt
+	if(newwater >= max_wetness)
+		wetness = max_wetness
+	// [/SURREALIS-EDIT]
 	else
+		// [SURREALIS-EDIT] - LIQUIDS
+		// SURREALIS-EDIT - ORIGINAL
+		/*
 		water_level = newwater
 	water_level = round(water_level)
 	if(water_level > 0)
 		START_PROCESSING(SSwaterlevel, src)
+		*/
+		wetness = newwater
+	wetness = round(wetness)
+	if(wetness > 0)
+		// START_PROCESSING(SSwaterlevel, src) // SURREALIS-EDIT - ORIGINAL
+		SSliquid.wet_ground[src] = TRUE
+		// [/SURREALIS-EDIT]
 	if(shouldupdate)
 		update_water()
 

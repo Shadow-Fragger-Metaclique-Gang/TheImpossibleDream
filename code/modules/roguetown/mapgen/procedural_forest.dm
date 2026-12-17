@@ -2,6 +2,10 @@
 #define FOREST_CELL_OPEN 1
 #define FOREST_CELL_TRAIL 2
 #define FOREST_CELL_SOLID 3
+#define FOREST_CELL_LAKE 4
+#define FOREST_CELL_RIVER 5
+#define FOREST_CELL_BRIDGE 6
+#define FOREST_IS_WATER(cell) ((cell) == FOREST_CELL_LAKE || (cell) == FOREST_CELL_RIVER)
 
 /area/rogue/outdoors/woods/procedural
 	name = "The Wild Wood"
@@ -16,6 +20,22 @@
 	var/trail_width = 2
 	var/canopy_min = 1
 	var/canopy_max = 3
+	var/water_seed = 0
+	var/rivers_min = 0
+	var/rivers_max = 0
+	var/river_width = 2
+	var/river_clearance = 12
+	var/river_meander = 6
+	var/bridge_spacing_min = 16
+	var/bridge_spacing_max = 26
+	var/bridge_type = /turf/open/floor/rogue/wood
+	var/lakes_min = 0
+	var/lakes_max = 0
+	var/lake_size_min = 60
+	var/lake_size_max = 220
+	var/lake_clearance = 8
+	var/islet_size = 12
+	var/datum/strata_rng/water_rng
 	var/list/undergrowth = list(
 		/obj/structure/flora/roguegrass = 40,
 		/obj/structure/flora/roguegrass/bush = 14,
@@ -62,6 +82,10 @@
 	var/list/no_trees = new /list(width * height)
 	mark_clear_margins(cells, no_trees, width, height)
 	carve_trails(cells, no_trees, width, height)
+	var/list/flows = new /list(width * height)
+	if(rivers_max || lakes_max)
+		plan_waters(cells, flows, width, height, z)
+		fill_waters(cells, flows, no_trees, width, height, min_x, min_y, z)
 
 	for(var/i in 1 to length(cells))
 		if(cells[i] == FOREST_CELL_TRAIL)
@@ -153,7 +177,301 @@
 			walk_x += ahead_x
 			walk_y += ahead_y
 
+/area/rogue/outdoors/woods/procedural/proc/plan_waters(list/cells, list/flows, width, height, z)
+	if(!water_seed)
+		water_seed = rand(1, 999999)
+	water_rng = new(water_seed)
+	var/rivers = water_rng.between(rivers_min, rivers_max)
+	if(rivers)
+		plan_rivers(cells, flows, width, height, rivers)
+	var/lakes = water_rng.between(lakes_min, lakes_max)
+	var/lakes_made = 0
+	for(var/i in 1 to lakes)
+		lakes_made += plan_lake(cells, width, height)
+	connect_land(cells, flows, width, height)
+	log_world("Forest waters [name] level [z] seed [water_seed]: [rivers] rivers, [lakes_made] lakes")
+	water_rng = null
+
+/area/rogue/outdoors/woods/procedural/proc/river_index(along, across, width, height, southward)
+	var/cell_x = southward ? across : along
+	var/cell_y = southward ? height - 1 - along : across
+	if(cell_x < 0 || cell_y < 0 || cell_x >= width || cell_y >= height)
+		return 0
+	return cell_x + cell_y * width + 1
+
+/area/rogue/outdoors/woods/procedural/proc/plan_rivers(list/cells, list/flows, width, height, rivers)
+	var/southward = water_rng.chance(50)
+	var/list/keep_out = built_span(cells, width, height, southward)
+	var/side = water_rng.chance(50) ? 1 : -1
+	for(var/i in 1 to rivers)
+		plan_river(cells, flows, width, height, southward, keep_out, side)
+		side = -side
+	resolve_flows(flows, width, height, southward)
+
+/area/rogue/outdoors/woods/procedural/proc/built_span(list/cells, width, height, southward)
+	var/length = southward ? height : width
+	var/breadth = southward ? width : height
+	var/first_along = length
+	var/last_along = -1
+	var/first_across = breadth
+	var/last_across = -1
+	for(var/along in 0 to length - 1)
+		for(var/across in 0 to breadth - 1)
+			if(cells[river_index(along, across, width, height, southward)] != FOREST_CELL_OUTSIDE)
+				continue
+			first_along = min(first_along, along)
+			last_along = max(last_along, along)
+			first_across = min(first_across, across)
+			last_across = max(last_across, across)
+	if(last_along < 0)
+		return null
+	return list(first_along - river_clearance, last_along + river_clearance, first_across - river_clearance, last_across + river_clearance)
+
+/area/rogue/outdoors/woods/procedural/proc/plan_river(list/cells, list/flows, width, height, southward, list/keep_out, side)
+	var/length = southward ? height : width
+	var/breadth = southward ? width : height
+	var/inset = min(round(breadth / 4), river_width + river_meander + 2)
+	var/pass_from = round(length / 2)
+	var/pass_until = pass_from
+	var/pass_across
+	if(keep_out)
+		pass_from = keep_out[1]
+		pass_until = keep_out[2]
+		var/near = side > 0 ? keep_out[4] + river_meander : keep_out[3] - river_meander
+		var/far = side > 0 ? breadth - inset : inset
+		pass_across = water_rng.between(min(near, far), max(near, far))
+	else
+		pass_across = water_rng.between(inset, breadth - inset)
+	var/swing = max(0, round(pass_from * 0.4))
+	var/across = clamp(pass_across + water_rng.between(-swing, swing), inset, breadth - inset)
+	swing = max(0, round((length - pass_until) * 0.4))
+	var/mouth = clamp(pass_across + water_rng.between(-swing, swing), inset, breadth - inset)
+	var/phase = water_rng.next() * 360
+	var/drift = 0
+	var/last = round(across, 1)
+	var/list/course = list()
+	for(var/along in 0 to length - 1)
+		var/passing = along <= pass_until
+		var/left = max(1, passing ? pass_from - along : length - along)
+		var/goal = (passing ? pass_across : mouth) + sin(phase + along * 7) * river_meander
+		drift = clamp(drift * 0.7 + clamp((goal - across) / min(left, 40), -0.7, 0.7) * 0.4 + (water_rng.next() - 0.5) * 0.5, -1, 1)
+		across = clamp(across + drift, river_width, breadth - 1 - river_width)
+		if(keep_out && along >= pass_from && along <= pass_until)
+			across = side > 0 ? max(across, keep_out[4]) : min(across, keep_out[3])
+		var/center = round(across, 1)
+		course += center
+		for(var/cut in min(last, center) to max(last, center))
+			carve_river_cell(cells, flows, width, height, southward, along, cut)
+		last = center
+	var/span_at = water_rng.between(round(bridge_spacing_min / 2), bridge_spacing_max)
+	while(span_at < length - 2)
+		bridge_row(cells, width, height, southward, span_at, course[span_at + 1])
+		bridge_row(cells, width, height, southward, span_at + 1, course[span_at + 1])
+		span_at += water_rng.between(bridge_spacing_min, bridge_spacing_max)
+
+/area/rogue/outdoors/woods/procedural/proc/carve_river_cell(list/cells, list/flows, width, height, southward, along, across)
+	for(var/offset_along in -river_width to river_width)
+		var/reach = river_width - abs(offset_along)
+		for(var/offset_across in -reach to reach)
+			var/index = river_index(along + offset_along, across + offset_across, width, height, southward)
+			if(!index)
+				continue
+			switch(cells[index])
+				if(FOREST_CELL_OPEN)
+					cells[index] = FOREST_CELL_RIVER
+				if(FOREST_CELL_TRAIL)
+					cells[index] = FOREST_CELL_BRIDGE
+				else
+					continue
+			flows[index] = 0
+
+/area/rogue/outdoors/woods/procedural/proc/bridge_row(list/cells, width, height, southward, along, across)
+	for(var/heading in list(-1, 1))
+		var/at = across
+		while(TRUE)
+			var/index = river_index(along, at, width, height, southward)
+			if(!index || (cells[index] != FOREST_CELL_RIVER && cells[index] != FOREST_CELL_BRIDGE))
+				break
+			cells[index] = FOREST_CELL_BRIDGE
+			at += heading
+
+/area/rogue/outdoors/woods/procedural/proc/beside(index, direction, width, height)
+	switch(direction)
+		if(NORTH)
+			return index + width <= width * height ? index + width : 0
+		if(SOUTH)
+			return index > width ? index - width : 0
+		if(EAST)
+			return index % width ? index + 1 : 0
+		if(WEST)
+			return (index - 1) % width ? index - 1 : 0
+
+/area/rogue/outdoors/woods/procedural/proc/resolve_flows(list/flows, width, height, southward)
+	var/downstream = southward ? SOUTH : EAST
+	var/list/probes = southward ? list(SOUTH, EAST, WEST, NORTH) : list(EAST, NORTH, SOUTH, WEST)
+	var/list/distance = new /list(width * height)
+	var/list/frontier = list()
+	for(var/index in 1 to length(flows))
+		if(isnull(flows[index]))
+			continue
+		flows[index] = downstream
+		if(!beside(index, downstream, width, height))
+			distance[index] = 0
+			frontier += index
+	var/cursor = 1
+	while(cursor <= length(frontier))
+		var/index = frontier[cursor++]
+		for(var/direction in probes)
+			var/next = beside(index, direction, width, height)
+			if(!next || isnull(flows[next]) || !isnull(distance[next]))
+				continue
+			distance[next] = distance[index] + 1
+			frontier += next
+	for(var/index in frontier)
+		if(!distance[index])
+			continue
+		for(var/direction in probes)
+			var/next = beside(index, direction, width, height)
+			if(next && !isnull(distance[next]) && distance[next] < distance[index])
+				flows[index] = direction
+				break
+
+/area/rogue/outdoors/woods/procedural/proc/lake_fits(list/cells, width, height, index, clearance)
+	var/cell_x = (index - 1) % width
+	var/cell_y = round((index - 1) / width)
+	if(cell_x < clearance || cell_y < clearance || cell_x >= width - clearance || cell_y >= height - clearance)
+		return FALSE
+	for(var/near_y in cell_y - clearance to cell_y + clearance)
+		for(var/near_x in cell_x - clearance to cell_x + clearance)
+			var/near = cells[near_x + near_y * width + 1]
+			if(near != FOREST_CELL_OPEN && near != FOREST_CELL_LAKE)
+				return FALSE
+	return TRUE
+
+/area/rogue/outdoors/woods/procedural/proc/lake_neighbours(list/cells, width, index)
+	. = 0
+	for(var/row in -1 to 1)
+		for(var/column in -1 to 1)
+			if((row || column) && cells[index + row * width + column] == FOREST_CELL_LAKE)
+				.++
+
+/area/rogue/outdoors/woods/procedural/proc/plan_lake(list/cells, width, height)
+	var/start
+	for(var/attempt in 1 to 40)
+		var/index = water_rng.between(1, width * height)
+		if(cells[index] == FOREST_CELL_OPEN && lake_fits(cells, width, height, index, lake_clearance))
+			start = index
+			break
+	if(!start)
+		return FALSE
+	cells[start] = FOREST_CELL_LAKE
+	var/list/pool = list(start)
+	var/size = water_rng.between(lake_size_min, lake_size_max)
+	for(var/drop in 1 to size * 6)
+		if(length(pool) >= size)
+			break
+		var/next = beside(pool[water_rng.between(1, length(pool))], GLOB.cardinals[water_rng.between(1, 4)], width, height)
+		if(!next || cells[next] != FOREST_CELL_OPEN || !lake_fits(cells, width, height, next, structure_margin))
+			continue
+		cells[next] = FOREST_CELL_LAKE
+		pool += next
+	var/list/filled = list()
+	for(var/index in pool)
+		for(var/direction in GLOB.cardinals)
+			var/next = beside(index, direction, width, height)
+			if(cells[next] == FOREST_CELL_OPEN && lake_neighbours(cells, width, next) >= 5 && lake_fits(cells, width, height, next, structure_margin))
+				filled |= next
+	for(var/index in filled)
+		cells[index] = FOREST_CELL_LAKE
+	var/list/loose = list()
+	for(var/index in pool)
+		if(lake_neighbours(cells, width, index) < 4)
+			loose += index
+	for(var/index in loose)
+		cells[index] = FOREST_CELL_OPEN
+	return TRUE
+
+/area/rogue/outdoors/woods/procedural/proc/connect_land(list/cells, list/flows, width, height)
+	var/list/labels = new /list(width * height)
+	var/list/lands = list()
+	var/mainland = 0
+	for(var/start in 1 to length(cells))
+		if(labels[start] || FOREST_IS_WATER(cells[start]))
+			continue
+		var/list/land = list(start)
+		lands += list(land)
+		var/label = length(lands)
+		labels[start] = label
+		var/cursor = 1
+		while(cursor <= length(land))
+			var/index = land[cursor++]
+			for(var/direction in GLOB.cardinals)
+				var/next = beside(index, direction, width, height)
+				if(next && !labels[next] && !FOREST_IS_WATER(cells[next]))
+					labels[next] = label
+					land += next
+		if(!mainland || length(land) > length(lands[mainland]))
+			mainland = label
+	for(var/label in 1 to length(lands))
+		if(label == mainland)
+			continue
+		var/list/land = lands[label]
+		if(length(land) <= islet_size)
+			for(var/index in land)
+				if(cells[index] != FOREST_CELL_OUTSIDE)
+					cells[index] = isnull(flows[index]) ? FOREST_CELL_LAKE : FOREST_CELL_RIVER
+		else
+			bridge_to(cells, labels, land, mainland, width, height)
+
+/area/rogue/outdoors/woods/procedural/proc/bridge_to(list/cells, list/labels, list/land, mainland, width, height)
+	var/list/came_from = new /list(width * height)
+	var/list/frontier = land.Copy()
+	for(var/index in land)
+		came_from[index] = index
+	var/cursor = 1
+	while(cursor <= length(frontier))
+		var/index = frontier[cursor++]
+		if(labels[index] == mainland)
+			while(came_from[index] != index)
+				index = came_from[index]
+				if(FOREST_IS_WATER(cells[index]))
+					cells[index] = FOREST_CELL_BRIDGE
+			return
+		for(var/direction in GLOB.cardinals)
+			var/next = beside(index, direction, width, height)
+			if(next && !came_from[next])
+				came_from[next] = index
+				frontier += next
+
+/area/rogue/outdoors/woods/procedural/proc/fill_waters(list/cells, list/flows, list/no_trees, width, height, min_x, min_y, z)
+	for(var/index in 1 to length(cells))
+		var/cell = cells[index]
+		if(!FOREST_IS_WATER(cell) && cell != FOREST_CELL_BRIDGE)
+			continue
+		var/cell_x = (index - 1) % width
+		var/cell_y = round((index - 1) / width)
+		for(var/near_y in max(0, cell_y - 1) to min(height - 1, cell_y + 1))
+			for(var/near_x in max(0, cell_x - 1) to min(width - 1, cell_x + 1))
+				no_trees[near_x + near_y * width + 1] = TRUE
+		var/turf/ground = locate(min_x + cell_x, min_y + cell_y, z)
+		var/flow = flows[index]
+		var/bed_type = flow ? /turf/open/floor/rogue/water_bed/river : /turf/open/floor/rogue/water_bed
+		var/surface_type = flow ? /turf/open/water/river/flow/deep : /turf/open/water/cleanshallow/deep
+		var/at_edge = ground.x == 1 || ground.y == 1 || ground.x == world.maxx || ground.y == world.maxy
+		if(cell == FOREST_CELL_BRIDGE)
+			if(!at_edge)
+				ground.carve_water_bed(bed_type, flow || SOUTH)
+			ground.ChangeTurf(bridge_type)
+		else if(at_edge)
+			ground.flood_surface(surface_type, flow || SOUTH)
+		else
+			ground.carve_water(bed_type, surface_type, flow || SOUTH)
+
 #undef FOREST_CELL_OUTSIDE
 #undef FOREST_CELL_OPEN
 #undef FOREST_CELL_TRAIL
 #undef FOREST_CELL_SOLID
+#undef FOREST_CELL_LAKE
+#undef FOREST_CELL_RIVER
+#undef FOREST_CELL_BRIDGE
+#undef FOREST_IS_WATER

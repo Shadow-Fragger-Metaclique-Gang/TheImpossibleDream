@@ -166,6 +166,9 @@
 
 	H.pass_flags = old_pass
 	H.throwing = old_throwing
+	// [SURREALIS-ADD] - LIQUIDS
+	H.update_submersion()
+	// [/SURREALIS-ADD]
 
 	if(!hit_target && get_dist(H, preferred_target) <= 1)
 		hit_target = preferred_target

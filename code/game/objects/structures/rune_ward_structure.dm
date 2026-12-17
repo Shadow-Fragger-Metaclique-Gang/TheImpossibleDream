@@ -94,7 +94,10 @@
 /obj/structure/rune_ward/fire/rune_effect(mob/living/L)
 	to_chat(L, span_danger("<B>The rune erupts in flames!</B>"))
 	playsound(src, pick('sound/misc/explode/incendiary (1).ogg', 'sound/misc/explode/incendiary (2).ogg'), 80, TRUE)
-	new /obj/effect/hotspot(get_turf(src))
+	// [SURREALIS-EDIT] - FIRE
+	// new /obj/effect/hotspot(get_turf(src)) // SURREALIS-EDIT - ORIGINAL
+	new /obj/effect/hotspot/magic/flame_rune(get_turf(src))
+	// [/SURREALIS-EDIT]
 	L.Slowdown(4)
 	apply_scorch_stack(L, 3, BODY_ZONE_CHEST)
 

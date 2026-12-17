@@ -1,0 +1,8 @@
+#include "_fire_defines.dm"
+#include "code\subsystem.dm"
+#include "code\hooks.dm"
+#include "code\fuel.dm"
+#include "code\objects.dm"
+#include "code\mobs.dm"
+#include "code\smoke.dm"
+#include "code\visuals.dm"

@@ -2,24 +2,50 @@
 	"version": "0.2.0",
 	"configurations": [
 		{
+			"type": "auxtools",
+			"request": "launch",
+			"name": "Launch DreamDaemon (auxtools hot reload)",
+			"preLaunchTask": "Build All",
+			"dmb": "${workspaceFolder}/${command:CurrentDMB}",
+			"server": "dreamdaemon-gui",
+			"defines": ["CBT"],
+			"hotReload": true
+		},
+		{
+			"type": "auxtools",
+			"request": "launch",
+			"name": "Launch DreamDaemon (auxtools hot reload, Local Testing)",
+			"preLaunchTask": "Build All (Local Testing)",
+			"dmb": "${workspaceFolder}/${command:CurrentDMB}",
+			"server": "dreamdaemon-gui",
+			"defines": ["CBT", "LOCALTEST"],
+			"hotReload": true
+		},
+		{
+			"type": "auxtools",
+			"request": "attach",
+			"name": "Attach auxtools to a world",
+			"processId": "${command:auxtools.pickWorld}"
+		},
+		{
 			"type": "byond",
 			"request": "launch",
 			"name": "Launch DreamSeeker (Local Testing)",
-            "preLaunchTask": "Build All (Local Testing)",
+			"preLaunchTask": "Build All (Local Testing)",
 			"dmb": "${workspaceFolder}/${command:CurrentDMB}"
 		},
 		{
 			"type": "byond",
 			"request": "launch",
 			"name": "Launch DreamSeeker",
-            "preLaunchTask": "Build All",
+			"preLaunchTask": "Build All",
 			"dmb": "${workspaceFolder}/${command:CurrentDMB}"
 		},
 		{
 			"type": "byond",
 			"request": "launch",
 			"name": "Launch DreamDaemon (Local Testing)",
-            "preLaunchTask": "Build All (Local Testing)",
+			"preLaunchTask": "Build All (Local Testing)",
 			"dmb": "${workspaceFolder}/${command:CurrentDMB}",
 			"dreamDaemon": true
 		},
@@ -27,7 +53,7 @@
 			"type": "byond",
 			"request": "launch",
 			"name": "Launch DreamDaemon",
-            "preLaunchTask": "Build All",
+			"preLaunchTask": "Build All",
 			"dmb": "${workspaceFolder}/${command:CurrentDMB}",
 			"dreamDaemon": true
 		},
@@ -35,7 +61,7 @@
 			"type": "byond",
 			"request": "launch",
 			"name": "Launch DreamDaemon (unit tests)",
-            "preLaunchTask": "Build All (unit tests)",
+			"preLaunchTask": "Build All (unit tests)",
 			"dmb": "${workspaceFolder}/${command:CurrentDMB}",
 			"dreamDaemon": true
 		}

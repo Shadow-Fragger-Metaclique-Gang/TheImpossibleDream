@@ -16,6 +16,10 @@
 	threat_region = ""
 
 /area/rogue/outdoors/woods/procedural/horde
+	rivers_min = 1
+	rivers_max = 2
+	lakes_min = 4
+	lakes_max = 7
 	ambush_factions = null
 	ambush_mobs = null
 	threat_region = ""

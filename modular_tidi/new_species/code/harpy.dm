@@ -465,7 +465,7 @@
 	harpy.drop_all_held_items()
 	if(istype(harpy_wings))
 		harpy.put_in_hands(harpy_wings.get_talons(), FALSE, FALSE, TRUE)
-	harpy.movement_type = (harpy.movement_type & ~GROUND) | FLYING
+	harpy.setMovetype((harpy.movement_type & ~GROUND) | FLYING)
 	passtable_on(harpy, id)
 	harpy.remove_movespeed_modifier(MOVESPEED_ID_LIVING_TURF_SPEEDMOD)
 	harpy.add_movespeed_modifier(MOVESPEED_ID_HARPY_FLIGHT, TRUE, 100, override = TRUE, multiplicative_slowdown = 0.3)
@@ -477,7 +477,7 @@
 		return
 	var/mob/buckled_rider = harpy.buckled_mobs[1]
 	buckled_mob = WEAKREF(buckled_rider)
-	buckled_rider.movement_type |= FLYING
+	buckled_rider.setMovetype(buckled_rider.movement_type | FLYING)
 
 /datum/status_effect/debuff/harpy_flight/tick()
 	. = ..()
@@ -516,7 +516,7 @@
 	if(harpy.pulling)
 		harpy.stop_pulling()
 	harpy.remove_status_effect(/datum/status_effect/debuff/flight_sound_loop)
-	harpy.movement_type = (harpy.movement_type & ~FLYING) | GROUND
+	harpy.setMovetype((harpy.movement_type & ~FLYING) | GROUND)
 	passtable_off(harpy, id)
 	harpy.remove_movespeed_modifier(MOVESPEED_ID_HARPY_FLIGHT)
 	harpy.flying = FALSE
@@ -527,7 +527,7 @@
 		harpy.dropItemToGround(talons, TRUE)
 	var/mob/living/buckled_rider = buckled_mob?.resolve()
 	if(!isnull(buckled_rider))
-		buckled_rider.movement_type &= ~FLYING
+		buckled_rider.setMovetype(buckled_rider.movement_type & ~FLYING)
 	buckled_mob = null
 	var/turf/tile_under_harpy = get_turf(harpy)
 	tile_under_harpy?.zFall(harpy)
@@ -584,7 +584,7 @@
 	if(isnull(M))
 		return
 	buckled_mob = WEAKREF(M)
-	M.movement_type |= FLYING
+	M.setMovetype(M.movement_type | FLYING)
 
 /// Updates flight when a mob is unbuckled as a harpy is already in flight
 /datum/status_effect/debuff/harpy_flight/proc/harpy_mob_unbuckle(datum/source, mob/living/M, force = FALSE)
@@ -593,7 +593,7 @@
 	buckled_mob = null
 	if(isnull(unbuckling_mob))
 		return
-	unbuckling_mob.movement_type &= ~FLYING
+	unbuckling_mob.setMovetype(unbuckling_mob.movement_type & ~FLYING)
 	var/turf/tile_under_rider = get_turf(unbuckling_mob)
 	if(tile_under_rider)
 		INVOKE_ASYNC(tile_under_rider, TYPE_PROC_REF(/turf, zFall), unbuckling_mob) // landing can sleep, and this is a signal handler
@@ -618,7 +618,7 @@
 	passenger = owner
 	animate(passenger, pixel_y = passenger.pixel_y + 3, time = 6, loop = -1) // thank you shadowdeath6
 	animate(pixel_y = passenger.pixel_y - 3, time = 6) // thank you oog
-	passenger.movement_type |= FLYING
+	passenger.setMovetype(passenger.movement_type | FLYING)
 	passenger.drop_all_held_items() // think fast chucklenuts
 	passenger.put_in_hands(new /obj/item/harpy_leg, TRUE, FALSE, TRUE)
 
@@ -637,7 +637,7 @@
 	if(passenger.pulledby)
 		harpy = passenger.pulledby
 		harpy.stop_pulling()
-	passenger.movement_type &= ~FLYING
+	passenger.setMovetype(passenger.movement_type & ~FLYING)
 	var/turf/tile_under_passenger = get_turf(passenger)
 	tile_under_passenger?.zFall(passenger)
 

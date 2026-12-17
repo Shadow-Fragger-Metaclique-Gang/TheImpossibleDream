@@ -168,7 +168,8 @@
 		return FALSE
 	if(get_num_legs() < 2)
 		return FALSE
-	if(istype(get_turf(src), /turf/open/water))
+	var/turf/standing_on = get_turf(src)
+	if(istype(standing_on, /turf/open/water) && !PLATFORM_OVER_LIQUID(standing_on))
 		return FALSE
 	// Stamina gate — don't burn ourselves out
 	if(stamina > max_stamina * (1 - LEAP_STAMINA_RESERVE))

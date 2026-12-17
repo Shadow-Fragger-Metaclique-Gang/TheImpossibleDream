@@ -381,7 +381,10 @@
 	desc = "A clay bottle with no markings."
 
 /obj/item/reagent_containers/glass/bottle/claybottle/beer
-	list_reagents = list(/datum/reagent/consumable/ethanol = 75)
+	// [SURREALIS-EDIT] - LIQUIDS
+	// list_reagents = list(/datum/reagent/consumable/ethanol = 75) // SURREALIS-EDIT - ORIGINAL
+	list_reagents = list(/datum/reagent/consumable/ethanol/beer = 75)
+	// [/SURREALIS-EDIT]
 	desc = "A clay bottle that contains a generic housebrewed small-beer. It has an improvised corkseal made of hardened clay."
 
 /obj/item/reagent_containers/glass/bottle/claybottle/nred

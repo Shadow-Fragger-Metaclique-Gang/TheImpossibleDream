@@ -97,6 +97,15 @@ export!(liquid_mat_flow, |args| {
     ok()
 });
 
+export!(liquid_mat_douses, |args| {
+    let id = args.num(0)? as i32;
+    let douses = args.num(1)? != 0.0;
+    service::set_mat_douses(id, douses)
+        .then_some(())
+        .ok_or("args:unknown mat id")?;
+    ok()
+});
+
 export!(liquid_config, |args| {
     let name = args.text(0)?;
     let value = args.num(1)?;

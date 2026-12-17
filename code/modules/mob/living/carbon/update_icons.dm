@@ -4,7 +4,6 @@
 	// Apply posture and scaling without the cosmetic rotation.
 	ntransform.Turn(-pixel_rotation)
 	var/final_pixel_y = pixel_y
-	var/final_dir = dir
 	var/changed = 0
 	if(pixel_rotation && lying_prev && (mobility_flags & MOBILITY_STAND))
 		// Cosmetic spinning must not survive the transition back to standing.
@@ -22,16 +21,20 @@
 				H.update_inv_armor_special()
 		else
 			ntransform.TurnTo(lying_prev , lying)
+		// [SURREALIS-EDIT] - LIQUIDS
+		// lying_prev = lying // SURREALIS-EDIT - ORIGINAL
+		var/was_standing = !lying_prev
 		lying_prev = lying
+		// [/SURREALIS-EDIT]
 		if(!lying) //Lying to standing
 			final_pixel_y = get_standard_pixel_y_offset()
 		else //if(lying != 0)
-			if(lying_prev == 0) //Standing to lying
+			// [SURREALIS-EDIT] - LIQUIDS
+			// if(lying_prev == 0) //Standing to lying // SURREALIS-EDIT - ORIGINAL
+			if(was_standing)
+			// [/SURREALIS-EDIT]
 				pixel_y = get_standard_pixel_y_offset()
 				final_pixel_y = get_standard_pixel_y_offset(lying)
-				if(dir & (EAST|WEST)) //Facing east or west
-//					final_dir = pick(NORTH, SOUTH) //So you fall on your side rather than your face or ass
-					final_dir = SOUTH
 	if(resize != RESIZE_DEFAULT_SIZE)
 		changed++
 		ntransform.Scale(resize)
@@ -45,7 +48,6 @@
 		if(!is_shifted)
 			pixel_x = get_standard_pixel_x_offset()
 			pixel_y = final_pixel_y
-		dir = final_dir
 		setMovetype(movement_type & ~FLOATING)	// If we were without gravity, the bouncing animation got stopped, so we make sure we restart it in next life().
 		update_vision_cone()
 	else

@@ -153,7 +153,13 @@ GLOBAL_LIST_EMPTY(strata_origins)
 		/datum/ore_deposit/gem,
 		/datum/ore_deposit/elementalmote,
 	)
+	var/aquifer_frequency = 3
+	var/aquifer_span_min = 6
+	var/aquifer_span_max = 14
+	var/aquifer_heavy_chance = 20
+	var/aquifer_clearance = 14
 	var/datum/strata_rng/rng
+	var/turf/origin
 	var/min_x
 	var/min_y
 	var/min_z
@@ -185,7 +191,6 @@ GLOBAL_LIST_EMPTY(strata_origins)
 		max_z = max(max_z, rock.z)
 	if(!rock_count)
 		return
-	var/turf/origin
 	for(var/turf/candidate as anything in GLOB.strata_origins)
 		if(candidate.z >= min_z && candidate.z <= max_z)
 			origin = candidate
@@ -201,8 +206,33 @@ GLOBAL_LIST_EMPTY(strata_origins)
 			var/angle = rng.next() * 360
 			var/distance = rng.between(4, starter_radius)
 			carve(deposit, round(origin.x + cos(angle) * distance), round(origin.y + sin(angle) * distance), origin.z)
-	log_world("Ore strata [name] seed [seed]: [placed] ore turfs in [rock_count] rock")
+	var/ores = placed
+	generate_aquifers(rock_count)
+	log_world("Ore strata [name] seed [seed]: [ores] ore turfs and [placed - ores] aquifer turfs in [rock_count] rock")
 	rng = null
+
+/area/rogue/under/strata/proc/generate_aquifers(rock_count)
+	var/count = round(aquifer_frequency * rock_count / 10000 + rng.next())
+	for(var/i in 1 to count)
+		var/turf_type = rng.chance(aquifer_heavy_chance) ? /turf/closed/mineral/rogue/aquifer/heavy : /turf/closed/mineral/rogue/aquifer
+		var/x = rng.between(min_x, max_x)
+		var/y = rng.between(min_y, max_y)
+		var/z = rng.between(min_z, max_z)
+		var/span = rng.between(aquifer_span_min, aquifer_span_max)
+		var/angle = rng.next() * 360
+		carve_seam(turf_type, x, y, z, span, span * (0.4 + rng.next() * 0.4), angle)
+		if(z > min_z && rng.chance(40))
+			carve_seam(turf_type, x, y, z - 1, span * 0.7, span * 0.35, angle)
+
+/area/rogue/under/strata/proc/holds_aquifer(turf/closed/mineral/rock)
+	if(origin && rock.z == origin.z && get_dist(rock, origin) <= aquifer_clearance)
+		return FALSE
+	for(var/direction in GLOB.cardinals)
+		var/turf/beside = get_step(rock, direction)
+		if(beside && !beside.density)
+			return FALSE
+	var/turf/below = GET_TURF_BELOW(rock)
+	return !below || below.density
 
 /area/rogue/under/strata/proc/pick_depth(datum/ore_deposit/deposit)
 	var/levels = max_z - min_z + 1
@@ -292,6 +322,8 @@ GLOBAL_LIST_EMPTY(strata_origins)
 /area/rogue/under/strata/proc/place(turf_type, x, y, z)
 	var/turf/rock = locate(x, y, z)
 	if(!rock || rock.type != host_rock || rock.loc != src)
+		return
+	if(ispath(turf_type, /turf/closed/mineral/rogue/aquifer) && !holds_aquifer(rock))
 		return
 	rock.ChangeTurf(turf_type, null, CHANGETURF_DEFER_CHANGE)
 	placed++

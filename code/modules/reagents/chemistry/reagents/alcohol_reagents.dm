@@ -11,7 +11,10 @@
 	taste_description = "alcohol"
 	metabolization_rate = 0.5 * REAGENTS_METABOLISM
 	hydration_factor = 10 // Moving hydration up a level
-	var/boozepwr = 25 //Higher numbers equal higher hardness, higher hardness equals more intense alcohol poisoning
+	// [SURREALIS-EDIT] - LIQUIDS
+	// var/boozepwr = 25 //Higher numbers equal higher hardness, higher hardness equals more intense alcohol poisoning // SURREALIS-EDIT - ORIGINAL
+	var/boozepwr = 100
+	// [/SURREALIS-EDIT]
 
 /*
 Boozepwr Chart

@@ -112,6 +112,9 @@
 
 	H.pass_flags = old_pass
 	H.throwing = old_throwing
+	// [SURREALIS-ADD] - LIQUIDS
+	H.update_submersion()
+	// [/SURREALIS-ADD]
 
 	var/turf/landing_turf = get_turf(H)
 	if(landing_turf?.zFall(H))

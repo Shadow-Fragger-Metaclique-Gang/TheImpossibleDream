@@ -178,22 +178,31 @@
 	extinguish_mob()
 //[SURREALIS-EDIT] - VRQOL
 ///mob/living/carbon/human/handle_inwater(turf/onturf, extinguish = TRUE, force_drown = FALSE)
-/mob/living/carbon/human/handle_inwater(turf/open/water/onturf, extinguish = TRUE, force_drown = FALSE)
+/mob/living/carbon/human/handle_inwater(turf/onturf, extinguish = TRUE, force_drown = FALSE)
 //[/SURREALIS-EDIT]
 	..()
 
 //[/SURREALIS-ADD] - VRQOL //Only extinguish your whole body in certain circumstances. How the fuck did AP not merge this???????
 	if(is_floor_hazard_immune())
 		return
-	if(lying || onturf.water_level == 3)
+	// [SURREALIS-EDIT] - LIQUIDS
+	// if(lying || onturf.water_level == 3) // SURREALIS-EDIT - ORIGINAL
+	var/tier = onturf.water_tier()
+	if(lying || tier == 3)
 		SoakMob(FULL_BODY)
 	else
-		if(onturf.water_level == 2)
+		// if(onturf.water_level == 2) // SURREALIS-EDIT - ORIGINAL
+		if(tier == 2)
+	// [/SURREALIS-EDIT]
 			SoakMob(BELOW_CHEST)
 //[/SURREALIS-ADD]
 
-	if(!(mobility_flags & MOBILITY_STAND) || force_drown)
-		if (HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_WATERBREATHING))
+	// [SURREALIS-EDIT] - LIQUIDS
+	// if(!(mobility_flags & MOBILITY_STAND) || force_drown) // SURREALIS-EDIT - ORIGINAL
+	// 	if (HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_WATERBREATHING)) // SURREALIS-EDIT - ORIGINAL
+	if(force_drown)
+		if (HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_WATERBREATHING) || is_holding_breath())
+	// [/SURREALIS-EDIT]
 			return TRUE
 		if(stat == DEAD && client)
 			record_round_statistic(STATS_PEOPLE_DROWNED)
