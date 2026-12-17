@@ -292,9 +292,9 @@ SUBSYSTEM_DEF(season)
 		if(SEASON_SPRING)
 			return /turf/open/floor/rogue/grass
 		if(SEASON_SUMMER)
-			return /turf/open/floor/rogue/grassyel
+			return /turf/open/floor/rogue/grass/yel
 		if(SEASON_AUTUMN)
-			return /turf/open/floor/rogue/grassred
+			return /turf/open/floor/rogue/grass/red
 		if(SEASON_WINTER)
 			return /turf/open/floor/rogue/snow
 	return /turf/open/floor/rogue/grass
