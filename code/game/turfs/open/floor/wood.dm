@@ -12,7 +12,7 @@
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_WOOD
 	smoothing_list = SMOOTH_GROUP_FLOOR_WOOD
 
-/turf/open/floor/rogue/wood/nosmooth //these are here so we can put wood floors next to each other but not have them smooth
+/turf/open/floor/rogue/wood/nosmooth
 	name = "wooden floorboards"
 	desc = "Polished wooden floorboards scuffed by scratches and a persistent layer of grime."
 	icon_state = "boards-dark"

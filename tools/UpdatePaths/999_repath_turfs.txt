@@ -1,0 +1,69 @@
+
+/turf/open/floor/rogue/grassred : /turf/open/floor/rogue/grass/red
+/turf/open/floor/rogue/grassyel : /turf/open/floor/rogue/grass/yel
+/turf/open/floor/rogue/grasscold : /turf/open/floor/rogue/grass/cold
+/turf/open/floor/rogue/sand : /turf/open/floor/rogue/AzureSand
+/turf/open/floor/rogue/snowrough : /turf/open/floor/rogue/snow/rough
+/turf/open/floor/rogue/snowpatchy : /turf/open/floor/rogue/snow/patchy
+
+/turf/open/floor/rogue/cobblerock : /turf/open/floor/rogue/stone/cobblerock
+/turf/open/floor/rogue/cobble : /turf/open/floor/rogue/stone/cobble
+/turf/open/floor/rogue/cobble/winter : /turf/open/floor/rogue/stone/cobble/winter
+
+
+
+/turf/open/floor/rogue/cobble/mossy : /turf/open/floor/rogue/stone/cobble/mossy
+
+/turf/open/floor/rogue/concrete: /turf/open/floor/rogue/stone/concrete
+/turf/open/floor/rogue/concrete/bronze : /turf/open/floor/rogue/stone/concrete/bronze
+/turf/open/floor/rogue/naturalstone : /turf/open/floor/rogue/stone/naturalstone
+/turf/open/floor/rogue/churchmarble : /turf/open/floor/rogue/stone/churchmarble
+/turf/open/floor/rogue/church: /turf/open/floor/rogue/stone/church
+/turf/open/floor/rogue/churchbrick : /turf/open/floor/rogue/stone/churchbrick
+/turf/open/floor/rogue/herringbone : /turf/open/floor/rogue/stone/herringbone
+/turf/open/floor/rogue/greenstone : /turf/open/floor/rogue/stone/green
+/turf/open/floor/rogue/greenstone/glyph1 : /turf/open/floor/rogue/stone/green/glyph1
+/turf/open/floor/rogue/greenstone/glyph2 : /turf/open/floor/rogue/stone/green/glyph2
+/turf/open/floor/rogue/greenstone/glyph3 : /turf/open/floor/rogue/stone/green/glyph3
+/turf/open/floor/rogue/greenstone/glyph4 : /turf/open/floor/rogue/stone/green/glyph4
+/turf/open/floor/rogue/greenstone/glyph5 : /turf/open/floor/rogue/stone/green/glyph5
+/turf/open/floor/rogue/greenstone/glyph6 : /turf/open/floor/rogue/stone/green/glyph6
+/turf/open/floor/rogue/greenstone/runed : /turf/open/floor/rogue/stone/green/runed
+/turf/open/floor/rogue/stone/hexstone : /turf/open/floor/rogue/stone/hexstone
+
+/turf/open/floor/rogue/woodturned : /turf/open/floor/rogue/wood/turned
+/turf/open/floor/rogue/woodturned/nosmooth : /turf/open/floor/rogue/wood/turned/nosmooth
+/turf/open/floor/rogue/ruinedwood : /turf/open/floor/rogue/wood/ruined
+/turf/open/floor/rogue/ruinedwood/turned : /turf/open/floor/rogue/wood/ruined/turned
+/turf/open/floor/rogue/ruinedwood/spiral : /turf/open/floor/rogue/wood/ruined/spiral
+/turf/open/floor/rogue/ruinedwood/chevron : /turf/open/floor/rogue/wood/ruined/chevron
+/turf/open/floor/rogue/ruinedwood/platform : /turf/open/floor/rogue/wood/ruined/platform
+/turf/open/floor/rogue/ruinedwood/herringbone : /turf/open/floor/rogue/wood/ruined/herringbone
+/turf/open/floor/rogue/ruinedwood/neglected : /turf/open/floor/rogue/wood/ruined/neglected
+
+
+/turf/open/floor/rogue/tile/bfloorz : /turf/open/floor/rogue/stone/tile/bfloorz
+/turf/open/floor/rogue/tile/brick : /turf/open/floor/rogue/stone/tile/brick
+/turf/open/floor/rogue/tile/brownbrick : /turf/open/floor/rogue/stone/tile/brownbrick
+/turf/open/floor/rogue/tile/checker : /turf/open/floor/rogue/stone/tile/checker
+/turf/open/floor/rogue/tile/harem : /turf/open/floor/rogue/stone/tile/harem
+/turf/open/floor/rogue/tile/harem1 : /turf/open/floor/rogue/stone/tile/harem1
+/turf/open/floor/rogue/tile/harem2 : /turf/open/floor/rogue/stone/tile/harem2
+/turf/open/floor/rogue/tile/masonic : /turf/open/floor/rogue/stone/tile/masonic
+/turf/open/floor/rogue/tile/masonic/inverted : /turf/open/floor/rogue/stone/tile/masonic/inverted
+/turf/open/floor/rogue/tile/masonic/single : /turf/open/floor/rogue/stone/tile/masonic/single
+/turf/open/floor/rogue/tile/stonechecker :  /turf/open/floor/rogue/stone/tile/stonechecker
+
+
+
+
+
+
+
+
+
+
+
+
+
+
