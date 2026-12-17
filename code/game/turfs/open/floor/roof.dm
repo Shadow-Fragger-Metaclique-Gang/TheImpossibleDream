@@ -8,7 +8,7 @@
 	clawfootstep = FOOTSTEP_WOOD_CLAW
 	heavyfootstep = FOOTSTEP_GENERIC_HEAVY
 	tiled_dirt = FALSE
-
+	track_prob = 10
 /turf/open/floor/rogue/rooftop/north
 	dir = 1
 /turf/open/floor/rogue/rooftop/east

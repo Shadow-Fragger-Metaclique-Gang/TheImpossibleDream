@@ -54,16 +54,6 @@
 /turf/open/floor/rogue/tile/masonic/single : /turf/open/floor/rogue/stone/tile/masonic/single
 /turf/open/floor/rogue/tile/stonechecker :  /turf/open/floor/rogue/stone/tile/stonechecker
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+/turf/open/floor/rogue/tile/brownbrick/browner : /turf/open/floor/rogue/stone/tile/brownbrick/browner
+/turf/open/floor/rogue/tile/checkeralt : /turf/open/floor/rogue/stone/tile/checkeralt
+/turf/open/floor/rogue/tile/masonic/spiral : /turf/open/floor/rogue/stone/tile/masonic/spiral
