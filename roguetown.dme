@@ -3485,7 +3485,6 @@
 #include "code\modules\spells\spell_types\wizard\projectiles_single\greater_arcyne_bolt.dm"
 #include "code\modules\spells\spell_types\wizard\projectiles_single\repel.dm"
 #include "code\modules\spells\spell_types\wizard\projectiles_single\waterbolt.dm"
-#include "code\modules\spells\spell_types\wizard\pyromancy\_pyromancy_shared.dm"
 #include "code\modules\spells\spell_types\wizard\pyromancy\dragons_breath.dm"
 #include "code\modules\spells\spell_types\wizard\pyromancy\fire_curtain.dm"
 #include "code\modules\spells\spell_types\wizard\pyromancy\fire_strike.dm"

@@ -82,6 +82,10 @@
 	// [/SURREALIS-EDIT]
 		var/datum/wound/primordial_wound = GLOB.primordial_wounds[wound]
 		if(!primordial_wound.can_apply_to_bodypart(src))
+			if(damage)
+				var/datum/wound/burn/existing_burn = has_wound(wound, TRUE)
+				if(istype(existing_burn))
+					existing_burn.roll_organ_damage()
 			return
 		wound = new wound()
 	else if(!istype(wound))
@@ -528,8 +532,7 @@
 			owner.add_stress(/datum/stressevent/sundercritted)
 
 	if(bclass in GLOB.charring_bclasses)
-		var/burn_chance = calculate_crit_chance(damage_dividend, dam, resistance, base_multiplier = 25, dam_divisor = 2.5, resistance_penalty = 12, armor_resistance = armor_resistance)
-		attempted_wounds += try_add_crit_wound(elemental_burn_wound(bclass), damage_dividend, dam, resistance, burn_chance, CRIT_BURN_DIVISOR, CRIT_BURN_THRESHOLD)
+		attempted_wounds += try_burn_crit(bclass, damage_dividend, dam, resistance, armor_resistance)
 
 	listclearnulls(attempted_wounds)
 	return apply_crit_wounds(attempted_wounds, silent, crit_message, dam, user, weapon)
@@ -923,8 +926,7 @@
 		sunder_stack_crit(calculate_crit_chance(damage_dividend, dam, resistance, armor_resistance = armor_resistance, dam_divisor = 2), attempted_wounds, /datum/wound/sunder/chest, user)
 
 	if(bclass in GLOB.charring_bclasses)
-		var/burn_chance = calculate_crit_chance(damage_dividend, dam, resistance, base_multiplier = 25, dam_divisor = 2.5, resistance_penalty = 12, armor_resistance = armor_resistance)
-		attempted_wounds += try_add_crit_wound(elemental_burn_wound(bclass), damage_dividend, dam, resistance, burn_chance, CRIT_BURN_DIVISOR, CRIT_BURN_THRESHOLD)
+		attempted_wounds += try_burn_crit(bclass, damage_dividend, dam, resistance, armor_resistance)
 
 	listclearnulls(attempted_wounds)
 	return apply_crit_wounds(attempted_wounds, silent, crit_message, dam, user, weapon)
@@ -1064,8 +1066,7 @@
 			attempted_wounds += bone_frag_wound
 
 	if(bclass in GLOB.charring_bclasses)
-		var/burn_chance = calculate_crit_chance(damage_dividend, dam, resistance, base_multiplier = 25, dam_divisor = 2.5, resistance_penalty = 12, armor_resistance = armor_resistance)
-		attempted_wounds += try_add_crit_wound(elemental_burn_wound(bclass), damage_dividend, dam, resistance, burn_chance, CRIT_BURN_DIVISOR, CRIT_BURN_THRESHOLD)
+		attempted_wounds += try_burn_crit(bclass, damage_dividend, dam, resistance, armor_resistance)
 
 	listclearnulls(attempted_wounds)
 	return apply_crit_wounds(attempted_wounds, silent, crit_message, dam, user, weapon)

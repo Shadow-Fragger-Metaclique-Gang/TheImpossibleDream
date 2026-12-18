@@ -750,22 +750,6 @@
 			continue
 		examination += bodypart.check_for_injuries(user, deep_examination)
 
-	// [SURREALIS-ADD] - VRCOMBAT
-	for(var/obj/item/organ/organ as anything in internal_organs)
-		if(organ.damage <= organ.low_threshold)
-			continue
-		var/organ_status
-		if(organ.organ_flags & ORGAN_FAILING)
-			organ_status = span_dead("<B>destroyed</B>")
-		else if(organ.damage > organ.high_threshold)
-			organ_status = span_artery("<B>heavily damaged</B>")
-		else
-			organ_status = span_warning("damaged")
-		examination += span_info("☼ [capitalize(organ.name)] is [organ_status].")
-	for(var/missing_slot in missing_organ_slots())
-		examination += span_info("☼ [capitalize(missing_slot)] is [span_dead("<B>missing</B>")].")
-
-	// [/SURREALIS-ADD]
 	examination += "ø ------------ ø</span>"
 	if(has_status_effect(/datum/status_effect/zombie_infection) || infected)
 		examination += span_boldwarning("[m1] slowly rotting away.")

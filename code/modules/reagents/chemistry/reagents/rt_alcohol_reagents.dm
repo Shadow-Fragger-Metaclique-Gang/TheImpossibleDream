@@ -521,6 +521,7 @@
 		M.adjustOrganLoss(ORGAN_SLOT_BRAIN, -5	* REAGENTS_EFFECT_MULTIPLIER)
 		M.adjustCloneLoss(-5	* REAGENTS_EFFECT_MULTIPLIER, 0)
 		M.adjustOrganLoss(ORGAN_SLOT_EYES, -5 * REAGENTS_EFFECT_MULTIPLIER)
+		M.heal_internal_organs(5 * REAGENTS_EFFECT_MULTIPLIER)
 	..()
 
 /datum/reagent/consumable/ethanol/cider/ambrosia

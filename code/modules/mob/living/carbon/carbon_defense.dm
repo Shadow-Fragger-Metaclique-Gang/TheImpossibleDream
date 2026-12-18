@@ -417,7 +417,8 @@
 
 /mob/living/carbon/proc/help_shake_act(mob/living/carbon/M)
 	if(on_fire)
-		to_chat(M, "<span class='warning'>I can't put [p_them()] out with just my bare hands!</span>")
+		if(!pat_out(M))
+			to_chat(M, "<span class='warning'>I can't put [p_them()] out with just my bare hands!</span>")
 		return
 
 //	if(!(mobility_flags & MOBILITY_STAND))

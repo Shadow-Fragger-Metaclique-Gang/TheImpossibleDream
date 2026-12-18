@@ -1963,7 +1963,7 @@ generate/load female uniform sprites matching all previously decided variables
 		if(BP.rotted)
 			. += "rotted"
 		if(BP.skeletonized)
-			. += "skeletonized"
+			. += BP.charred_bone ? "charred_bone" : "skeletonized"
 		for(var/datum/bodypart_feature/feature as anything in BP.bodypart_features)
 			. += feature.get_cache_key(BP)
 		for(var/marking_name in BP.markings)

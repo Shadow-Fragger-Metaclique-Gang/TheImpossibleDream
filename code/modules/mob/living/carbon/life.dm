@@ -639,6 +639,8 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 	if(!istype(heart))
 		return
 
+	if(status && heart.beating && stat != DEAD)
+		to_chat(src, span_danger("I feel my heart stop beating. Everything is getting cold..."))
 	heart.beating = !status
 
 /// Handles sleep. Mobs with no_sleep trait cannot sleep.

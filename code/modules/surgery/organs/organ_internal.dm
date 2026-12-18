@@ -257,12 +257,32 @@
 		harm_source = owner.damage_record.source
 		harm_means = owner.damage_record.means
 	damage = CLAMP(damage + d, 0, maximum)
+	update_failure()
 	if(!damage)
 		harm_source = null
 //	var/mess = check_damage_thresholds(owner)
 	prev_damage = damage
 //	if(mess && owner)
 //		to_chat(owner, mess)
+
+/obj/item/organ/proc/update_failure()
+	if(visible_organ)
+		return
+	if(damage >= maxHealth)
+		organ_flags |= ORGAN_FAILING
+	else if(organ_flags & ORGAN_FAILING)
+		organ_flags &= ~ORGAN_FAILING
+		recover_function()
+
+/obj/item/organ/proc/recover_function()
+	return
+
+/mob/living/carbon/proc/heal_internal_organs(amount)
+	var/static/list/slots = list(ORGAN_SLOT_HEART, ORGAN_SLOT_LUNGS, ORGAN_SLOT_LIVER, ORGAN_SLOT_STOMACH)
+	for(var/slot in slots)
+		var/obj/item/organ/organ = getorganslot(slot)
+		if(organ?.damage && !(organ.organ_flags & ORGAN_FAILING))
+			organ.applyOrganDamage(-amount)
 
 ///SETS an organ's damage to the amount "d", and in doing so clears or sets the failing flag, good for when you have an effect that should fix an organ if broken
 /obj/item/organ/proc/setOrganDamage(d)	//use mostly for admin heals

@@ -332,13 +332,18 @@
 	if(!istype(M))
 		return
 	if(method == TOUCH)
-		M.adjust_fire_stacks(-(reac_volume / 10))
 		// [SURREALIS-ADD] - VRCOMBAT
-		if(reac_volume >= 15 && M.fire_stacks > 0 && !HAS_TRAIT(M, TRAIT_NO_EXTINGUISH))
-			M.set_fire_stacks(0)
-			M.extinguish_mob()
+		if(reac_volume >= 15)
+			if(M.fire_stacks > 0 && !HAS_TRAIT(M, TRAIT_NO_EXTINGUISH))
+				M.set_fire_stacks(0)
+				M.extinguish_mob()
+			M.SoakMob(FULL_BODY)
 		// [/SURREALIS-ADD]
-		M.SoakMob(FULL_BODY)
+		else
+			M.adjust_fire_stacks(-(reac_volume / 10))
+			var/datum/status_effect/fire_handler/fire_stacks/gear/gear_flames = M.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
+			gear_flames?.splash(reac_volume)
+			M.SoakMob(FULL_BODY & ~CHEST)
 //		for(var/obj/effect/decal/cleanable/blood/target in M)
 //			qdel(target)
 	..()

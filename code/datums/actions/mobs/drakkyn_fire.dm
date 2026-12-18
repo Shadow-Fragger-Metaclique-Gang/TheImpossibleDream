@@ -49,7 +49,7 @@
 	damage = SPELL_DMG(60)
 	cone_range = 5
 	npc_max_range = 5
-	scorch_stacks = 2
+	ignite_strength = 2
 
 
 /datum/action/cooldown/spell/projectile/fireball/mob_ability

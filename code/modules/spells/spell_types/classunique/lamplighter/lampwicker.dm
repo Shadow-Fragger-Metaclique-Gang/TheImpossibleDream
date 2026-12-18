@@ -178,7 +178,7 @@
 	H.start_harm(owner, "bulwark of oil")
 	if(H.has_status_effect(/datum/status_effect/debuff/oil_stack))
 		var/datum/status_effect/debuff/oil_stack/o = H.has_status_effect(/datum/status_effect/debuff/oil_stack)
-		apply_scorch_stack(H, 1)
+		H.set_alight(1)
 		o.add_stacks(1)
 		H.adjustFireLoss(10)
 		defend = defend - 1
@@ -186,7 +186,7 @@
 		playsound(get_turf(owner), 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
 		return COMPONENT_ITEM_NO_ATTACK
 	else
-		apply_scorch_stack(H, 1)
+		H.set_alight(1)
 		H.adjustFireLoss(10)
 		H.apply_status_effect(/datum/status_effect/debuff/oil_stack)
 		defend = defend - 1
@@ -290,7 +290,7 @@
 
 /datum/action/cooldown/spell/lamplighter/anoint_foe
 	name = "Anoint Foe"
-	desc = "Swing your staff forward, splashing oil in an arc and applying 2 oil stacks. Can be alt cast to open the lamptern instead and activate the oil stacks of those it hits. Any amount of stacks will apply a stack of scorched, but at five stacks you will apply two stacks of scorched and vulnerable, and at twenty you will apply three stacks and expose the target."
+	desc = "Swing your staff forward, splashing oil in an arc and applying 2 oil stacks. Can be alt cast to open the lamptern instead and activate the oil stacks of those it hits. Any amount of stacks will set the target alight, but at five stacks the flames are stronger and leave the target vulnerable, and at twenty they are strongest and expose the target."
 	button_icon_state = "oilsplash"
 	invocations = list("Splash!")
 	blade_class = BCLASS_BURN
@@ -327,7 +327,7 @@
 	return flat
 
 /datum/action/cooldown/spell/lamplighter/anoint_foe/on_hit_target(mob/living/carbon/human/H, mob/living/L, facing)
-	apply_scorch_stack(L, 1)
+	L.set_alight(1)
 	var/datum/status_effect/debuff/oil_stack/o = L.has_status_effect(/datum/status_effect/debuff/oil_stack)
 	if(ignite && L.has_status_effect(/datum/status_effect/debuff/oil_stack))
 		o.activate()

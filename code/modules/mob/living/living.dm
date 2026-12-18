@@ -1920,6 +1920,8 @@
 	var/datum/status_effect/fire_handler/fire_stacks/sunder/blessed/blessed_sunder = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 	if(blessed_sunder?.on_fire)
 		remove_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
+	remove_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
+	remove_status_effect(/datum/status_effect/fire_handler/fire_stacks/afterburn)
 
 /**
  * Handles effects happening when mob is on normal fire
@@ -1989,6 +1991,11 @@
 
 	if(!prob(25))
 		return
+
+	if(has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear))
+		spread_to.set_alight(1)
+	else if(spread_to.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear))
+		set_alight(1)
 
 	var/datum/status_effect/fire_handler/fire_stacks/fire_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks)
 	var/datum/status_effect/fire_handler/fire_stacks/their_fire_status = spread_to.has_status_effect(/datum/status_effect/fire_handler/fire_stacks)

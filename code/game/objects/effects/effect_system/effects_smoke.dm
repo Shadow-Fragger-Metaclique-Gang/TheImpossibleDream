@@ -208,7 +208,7 @@
 /obj/effect/particle_effect/smoke/fire_gas/smoke_mob(mob/living/carbon/M)
 	breathin = FALSE
 	if(..())
-		apply_scorch_stack(M, 2, BODY_ZONE_CHEST)
+		M.set_alight(2, BODY_ZONE_CHEST)
 		M.emote("scream")
 		return TRUE
 

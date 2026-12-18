@@ -326,7 +326,7 @@
 	if(!ismob(target) || blocked >= 100)
 		return
 	var/mob/living/M = target
-	apply_scorch_stack(M, 3, def_zone)
+	M.set_alight(3, def_zone)
 
 // --- FROST --- (Pending PR #6406 frost stack system - should apply 2 frost stacks)
 /*

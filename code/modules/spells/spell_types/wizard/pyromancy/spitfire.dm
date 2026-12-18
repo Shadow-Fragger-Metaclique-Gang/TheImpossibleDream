@@ -3,8 +3,7 @@
 	button_icon = 'icons/mob/actions/mage_pyromancy.dmi'
 	name = "Spitfire"
 	desc = "Shoot out a low-powered ball of fire that ignites a target with a small amount of fire on impact. \
-	Toggle arc mode (Shift+G) while the spell is active to fire it over intervening mobs. Arced attacks deal 25% less damage.\n\
-	Fire spells apply scorched effects - at 4 scorched, an armor piercing wound is applied to the head or chest: whichever you are aiming at, and randomly if aiming elsewhere."
+	Toggle arc mode (Shift+G) while the spell is active to fire it over intervening mobs. Arced attacks deal 25% less damage."
 	button_icon_state = "spitfire"
 	sound = 'sound/magic/whiteflame.ogg'
 	spell_color = GLOW_COLOR_FIRE
@@ -82,7 +81,7 @@
 			visible_message(span_warning("The fire thaws the frost on [target]!"))
 			playsound(get_turf(target), 'sound/items/firesnuff.ogg', 100)
 			new /obj/effect/temp_visual/snap_freeze(get_turf(M))
-		apply_scorch_stack(M, 1, def_zone)
+		M.set_alight(1, def_zone)
 	else if(isatom(target))
 		var/atom/A = target
 		A.fire_act()

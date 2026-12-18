@@ -2,8 +2,7 @@
 	button_icon = 'icons/mob/actions/mage_pyromancy.dmi'
 	name = "Ultio"
 	expose_caster_on_deflect = FALSE
-	desc = "The caster snaps their finger or hand. The air in a nearby spot excites and shakes with magickal, pyromantic power, spontaneously creating a scorching flame directed at their target, scorching all within.\n\
-	Fire spells apply scorched effects - at 4 scorched, an armor piercing wound is applied to the head or chest: whichever you are aiming at, and randomly if aiming elsewhere."
+	desc = "The caster snaps their finger or hand. The air in a nearby spot excites and shakes with magickal, pyromantic power, spontaneously creating a scorching flame directed at their target, scorching all within."
 	fluff_desc = "The spell of Ultio were independently reinvented or refined by three traditions, differing largely in the gesture used to cast the spell - \
 	The Orthodox Palm-Snap, the Finger-Throw, and the Ranesheni Clap. The orthodox palm-snap is a regular snap, utilizing an arcyne circle of fire at the tip of \
 	the middle finger, snapping violently into the palm which contains another circle, to ignite the air, and originated in Grenzelhoft. The finger-throw is a \
@@ -46,7 +45,7 @@
 
 	var/impact_delay = TELEGRAPH_SKILLSHOT
 	var/strike_damage = SPELL_DMG(65)
-	var/scorch_stacks = 2
+	var/ignite_strength = 2
 	displayed_damage = SPELL_DMG(65)
 
 /datum/action/cooldown/spell/ultio/cast(atom/cast_on)
@@ -93,7 +92,7 @@
 		else
 			L.start_harm(owner, src)
 			L.adjustFireLoss(SPELL_DMG_VS(L, strike_damage))
-		apply_scorch_stack(L, scorch_stacks, def_zone)
+		L.set_alight(ignite_strength, def_zone)
 
 /obj/effect/temp_visual/telegraph/wall/fire/ultio
 	duration = TELEGRAPH_SKILLSHOT

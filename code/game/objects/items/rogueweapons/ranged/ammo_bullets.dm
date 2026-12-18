@@ -380,7 +380,7 @@
 	. = ..()
 	if(ismob(target))
 		var/mob/living/M = target
-		apply_scorch_stack(M, 2, def_zone)
+		M.set_alight(2, def_zone)
 
 // GUNPOWDER AMMO
 /obj/projectile/bullet/reusable/bullet

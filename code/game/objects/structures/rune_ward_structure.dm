@@ -100,7 +100,7 @@
 	new /obj/effect/hotspot/magic/flame_rune(get_turf(src))
 	// [/SURREALIS-EDIT]
 	L.Slowdown(4)
-	apply_scorch_stack(L, 3, BODY_ZONE_CHEST)
+	L.set_alight(3, BODY_ZONE_CHEST)
 
 /obj/structure/rune_ward/chill
 	name = "frost rune"

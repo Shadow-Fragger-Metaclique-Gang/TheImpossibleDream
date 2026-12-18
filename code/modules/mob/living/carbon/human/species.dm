@@ -2478,6 +2478,8 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 #define FIRE_WOUND_BURN_BASE 3
 // [/SURREALIS-EDIT]
 #define FIRE_WOUND_BURN_SUITED 2
+#define FIRE_FLARE_CHANCE 10
+#define FIRE_FLARE_CHANCE_PER_STACK 3
 
 /datum/species/proc/handle_fire(mob/living/carbon/human/H, no_protection = FALSE)
 	if(!Canignite_mob(H))
@@ -2490,13 +2492,15 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 
 	var/fire_resist_mult = HAS_TRAIT(H, TRAIT_FIRE_RESIST) ? 0.5 : 1
 
+	var/datum/status_effect/fire_handler/fire_stacks/gear/gear_flames = H.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
+	var/own_stacks = H.fire_stacks - gear_flames?.stacks
 	var/burn_damage
 	if(thermal_protection >= FIRE_SUIT_MAX_TEMP_PROTECT && !no_protection)
 		burn_damage = FIRE_WOUND_BURN_SUITED
 	else
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// burn_damage = FIRE_WOUND_BURN_BASE + round(sqrt(H.fire_stacks) * FIRE_WOUND_BURN_STACK_SCALE) // SURREALIS-EDIT - ORIGINAL
-		burn_damage = FIRE_WOUND_BURN_BASE + H.fire_stacks
+		burn_damage = FIRE_WOUND_BURN_BASE + own_stacks
 		// [/SURREALIS-EDIT]
 	burn_damage = round(burn_damage * fire_resist_mult * heatmod * H.physiology.heat_mod)
 	if(burn_damage <= 0)
@@ -2505,15 +2509,21 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 	if(H.stat < UNCONSCIOUS && prob(min(burn_damage * 4, 100)))
 		H.emote("pain")
 
-	var/obj/item/bodypart/BP // concentrate fire on one limb at a time
-	for(var/obj/item/bodypart/candidate as anything in H.bodyparts)
-		if(QDELETED(candidate))
-			continue
-		if(!BP || candidate.burn_dam > BP.burn_dam)
-			BP = candidate
-	if(!BP)
+	if(!length(H.bodyparts))
 		return
-	BP.receive_damage(0, burn_damage)
+	var/burn_share = burn_damage / length(H.bodyparts)
+	var/obj/item/bodypart/engulfed
+	if(prob(FIRE_FLARE_CHANCE + FIRE_FLARE_CHANCE_PER_STACK * own_stacks))
+		engulfed = pick(H.bodyparts)
+	var/redraw = FALSE
+	for(var/obj/item/bodypart/part as anything in H.bodyparts)
+		if(part != engulfed && part.receive_damage(0, burn_share, updating_health = FALSE, wounds_handled = TRUE))
+			redraw = TRUE
+	if(engulfed?.receive_damage(0, burn_damage, updating_health = FALSE))
+		redraw = TRUE
+	H.updatehealth()
+	if(redraw)
+		H.update_damage_overlays()
 // [SURREALIS-EDIT] - VRCOMBAT
 // SURREALIS-EDIT - ORIGINAL
 /*
@@ -2526,6 +2536,8 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 #undef FIRE_WOUND_BURN_BASE
 // [/SURREALIS-EDIT]
 #undef FIRE_WOUND_BURN_SUITED
+#undef FIRE_FLARE_CHANCE
+#undef FIRE_FLARE_CHANCE_PER_STACK
 
 /datum/species/proc/Canignite_mob(mob/living/carbon/human/H)
 	if(HAS_TRAIT(H, TRAIT_NOFIRE))

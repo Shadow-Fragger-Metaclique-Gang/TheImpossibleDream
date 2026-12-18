@@ -246,7 +246,7 @@
 		if(spawn_shard)
 			embed_bomb_shrapnel(target, /obj/item/natural/glass_shard/shrapnel)
 
-		var/scorched = get_scorch_stacks(target)
+		var/burning = target.on_fire
 		var/armor = target.run_armor_check(BODY_ZONE_CHEST, "fire", blade_dulling = BCLASS_BURN, damage = PVE_damage, no_debuff = TRUE)
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// target.apply_damage(PVE_damage, BURN, BODY_ZONE_CHEST, armor) // SURREALIS-EDIT - ORIGINAL
@@ -254,11 +254,11 @@
 		// [/SURREALIS-EDIT]
 		target.apply_status_effect(/datum/status_effect/debuff/staggered)
 
-		if(can_crit && !target.mind && ((target.stat != CONSCIOUS && target.can_be_gibbed()) || (scorched && prob(critbang))))
+		if(can_crit && !target.mind && ((target.stat != CONSCIOUS && target.can_be_gibbed()) || (burning && prob(critbang))))
 			crit(target, BURN, armor)
 			continue
 
-		apply_scorch_stack(target, 1)
+		target.set_alight(1)
 
 	explosion(T, light_impact_range = 2, smoke = (tripcrit > 0), adminlog = FALSE, soundin = BOMB_SOUND, bomb_owner = thrower)
 
@@ -691,7 +691,7 @@
 	icon_state = "1"
 	lifetime = 10 SECONDS
 	tick_damage = 15
-	scorch = 0
+	ignite_strength = 1
 
 #undef MT_BOMB_HIT
 #undef BOMB_HIT_IMMUNITY_DURATION

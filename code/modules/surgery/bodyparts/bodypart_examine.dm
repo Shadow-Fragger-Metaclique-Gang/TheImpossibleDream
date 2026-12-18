@@ -63,7 +63,7 @@
 	var/owner_ref = owner ? REF(owner) : REF(src)
 	if(observer_privilege || location_accessible)
 		if(skeletonized)
-			bodypart_status += "[src] is skeletonized."
+			bodypart_status += charred_bone ? "[src] is nothing but charred bone." : "[src] is skeletonized."
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// else if(rotted) // SURREALIS-EDIT - ORIGINAL
 		else if(rotted && (observer_privilege || !bandage))
@@ -207,7 +207,7 @@
 		status += wound_tooltip(STATUS_TIP_CURSED, span_infection("CURSED"))
 
 	if(skeletonized)
-		status += wound_tooltip(skeleton_tip(), span_dead("SKELETON"))
+		status += wound_tooltip(skeleton_tip(), charred_bone ? span_charred("<B>CHARRED BONE</B>") : span_dead("SKELETON"))
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// else if(rotted) // SURREALIS-EDIT - ORIGINAL
 	else if(rotted)

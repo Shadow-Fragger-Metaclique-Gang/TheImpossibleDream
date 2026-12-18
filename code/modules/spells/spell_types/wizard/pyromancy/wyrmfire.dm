@@ -14,8 +14,7 @@
 	abstract_type = /datum/action/cooldown/spell/projectile/fireball
 	button_icon = 'icons/mob/actions/mage_pyromancy.dmi'
 	name = "Fireball"
-	desc = "Shoot out a ball of fire that explodes on impact, scorching and slowing nearby targets.\n\
-	Fire spells apply scorched effects - at 4 scorched, an armor piercing wound is applied to the head or chest: whichever you are aiming at, and randomly if aiming elsewhere."
+	desc = "Shoot out a ball of fire that explodes on impact, scorching and slowing nearby targets."
 	button_icon_state = "fireball"
 	sound = 'sound/magic/fireball.ogg'
 	spell_color = GLOW_COLOR_FIRE
@@ -92,7 +91,7 @@
 		return
 
 	if(M && blocked < 100)
-		apply_scorch_stack(M, 2, def_zone)
+		M.set_alight(2, def_zone)
 		M.apply_status_effect(/datum/status_effect/debuff/vulnerable, WYRMFIRE_VULNERABLE_DURATION)
 
 	var/aoe_damage = arcyne_aoe_damage
@@ -121,7 +120,7 @@
 					allow_shield_check = TRUE, damage_type = BURN, \
 					skip_animation = TRUE, SPELL_STRIKE_SCALING) == ARCYNE_STRIKE_WARDED)
 					continue
-				apply_scorch_stack(L, 1)
+				L.set_alight(1)
 				L.apply_status_effect(/datum/status_effect/debuff/vulnerable, WYRMFIRE_VULNERABLE_DURATION)
 				L.Slowdown(1)
 
@@ -148,8 +147,7 @@
 	desc = "Loose a devastating barrage of fire. Every strikes leave its victim Vulnerable. Toggle firing mode (Shift+G) to switch:\n\
 	Fireball: Direct fire for 72 damage and 40 area damage around the target.\n\
 	Artillery Fireball: Arced bombardment with heavy structural damage and smoke for 64 damage and 40 area damage.\n\
-	Pillar of Flame: Ground-target a delayed eruption dealing 88 damage across a 3x3 after a short warning, leaving a lingering curtain of flame across the whole area.\n\
-	Fire spells apply scorched effects - at 4 scorched, an armor piercing wound is applied to the head or chest: whichever you are aiming at, and randomly if aiming elsewhere."
+	Pillar of Flame: Ground-target a delayed eruption dealing 88 damage across a 3x3 after a short warning, leaving a lingering curtain of flame across the whole area."
 	charge_swingdelay_type = SWINGDELAY_PENALTY
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// SURREALIS-EDIT - ORIGINAL
@@ -273,7 +271,7 @@
 					continue
 			else
 				L.adjustFireLoss(SPELL_DMG_VS(L, damage))
-			apply_scorch_stack(L, 2)
+			L.set_alight(2)
 			L.apply_status_effect(/datum/status_effect/debuff/vulnerable, WYRMFIRE_VULNERABLE_DURATION)
 
 /obj/projectile/magic/aoe/fireball/rogue/artillery
@@ -327,8 +325,7 @@
 	In accordance with the laws of PSYDON,\n\
 	unmake what he has created -\n\
 	ashes to ashes, return his creation to ash!\n\
-	CONFLAGRATION!\n\
-	Fire spells apply scorched effects - at 4 scorched, an armor piercing wound is applied to the head or chest: whichever you are aiming at, and randomly if aiming elsewhere."
+	CONFLAGRATION!"
 	button_icon_state = "fireball_greater"
 	sound = null
 	spell_color = GLOW_COLOR_FIRE
@@ -479,7 +476,7 @@
 					continue
 			else
 				L.adjustFireLoss(SPELL_DMG_VS(L, blast_damage))
-			apply_scorch_stack(L, 3)
+			L.set_alight(3)
 		for(var/obj/structure/damaged in T)
 			if(!istype(damaged, /obj/structure/flora/newbranch))
 				damaged.take_damage(blast_structural, BRUTE, "blunt", TRUE)

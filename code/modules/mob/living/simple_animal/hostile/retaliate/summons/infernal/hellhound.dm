@@ -71,7 +71,7 @@
 		return
 	next_scorch = world.time + scorch_cooldown
 	var/mob/living/seared = target
-	apply_scorch_stack(seared, 1)
+	seared.set_alight(1)
 	seared.visible_message(span_danger("[src] sears [seared] with hellfire!"))
 
 /datum/intent/simple/bite/hellhound

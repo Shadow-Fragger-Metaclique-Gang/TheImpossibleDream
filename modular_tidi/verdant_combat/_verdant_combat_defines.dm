@@ -178,6 +178,20 @@
 #define CAUTERY_BURN 40
 #define IMPROVISED_CAUTERY_BURN 80
 #define IMPROVISED_CAUTERY_BURN_PER_SKILL 10
+#define BURN_ORGAN_DAMAGE_LOW 30
+#define BURN_ORGAN_DAMAGE_HIGH 60
+#define CHARRED_ORGAN_CHANCE 100
+#define ELECTRICAL_HEART_CHANCE 10
+#define ELECTRICAL_HEART_CHANCE_CHEST 30
+#define ELECTRICAL_ORGAN_CHANCE 25
+#define ACID_FULL_DEPTH 30
+#define ACID_WARNING_DEPTH 24
+#define ACID_WARNING_LEAD (5 MINUTES)
+#define ACID_ORGAN_INTERVAL (1 MINUTES)
+#define ACID_ORGAN_TICKS 15
+#define ACID_ORGAN_CURVE_RISE 2.5
+#define ACID_ORGAN_CURVE_FALL 1.54
+#define CHARRED_BONE_COLOR "#50463f"
 /// A gap between living infection ticks longer than this pauses the infection's clock for the gap.
 #define INFECTION_CLOCK_PAUSE_GAP (10 SECONDS)
 /// Shortest time, before the CON modifier, for a fresh infection to fester, and for a corpse's flesh to become infected.

@@ -1,3 +1,6 @@
+#define HEART_DECLINE_RATE 0.3
+#define HEART_DEATH_WARNING_TICKS 150
+
 /obj/item/organ/heart
 	name = "heart"
 	desc = ""
@@ -19,6 +22,8 @@
 	attack_verb = list("beat", "thumped")
 	var/beat = BEAT_NONE//is this mob having a heatbeat sound played? if so, which?
 	var/failed = FALSE		//to prevent constantly running failing code
+	var/last_ache_damage
+	var/death_warned = FALSE
 	var/operated = FALSE	//whether the heart's been operated on to fix some of its damages
 
 	/// Marking on this heart for the maniac antagonist
@@ -103,7 +108,34 @@
 		S.eat_effect = /datum/status_effect/debuff/uncookedfood
 	return S
 
+/obj/item/organ/heart/recover_function()
+	failed = FALSE
+	if(beating)
+		return
+	Restart()
+	if(owner)
+		to_chat(owner, now_fixed)
+
+/obj/item/organ/heart/proc/ticks_until_failure(decline)
+	return log(1 + HEART_DECLINE_RATE * (maxHealth - damage) / (maxHealth * decline)) * maxHealth / HEART_DECLINE_RATE
+
+/obj/item/organ/heart/proc/warn_of_decline(decline)
+	if(owner.stat || damage >= maxHealth)
+		return
+	if(!death_warned && decline > 0 && owner.needs_heart() && ticks_until_failure(decline) <= HEART_DEATH_WARNING_TICKS)
+		death_warned = TRUE
+		to_chat(owner, "<span class='redtext reallybig'><b>My heart is killing me. Without medicine or surgery, I am certain I will die soon.</b></span>")
+		return
+	if(!prob(5))
+		return
+	if(isnull(last_ache_damage) || damage <= last_ache_damage)
+		to_chat(owner, span_warning("My heart hurts!"))
+	else
+		to_chat(owner, span_warning("My heart hurts! It feels like it's getting worse."))
+	last_ache_damage = damage
+
 /obj/item/organ/heart/on_life()
+	var/damage_before = damage
 	..()
 	// [SURREALIS-ADD] - VRCOMBAT
 	if(!istype(owner))
@@ -112,10 +144,11 @@
 	if(damage > 0 && damage < maxHealth)
 		var/damage_ratio = damage / maxHealth
 		if(damage >= high_threshold)
-			applyOrganDamage(damage_ratio * 0.3)
-			if(prob(5) && !owner.stat)
-				to_chat(owner, span_warning("My heart aches!"))
+			applyOrganDamage(damage_ratio * HEART_DECLINE_RATE)
+			warn_of_decline(damage - damage_before)
 		else
+			last_ache_damage = null
+			death_warned = FALSE
 			if(prob(2) && !owner.stat)
 				to_chat(owner, span_warning("My chest feels tight."))
 
@@ -255,3 +288,6 @@
 /datum/client_colour/cursed_heart_blood
 	priority = 100 //it's an indicator you're dying, so it's very high priority
 	colour = "red"
+
+#undef HEART_DECLINE_RATE
+#undef HEART_DEATH_WARNING_TICKS

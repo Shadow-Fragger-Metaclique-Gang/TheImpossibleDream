@@ -289,6 +289,7 @@
 	for(var/obj/item/I in src) //dust organs
 		qdel(I)
 	skeletonized = TRUE
+	charred_bone = FALSE
 	for(var/datum/wound/bloody_wound as anything in wounds)
 		if(isnull(bloody_wound.bleed_rate))
 			continue
@@ -358,7 +359,7 @@
 	if(!brute && !burn && !stamina)
 		return FALSE
 	// [SURREALIS-ADD] - VRCOMBAT
-	var/was_max_burn = (burn_dam >= max_damage)
+	burn_was_maxed = (burn_dam >= max_damage)
 	// [/SURREALIS-ADD]
 	// [SURREALIS-ADD] - PLASMA_OPTS
 	var/brute_was = brute_dam
@@ -382,7 +383,7 @@
 	if(burn > 0 && owner && !wounds_handled)
 		bclass = bclass || BCLASS_BURN
 		apply_burn_wound(burn, bclass)
-		if(!was_max_burn && owner && should_dismember(bclass, burn, null, body_zone, 0, burn, null))
+		if(!burn_was_maxed && owner && should_dismember(bclass, burn, null, body_zone, 0, burn, null))
 			dismember(BURN, bclass)
 
 	// [/SURREALIS-ADD]
@@ -714,6 +715,10 @@
 			limb.color = "#[draw_color]"
 			if(aux_zone && !hideaux)
 				aux.color = "#[draw_color]"
+	else if(skeletonized && charred_bone)
+		limb.color = CHARRED_BONE_COLOR
+		if(aux)
+			aux.color = CHARRED_BONE_COLOR
 
 	var/draw_organ_features = TRUE
 	var/draw_bodypart_features = TRUE

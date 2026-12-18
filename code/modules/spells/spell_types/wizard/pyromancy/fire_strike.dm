@@ -2,8 +2,7 @@
 	button_icon = 'icons/mob/actions/mage_pyromancy.dmi'
 	name = "Fire Strike"
 	expose_caster_on_deflect = FALSE
-	desc = "Call down a fireball on a location after a short delay. It damages structures across a 5x5 area and leaves a cloud of smoke and a curtain of flame in its wake. You are not immune to your own fire.\n\
-	Fire spells apply scorched effects - at 4 scorched, an armor piercing wound is applied to the head or chest: whichever you are aiming at, and randomly if aiming elsewhere."
+	desc = "Call down a fireball on a location after a short delay. It damages structures across a 5x5 area and leaves a cloud of smoke and a curtain of flame in its wake. You are not immune to your own fire."
 	button_icon_state = "grenzel_meteor"
 	sound = 'sound/magic/fireball.ogg'
 	spell_color = GLOW_COLOR_FIRE
@@ -85,7 +84,7 @@
 			else
 				L.start_harm(owner, src)
 				L.adjustFireLoss(SPELL_DMG_VS(L, mob_damage))
-			apply_scorch_stack(L, 2)
+			L.set_alight(2)
 			L.Knockdown(3)
 
 	for(var/turf/T in range(blast_radius, center))
