@@ -37,6 +37,8 @@
 		playsound(AM, pick('sound/foley/watermove (1).ogg','sound/foley/watermove (2).ogg'), 100, FALSE)
 	else
 		playsound(AM, 'sound/foley/waterenter.ogg', 100, FALSE)
+	if(SINKS_IN_WATER(L))
+		L.sink_to_bed()
 
 /turf/open/transparent/openspace/Exited(atom/movable/AM, atom/newloc)
 	. = ..()
@@ -46,11 +48,10 @@
 	if(!bed)
 		return
 	var/mob/living/user = AM
-	if(user.submersion_exempt)
+	if(user.submersion_exempt || SINKS_IN_WATER(user))
 		return
 	var/drained = swim_stamina_drain(user, get_dir(src, newloc), bed)
 	if(drained && !user.stamina_add(drained, skill_used = /datum/skill/misc/swimming))
-		user.visible_message(span_danger("[user] is too exhausted to swim!"), span_danger("I'm too exhausted to swim!"))
 		user.Immobilize(30)
 		addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living, Knockdown), 30), 1 SECONDS)
 
@@ -115,9 +116,49 @@
 	if(swim_surface_bed())
 		. = max(., liquid_swim_slowdown(user))
 
+/mob/living/proc/swim_vertically(direction)
+	var/turf/here = loc
+	if(!isturf(here))
+		return FALSE
+	var/turf/open/transparent/openspace/surface = direction == DOWN ? here : GET_TURF_ABOVE(here)
+	if(!istype(surface))
+		return FALSE
+	var/turf/bed = surface.swim_bed()
+	if(!bed || (direction == UP && bed != here))
+		return FALSE
+	if(direction == UP && SINKS_IN_WATER(src))
+		to_chat(src, span_warning("It's too heavy to swim up!"))
+		return TRUE
+	var/turf/destination = direction == DOWN ? bed : surface
+	if(!can_zTravel(destination, direction))
+		to_chat(src, span_warning("Something blocks the way."))
+		return TRUE
+	forceMove(destination)
+	changeNext_move(CLICK_CD_MELEE)
+	return TRUE
+
+/mob/living/carbon/human/proc/fresh_body_ac()
+	update_worn_ac_cache()
+	return cached_body_ac
+
+/mob/living/proc/sink_to_bed()
+	var/turf/open/transparent/openspace/surface = loc
+	if(!istype(surface))
+		return FALSE
+	var/turf/bed = surface.swim_bed()
+	if(!bed || !can_zTravel(bed, DOWN))
+		return FALSE
+	forceMove(bed)
+	visible_message(span_danger("The weight drags me under!"))
+	return TRUE
+
+/mob/living/carbon/human/update_equipment_speed_mods()
+	. = ..()
+	if(!QDELETED(src) && isopenspace(loc) && SINKS_IN_WATER(src))
+		sink_to_bed()
+
 /mob/living/jump_action(atom/A)
 	var/turf/T = get_turf(src)
 	if(T?.swim_surface_bed() && !submersion_exempt)
-		to_chat(src, span_warning("I can't jump while floating."))
 		return FALSE
 	return ..()

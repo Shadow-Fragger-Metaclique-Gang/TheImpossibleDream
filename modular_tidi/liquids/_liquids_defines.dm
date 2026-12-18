@@ -24,6 +24,9 @@
 #define LIQUID_TERRAIN_OPENSPACE 0x20
 #define LIQUID_TERRAIN_BREACHED 0x40
 
+#define BODY_ARMOR_CLASS(H) (H:worn_ac_dirty ? H:fresh_body_ac() : H:cached_body_ac)
+#define SINKS_IN_WATER(L) (ishuman(L) && !(L).submersion_exempt && !((L).movement_type & FLYING) && ((BODY_ARMOR_CLASS(L) == ARMOR_CLASS_HEAVY && (L).STASTR < 16) || (BODY_ARMOR_CLASS(L) == ARMOR_CLASS_MEDIUM && (L).STASTR < 8)))
+
 #define MIN_FLUID_VOLUME 1
 #define MAX_FLUID_VOLUME 100
 
