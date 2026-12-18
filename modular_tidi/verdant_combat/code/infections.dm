@@ -257,6 +257,11 @@
 	var/skill = healer?.get_skill_level(/datum/skill/misc/medicine) || 0
 	return clamp(FESTERING_ALCOHOL_BASE_CHANCE + skill * FESTERING_ALCOHOL_PER_SKILL, 0, 100)
 
+/proc/cautery_burn_damage(mob/user, surgical = FALSE)
+	var/skill = user?.get_skill_level(/datum/skill/misc/medicine) || 0
+	var/base_burn = surgical ? CAUTERY_BURN : IMPROVISED_CAUTERY_BURN
+	return max(base_burn - skill * CAUTERY_BURN_PER_SKILL, 0)
+
 /datum/wound/infection/proc/try_alcohol_treatment(mob/living/healer)
 	if(infection_stage >= INFECTION_STAGE_NECROTIC)
 		return FALSE
@@ -309,6 +314,19 @@
 		return TRUE
 	return ..()
 
+/datum/surgery_step/cauterize/get_success_probability(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
+	return 100
+
+/datum/surgery_step/cauterize/proc/roll_infection(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent, obj/item/bodypart/bodypart)
+	var/clean_chance = get_operation_odds(user, target, target_zone, tool, intent)
+	if(prob(clean_chance) || bodypart.resists_infection())
+		return
+	if(!bodypart.add_wound(/datum/wound/infection, silent = TRUE))
+		return
+	user.visible_message(span_warning("[user] sears [target == user ? user.p_their() : "[target]'s"] [bodypart.name] poorly, and it becomes infected!"), span_warning("I sear [target == user ? "my" : "[target]'s"] [bodypart.name] poorly, and it becomes infected!"), vision_distance = 1)
+	if(user.client?.prefs.showrolls)
+		to_chat(user, span_warning("Clean sear failed... [clean_chance]%"))
+
 /datum/surgery_step/cauterize/proc/burnable_infection(mob/living/target, target_zone)
 	if(!iscarbon(target))
 		return null
@@ -347,10 +365,13 @@ GLOBAL_LIST_INIT(filthy_weapon_types, typecacheof(list(
 /obj/item/bodypart/proc/check_wound_infection(datum/wound/new_wound, mob/living/user, obj/item/weapon)
 	if(!owner || cauterizing || !istype(new_wound, /datum/wound/dynamic))
 		return
-	if(HAS_TRAIT(owner, TRAIT_NOMETABOLISM) || HAS_TRAIT(owner, TRAIT_DEADITE) || HAS_TRAIT(owner, TRAIT_ROTMAN))
+	if(resists_infection())
 		return
 	if(prob(calculate_infection_chance(user, weapon, new_wound)))
 		add_wound(/datum/wound/infection, silent = TRUE)
+
+/obj/item/bodypart/proc/resists_infection()
+	return HAS_TRAIT(owner, TRAIT_NOMETABOLISM) || HAS_TRAIT(owner, TRAIT_DEADITE) || HAS_TRAIT(owner, TRAIT_ROTMAN)
 
 /obj/item/bodypart/proc/calculate_infection_chance(mob/living/user, obj/item/weapon, datum/wound/new_wound)
 	var/chance = 0

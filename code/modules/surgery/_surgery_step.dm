@@ -405,6 +405,9 @@
 	return speed_mod
 
 /datum/surgery_step/proc/get_success_probability(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
+	return get_operation_odds(user, target, target_zone, tool, intent)
+
+/datum/surgery_step/proc/get_operation_odds(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
 	var/success_prob = 100
 	if(implements)
 		var/implement_type = tool_check(user, tool)
