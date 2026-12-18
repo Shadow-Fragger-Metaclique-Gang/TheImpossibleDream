@@ -42,7 +42,7 @@
 /turf/open/floor/rogue/ruinedwood/herringbone : /turf/open/floor/rogue/wood/ruined/herringbone
 /turf/open/floor/rogue/ruinedwood/neglected : /turf/open/floor/rogue/wood/ruined/neglected
 
-
+/turf/open/floor/rogue/tile/bluebrick : /turf/open/floor/rogue/stone/tile/bluebrick
 /turf/open/floor/rogue/tile/bfloorz : /turf/open/floor/rogue/stone/tile/bfloorz
 /turf/open/floor/rogue/tile/brick : /turf/open/floor/rogue/stone/tile/brick
 /turf/open/floor/rogue/tile/brownbrick : /turf/open/floor/rogue/stone/tile/brownbrick
