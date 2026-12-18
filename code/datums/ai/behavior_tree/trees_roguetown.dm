@@ -1416,6 +1416,7 @@
 	parent_type = /datum/behavior_tree/node/decorator/service/retaliate_scan/nearest
 	child = /datum/behavior_tree/node/selector/generic_logic
 	sync_dispatch = TRUE
+	passive = TRUE
 	can_climb_structures = FALSE
 	idle_walk_chance = 5
 	initial_blackboard = alist(
@@ -1434,6 +1435,7 @@
 	parent_type = /datum/behavior_tree/node/decorator/service/retaliate_scan
 	child = /datum/behavior_tree/node/selector/generic_goat_logic
 	sync_dispatch = TRUE
+	passive = TRUE
 	idle_walk_chance = 5
 	initial_blackboard = alist(
 		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic(),

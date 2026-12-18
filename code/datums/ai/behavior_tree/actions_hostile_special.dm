@@ -155,6 +155,8 @@
 	if(user.doing)
 		interruptible = FALSE
 		return NODE_RUNNING
+	if(SShorde.bars_spawning(user))
+		return NODE_FAILURE
 	if(user.buckled || user.incapacitated())
 		interruptible = TRUE
 		return hold_for_think(blackboard)

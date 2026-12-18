@@ -211,6 +211,9 @@
 	if(!QDELETED(src) && !density)
 		..()
 
+/obj/structure/proc/climb_landing(atom/movable/climber)
+	return get_turf(src)
+
 /obj/structure/proc/climb_structure(mob/living/user)
 	src.add_fingerprint(user)
 	var/adjusted_climb_time = climb_time

@@ -156,6 +156,8 @@
 	return NODE_FAILURE
 
 /bt_action/process_movement/proc/step_failed(mob/living/user, datum/behavior_tree/node/parallel/root/root)
+	if(world.time < user.next_door_bash)
+		return
 	root.path_failures++
 	if(root.path_failures < AI_MAX_PATH_FAILURES)
 		return
@@ -165,7 +167,8 @@
 /bt_action/process_movement/proc/climb(mob/living/user, turf/next_step, turf/current_turf)
 	for(var/turf/climb_turf as anything in list(next_step, current_turf))
 		for(var/obj/structure/climbed in climb_turf)
-			if(climbed.climbable)
+			var/turf/landing = climbed.climb_landing(user)
+			if(climbed.climbable && landing?.can_traverse_safely(user))
 				INVOKE_ASYNC(climbed, TYPE_PROC_REF(/obj/structure, climb_structure), user)
 				return TRUE
 		for(var/obj/machinery/climbed in climb_turf)

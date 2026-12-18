@@ -297,7 +297,7 @@ SUBSYSTEM_DEF(season)
 	return /turf/open/floor/rogue/grass
 
 /datum/controller/subsystem/season/proc/apply_season_to_turf(turf/open/floor/rogue/T)
-	if(!T.is_seasonally_exposed())
+	if(!istype(T, /turf/open/floor/rogue/soil) || !SEASONAL_GROUND(SURFACE_OF(T)) || !T.is_seasonally_exposed())
 		return
 	T.set_surface(get_target_turf_type(), TRUE)
 
@@ -353,7 +353,7 @@ SUBSYSTEM_DEF(season)
 /// requeueing once turned every grave tile into a permanent busy-loop, re-adding itself every
 /// fire() tick. A skipped tile just picks up the swap at the next real season change.
 /datum/controller/subsystem/season/proc/apply_season_to_path(turf/open/floor/rogue/T)
-	if(!T.is_seasonally_exposed())
+	if(!istype(T) || !T.is_seasonally_exposed())
 		return
 	var/target_type = should_show_snow_icons() ? T.winter_type : T.summer_type
 	swap_path_turf(T, target_type)

@@ -143,13 +143,11 @@
 	/// Small flying mobs can fly over
 	var/pass_flying = TRUE
 
+/obj/structure/fluff/railing/climb_landing(atom/movable/climber)
+	return get_turf(climber) == loc ? get_step(loc, dir) : loc
+
 /obj/structure/fluff/railing/do_climb(atom/movable/A)
-	var/turf/climber_turf = get_turf(A)
-	var/turf/dest
-	if(climber_turf == src.loc)
-		dest = get_step(src.loc, dir)
-	else
-		dest = src.loc
+	var/turf/dest = climb_landing(A)
 	if(!dest)
 		return
 	if(dest.is_blocked_turf(source_atom = A))

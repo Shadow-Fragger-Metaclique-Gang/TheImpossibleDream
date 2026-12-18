@@ -917,8 +917,12 @@
 	var/list/initial_blackboard
 	var/interesting_dist = AI_DEFAULT_INTERESTING_DIST
 	var/max_target_distance = 14
+	var/passive = FALSE
 
 /datum/behavior_tree/node/parallel/root
+	var/scavenge_barred = FALSE
+	var/enemy_near = FALSE
+	var/enemy_check_at = 0
 	var/path_failures = 0
 	var/turf/pending_path_goal
 	var/turf/pending_path_start
@@ -959,6 +963,8 @@
 /datum/behavior_tree/node/parallel/root/proc/on_attacked(mob/living/source, atom/attacker, damage)
 	SIGNAL_HANDLER
 	blackboard[AIBLK_LAST_HIT_TIME] = world.time
+	enemy_near = TRUE
+	enemy_check_at = world.time + SCAVENGE_HIT_MEMORY
 	wake_for_combat()
 
 /datum/behavior_tree/node/parallel/root/proc/cancel_actions()

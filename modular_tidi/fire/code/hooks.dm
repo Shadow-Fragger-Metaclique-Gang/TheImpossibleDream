@@ -96,9 +96,19 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 		return
 	if(changed.smoke_band != old_smoke)
 		changed.set_smoke_band(old_smoke)
-	fire_queue(FIRE_OP_SET_FUEL, changed, clamp(changed.burn_power, 0, 255))
-	fire_queue(FIRE_OP_SET_SPREAD, changed, clamp(changed.spread_chance, 0, FIRE_MAX_SPREAD))
+	changed.queue_fuel()
 	fire_queue(FIRE_OP_SET_EXPOSED, changed, changed.fire_exposed() ? 1 : 0)
+
+/turf/proc/queue_fuel()
+	fire_queue(FIRE_OP_SET_FUEL, src, clamp(burn_power, 0, 255))
+	fire_queue(FIRE_OP_SET_SPREAD, src, clamp(spread_chance, 0, FIRE_MAX_SPREAD))
+
+/turf/open/floor/rogue/wear_surface(path)
+	var/old_fuel = burn_power
+	var/old_spread = spread_chance
+	. = ..()
+	if(burn_power != old_fuel || spread_chance != old_spread)
+		queue_fuel()
 
 /turf/update_sky_and_weather_states()
 	var/was_exposed = fire_exposed() ? 1 : 0

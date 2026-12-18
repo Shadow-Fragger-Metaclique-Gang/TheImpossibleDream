@@ -572,8 +572,7 @@ impl Engine {
             if bz != 0
                 && self.in_bounds(x, y, bz)
                 && !self.grid.blocks_flow(x, y, bz)
-                && self.grid.is_openspace(x, y, z)
-                && !self.leaks(k, key(x, y, bz))
+                && (self.grid.is_breached(x, y, z) || (self.grid.is_openspace(x, y, z) && !self.leaks(k, key(x, y, bz))))
             {
                 let bk = key(x, y, bz);
                 let below = self.cell(bk);
@@ -624,7 +623,7 @@ impl Engine {
                 let (dx, dy) = step(dir);
                 let (nx, ny) = (x + dx, y + dy);
                 if !self.in_bounds(nx, ny, z) {
-                    if self.edge_drain && !self.grid.edge_blocked(x, y, z, nx, ny, z) && !self.is_basin(k) {
+                    if self.edge_drain && !self.grid.edge_blocked(x, y, z, nx, ny, z) && !self.is_basin(k) && !self.cell(k).is_source {
                         low.push((None, dir));
                     }
                     continue;
@@ -1311,7 +1310,7 @@ impl Engine {
             .filter(|&k| {
                 let c = self.cell(k);
                 let (x, y, z) = unkey(k);
-                let open = self.grid.is_openspace(x, y, z);
+                let open = self.grid.is_openspace(x, y, z) || self.grid.is_breached(x, y, z);
                 let keep = (open && c.fluidsum > 0) || (!open && (c.moved || c.buf_sum > 1));
                 !keep
             })

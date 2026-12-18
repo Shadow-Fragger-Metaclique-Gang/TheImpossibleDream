@@ -231,24 +231,37 @@
 	. = ..()
 	move_update_air(T)
 
+/mob/living
+	var/next_door_bash = 0
+
+/mob/living/proc/bash_door(obj/structure/mineral_door/door)
+	door.take_damage(attack_damage(), BRUTE)
+
 /obj/structure/mineral_door/Bumped(atom/movable/AM)
 	..()
 	if(door_opened)
 		return
-	if(world.time < last_bump+20)
+	var/quiet = world.time < last_bump+20
+	if(isliving(AM) && HAS_TRAIT(AM, TRAIT_BASHDOORS))
+		var/mob/living/basher = AM
+		if(world.time < basher.next_door_bash)
+			return
+		basher.next_door_bash = world.time + 2 SECONDS
+		if(locked)
+			if(!quiet)
+				last_bump = world.time
+				basher.visible_message(span_warning("[basher] bashes into [src]!"))
+			basher.bash_door(src)
+		else
+			playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
+			force_open()
+			basher.visible_message(span_warning("[basher] smashes through [src]!"))
+		return
+	if(quiet)
 		return
 	last_bump = world.time
 	if(ismob(AM))
 		var/mob/user = AM
-		if(HAS_TRAIT(user, TRAIT_BASHDOORS))
-			if(locked)
-				user.visible_message(span_warning("[user] bashes into [src]!"))
-				take_damage(200, "brute", "blunt", 1)
-			else
-				playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
-				force_open()
-				user.visible_message(span_warning("[user] smashes through [src]!"))
-			return
 		if(locked)
 			if(istype(user.get_active_held_item(), /obj/item/roguekey) || istype(user.get_active_held_item(), /obj/item/storage/keyring))
 				src.attackby(user.get_active_held_item(), user, TRUE)
@@ -743,7 +756,7 @@
 	openSound = 'sound/foley/doors/creak.ogg'
 	closeSound = 'sound/foley/doors/shut.ogg'
 	resistance_flags = FLAMMABLE
-	max_integrity = 1000
+	max_integrity = 700
 	damage_deflection = 12
 	layer = ABOVE_MOB_LAYER
 	keylock = TRUE
@@ -845,7 +858,7 @@
 	base_state = "wood"
 	var/lockdir
 	keylock = FALSE
-	max_integrity = 1000
+	max_integrity = 700
 	over_state = "woodopen"
 	kickthresh = 10
 	openSound = 'sound/foley/doors/shittyopen.ogg'
@@ -909,7 +922,7 @@
 	icon_state = "stone"
 	base_state = "stone"
 	keylock = TRUE
-	max_integrity = 1500
+	max_integrity = 900
 	over_state = "stoneopen"
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
 	repair_cost_first = /obj/item/natural/stone

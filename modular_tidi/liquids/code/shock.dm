@@ -1,6 +1,4 @@
 /turf/proc/conducts_shock()
-	if(istype(src, /turf/open/water))
-		return fluid_depth() >= SHOCK_CONDUCT_MIN_DEPTH
 	var/turf/holder = src
 	if(isopenspace(src) && LIQUID_DEPTH(src) < SHOCK_CONDUCT_MIN_DEPTH)
 		holder = liquid_bed_below()

@@ -566,6 +566,56 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 		return FALSE
 	return TRUE
 
+/datum/behavior_tree/node/parallel/root/proc/may_scavenge()
+	if(scavenge_barred)
+		return FALSE
+	if(world.time >= enemy_check_at)
+		enemy_check_at = world.time + SCAVENGE_CHECK_INTERVAL
+		enemy_near = !!find_enemy_near()
+	return !enemy_near
+
+/datum/behavior_tree/node/parallel/root/proc/find_enemy_near()
+	var/mob/living/quarry = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	if(isliving(quarry) && !QDELETED(quarry) && quarry.stat != DEAD)
+		return quarry
+	quarry = blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC] ? blackboard[AIBLK_PURSUIT_SEEN_TARGET] : null
+	if(isliving(quarry) && !QDELETED(quarry) && quarry.stat != DEAD)
+		return quarry
+	if(possessed_tree?.passive || pawn.pet_passive)
+		for(var/mob/living/grudge in blackboard[AIBLK_BASIC_MOB_RETALIATE_LIST])
+			if(is_enemy_near(grudge))
+				return grudge
+		return
+	for(var/mob/living/player in GLOB.player_list)
+		if(is_enemy_near(player))
+			return player
+	for(var/mob/living/other as anything in GLOB.npc_list)
+		if(is_enemy_near(other))
+			return other
+
+/datum/behavior_tree/node/parallel/root/proc/is_enemy_near(mob/living/other)
+	if(other == pawn || QDELETED(other) || other.stat == DEAD || !isturf(other.loc))
+		return FALSE
+	if(max(abs(other.x - pawn.x), abs(other.y - pawn.y)) > SCAVENGE_GUARD_RANGE || abs(other.z - pawn.z) > 1)
+		return FALSE
+	if(other.rogue_sneaking || GODMODE_HIDDEN(other) || HAS_TRAIT(other, TRAIT_RUN_FOR_IT))
+		return FALSE
+	if(other.stat || other.z != pawn.z)
+		return !pawn.faction_check_mob(other, FALSE)
+	var/datum/targetting_datum/targetting = blackboard[AIBLK_TARGETTING_DATUM]
+	return targetting?.can_attack(pawn, other)
+
+/mob/living/proc/is_kin(mob/living/other)
+	return faction_check_mob(other, FALSE) || istype(other, type) || istype(src, other.type)
+
+/mob/living/proc/can_devour(mob/living/corpse)
+	if(corpse.stat < DEAD || !isnull(corpse.ckey) || is_kin(corpse))
+		return FALSE
+	if(!iscarbon(corpse))
+		return TRUE
+	var/mob/living/carbon/carbon_corpse = corpse
+	return !carbon_corpse.mind && !carbon_corpse.last_mind
+
 /bt_action/find
 	var/set_key
 	var/ready_key
@@ -580,7 +630,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 /bt_action/find/evaluate(mob/living/user, atom/target, list/blackboard)
 	if(!wants_search(user, blackboard))
 		return NODE_SUCCESS
-	if(user.doing || (blackboard[search_ready_key] || 0) > world.time)
+	if(user.doing || (blackboard[search_ready_key] || 0) > world.time || held_back(user))
 		user.ai_root.note_queued_behavior(FALSE)
 		return NODE_SUCCESS
 	user.ai_root.note_queued_behavior(TRUE)
@@ -592,6 +642,9 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 		blackboard[search_field_key] = new /datum/find_watch(user, max(field_range, ROUND_UP(max(getviewsize(world.view)) / 2)), src, user.ai_root)
 	blackboard[search_ready_key] = world.time + (blackboard[search_field_key] ? 60 SECONDS : 2 SECONDS)
 	return NODE_SUCCESS
+
+/bt_action/find/proc/held_back(mob/living/user)
+	return FALSE
 
 /bt_action/find/proc/wants_search(mob/living/user, list/blackboard)
 	var/datum/found = blackboard[set_key]
@@ -629,6 +682,10 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	var/mob/living/user = root.pawn
 	if(found == user || !atom_allowed(found, user, root.blackboard))
 		return
+	if(held_back(user))
+		root.blackboard[search_ready_key] = world.time
+		qdel(root.blackboard[search_field_key])
+		return
 	found_atom(user, found, root.blackboard)
 
 /bt_action/find/abort(mob/living/user, list/blackboard)
@@ -645,6 +702,9 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 /bt_action/find/dead_bodies/mole
 	search_range = 7
 
+/bt_action/find/dead_bodies/held_back(mob/living/user)
+	return !user.ai_root.may_scavenge()
+
 /bt_action/find/dead_bodies/wants_search(mob/living/user, list/blackboard)
 	if(istype(user, /mob/living/simple_animal/hostile/retaliate/rogue))
 		var/mob/living/simple_animal/hostile/retaliate/rogue/animal = user
@@ -655,21 +715,15 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 /bt_action/find/dead_bodies/search(mob/living/user, list/blackboard)
 	var/list/found = list()
 	for(var/mob/living/corpse in oview(search_range, user))
-		if(corpse.stat < DEAD)
-			continue
-		if(iscarbon(corpse))
-			var/mob/living/carbon/carbon_corpse = corpse
-			if(carbon_corpse.mind || carbon_corpse.last_mind)
-				continue
-		found |= corpse
+		if(user.can_devour(corpse))
+			found |= corpse
 	if(length(found))
 		return pick(found)
 
 /bt_action/find/dead_bodies/atom_allowed(atom/movable/checking, mob/living/user, list/blackboard)
 	if(checking == user || !isliving(checking))
 		return FALSE
-	var/mob/living/corpse = checking
-	return corpse.stat >= DEAD
+	return user.can_devour(checking)
 
 /bt_action/find/food
 	search_ready_key = AIBLK_FOOD_SEARCH_READY_AT
@@ -678,6 +732,9 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	set_key = AIBLK_BASIC_MOB_FOOD_TARGET
 	field_range = 8
 	watches_food = TRUE
+
+/bt_action/find/food/held_back(mob/living/user)
+	return !user.ai_root.may_scavenge()
 
 /bt_action/find/food/search(mob/living/user, list/blackboard)
 	var/list/foods = blackboard[AIBLK_BASIC_FOODS]
@@ -952,8 +1009,19 @@ GLOBAL_DATUM_INIT(find_turfs, /datum/find_turfs, new)
 	var/eat_cooldown = 1.5 SECONDS
 
 /bt_action/eat/evaluate(mob/living/user, atom/target, list/blackboard)
+	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
+	var/at_peace = root.may_scavenge()
 	if(blackboard[AIBLK_EATING])
+		if(!at_peace)
+			user.stop_all_doing()
 		return NODE_RUNNING
+	if(!at_peace)
+		var/mob/living/intruder = root.find_enemy_near()
+		if(intruder)
+			user.face_atom(intruder)
+		abort(user, blackboard)
+		root.nudge_scan_ready()
+		return NODE_FAILURE
 	if(!isnull(blackboard[AIBLK_EAT_RESULT]))
 		var/succeeded = blackboard[AIBLK_EAT_RESULT]
 		blackboard -= AIBLK_EAT_RESULT
@@ -965,7 +1033,6 @@ GLOBAL_DATUM_INIT(find_turfs, /datum/find_turfs, new)
 	if(QDELETED(food))
 		abort(user, blackboard)
 		return NODE_FAILURE
-	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
 	root.movement_upkeep(food)
 	if(get_dist(user, food) > 1 || !user.CanReach(food))
 		if(root.move_destination != food || !length(root.path))
@@ -999,19 +1066,10 @@ GLOBAL_DATUM_INIT(find_turfs, /datum/find_turfs, new)
 
 /bt_action/eat/dead_body/start_eating(mob/living/user, atom/movable/food, list/blackboard)
 	var/mob/living/corpse = food
-	if(user.incapacitated())
+	if(user.incapacitated() || !user.can_devour(corpse))
 		blackboard[AIBLK_EAT_READY_AT] = world.time + eat_cooldown
 		abort(user, blackboard)
 		return NODE_FAILURE
-	if(!isnull(corpse.ckey))
-		blackboard[AIBLK_EAT_READY_AT] = world.time + eat_cooldown
-		return NODE_RUNNING
-	if(iscarbon(corpse))
-		var/mob/living/carbon/carbon_corpse = corpse
-		if(carbon_corpse.mind || carbon_corpse.last_mind)
-			blackboard[AIBLK_EAT_READY_AT] = world.time + eat_cooldown
-			abort(user, blackboard)
-			return NODE_FAILURE
 	var/datum/targetting_datum/targetting_datum = blackboard[AIBLK_TARGETTING_DATUM]
 	user.ai_root.set_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET_HIDING_LOCATION, targetting_datum?.find_hidden_mobs(user, corpse))
 	user.face_atom(corpse)

@@ -326,6 +326,8 @@
 		complaint = "I need to stand on solid floor, squarely at the edge of the pit."
 	else if(!way_out || !can_dig_into(way_out))
 		complaint = "I can't carve a staircase in that direction."
+	else if(istype(way_out, /turf/closed/mineral/rogue/bedrock))
+		complaint = "I've hit bedrock, it's TOO HARD!"
 	else if(!ismineralturf(way_out) && (!isfloorturf(way_out) || way_out.is_blocked_turf(TRUE) || (locate(/obj/structure/stairs) in way_out)))
 		complaint = "Something is in the way where the staircase would come out."
 	else if(locate(/mob/living) in mastert)

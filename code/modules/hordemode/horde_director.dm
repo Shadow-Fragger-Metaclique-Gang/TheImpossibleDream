@@ -21,11 +21,12 @@ SUBSYSTEM_DEF(horde)
 	var/alert_range = 10
 	var/alert_quiet = 5 MINUTES
 	var/list/last_alerts = list()
-	var/search_radius = 16
+	var/yard = 4
+	var/spawn_clearance = 14
 	var/shore_reach = 12
 	var/search_spread = 4
 	var/sight_range = 8
-	var/list/floors_by_objective = list()
+	var/list/datum/horde_building/buildings = list()
 	var/list/mob/living/occupants_by_objective = list()
 	var/forest_z
 	var/forest_min_x
@@ -43,7 +44,7 @@ SUBSYSTEM_DEF(horde)
 	var/cap_per_player = 3
 	var/cap_growth = 1
 	var/cap_max = 45
-	var/haven_radius = 22
+	var/haven_margin = 10
 	var/ambush_base = 10
 	var/ambush_growth = 2
 	var/ambush_max = 20
@@ -85,6 +86,81 @@ SUBSYSTEM_DEF(horde)
 	var/mob/living/quarry
 	var/ambusher = FALSE
 	var/mob/living/prey
+
+/datum/horde_building
+	var/list/turf/rooms = list()
+	var/list/storeys = list()
+	var/list/floors = list()
+	var/min_x
+	var/min_y
+	var/width
+	var/height
+	var/list/reach
+
+/datum/horde_building/New(turf/objective, margin)
+	var/area/home = objective.loc
+	var/list/footprint = list(objective)
+	var/list/seen = list()
+	seen[objective] = TRUE
+	var/low_x = objective.x
+	var/low_y = objective.y
+	var/high_x = objective.x
+	var/high_y = objective.y
+	var/cursor = 1
+	while(cursor <= length(footprint))
+		var/turf/room = footprint[cursor++]
+		storeys |= room.z
+		if(istype(room, /turf/open/floor))
+			rooms += room
+		low_x = min(low_x, room.x)
+		low_y = min(low_y, room.y)
+		high_x = max(high_x, room.x)
+		high_y = max(high_y, room.y)
+		for(var/direction in GLOB.cardinals_multiz)
+			var/turf/next = get_step_multiz(room, direction)
+			if(next?.loc == home && !seen[next])
+				seen[next] = TRUE
+				footprint += next
+	min_x = low_x - margin - 1
+	min_y = low_y - margin - 1
+	width = high_x - low_x + 2 * margin + 3
+	height = high_y - low_y + 2 * margin + 3
+	reach = new /list(width * height)
+	var/list/wave = list()
+	for(var/turf/room as anything in footprint)
+		var/index = (room.x - min_x) + (room.y - min_y) * width + 1
+		if(isnull(reach[index]))
+			reach[index] = 0
+			wave += index
+	cursor = 1
+	while(cursor <= length(wave))
+		var/index = wave[cursor++]
+		var/distance = reach[index]
+		if(distance >= margin)
+			continue
+		var/cell_x = (index - 1) % width
+		var/cell_y = round((index - 1) / width)
+		for(var/near_x in max(0, cell_x - 1) to min(width - 1, cell_x + 1))
+			for(var/near_y in max(0, cell_y - 1) to min(height - 1, cell_y + 1))
+				var/near = near_x + near_y * width + 1
+				if(isnull(reach[near]))
+					reach[near] = distance + 1
+					wave += near
+	refresh_floors()
+
+/datum/horde_building/proc/refresh_floors()
+	floors = storeys.Copy()
+	for(var/turf/stair_turf as anything in SSnav.stair_turfs)
+		if(reach_of(stair_turf) == 0)
+			floors |= stair_turf.z
+
+/datum/horde_building/proc/reach_of(atom/spot)
+	var/cell_x = spot.x - min_x
+	var/cell_y = spot.y - min_y
+	if(cell_x < 0 || cell_y < 0 || cell_x >= width || cell_y >= height)
+		return INFINITY
+	var/distance = reach[cell_x + cell_y * width + 1]
+	return isnull(distance) ? INFINITY : distance
 
 /datum/horde_march/New(mob/living/new_marcher, turf/new_objective)
 	marcher = new_marcher
@@ -196,6 +272,8 @@ SUBSYSTEM_DEF(horde)
 	for(var/mutator_type in subtypesof(/datum/horde_mutator))
 		mutators += new mutator_type
 	validate_costs()
+	for(var/turf/objective as anything in objectives)
+		building_of(objective)
 	return ..()
 
 /datum/controller/subsystem/horde/proc/validate_costs()
@@ -258,7 +336,9 @@ SUBSYSTEM_DEF(horde)
 	var/datum/horde_night/tonight = plan_night(nights, max(1, count_living_players()))
 	var/datum/horde_mutator/mutator = tonight.mutator
 	night = tonight
-	floors_by_objective.Cut()
+	for(var/turf/objective as anything in objectives)
+		var/datum/horde_building/building = building_of(objective)
+		building.refresh_floors()
 	for(var/datum/horde_march/march as anything in marches)
 		if(march.exit && !QDELETED(march.marcher) && march.marcher.stat != DEAD)
 			rally(march)
@@ -428,7 +508,7 @@ SUBSYSTEM_DEF(horde)
 	if(!here)
 		return TRUE
 	for(var/turf/objective as anything in objectives)
-		if(max(abs(here.x - objective.x), abs(here.y - objective.y)) <= haven_radius)
+		if(within_building(here, objective, haven_margin))
 			return TRUE
 	return FALSE
 
@@ -511,15 +591,40 @@ SUBSYSTEM_DEF(horde)
 	. = list()
 	var/list/seen = seen_turfs(center, radius)
 	for(var/turf/open/floor/spot in range(radius, center))
-		if(!seen[spot] && !istype(spot.loc, /area/rogue/indoors/horde_lodge) && !spot.is_flooded() && !spot.is_blocked_turf(TRUE))
+		if(!seen[spot] && !off_limits(spot) && !spot.is_flooded() && !spot.is_blocked_turf(TRUE))
 			.[spot] = TRUE
+
+/datum/controller/subsystem/horde/proc/off_limits(turf/spot)
+	if(istype(spot.loc, /area/rogue/indoors))
+		return TRUE
+	if(spot.z != objectives[1].z)
+		return FALSE
+	if(!isopenspace(GET_TURF_ABOVE(spot)))
+		return TRUE
+	for(var/turf/objective as anything in objectives)
+		if(within_building(spot, objective, spawn_clearance))
+			return TRUE
+	return FALSE
+
+/datum/controller/subsystem/horde/proc/bars_spawning(atom/spot)
+	return enabled && istype(get_area(spot), /area/rogue/indoors/horde_lodge)
+
+/datum/controller/subsystem/horde/proc/building_of(turf/objective)
+	. = buildings[objective]
+	if(!.)
+		. = new /datum/horde_building(objective, max(yard, haven_margin, spawn_clearance))
+		buildings[objective] = .
+
+/datum/controller/subsystem/horde/proc/within_building(atom/spot, turf/objective, margin = 0)
+	var/datum/horde_building/building = building_of(objective)
+	return building.reach_of(spot) <= margin
 
 /datum/controller/subsystem/horde/proc/scatter_spots(turf/center, reach)
 	for(var/attempt in 1 to 30)
 		var/distance = rand(spawn_distance, reach)
 		var/angle = rand(0, 359)
 		var/turf/open/floor/spot = locate(round(center.x + cos(angle) * distance, 1), round(center.y + sin(angle) * distance, 1), center.z)
-		if(!istype(spot) || istype(spot.loc, /area/rogue/indoors/horde_lodge))
+		if(!istype(spot) || off_limits(spot))
 			continue
 		var/list/spots = hidden_spots(spot, 3)
 		if(length(spots))
@@ -530,7 +635,7 @@ SUBSYSTEM_DEF(horde)
 	var/furthest = 2
 	for(var/turf/open/floor/spot in range(ambush_reach, center))
 		var/distance = get_dist(spot, center)
-		if(distance < furthest || istype(spot.loc, /area/rogue/indoors/horde_lodge) || spot.is_flooded() || spot.is_blocked_turf(TRUE))
+		if(distance < furthest || off_limits(spot) || spot.is_flooded() || spot.is_blocked_turf(TRUE))
 			continue
 		if(distance > furthest)
 			furthest = distance
@@ -628,6 +733,8 @@ SUBSYSTEM_DEF(horde)
 	fleer.ai_bb_set(AIBLK_BASIC_MOB_FLEEING, TRUE)
 	fleer.ai_bb_clear(AIBLK_PURSUIT_LAST_KNOWN_LOC)
 	fleer.ai_bb_clear(AIBLK_PURSUIT_SEEN_TARGET)
+	if(fleer.ai_root)
+		fleer.ai_root.scavenge_barred = TRUE
 
 /datum/controller/subsystem/horde/proc/nearest_exit(turf/here)
 	if(!forest_z)
@@ -680,6 +787,7 @@ SUBSYSTEM_DEF(horde)
 		var/datum/behavior_tree/node/parallel/root/brain = marcher.ai_root
 		if(!brain)
 			continue
+		brain.scavenge_barred = is_hunting(march)
 		if(brain.blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET] || brain.blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC])
 			march.waypoint = null
 			continue
@@ -695,6 +803,11 @@ SUBSYSTEM_DEF(horde)
 		march.waypoint = next
 		march.still_since = world.time
 		send_to(marcher, next)
+
+/datum/controller/subsystem/horde/proc/is_hunting(datum/horde_march/march)
+	if(march.prey && !QDELETED(march.prey) && march.prey.stat != DEAD)
+		return TRUE
+	return length(building_occupants(march.objective)) > 0
 
 /datum/controller/subsystem/horde/proc/direct_retreat(datum/horde_march/march)
 	var/mob/living/fleer = march.marcher
@@ -732,8 +845,7 @@ SUBSYSTEM_DEF(horde)
 			return leg_toward(here, get_turf(march.prey))
 		march.prey = null
 	var/turf/objective = march.objective
-	var/distance = max(abs(here.x - objective.x), abs(here.y - objective.y))
-	if(distance <= search_radius || here.z != objective.z)
+	if(here.z != objective.z || within_building(here, objective, yard))
 		return search_waypoint(march)
 	return leg_toward(here, objective)
 
@@ -753,19 +865,20 @@ SUBSYSTEM_DEF(horde)
 	if(march.quarry)
 		var/turf/hunted = get_turf(march.quarry)
 		return open_turf_near(locate(hunted.x + rand(-search_spread, search_spread), hunted.y + rand(-search_spread, search_spread), hunted.z))
-	var/list/floors = building_floors(objective)
+	var/datum/horde_building/building = building_of(objective)
+	if(!length(building.rooms))
+		return null
 	for(var/attempt in 1 to 5)
-		var/turf/spot = open_turf_near(locate(objective.x + rand(-search_radius, search_radius), objective.y + rand(-search_radius, search_radius), pick(floors)))
-		if(spot)
+		var/turf/spot = pick(building.rooms)
+		if(!spot.is_flooded() && !spot.is_blocked_turf(TRUE))
 			return spot
-	return null
+	return open_turf_near(pick(building.rooms))
 
 /datum/controller/subsystem/horde/proc/in_building(mob/living/player, turf/objective)
 	if(QDELETED(player) || player.stat == DEAD || !isturf(player.loc))
 		return FALSE
-	if(max(abs(player.x - objective.x), abs(player.y - objective.y)) > search_radius)
-		return FALSE
-	return player.z in building_floors(objective)
+	var/datum/horde_building/building = building_of(objective)
+	return (player.z in building.floors) && building.reach_of(player) <= yard
 
 /datum/controller/subsystem/horde/proc/building_occupants(turf/objective)
 	var/list/occupants = occupants_by_objective[objective]
@@ -777,17 +890,6 @@ SUBSYSTEM_DEF(horde)
 			occupants += player
 	occupants_by_objective[objective] = occupants
 	return occupants
-
-/datum/controller/subsystem/horde/proc/building_floors(turf/objective)
-	var/list/floors = floors_by_objective[objective]
-	if(floors)
-		return floors
-	floors = list(objective.z)
-	for(var/turf/stair_turf as anything in SSnav.stair_turfs)
-		if(max(abs(stair_turf.x - objective.x), abs(stair_turf.y - objective.y)) <= search_radius)
-			floors |= stair_turf.z
-	floors_by_objective[objective] = floors
-	return floors
 
 /datum/controller/subsystem/horde/proc/open_turf_near(turf/center, radius = 2)
 	if(!center)

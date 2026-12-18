@@ -23,65 +23,68 @@ ROOF = "/turf/open/floor/rogue/rooftop/green"
 CELLAR = "/turf/open/floor/rogue/blocks"
 
 GROUND = [
-    "WWWwWWWwWWWWWWWWWWwWWWwWWW",
-    "WRR.ZRXXXWl....WOOHBk...FW",
-    "W...^....W.....W.........W",
-    "Wr......XW.....D........KW",
-    "wr......XW.....W..cccc..PW",
-    "W.....l..W..S..W..TTTT...w",
-    "W........W.....W..cccc..YW",
-    "WWWWWDWWWW.....W.........W",
-    "W.i....i.......Wl.......kW",
-    "Wl.............WWWWWDWWWWW",
-    "w..cccc..........F.....F.W",
-    "W..TTTT.................lW",
-    "W..cccc..................W",
-    "D.......l...G....l.......D",
-    "W..cccc..................W",
-    "W..TTTT..................W",
-    "w..cccc.................Xw",
-    "W......................rrW",
-    "Wl................l......W",
-    "WWWwWWWwWWWWDDWWWWwWWWwWWW",
+    "WWWWWWWWwWWWWWWWWW",
+    "WRRZRXXW.rWOOHBkFW",
+    "w..^...W..4......w",
+    "Wr....XWlXWcccc.KW",
+    "Wr...lXW..WTTTT.PW",
+    "WWWW1WWW.SWcccc.YW",
+    "Wi...i..l.Wl...lkW",
+    "W.cccc....WWW1WWWW",
+    "w.TTTT.l...F...F.w",
+    "W.cccc..G..cccc.lW",
+    "D..........TTTT..D",
+    "Wl...l....rcccc.XW",
+    "WWWwWWwWDDWWWWWwWW",
 ]
 UPPER = [
-    "oooooooooooooooooooooooooo",
-    "oooooooooooooooooooooooooo",
-    "ooWWWWwWWwWWWWWWWWwWWwWWoo",
-    "ooWb..b...CW..W.RR..R..Woo",
-    "ooW........WZ.W........Doo",
-    "oowb.......W^.D.......XWoo",
-    "ooW.....l..W..W.......XWoo",
-    "ooWb.......W..W..l.....Woo",
-    "ooD........W..W........Woo",
-    "ooW..L.L.L.W..WWWWWWWWWWoo",
-    "ooW........D..W........Woo",
-    "ooW..L.L.L.W..Wl...B..bWoo",
-    "ooWb.......W..W........woo",
-    "oow..L.L...W..D.......bWoo",
-    "ooWb.......W..W........Woo",
-    "ooW.....l..W..W.......bwoo",
-    "ooWb..b...CW..W.MN.....Woo",
-    "ooWWWWwWWwWWWDWWWWwWWwWWoo",
-    "oooooooooooooooooooooooooo",
-    "oooooooooooooooooooooooooo",
+    "oooooooooooooooooo",
+    "oWWWwWWWwWWWWwWWWo",
+    "oWbL.LbW..WRR.R.Wo",
+    "ow..l..W..4.....Do",
+    "oWbL.LbW.ZW..l.XWo",
+    "oD.....W.^W....XWo",
+    "oWbL.LbW..WWWWWWWo",
+    "ow..l..8..4.....wo",
+    "oWbL.LbW..WMN..bWo",
+    "oWC...CW..WB.lbbWo",
+    "oWWWwWWWDWWWWwWWWo",
+    "oooooooooooooooooo",
+    "oooooooooooooooooo",
 ]
-
 CELLAR_PLAN = [
-    "##########################",
-    "#qq.......pp##############",
-    "#q..S.....pp##############",
-    "#......l...+##############",
-    "#q.........p##############",
-    "#l......l..p##############",
+    "##################",
+    "#qq.qqp###########",
+    "#..S..l###########",
+    "#l....+###########",
+    "#lppppp###########",
 ]
-CELLAR_PLAN += ["#" * 26] * (20 - len(CELLAR_PLAN))
+CELLAR_PLAN += ["#" * len(GROUND[0])] * (len(GROUND) - len(CELLAR_PLAN))
 
 WIDTH = len(GROUND[0])
 HEIGHT = len(GROUND)
 LODGE_X = (SIZE - WIDTH) // 2 + 1
 LODGE_Y = (SIZE - HEIGHT) // 2 + 1
 CLEARING = 5
+NORTH, SOUTH, EAST, WEST = 1, 2, 4, 8
+STEPS = {NORTH: (-1, 0), SOUTH: (1, 0), EAST: (0, 1), WEST: (0, -1)}
+WALLS = "W#"
+SOLID = "XCYpqkBHrTKPMN"
+INNER_DOORS = {"1": NORTH, "2": SOUTH, "4": EAST, "8": WEST}
+
+
+def cell(plan, row, col):
+    return plan[row][col] if 0 <= row < HEIGHT and 0 <= col < WIDTH else "o"
+
+
+def inward(plan, row, col):
+    ch = plan[row][col]
+    if ch in INNER_DOORS:
+        return INNER_DOORS[ch]
+    for side, (down, right) in STEPS.items():
+        if cell(plan, row - down, col - right) == "o":
+            return side
+    raise ValueError("%s at row %d col %d is not in an outer wall" % (ch, row, col))
 
 
 def railings(row, col):
@@ -127,9 +130,9 @@ def lodge_tile(plan, row, col, level):
     if ch == "o":
         return railings(row, col) + [floor], AREA_CLEARING
     if ch == "w":
-        objs.append("/obj/structure/roguewindow")
-    elif ch == "D":
-        objs.append("/obj/structure/mineral_door/wood")
+        objs.append("/obj/structure/roguewindow/openclose{\n\tdir = %d\n\t}" % inward(plan, row, col))
+    elif ch == "D" or ch in INNER_DOORS:
+        objs.append("/obj/structure/mineral_door/wood/deadbolt{\n\tdir = %d\n\t}" % inward(plan, row, col))
     elif ch in ("S", "Z"):
         objs.append("/obj/structure/stairs{\n\tdir = 1\n\t}")
     elif ch == "b":
@@ -267,6 +270,26 @@ def key_name(index):
     return letters[index // len(letters)] + letters[index % len(letters)]
 
 
+def check_access(plan):
+    tiles = {(row, col): ch for row, line in enumerate(plan) for col, ch in enumerate(line) if ch not in WALLS + "wo^"}
+    seen = set()
+    queue = [next(spot for spot, ch in tiles.items() if ch == ".")]
+    while queue:
+        spot = queue.pop()
+        if spot in seen or tiles.get(spot, "X") in SOLID:
+            continue
+        seen.add(spot)
+        queue += [(spot[0] + down, spot[1] + right) for down, right in STEPS.values()]
+    for (row, col), ch in tiles.items():
+        near = {(row + down, col + right) for down, right in STEPS.values()}
+        assert (near & seen) if ch in SOLID else (row, col) in seen, "%s at row %d col %d cannot be reached" % (ch, row, col)
+    for row, line in enumerate(plan):
+        for col, ch in enumerate(line):
+            if ch in "wD" or ch in INNER_DOORS:
+                down, right = STEPS[inward(plan, row, col)]
+                assert (row + down, col + right) in seen, "%s at row %d col %d cannot be worked from inside" % (ch, row, col)
+
+
 def build():
     for plan in (CELLAR_PLAN, GROUND, UPPER):
         assert len(plan) == HEIGHT and all(len(r) == WIDTH for r in plan), "plan rows must be %dx%d" % (WIDTH, HEIGHT)
@@ -275,6 +298,7 @@ def build():
             for col, ch in enumerate(line):
                 if ch in "FRi":
                     assert plan[row - 1][col] in "W#", "%s at row %d col %d needs a wall to its north" % (ch, row, col)
+        check_access(plan)
     for lower, upper in ((CELLAR_PLAN, GROUND), (GROUND, UPPER)):
         for row, line in enumerate(lower):
             for col, ch in enumerate(line):

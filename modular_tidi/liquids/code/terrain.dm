@@ -4,6 +4,8 @@
 		code |= LIQUID_TERRAIN_BLOCKS
 	if(isopenspace(src))
 		code |= LIQUID_TERRAIN_OPENSPACE
+	if(SSliquid.breaches[src] && (liquid_cell?.basin_level || is_liquid_bed()))
+		code |= LIQUID_TERRAIN_BREACHED
 	for(var/obj/O in contents)
 		if(!O.density)
 			continue
@@ -39,11 +41,16 @@
 	if(carried && changed.liquid_cell != carried)
 		changed.adopt_liquid_cell(carried)
 	liquid_terrain_changed(changed)
+	if(was_dense != changed.density)
+		var/turf/above = GET_TURF_ABOVE(changed)
+		above?.set_floor_breach(!changed.density)
 	if(was_dense && !changed.density)
-		changed.check_rim_breach()
 		changed.expose_aquifers()
 	changed.refresh_submersion()
 	changed.refresh_liquid_surface()
+	if(isopenspace(changed))
+		var/turf/bed = GET_TURF_BELOW(changed)
+		bed?.refresh_liquid_surface()
 
 /turf/proc/adopt_liquid_cell(datum/liquid_cell/carried)
 	var/datum/liquid_cell/cell = get_liquid_cell()

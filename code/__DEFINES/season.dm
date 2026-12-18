@@ -22,6 +22,8 @@
 // waiting out four dawns. See SSseason.
 #define SEASON_TRANSITION_DAYS 4
 
+#define SEASONAL_GROUND(path) ((path) == /turf/open/floor/rogue/grass || (path) == /turf/open/floor/rogue/grassyel || (path) == /turf/open/floor/rogue/grassred || (path) == /turf/open/floor/rogue/snow)
+
 // Edge length, in tiles, of the square blocks season_chunk_shuffle() scatters conversions in.
 // Bigger blocks mean less repeated icon smoothing but chunkier-looking transitions.
 #define SEASON_SHUFFLE_CHUNK 1

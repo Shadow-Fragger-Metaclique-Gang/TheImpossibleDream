@@ -22,6 +22,7 @@
 #define LIQUID_TERRAIN_EDGES 0x0F
 #define LIQUID_TERRAIN_BLOCKS 0x10
 #define LIQUID_TERRAIN_OPENSPACE 0x20
+#define LIQUID_TERRAIN_BREACHED 0x40
 
 #define MIN_FLUID_VOLUME 1
 #define MAX_FLUID_VOLUME 100
@@ -109,14 +110,11 @@
 #define SUBMERSION_LEVEL_TIME_PER_PX 0.5
 #define SUBMERSION_LEVEL_TIME_MAX (1 SECONDS)
 #define SUBMERSION_ANGLE_STEP 5
-#define SUBMERSION_CELL_COLUMNS 5
-#define SUBMERSION_CELL_ROWS 4
-#define SUBMERSION_CELL_HOME_COLUMN 3
-#define SUBMERSION_CELL_HOME_ROW 3
-#define SUBMERSION_CELL_COUNT (SUBMERSION_CELL_COLUMNS * SUBMERSION_CELL_ROWS)
-#define SUBMERSION_CELL(dx, dy) (((dy) + SUBMERSION_CELL_HOME_ROW - 1) * SUBMERSION_CELL_COLUMNS + (dx) + SUBMERSION_CELL_HOME_COLUMN)
-#define SUBMERSION_DRY_KEY ",,,,,,,,,,,,,,,,,,,"
-#define SUBMERSION_SHAPE_CACHE_MAX 512
+#define SUBMERSION_MASK_SIZE 64
+#define SUBMERSION_MASK_SOLID rgb(0, 0, 0, 254)
+#define SUBMERSION_FRAME(M) ((!(M) || (!(M).b && (M).e == 1 && (M).a == 1)) ? SSliquid.upright_frame : SSliquid.frame_of(M))
+#define SUBMERSION_ICON_SIZE(A) (SSliquid.icon_sizes["[(A).icon]"] || SSliquid.measure_icon((A).icon))
+#define SUBMERSION_MASK_SHAPE(size, rise) ((max((size)[1], (size)[2]) <= SUBMERSION_MASK_SIZE && (rise) + max((size)[1], (size)[2]) / 2 + SUBMERSION_BOB_HEIGHT <= SUBMERSION_MASK_SIZE / 2) ? null : SSliquid.mask_shape(size, rise))
 #define SUBMERSION_SIGNATURE_MAX 255
 #define SUBMERSION_SIGNATURE(depth) (GLOB.submersion_signatures[clamp(round(depth), 0, SUBMERSION_SIGNATURE_MAX) + 1])
 #define LIQUID_DELTA_TICK_CHECK 64

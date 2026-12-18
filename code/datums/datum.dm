@@ -409,7 +409,7 @@
 		if(key == "icon")
 			attached:icon = value
 			continue
-		if(!isnum(value))
+		if(!isnum(value) || key == "flags" || key == "space" || key == "blend_mode")
 			update_filters()
 			return
 		values[key] = value

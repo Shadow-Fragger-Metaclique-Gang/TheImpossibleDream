@@ -444,6 +444,9 @@
 /turf/closed/mineral/rogue/bedrock/TerraformTurf(path, new_baseturf, flags, defer_change = FALSE, ignore_air = FALSE)
 	return
 
+/turf/closed/mineral/rogue/bedrock/gets_drilled(mob/living/user, triggered_by_explosion = FALSE, give_exp = TRUE)
+	return
+
 /turf/closed/mineral/rogue/bedrock/acid_act(acidpwr, acid_volume, acid_id)
 	return 0
 

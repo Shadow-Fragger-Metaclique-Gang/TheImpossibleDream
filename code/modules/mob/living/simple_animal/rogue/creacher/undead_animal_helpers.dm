@@ -98,7 +98,7 @@ GLOBAL_LIST_INIT(animal_to_undead, list(
 
 /datum/component/deadite_animal_reanimation/proc/start_twitching()
 	var/mob/living/simple_animal/mob = parent
-	if(!prob(get_reanimation_chance()) || QDELETED(mob) || mob.stat != DEAD)
+	if(!prob(get_reanimation_chance()) || QDELETED(mob) || mob.stat != DEAD || SShorde.bars_spawning(mob))
 		UnregisterFromParent()
 		qdel(src)
 		return

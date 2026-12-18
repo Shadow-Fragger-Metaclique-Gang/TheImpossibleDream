@@ -73,33 +73,22 @@
 		water_top_overlay.alpha = tier ? 255 : 0
 	return TRUE
 
-/turf/proc/is_basin_rim()
-	if(!liquid_cell?.basin_level)
-		return FALSE
-	for(var/direction in GLOB.cardinals)
-		var/turf/neighbor = get_step(src, direction)
-		if(neighbor && neighbor.liquid_cell?.basin_level != liquid_cell.basin_level)
-			return TRUE
-	return FALSE
+/datum/controller/subsystem/liquid
+	var/list/breaches = list()
 
-/turf/proc/release_basin()
-	var/level = liquid_cell?.basin_level
-	if(!level)
-		return
-	var/list/queue = list(src)
-	var/list/seen = list()
-	seen[src] = TRUE
-	var/i = 1
-	while(i <= length(queue))
-		var/turf/T = queue[i++]
-		T.clear_liquid_basin()
-		for(var/direction in GLOB.cardinals)
-			var/turf/neighbor = get_step(T, direction)
-			if(neighbor && !seen[neighbor] && neighbor.liquid_cell?.basin_level == level)
-				seen[neighbor] = TRUE
-				queue += neighbor
+/turf/proc/holds_lake()
+	return liquid_cell?.basin_level || is_liquid_bed()
 
-/turf/proc/check_rim_breach()
-	var/turf/above = GET_TURF_ABOVE(src)
-	if(above?.is_basin_rim())
-		above.release_basin()
+/turf/open/floor/rogue/frozen_water/holds_lake()
+	return TRUE
+
+/turf/proc/set_floor_breach(open)
+	if(open)
+		if(SSliquid.breaches[src] || !holds_lake())
+			return
+		SSliquid.breaches[src] = TRUE
+	else
+		if(!SSliquid.breaches[src])
+			return
+		SSliquid.breaches -= src
+	liquid_terrain_changed(src)

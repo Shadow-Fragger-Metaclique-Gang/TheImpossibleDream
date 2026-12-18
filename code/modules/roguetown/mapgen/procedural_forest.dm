@@ -183,7 +183,7 @@
 	water_rng = new(water_seed)
 	var/rivers = water_rng.between(rivers_min, rivers_max)
 	if(rivers)
-		plan_rivers(cells, flows, width, height, rivers)
+		rivers = plan_rivers(cells, flows, width, height, rivers)
 	var/lakes = water_rng.between(lakes_min, lakes_max)
 	var/lakes_made = 0
 	for(var/i in 1 to lakes)
@@ -203,8 +203,10 @@
 	var/southward = water_rng.chance(50)
 	var/list/keep_out = built_span(cells, width, height, southward)
 	var/side = water_rng.chance(50) ? 1 : -1
+	. = 0
 	for(var/i in 1 to rivers)
-		plan_river(cells, flows, width, height, southward, keep_out, side)
+		if(plan_river(cells, flows, width, height, southward, keep_out, side))
+			.++
 		side = -side
 	resolve_flows(flows, width, height, southward)
 
@@ -215,9 +217,26 @@
 	var/last_along = -1
 	var/first_across = breadth
 	var/last_across = -1
+	var/list/beyond = new /list(width * height)
+	var/list/frontier = list()
+	for(var/index in 1 to width * height)
+		var/cell_x = (index - 1) % width
+		var/cell_y = round((index - 1) / width)
+		if(cells[index] == FOREST_CELL_OUTSIDE && (cell_x == 0 || cell_y == 0 || cell_x == width - 1 || cell_y == height - 1))
+			beyond[index] = TRUE
+			frontier += index
+	var/cursor = 1
+	while(cursor <= length(frontier))
+		var/index = frontier[cursor++]
+		for(var/direction in GLOB.cardinals)
+			var/next = beside(index, direction, width, height)
+			if(next && !beyond[next] && cells[next] == FOREST_CELL_OUTSIDE)
+				beyond[next] = TRUE
+				frontier += next
 	for(var/along in 0 to length - 1)
 		for(var/across in 0 to breadth - 1)
-			if(cells[river_index(along, across, width, height, southward)] != FOREST_CELL_OUTSIDE)
+			var/index = river_index(along, across, width, height, southward)
+			if(cells[index] != FOREST_CELL_OUTSIDE || beyond[index])
 				continue
 			first_along = min(first_along, along)
 			last_along = max(last_along, along)
@@ -261,7 +280,8 @@
 		var/center = round(across, 1)
 		course += center
 		for(var/cut in min(last, center) to max(last, center))
-			carve_river_cell(cells, flows, width, height, southward, along, cut)
+			if(carve_river_cell(cells, flows, width, height, southward, along, cut))
+				. = TRUE
 		last = center
 	var/span_at = water_rng.between(round(bridge_spacing_min / 2), bridge_spacing_max)
 	while(span_at < length - 2)
@@ -284,6 +304,7 @@
 				else
 					continue
 			flows[index] = 0
+			. = TRUE
 
 /area/rogue/outdoors/woods/procedural/proc/bridge_row(list/cells, width, height, southward, along, across)
 	for(var/heading in list(-1, 1))
@@ -457,13 +478,9 @@
 		var/flow = flows[index]
 		var/bed_type = flow ? /turf/open/floor/rogue/water_bed/river : /turf/open/floor/rogue/water_bed
 		var/surface_type = flow ? /turf/open/water/river/flow/deep : /turf/open/water/cleanshallow/deep
-		var/at_edge = ground.x == 1 || ground.y == 1 || ground.x == world.maxx || ground.y == world.maxy
 		if(cell == FOREST_CELL_BRIDGE)
-			if(!at_edge)
-				ground.carve_water_bed(bed_type, flow || SOUTH)
+			ground.carve_water_bed(bed_type, flow || SOUTH)
 			ground.ChangeTurf(bridge_type)
-		else if(at_edge)
-			ground.flood_surface(surface_type, flow || SOUTH)
 		else
 			ground.carve_water(bed_type, surface_type, flow || SOUTH)
 

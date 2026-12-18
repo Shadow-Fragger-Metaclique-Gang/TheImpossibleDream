@@ -105,6 +105,8 @@
 		update_icon()
 
 /obj/item/rogueweapon/shovel/proc/strip_ground(turf/T, mob/living/user)
+	if(!istype(T, /turf/open/floor/rogue/soil))
+		return FALSE
 	var/grassy = is_grass_floor(T)
 	if(!grassy && !is_snow_floor(T) && !is_surface(T, /turf/open/floor/rogue/sand) && !is_surface(T, /turf/open/floor/rogue/AzureSand))
 		return FALSE
