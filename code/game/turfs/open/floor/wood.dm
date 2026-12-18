@@ -37,8 +37,14 @@
 	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS + SMOOTH_GROUP_FLOOR_CARPET
 
 /turf/open/floor/rogue/wood/turned/nosmooth
-	name = "wooden floorboards"
-	desc = "Polished wooden floorboards scuffed by scratches and a persistent layer of grime."
+	name = "hardwood floorboards"
+	desc = "Tiny interlocking wooden floorboards. Very fancy!"
+	icon_state = "boards-small"
+	smoothing_flags = null
+
+/turf/open/floor/rogue/wood/aged
+	name = "aged floorboards"
+	desc = "Wooden boards worn mostly smooth through ages of neglect."
 	icon_state = "boards-aged"
 	smoothing_flags = null
 

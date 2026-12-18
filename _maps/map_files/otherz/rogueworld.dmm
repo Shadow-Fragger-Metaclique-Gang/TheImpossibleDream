@@ -80,7 +80,7 @@
 /turf/open/water/cleanshallow,
 /area/rogue/outdoors/rtfield)
 "ny" = (
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors/rtfield)
 "oy" = (
 /turf/closed/mineral/random/rogue/high,
@@ -97,7 +97,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/rtfield)
 "pL" = (
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors/town/sargoth)
 "rb" = (
 /obj/item/clothing/head/roguetown/crown/surplus,
@@ -203,7 +203,7 @@
 	icon_state = "stairs";
 	dir = 1
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/under/cave)
 "GU" = (
 /turf/open/water/river{
@@ -268,7 +268,7 @@
 	icon_state = "stairs";
 	dir = 1
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/outdoors/town/sargoth)
 "RW" = (
 /obj/item/rogueweapon/shovel,

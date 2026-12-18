@@ -4,45 +4,45 @@
 /area/rogue/outdoors)
 "b" = (
 /obj/structure/arcyne_wall/greater/caster,
-/turf/open/floor/rogue/greenstone,
+/turf/open/floor/rogue/stone/green,
 /area/rogue/outdoors)
 "c" = (
-/turf/open/floor/rogue/greenstone,
+/turf/open/floor/rogue/stone/green,
 /area/rogue/outdoors)
 "d" = (
 /obj/structure/mineral_door/wood/deadbolt/arcyne/caster{
 	dir = 8
 	},
-/turf/open/floor/rogue/greenstone,
+/turf/open/floor/rogue/stone/green,
 /area/rogue/outdoors)
 "e" = (
-/turf/open/floor/rogue/greenstone/runed,
+/turf/open/floor/rogue/stone/green/runed,
 /area/rogue/outdoors)
 "f" = (
 /obj/structure/mineral_door/wood/deadbolt/arcyne/caster{
 	dir = 4
 	},
-/turf/open/floor/rogue/greenstone,
+/turf/open/floor/rogue/stone/green,
 /area/rogue/outdoors)
 "g" = (
 /obj/structure/mineral_door/wood/deadbolt/arcyne/caster,
-/turf/open/floor/rogue/greenstone,
+/turf/open/floor/rogue/stone/green,
 /area/rogue/outdoors)
 "h" = (
 /obj/machinery/light/rogue/candle/blue/l,
-/turf/open/floor/rogue/greenstone,
+/turf/open/floor/rogue/stone/green,
 /area/rogue/outdoors)
 "i" = (
 /obj/machinery/light/rogue/firebowl/standing/blue,
-/turf/open/floor/rogue/greenstone,
+/turf/open/floor/rogue/stone/green,
 /area/rogue/outdoors)
 "j" = (
 /obj/machinery/light/rogue/candle/blue/r,
-/turf/open/floor/rogue/greenstone,
+/turf/open/floor/rogue/stone/green,
 /area/rogue/outdoors)
 "k" = (
 /obj/machinery/light/rogue/candle/blue/r,
-/turf/open/floor/rogue/greenstone/runed,
+/turf/open/floor/rogue/stone/green/runed,
 /area/rogue/outdoors)
 
 (1,1,1) = {"
