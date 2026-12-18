@@ -49,6 +49,17 @@
 	icon_state = "stone-paver-t"
 	icon = 'icons/turf/roguefloor_new.dmi'
 
+
+/turf/open/floor/rogue/blocks/swirl
+	icon_state = "stone-swirl"
+/turf/open/floor/rogue/blocks/diagonal
+	icon_state = "stone-diagonal"
+/turf/open/floor/rogue/blocks/diagonal2
+	icon_state = "stone-diagonal-2"
+/turf/open/floor/rogue/blocks/ornate
+	icon_state = "stone-ornate"
+/turf/open/floor/rogue/blocks/rows
+	icon_state = "stone-rows"
 /turf/open/floor/rogue/blocks/platform
 	icon = 'icons/turf/roguefloor.dmi'
 	name = "platform"

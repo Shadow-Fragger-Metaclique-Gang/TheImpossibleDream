@@ -3789,7 +3789,7 @@
 #include "modular\piercing\piercing.dm"
 #include "modular\piercing\piercings.dm"
 #include "modular\piercing\supply.dm"
+#include "code\zze_rmd\rmd.dm"
 #include "modular\ze_genesis_call\genesis_call.dm"
 // END_INCLUDE
 #include "modular_tidi\global_modules.dm"
-#include "code\zze_rmd\rmd.dm"

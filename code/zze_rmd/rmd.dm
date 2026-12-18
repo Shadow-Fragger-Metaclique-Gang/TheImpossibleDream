@@ -19,6 +19,7 @@
 	InitGlobalcardinals()
 	InitGlobaldiagonals()
 	InitGlobalalldirs()
+	InitGlobalreverse_dir()
 
 /atom/proc/demir_prepare_smoothing()
 	SETUP_SMOOTHING()

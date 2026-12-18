@@ -107,7 +107,7 @@
 /area/rogue/outdoors/beach/forest/north)
 "cU" = (
 /obj/structure/fluff/railing/corner/north_east,
-/turf/open/floor/rogue/tile/harem,
+/turf/open/floor/rogue/stone/tile/harem,
 /area/rogue/indoors)
 "cY" = (
 /obj/structure/flora/newtree,
@@ -119,7 +119,7 @@
 /area/rogue/indoors/town/manor)
 "dn" = (
 /obj/machinery/light/rogue/candle/floorcandle/pink,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/town/bath)
 "ds" = (
 /obj/structure/flora/newtree,
@@ -163,7 +163,7 @@
 /area/rogue/outdoors/rtfield)
 "eu" = (
 /obj/item/clothing/ring/band/gold,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/outdoors/exposed/bath/vault)
 "ev" = (
 /turf/open/floor/rogue/blocks/newstone/alt,
@@ -188,17 +188,17 @@
 /obj/structure/roguemachine/mail/l,
 /obj/machinery/light/rogue/candle,
 /obj/item/roguemachine/mastermail,
-/turf/open/floor/rogue/tile/masonic/single,
+/turf/open/floor/rogue/stone/tile/masonic/single,
 /area/rogue/indoors/town/manor)
 "fo" = (
 /obj/structure/flora/roguegrass/bush,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/bog/north)
 "fC" = (
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/outdoors/exposed/bath/vault)
 "fE" = (
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/outdoors)
 "gP" = (
 /obj/structure/table/cooling,
@@ -249,11 +249,11 @@
 "hL" = (
 /obj/item/rogueweapon/tongs,
 /obj/item/rogueweapon/hammer/steel,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/town/dwarfin)
 "hQ" = (
 /obj/effect/landmark/quest_spawner/generic,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors/bog/north)
 "ia" = (
 /obj/structure/table/wood{
@@ -280,20 +280,20 @@
 /obj/item/reagent_containers/food/snacks/grown/wheat,
 /obj/item/reagent_containers/food/snacks/grown/wheat,
 /obj/item/reagent_containers/food/snacks/butter,
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors)
 "iD" = (
 /obj/machinery/light/rogue/hearth,
 /obj/item/cooking/pan,
-/turf/open/floor/rogue/churchrough,
+/turf/open/floor/rogue/stone/churchrough,
 /area/rogue/indoors)
 "iU" = (
 /obj/machinery/light/rogue/smelter,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/town/dwarfin)
 "jd" = (
 /obj/item/clothing/ring/diamond,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/outdoors/exposed/bath/vault)
 "jr" = (
 /obj/structure/table/wood{
@@ -313,7 +313,7 @@
 "jI" = (
 /obj/machinery/light/rogue/hearth,
 /obj/item/reagent_containers/glass/bucket/pot,
-/turf/open/floor/rogue/churchrough,
+/turf/open/floor/rogue/stone/churchrough,
 /area/rogue/indoors)
 "jK" = (
 /turf/closed/mineral/rogue/bedrock,
@@ -336,7 +336,7 @@
 /obj/structure/fluff/railing/border{
 	dir = 10
 	},
-/turf/open/floor/rogue/tile/harem,
+/turf/open/floor/rogue/stone/tile/harem,
 /area/rogue/indoors)
 "kF" = (
 /obj/machinery/light/rogue/candle/blue,
@@ -414,18 +414,18 @@
 /area/rogue/indoors/town/manor)
 "mL" = (
 /obj/item/inhand_tester,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/indoors)
 "mP" = (
 /obj/item/clothing/ring/emeralds,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/outdoors/exposed/bath/vault)
 "mU" = (
 /obj/structure/chair/arrestchair/inquisition,
 /turf/open/floor/rogue/blocks/newstone/alt,
 /area/rogue/indoors/town/manor)
 "ne" = (
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/town/bath)
 "nk" = (
 /obj/structure/chair/wood/rogue/fancy{
@@ -469,7 +469,7 @@
 /area/rogue/indoors/town/physician)
 "oc" = (
 /obj/item/clothing/ring/emerald,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/outdoors/exposed/bath/vault)
 "oh" = (
 /obj/structure/roguemachine/vaultbank/church,
@@ -583,7 +583,7 @@
 /obj/item/reagent_containers/glass/cup,
 /obj/item/reagent_containers/glass/cup,
 /obj/item/reagent_containers/glass/cup,
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors)
 "px" = (
 /obj/structure/table/wood{
@@ -626,7 +626,7 @@
 /area/rogue/indoors)
 "qQ" = (
 /obj/machinery/light/rogue/cauldron,
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors/town/physician)
 "rb" = (
 /obj/structure/roguemachine/contractledger,
@@ -648,11 +648,11 @@
 /area/rogue/outdoors/woods/north)
 "rp" = (
 /obj/structure/fluff/railing/border/east,
-/turf/open/floor/rogue/tile/harem,
+/turf/open/floor/rogue/stone/tile/harem,
 /area/rogue/indoors)
 "rt" = (
 /obj/effect/landmark/quest_spawner/generic,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors/woods/north)
 "rB" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/chicken{
@@ -661,7 +661,7 @@
 /turf/open/floor/rogue/hay,
 /area/rogue/indoors)
 "rN" = (
-/turf/open/floor/rogue/tile/masonic/single,
+/turf/open/floor/rogue/stone/tile/masonic/single,
 /area/rogue/indoors/town/vault)
 "rP" = (
 /turf/open/water/ocean,
@@ -680,12 +680,12 @@
 /obj/item/reagent_containers/food/snacks/rogue/meat/poultry,
 /obj/item/reagent_containers/food/snacks/rogue/meat/poultry,
 /obj/item/reagent_containers/food/snacks/rogue/meat/poultry,
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors)
 "sh" = (
 /obj/structure/roguemachine/steward,
 /obj/structure/roguemachine/atm,
-/turf/open/floor/rogue/tile/masonic/single,
+/turf/open/floor/rogue/stone/tile/masonic/single,
 /area/rogue/indoors)
 "sj" = (
 /obj/structure/flora/roguegrass/water/reeds,
@@ -695,7 +695,7 @@
 /obj/item/rogueweapon/hoe,
 /obj/item/rogueweapon/sickle,
 /obj/item/rogueweapon/thresher,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors)
 "sw" = (
 /obj/structure/stairs/fancy/c{
@@ -729,7 +729,7 @@
 	pixel_x = 0;
 	pixel_y = 3
 	},
-/turf/open/floor/rogue/tile/harem,
+/turf/open/floor/rogue/stone/tile/harem,
 /area/rogue/indoors)
 "tt" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/saiga/saigabuck/tame/saddled,
@@ -743,7 +743,7 @@
 /obj/structure/fluff/railing/border{
 	dir = 8
 	},
-/turf/open/floor/rogue/churchrough,
+/turf/open/floor/rogue/stone/churchrough,
 /area/rogue/indoors)
 "tx" = (
 /obj/structure/flora/roguegrass,
@@ -757,7 +757,7 @@
 /obj/structure/stairs{
 	dir = 8
 	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors)
 "tX" = (
 /obj/structure/stairs{
@@ -817,7 +817,7 @@
 	pixel_y = 5;
 	pixel_x = 15
 	},
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors)
 "vq" = (
 /turf/open/floor/rogue/grass,
@@ -842,7 +842,7 @@
 /obj/structure/fluff/railing/border{
 	dir = 8
 	},
-/turf/open/floor/rogue/tile/harem,
+/turf/open/floor/rogue/stone/tile/harem,
 /area/rogue/indoors)
 "wE" = (
 /obj/structure/roguemachine/headeater,
@@ -850,7 +850,7 @@
 /area/rogue/indoors/town/manor)
 "wQ" = (
 /obj/machinery/light/rogue/candle,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/outdoors)
 "wX" = (
 /turf/open/floor/rogue/dirt/road,
@@ -863,7 +863,7 @@
 /obj/structure/fluff/railing/border{
 	dir = 4
 	},
-/turf/open/floor/rogue/churchrough,
+/turf/open/floor/rogue/stone/churchrough,
 /area/rogue/indoors)
 "xt" = (
 /obj/structure/table/wood{
@@ -881,17 +881,17 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)
 "xy" = (
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/indoors)
 "xB" = (
 /obj/structure/fluff/railing/raisedtrim,
 /obj/item/roguekey/merchant,
-/turf/open/floor/rogue/tile/masonic/single,
+/turf/open/floor/rogue/stone/tile/masonic/single,
 /area/rogue/indoors)
 "xI" = (
 /obj/machinery/light/rogue/candle/r,
 /obj/structure/table/wood,
-/turf/open/floor/rogue/tile/harem,
+/turf/open/floor/rogue/stone/tile/harem,
 /area/rogue/indoors)
 "xO" = (
 /obj/structure/table/wood{
@@ -905,11 +905,11 @@
 /area/rogue/indoors)
 "xU" = (
 /obj/effect/landmark/quest_spawner/generic,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors/rtfield)
 "xX" = (
 /obj/item/clothing/ring/jade,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/outdoors/exposed/bath/vault)
 "xY" = (
 /obj/structure/table/wood{
@@ -941,7 +941,7 @@
 /turf/closed/mineral/rogue/bedrock,
 /area/rogue/indoors/shelter/mountains/decap)
 "yK" = (
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors)
 "yL" = (
 /obj/item/roguemachine/navigator/smuggler,
@@ -965,7 +965,7 @@
 /area/rogue/indoors)
 "zb" = (
 /obj/structure/fluff/railing/corner/south_east,
-/turf/open/floor/rogue/tile/harem,
+/turf/open/floor/rogue/stone/tile/harem,
 /area/rogue/indoors)
 "zf" = (
 /obj/structure/roguethrone,
@@ -984,7 +984,7 @@
 "Ab" = (
 /obj/machinery/light/rogue/candle/floorcandle/pink,
 /obj/structure/roguemachine/scrapper/tailor,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/town/bath)
 "Ah" = (
 /obj/structure/fluff/railing/raisedtrim,
@@ -1030,11 +1030,11 @@
 "Ba" = (
 /obj/machinery/light/rogue/candle/l,
 /obj/structure/table/wood,
-/turf/open/floor/rogue/tile/harem,
+/turf/open/floor/rogue/stone/tile/harem,
 /area/rogue/indoors)
 "Bf" = (
 /obj/item/clothing/ring/gold,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/outdoors/exposed/bath/vault)
 "Bg" = (
 /turf/closed/mineral/rogue/bedrock,
@@ -1085,7 +1085,7 @@
 /obj/item/ingot/steel,
 /obj/item/ingot/steel,
 /obj/item/ingot/steel,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/town/dwarfin)
 "Ci" = (
 /obj/structure/rack/rogue/shelf/biggest,
@@ -1096,7 +1096,7 @@
 /obj/item/reagent_containers/glass/bottle/rogue{
 	pixel_x = 5
 	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors/town/physician)
 "Cq" = (
 /turf/open/floor/rogue/snow,
@@ -1127,13 +1127,13 @@
 /obj/item/kitchen/spoon/iron,
 /obj/item/kitchen/spoon/iron,
 /obj/item/kitchen/spoon/iron,
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors)
 "CR" = (
 /obj/effect/gibspawner/generic,
 /obj/effect/landmark/quest_spawner/generic,
 /obj/effect/landmark/quest_spawner/generic,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/mountains/decap)
 "CU" = (
 /turf/closed/wall/mineral/rogue/decostone,
@@ -1175,7 +1175,7 @@
 /area/rogue/indoors)
 "Ef" = (
 /obj/item/storage/roguebag,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors)
 "Eu" = (
 /turf/open/floor/rogue/dirt/road,
@@ -1186,14 +1186,14 @@
 /area/rogue/indoors)
 "Ex" = (
 /obj/effect/landmark/quest_spawner/generic,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/under/underdark/north)
 "Ey" = (
-/turf/open/floor/rogue/tile/harem,
+/turf/open/floor/rogue/stone/tile/harem,
 /area/rogue/indoors)
 "EA" = (
 /obj/machinery/light/rogue/forge,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/town/dwarfin)
 "EG" = (
 /obj/structure/table/wood{
@@ -1265,7 +1265,7 @@
 /area/rogue/indoors)
 "FS" = (
 /obj/machinery/light/rogue/smelter/great,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/town/dwarfin)
 "Gk" = (
 /obj/structure/roguemachine/scomm,
@@ -1287,7 +1287,7 @@
 /area/rogue/indoors)
 "GF" = (
 /obj/machinery/anvil,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/town/dwarfin)
 "GO" = (
 /turf/open/water/swamp/deep,
@@ -1320,7 +1320,7 @@
 /area/rogue/indoors)
 "Ie" = (
 /obj/item/flashlight/flare/torch/lantern,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors)
 "Il" = (
 /obj/machinery/light/rogue/candle/floorcandle,
@@ -1344,7 +1344,7 @@
 /area/rogue/indoors)
 "Ka" = (
 /obj/effect/landmark/quest_spawner/generic,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/outdoors/beach/forest/north)
 "Kn" = (
 /obj/structure/table/wood{
@@ -1357,7 +1357,7 @@
 /area/rogue/indoors)
 "Ko" = (
 /obj/effect/landmark/quest_spawner/generic,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/mountains/decap)
 "Kx" = (
 /obj/structure/flora/roguegrass,
@@ -1383,7 +1383,7 @@
 /obj/item/reagent_containers/food/snacks/grown/apple,
 /obj/item/reagent_containers/food/snacks/grown/apple,
 /obj/item/reagent_containers/food/snacks/grown/apple,
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors)
 "Lv" = (
 /obj/structure/table/vtable/v2,
@@ -1398,11 +1398,11 @@
 /area/rogue/indoors/town/manor)
 "Ml" = (
 /obj/structure/fluff/railing/raisedtrim,
-/turf/open/floor/rogue/tile/masonic/single,
+/turf/open/floor/rogue/stone/tile/masonic/single,
 /area/rogue/indoors/town/manor)
 "Mn" = (
 /obj/effect/landmark/forlorne,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/outdoors)
 "Mo" = (
 /obj/structure/rack/rogue/shelf/big{
@@ -1419,7 +1419,7 @@
 /obj/item/reagent_containers/glass/bowl,
 /obj/item/reagent_containers/glass/bowl,
 /obj/item/reagent_containers/glass/bowl,
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors)
 "ME" = (
 /obj/structure/roguemachine/vaultbank/merchant,
@@ -1466,11 +1466,11 @@
 /area/rogue/indoors)
 "Nb" = (
 /obj/structure/roguemachine/scomm/l,
-/turf/open/floor/rogue/tile/harem,
+/turf/open/floor/rogue/stone/tile/harem,
 /area/rogue/indoors)
 "Ns" = (
 /obj/item/inhand_tester/big,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/indoors)
 "Nt" = (
 /obj/structure/table/wood{
@@ -1484,7 +1484,7 @@
 /area/rogue/indoors)
 "NI" = (
 /obj/item/flint,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/town/dwarfin)
 "NJ" = (
 /obj/structure/fluff/railing/border{
@@ -1505,7 +1505,7 @@
 "Oi" = (
 /obj/effect/landmark/quest_spawner/generic,
 /obj/effect/landmark/quest_spawner/generic,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors/bog/north)
 "Oj" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/saiga/tame/saddled,
@@ -1647,10 +1647,10 @@
 /area/rogue/indoors)
 "Ue" = (
 /obj/structure/roguemachine/ship_fulfillment,
-/turf/open/floor/rogue/tile/masonic/single,
+/turf/open/floor/rogue/stone/tile/masonic/single,
 /area/rogue/indoors/town/vault)
 "Ug" = (
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/town/dwarfin)
 "Ur" = (
 /obj/structure/table/wood{
@@ -1709,7 +1709,7 @@
 "Vk" = (
 /obj/structure/roguemachine/goldface/public/wretch_cat,
 /obj/structure/table/wood/poker,
-/turf/open/floor/rogue/tile/masonic/single,
+/turf/open/floor/rogue/stone/tile/masonic/single,
 /area/rogue/indoors)
 "Vx" = (
 /obj/structure/fluff/railing/wood,
@@ -1726,7 +1726,7 @@
 /area/rogue/outdoors)
 "VF" = (
 /obj/structure/roguemachine/escrow,
-/turf/open/floor/rogue/tile/masonic/single,
+/turf/open/floor/rogue/stone/tile/masonic/single,
 /area/rogue/indoors/town/vault)
 "Wc" = (
 /obj/structure/table/wood{
@@ -1753,7 +1753,7 @@
 /area/rogue/outdoors/rtfield)
 "WM" = (
 /obj/structure/roguewindow,
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors)
 "Xb" = (
 /obj/structure/roguemachine/bathvend/public,
@@ -1812,14 +1812,14 @@
 	pixel_x = -7;
 	pixel_y = -5
 	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors/town/physician)
 "Yf" = (
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/town/church)
 "Yi" = (
 /obj/item/roguebin/water/gross,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/town/dwarfin)
 "YT" = (
 /obj/structure/table/wood{
@@ -1835,17 +1835,17 @@
 /area/rogue/indoors/town/physician)
 "YW" = (
 /obj/structure/fluff/grindwheel,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/town/dwarfin)
 "YX" = (
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/wood/ruined/herringbone,
 /area/rogue/indoors)
 "YZ" = (
 /obj/structure/roguemachine/steward_export,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
 "Zu" = (
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/town/warehouse)
 "ZE" = (
 /obj/structure/roguemachine/vaultbank/bathhouse,

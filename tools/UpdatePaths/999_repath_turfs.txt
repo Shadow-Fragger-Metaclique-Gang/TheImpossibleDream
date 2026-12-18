@@ -19,6 +19,7 @@
 /turf/open/floor/rogue/naturalstone : /turf/open/floor/rogue/stone/naturalstone
 /turf/open/floor/rogue/churchmarble : /turf/open/floor/rogue/stone/churchmarble
 /turf/open/floor/rogue/church: /turf/open/floor/rogue/stone/church
+/turf/open/floor/rogue/churchrough: /turf/open/floor/rogue/stone/church
 /turf/open/floor/rogue/churchbrick : /turf/open/floor/rogue/stone/churchbrick
 /turf/open/floor/rogue/herringbone : /turf/open/floor/rogue/stone/herringbone
 /turf/open/floor/rogue/greenstone : /turf/open/floor/rogue/stone/green
@@ -53,7 +54,8 @@
 /turf/open/floor/rogue/tile/masonic/inverted : /turf/open/floor/rogue/stone/tile/masonic/inverted
 /turf/open/floor/rogue/tile/masonic/single : /turf/open/floor/rogue/stone/tile/masonic/single
 /turf/open/floor/rogue/tile/stonechecker :  /turf/open/floor/rogue/stone/tile/stonechecker
-
+/turf/open/floor/rogue/tile : /turf/open/floor/rogue/stone/tile
 /turf/open/floor/rogue/tile/brownbrick/browner : /turf/open/floor/rogue/stone/tile/brownbrick/browner
 /turf/open/floor/rogue/tile/checkeralt : /turf/open/floor/rogue/stone/tile/checkeralt
 /turf/open/floor/rogue/tile/masonic/spiral : /turf/open/floor/rogue/stone/tile/masonic/spiral
+/turf/open/floor/rogue/tile/bath : /turf/open/floor/rogue/stone/tile/bath

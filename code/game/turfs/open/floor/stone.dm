@@ -91,6 +91,74 @@
 /turf/open/floor/rogue/stone/concrete/bronze
 	color = "#ff9100"
 
+//Masoned Stone floor.
+
+/turf/open/floor/rogue/stone/masoned
+	name = "masoned stone floor"
+	desc = "A finely dressed floor of flat, almost gleaming stone. Scratch this and perish."
+	icon = 'icons/turf/roguefloor_new.dmi'
+	icon_state = "stone-masoned"
+	neighborlay = "stone-masoned-trim"
+	winter_type = /turf/open/floor/rogue/stone/masoned/winter
+	smoothing_flags = SMOOTH_EDGE | SMOOTH_EDGE_CORNER
+	prettifyturf = TRUE
+	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_STONE
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_STONE + SMOOTH_GROUP_FLOOR_SAND +SMOOTH_GROUP_FLOOR_WOOD+ SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS + SMOOTH_GROUP_FLOOR_CARPET
+/turf/open/floor/rogue/stone/masoned/winter
+	icon = 'icons/turf/roguefloor.dmi'
+	icon_state = "snow"
+	neighborlay = "snowedge"
+	winter_type = null
+	summer_type = /turf/open/floor/rogue/stone/masoned
+	snowy = TRUE
+	prettifyturf = FALSE
+
+//big stone road
+/turf/open/floor/rogue/stone/road
+	name = "paved stone road"
+	desc = "This road has been made of large, nigh cyclopean pavings, and can stand just about any abuse you give it."
+	icon = 'icons/turf/roguefloor_new.dmi'
+	icon_state = "stone-bigroad"
+	neighborlay = null
+	winter_type = /turf/open/floor/rogue/stone/road/winter
+	smoothing_flags = null
+	prettifyturf = TRUE
+	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_STONE
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_STONE + SMOOTH_GROUP_FLOOR_SAND +SMOOTH_GROUP_FLOOR_WOOD+ SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS + SMOOTH_GROUP_FLOOR_CARPET
+/turf/open/floor/rogue/stone/road/winter
+	icon = 'icons/turf/roguefloor.dmi'
+	icon_state = "snow"
+	neighborlay = "snowedge"
+	smoothing_flags = SMOOTH_EDGE
+	winter_type = null
+	summer_type = /turf/open/floor/rogue/stone/road
+	snowy = TRUE
+	prettifyturf = FALSE
+
+//stone brick road
+/turf/open/floor/rogue/stone/brick
+	name = "stone brick floor"
+	desc = "Some rough flagstones, nothing too special."
+	icon = 'icons/turf/roguefloor_new.dmi'
+	icon_state = "stone-brick"
+	neighborlay = "stone-brick-trim"
+	winter_type = /turf/open/floor/rogue/stone/brick/winter
+	smoothing_flags = null
+	prettifyturf = TRUE
+	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_STONE
+	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_STONE + SMOOTH_GROUP_FLOOR_SAND +SMOOTH_GROUP_FLOOR_WOOD+ SMOOTH_GROUP_FLOOR_LIQUID + SMOOTH_GROUP_WALLS + SMOOTH_GROUP_FLOOR_CARPET
+/turf/open/floor/rogue/stone/brick/winter
+	icon = 'icons/turf/roguefloor.dmi'
+	icon_state = "snow"
+	neighborlay = "snowedge"
+	smoothing_flags = SMOOTH_EDGE
+	winter_type = null
+	summer_type = /turf/open/floor/rogue/stone/brick
+	snowy = TRUE
+	prettifyturf = FALSE
+
+
+
 
 //Church floors
 
