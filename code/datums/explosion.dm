@@ -2,8 +2,8 @@ GLOBAL_LIST_EMPTY(explosions)
 //Against my better judgement, I will return the explosion datum
 //If I see any GC errors for it I will find you
 //and I will gib you
-/proc/explosion(atom/epicenter, extreme_impact_range, heavy_impact_range, light_impact_range, flash_range, adminlog = TRUE, ignorecap = FALSE, flame_range = 0, silent = FALSE, smoke = FALSE, soundin, mob/bomb_owner = null)
-	return new /datum/explosion(epicenter, extreme_impact_range, heavy_impact_range, light_impact_range, flash_range, adminlog, ignorecap, flame_range, silent, smoke, soundin, bomb_owner)
+/proc/explosion(atom/epicenter, extreme_impact_range, heavy_impact_range, light_impact_range, flash_range, adminlog = TRUE, ignorecap = FALSE, flame_range = 0, silent = FALSE, smoke = FALSE, soundin, mob/bomb_owner = null, mob/culprit = null)
+	return new /datum/explosion(epicenter, extreme_impact_range, heavy_impact_range, light_impact_range, flash_range, adminlog, ignorecap, flame_range, silent, smoke, soundin, bomb_owner, culprit || bomb_owner)
 
 //This datum creates 3 async tasks
 //1 GatherSpiralTurfsProc runs spiral_range_turfs(tick_checked = TRUE) to populate the affected_turfs list
@@ -49,7 +49,7 @@ GLOBAL_LIST_EMPTY(explosions)
 		EX_PREPROCESS_EXIT_CHECK\
 	}
 
-/datum/explosion/New(atom/epicenter, extreme_impact_range, heavy_impact_range, light_impact_range, flash_range, adminlog, ignorecap, flame_range, silent, smoke, soundin = 'sound/misc/explode/explosion.ogg', mob/bomb_owner = null)
+/datum/explosion/New(atom/epicenter, extreme_impact_range, heavy_impact_range, light_impact_range, flash_range, adminlog, ignorecap, flame_range, silent, smoke, soundin = 'sound/misc/explode/explosion.ogg', mob/bomb_owner = null, mob/culprit = null)
 	set waitfor = FALSE
 
 	var/id = ++id_counter
@@ -186,6 +186,7 @@ GLOBAL_LIST_EMPTY(explosions)
 			dist_epi = get_dist(L, epicenter)
 			brute = rand(100,250) / 5
 			burn = rand(100,250) / 5
+			L.caught_in_explosion(culprit)
 			for(var/i in 1 to 5)
 				var/zone = pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 				// [SURREALIS-EDIT] - VRCOMBAT
@@ -207,6 +208,7 @@ GLOBAL_LIST_EMPTY(explosions)
 				continue
 			brute = rand(30,120) / 5
 			burn = rand(50,180) / 5
+			L.caught_in_explosion(culprit)
 			for(var/i in 1 to 5)
 				var/zone = pick(BODY_ZONE_HEAD,	BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 				// [SURREALIS-EDIT] - VRCOMBAT
@@ -228,6 +230,7 @@ GLOBAL_LIST_EMPTY(explosions)
 				continue
 			brute = rand(15,60) / 5
 			burn = rand(25,90) / 5
+			L.caught_in_explosion(culprit)
 			for(var/i in 1 to 5)
 				var/zone = pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 				// [SURREALIS-EDIT] - VRCOMBAT

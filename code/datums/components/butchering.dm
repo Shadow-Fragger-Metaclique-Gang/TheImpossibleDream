@@ -44,6 +44,7 @@
 		H.visible_message(span_danger("[user] slits [H]'s throat!"), \
 					span_danger("[user] slits my throat..."))
 		log_combat(user, H, "finishes slicing the throat of")
+		H.start_harm(user, source)
 		H.apply_damage(source.force, BRUTE, BODY_ZONE_HEAD)
 		H.bleed_rate = CLAMP(H.bleed_rate + 20, 0, 30)
 		H.apply_status_effect(/datum/status_effect/neck_slice)

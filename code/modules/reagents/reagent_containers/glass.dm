@@ -82,6 +82,7 @@
 		var/mob/living/splashed = M
 		if(istype(splashed))
 			splashed.reagent_toucher = user
+			splashed.start_harm(user, src)
 		reagents_holder.reaction(M, TOUCH)
 		if(istype(splashed))
 			splashed.reagent_toucher = null

@@ -239,7 +239,7 @@ GLOBAL_LIST_EMPTY(heretical_players)
 		for(var/mob/living/carbon/human/HL in GLOB.human_list)
 			if(HL.mind)
 				if(HL.mind.assigned_role == "Grand Duke")
-					HL.mind.assigned_role = "Towner" //So they don't get the innate traits of the king
+					HL.mind.assigned_role = "Adventurer" //So they don't get the innate traits of the king
 			if(HL.job == "Grand Duke")
 				HL.job = emeritus_title
 

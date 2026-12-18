@@ -5,14 +5,12 @@
 	desc = "Traditional Drow armour made from the hide of one of the Underdark's many beasts, underlaid with the chitin plates of a drider. Durable yet still flexible, perfect for skirmishers."
 	icon_state = "shadowvest"
 	item_state = "shadowvest"
-	body_parts_covered = COVERAGE_FULL
 	armor = ARMOR_LEATHER
 	allowed_race = NON_DWARVEN_RACE_TYPES
 
 /obj/item/clothing/suit/roguetown/armor/plate/fluted/shadowplate
 	icon = 'modular_tidi/drow_mercs/icons/drowarmor.dmi'
 	mob_overlay_icon = 'modular_tidi/drow_mercs/icons/onmob_drowarmor.dmi'
-	body_parts_covered = COVERAGE_FULL
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/shadowrobe
 	icon = 'modular_tidi/drow_mercs/icons/drowarmor.dmi'
@@ -105,9 +103,7 @@
 /obj/item/clothing/under/roguetown/heavy_leather_pants/shadowpants/maille
 	name = "silk-wreathed maille tights"
 	desc = "Form-fitting silk tights layered over fine drowsmithed maille."
-	armor = ARMOR_MAILLE
 	armor_class = ARMOR_CLASS_MEDIUM
-	max_integrity = ARMOR_INT_LEG_HARDLEATHER + 25//slight boost cause it's maille or something
 	blocksound = CHAINHIT
 	drop_sound = 'sound/foley/dropsound/chain_drop.ogg'
 	pickup_sound = 'sound/foley/equip/equip_armor_chain.ogg'

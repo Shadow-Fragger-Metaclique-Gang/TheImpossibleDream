@@ -32,7 +32,6 @@
 		"Men-at-arms" = TRUE,
 		"Knight" = TRUE,
 		"Squire" = TRUE,
-		"Mercenary" = TRUE,
 		"Warden" = TRUE,
 		"Acolyte" = TRUE,
 		"Adventurer" = TRUE

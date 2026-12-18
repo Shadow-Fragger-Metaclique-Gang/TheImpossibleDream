@@ -47,6 +47,8 @@
 	ADD_TRAIT(src, TRAIT_SILVER_WEAK, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_NPC_EXAMINE, TRAIT_GENERIC)
 
+	if(isliving(user))
+		set_summoned_by(user)
 	if(user)
 		if(user.mind && user.mind.current)
 			summoner = user.mind.current.real_name

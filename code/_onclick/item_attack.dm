@@ -163,9 +163,6 @@
 		user.mob_timers[MT_FOUNDSNEAK] = world.time
 		user.update_sneak_invis(reset = TRUE)
 
-	M.lastattacker = user.real_name
-	M.lastattackerckey = user.ckey
-	M.lastattacker_weakref = WEAKREF(user)
 	if(M.mind)
 		M.mind.attackedme[user.real_name] = world.time
 	if(force)
@@ -816,6 +813,8 @@
 			pen = 0
 			// [/SURREALIS-EDIT]
 			newforce *= EFF_RANGE_MISS_DAMFACTOR
+		start_harm(user, I, TRUE)
+		describe_harm(user.zone_selected, newforce, 0, null, newforce)
 		apply_damage(newforce, I.damtype, def_zone = hitlim)
 		I.remove_bintegrity(1)
 		if(I.damtype == BRUTE)
@@ -852,6 +851,7 @@
 						blood_spray(get_dir(user, src))
 					if(get_dist(user, src) <= 1)	//people with TK won't get smeared with blood
 						user.add_mob_blood(src)
+	finish_harm(user)
 	send_item_attack_message(I, user, hitlim)
 	if(I.force_dynamic)
 		return TRUE

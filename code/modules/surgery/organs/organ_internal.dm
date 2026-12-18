@@ -11,6 +11,8 @@
 	var/organ_flags = 0
 	var/maxHealth = STANDARD_ORGAN_THRESHOLD
 	var/damage = 0		//total damage this organ has sustained
+	var/datum/harm_source/harm_source
+	var/harm_means
 	///Healing factor and decay factor function on % of maxhealth, and do not work by applying a static number per tick
 	var/healing_factor	= 0										//fraction of maxhealth healed per on_life(), set to 0 for generic organs
 	var/decay_factor	= 0										//same as above but when without a living owner, set to 0 for generic organs
@@ -251,7 +253,12 @@
 		return
 	if(maximum < damage)
 		return
+	if(d > 0 && owner?.live_harm_source())
+		harm_source = owner.damage_record.source
+		harm_means = owner.damage_record.means
 	damage = CLAMP(damage + d, 0, maximum)
+	if(!damage)
+		harm_source = null
 //	var/mess = check_damage_thresholds(owner)
 	prev_damage = damage
 //	if(mess && owner)

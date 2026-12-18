@@ -175,6 +175,7 @@
 	if(defend == 0)
 		owner.remove_status_effect(/datum/status_effect/buff/bulwark_of_oil)
 		return
+	H.start_harm(owner, "bulwark of oil")
 	if(H.has_status_effect(/datum/status_effect/debuff/oil_stack))
 		var/datum/status_effect/debuff/oil_stack/o = H.has_status_effect(/datum/status_effect/debuff/oil_stack)
 		apply_scorch_stack(H, 1)
@@ -200,6 +201,7 @@
 	if(defend == 0)
 		owner.remove_status_effect(/datum/status_effect/buff/bulwark_of_oil)
 		return
+	H.start_harm(owner, "bulwark of oil")
 	if(H.has_status_effect(/datum/status_effect/debuff/oil_stack))
 		var/datum/status_effect/debuff/oil_stack/o = H.has_status_effect(/datum/status_effect/debuff/oil_stack)
 		o.add_stacks(1)
@@ -222,6 +224,7 @@
 	if(defend == 0)
 		owner.remove_status_effect(/datum/status_effect/buff/bulwark_of_oil)
 		return
+	H.start_harm(owner, "bulwark of oil")
 	if(H.has_status_effect(/datum/status_effect/debuff/oil_stack))
 		var/datum/status_effect/debuff/oil_stack/o = H.has_status_effect(/datum/status_effect/debuff/oil_stack)
 		o.add_stacks(1)

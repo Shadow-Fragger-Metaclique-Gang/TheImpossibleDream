@@ -1,5 +1,5 @@
 /datum/objective/hug_beggar
-	name = "Hug a Towner"
+	name = "Hug a Local"
 	triumph_count = 0
 
 /datum/objective/hug_beggar/on_creation()
@@ -17,7 +17,7 @@
 	if(completed)
 		return
 
-	if(target.job == "Towner" || istype(target.mind?.assigned_role, /datum/job/roguetown/villager))
+	if(target.mind?.is_townsfolk())
 		to_chat(owner.current, span_greentext("You've hugged a local, completing Eora's objective!"))
 		owner.current.adjust_triumphs(1)
 		completed = TRUE
@@ -26,4 +26,4 @@
 		UnregisterSignal(owner.current, COMSIG_MOB_HUGGED)
 
 /datum/objective/hug_beggar/update_explanation_text()
-	explanation_text = "Everyone deserves love! Hug a towner to please Eora!"
+	explanation_text = "Everyone deserves love! Hug one of the townsfolk to please Eora!"

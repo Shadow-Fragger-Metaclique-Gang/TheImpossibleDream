@@ -85,6 +85,7 @@
 /obj/structure/rune_ward/stun/rune_effect(mob/living/L)
 	to_chat(L, span_danger("<B>The rune erupts with arcyne lightning!</B>"))
 	playsound(src, 'sound/magic/lightning.ogg', 80, TRUE)
+	L.start_harm(owner_ref?.resolve(), src)
 	L.lightning_shock(src)
 
 /obj/structure/rune_ward/fire
@@ -110,6 +111,7 @@
 	playsound(src, 'sound/spellbooks/crystal.ogg', 80, TRUE)
 	new /obj/effect/temp_visual/telegraph/ice(get_turf(src))
 	L.Slowdown(4)
+	L.start_harm(owner_ref?.resolve(), src)
 	L.adjustFireLoss(SPELL_DMG_VS(L, SPELL_DMG(10)))
 	apply_frost_stack(L, 4)
 

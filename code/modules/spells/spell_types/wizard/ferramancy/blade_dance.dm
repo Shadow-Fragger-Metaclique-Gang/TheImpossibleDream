@@ -157,6 +157,7 @@
 					allow_shield_check = TRUE, SPELL_STRIKE_SCALING) == ARCYNE_STRIKE_WARDED)
 					continue
 			else
+				L.start_harm(caster, src)
 				L.adjustBruteLoss(SPELL_DMG_VS(L, tick_damage))
 			new /obj/effect/temp_visual/spell_impact(get_turf(L), GLOW_COLOR_METAL, SPELL_IMPACT_MEDIUM)
 

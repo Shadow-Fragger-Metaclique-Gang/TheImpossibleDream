@@ -77,6 +77,7 @@
 					span_danger("\The [src] chomps \the [C]'s legs, knocking them down!"),
 					span_danger("\The [src] tugs me to the ground! I'm winded!")
 				)
+				C.start_harm(src, "takedown")
 				C.adjustOxyLoss(10) //less punishing than zfall bc simplemob
 				C.emote("gasp")
 				playsound(C, 'sound/foley/zfall.ogg', 100, FALSE)

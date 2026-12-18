@@ -77,5 +77,6 @@
 			skeletonnew = new /mob/living/carbon/human/species/skeleton/npc/medium(T)
 		if(3) // 33% chance
 			skeletonnew = new /mob/living/carbon/human/species/skeleton/npc/hard(T)
+	skeletonnew.set_summoned_by(user)
 	apply_mob_lifespan(skeletonnew, user)
 	return TRUE

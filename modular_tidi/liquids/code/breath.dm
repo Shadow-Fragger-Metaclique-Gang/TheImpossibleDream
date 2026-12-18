@@ -16,11 +16,14 @@
 	return holding_breath && breath_remaining > 0
 
 /mob/living/carbon/proc/drown_tick(in_smoke = FALSE)
+	face_hazard(in_smoke ? "smoke" : "drowning")
 	if(in_smoke)
 		adjustChokeOxyLoss(clamp(DROWN_DAMAGE_BASE - STACON, DROWN_DAMAGE_MIN, DROWN_DAMAGE_BASE) * SMOKE_CHOKE_MULT)
+		pause_harm()
 		INVOKE_ASYNC(src, PROC_REF(emote), "choke")
 		return
 	adjustChokeOxyLoss(get_drown_damage())
+	pause_harm()
 	if(stat == DEAD && client)
 		record_round_statistic(STATS_PEOPLE_DROWNED)
 	INVOKE_ASYNC(src, PROC_REF(emote), "drown")

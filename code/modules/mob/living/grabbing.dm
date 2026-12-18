@@ -266,6 +266,7 @@
 							C.emote("choke")
 					// [SURREALIS-EDIT] - VRCOMBAT
 					// C.adjustOxyLoss(choke_damage) // SURREALIS-EDIT - ORIGINAL
+					C.strangled_by(user)
 					C.adjustChokeOxyLoss(choke_damage)
 					// [/SURREALIS-EDIT]
 					C.visible_message(span_danger("[user] [pick("chokes", "strangles")] [C][chokehold ? " with a chokehold" : ""]!"), \

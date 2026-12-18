@@ -42,6 +42,8 @@ GLOBAL_LIST_INIT(reagents_by_drink_type, build_reagents_by_drink_type())
 	var/glass_icon_state = null // Otherwise just sets the icon to a normal glass with the mixture of the reagents in the glass.
 	var/shot_glass_icon_state = null
 	var/datum/reagents/holder = null
+	var/datum/harm_source/harm_source
+	var/harm_means
 	var/reagent_state = LIQUID
 	var/list/data
 	var/current_cycle = 0
@@ -65,6 +67,13 @@ GLOBAL_LIST_INIT(reagents_by_drink_type, build_reagents_by_drink_type())
 /datum/reagent/Destroy() // This should only be called by the holder, so it's already handled clearing its references
 	. = ..()
 	holder = null
+
+/datum/reagent/proc/blame_attacker(mob/living/sufferer)
+	if(isliving(sufferer))
+		var/datum/harm_source/poisoner = sufferer.proven_harm_source() || (harm_source ? null : sufferer.live_harm_source())
+		if(poisoner)
+			harm_source = poisoner
+			harm_means = sufferer.damage_record.means
 
 /datum/reagent/proc/reaction_mob(mob/living/M, method=TOUCH, reac_volume, show_message = 1, touch_protection = 0)
 	if(!istype(M))

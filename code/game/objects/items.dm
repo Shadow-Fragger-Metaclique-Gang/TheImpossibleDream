@@ -1146,9 +1146,11 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		)
 	if(is_human_victim)
 		var/mob/living/carbon/human/U = M
+		U.start_harm(user, src)
 		U.apply_damage(7, BRUTE, affecting)
 
 	else
+		M.start_harm(user, src)
 		M.take_bodypart_damage(7)
 
 	log_combat(user, M, "attacked", "[name]", intent=user.used_intent?.name)
@@ -1181,6 +1183,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		SEND_SIGNAL(src, COMSIG_MOVABLE_IMPACT, hit_atom, throwingdatum)
 		if(get_temperature() && isliving(hit_atom))
 			var/mob/living/L = hit_atom
+			L.start_harm(throwingdatum?.thrower, src)
 			L.ignite_mob()
 		var/itempush = 0
 		if(w_class < 4)

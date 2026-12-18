@@ -110,10 +110,13 @@ without going through the click pipeline, so spells can deliver weapon-style str
 	intdamage_factor *= intdamage_mult
 	if(isanimal(target))
 		damage *= intdamage_mult
+	if(user != target)
+		target.start_harm(user, weapon || spell_name)
 	var/armor_block = target.run_armor_check(def_zone, attack_flag, blade_dulling = blade_class, armor_penetration = armor_penetration, damage = damage, intdamfactor = intdamage_factor, no_debuff = TRUE)
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// var/damage_dealt = target.apply_damage(damage, damage_type, def_zone, armor_block) // SURREALIS-EDIT - ORIGINAL
 	var/reduced_damage = target.armor_reduced_damage(damage, armor_block, attack_flag)
+	target.describe_harm(def_zone, damage, armor_block, armor_penetration, reduced_damage)
 	var/damage_dealt = target.apply_damage(reduced_damage, damage_type, def_zone, 0, bclass = blade_class, wounds_handled = TRUE)
 	// [/SURREALIS-EDIT]
 	SEND_SIGNAL(target, COMSIG_ATOM_WAS_ATTACKED, user, damage)

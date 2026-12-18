@@ -155,6 +155,7 @@
 			for(var/mob/living/L in T.contents)
 				if(L.clan == owner.clan)
 					continue
+				L.start_harm(owner, name)
 				L.adjustFireLoss(20)
 				L.adjust_fire_stacks(4)
 				L.ignite_mob()

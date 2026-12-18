@@ -155,7 +155,9 @@
 	if(istype(loc, /obj/structure/closet/dirthole))
 		adjustOxyLoss(5)
 		*/
+		face_hazard("holding breath")
 		adjustChokeOxyLoss(10)
+		pause_harm()
 	if(istype(loc, /obj/structure/closet/dirthole))
 		adjustChokeOxyLoss(5)
 		// [/SURREALIS-EDIT]
@@ -209,7 +211,9 @@
 		var/drown_damage = has_world_trait(/datum/world_trait/abyssor_rage) ? 10 : 5
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// adjustOxyLoss(drown_damage) // SURREALIS-EDIT - ORIGINAL
+		face_hazard("drowning")
 		adjustChokeOxyLoss(drown_damage)
+		pause_harm()
 		// [/SURREALIS-EDIT]
 		emote("drown")
 
@@ -274,7 +278,10 @@
 /mob/living/carbon/proc/handle_organs()
 	if(stat != DEAD)
 		for(var/obj/item/organ/O as anything in internal_organs)
+			var/blamed = O.harm_source && resume_harm(O.harm_source, "[O.name] damage", O.harm_means)
 			O.on_life()
+			if(blamed)
+				pause_harm()
 	else
 		for(var/obj/item/organ/O as anything in internal_organs)
 			O.on_death()

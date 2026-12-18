@@ -36,11 +36,9 @@ Yeven under the seal of the Crown."}
 		return FALSE
 	if(HAS_TRAIT(payer, TRAIT_OUTLAW))
 		return FALSE
-	if(HAS_TRAIT(payer, TRAIT_RESIDENT))
+	if(HAS_TRAIT(payer, TRAIT_RESIDENT) || payer.mind?.is_townsfolk())
 		return TRUE
 	if(payer.job in GLOB.wanderer_positions)
-		return FALSE
-	if(payer.job == "Mercenary")
 		return FALSE
 	return TRUE
 

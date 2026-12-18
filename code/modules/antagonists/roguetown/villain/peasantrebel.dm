@@ -81,7 +81,7 @@
 	if(.)
 		if(new_owner.assigned_role in GLOB.aspirant_eligible_positions)
 			return FALSE
-		if(new_owner.assigned_role == "Mercenary")
+		if(new_owner.is_mercenary())
 			return FALSE
 		if(new_owner.assigned_role == "Absolver" || new_owner.assigned_role == "Martyr") // their faith does not waver
 			return FALSE

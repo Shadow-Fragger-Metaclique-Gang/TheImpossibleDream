@@ -35,6 +35,7 @@
 	playsound(get_turf(charger), 'sound/combat/ground_smash_start.ogg', 80, TRUE)
 	victim.remove_status_effect(/datum/status_effect/buff/clash)
 	victim.apply_status_effect(/datum/status_effect/buff/parry_buffer)
+	victim.start_harm(charger, src)
 	victim.apply_damage(impact_damage, BRUTE, BODY_ZONE_CHEST, 0, TRUE)
 	victim.stamina_add(victim.max_stamina / 3)
 	var/turf/shoved = get_step(get_turf(victim), get_dir(charger, victim))

@@ -53,6 +53,7 @@
 				continue
 
 			if(!M.mind && M.resting && M.stat != CONSCIOUS)
+				M.start_harm(caster, "bone cataclysm")
 				M.gib(TRUE, TRUE, TRUE, FALSE)
 
 			if(!M.mind)
@@ -97,6 +98,7 @@
 		var/splinter_count = rand(min_splinters, max_splinters)
 		var/brute_damage = rand(10, 20)
 
+		C.start_harm(caster, "bone cataclysm")
 		C.adjustBruteLoss(brute_damage)
 
 		for(var/i in 1 to splinter_count)

@@ -22,6 +22,7 @@
 				visible_message(span_suicide("[src] catches [H]'s bite and smashes [p_their()] fist into [H.p_their()] mouth!"))
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// if(affecting && H.apply_damage(force, BRUTE, affecting, armor_block)) // SURREALIS-EDIT - ORIGINAL
+			H.start_harm(src, IM)
 			if(affecting && H.apply_damage(H.armor_reduced_damage(force, armor_block, null), BRUTE, affecting, 0))
 			// [/SURREALIS-EDIT]
 				affecting.bodypart_attacked_by(BCLASS_BLUNT, force, crit_message = TRUE, weapon = IM, zone_precise = BODY_ZONE_PRECISE_MOUTH)

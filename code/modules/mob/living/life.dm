@@ -214,7 +214,15 @@
 			continue
 
 		if(stat != DEAD)
+			if(!wound.harm_source)
+				wound.on_life()
+				continue
+			if(wound.bleed_rate > 0 && !wound.bandaged_over)
+				wound.blood_spilled += wound.bleed_rate
+			var/blamed = resume_wound_harm(wound, wound.name, FALSE)
 			wound.on_life()
+			if(blamed)
+				pause_harm()
 		else
 			wound.on_death()
 

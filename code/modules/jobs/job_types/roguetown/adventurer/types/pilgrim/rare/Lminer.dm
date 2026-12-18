@@ -10,7 +10,9 @@
 
 	maximum_possible_slots = 1
 	pickprob = 5
-	category_tags = list(CTAG_TOWNER)
+	category_tags = list(CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_PEASANT
+	master_of = /datum/advclass/miner
 	traits_applied = list(TRAIT_DARKVISION, TRAIT_SMITHING_EXPERT, TRAIT_MASTER_MASON)
 	subclass_stats = list(
 		STATKEY_LCK = 4,

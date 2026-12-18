@@ -183,6 +183,7 @@
 	RETURN_TYPE(/datum/wound)
 	if(!bclass || !dam || !owner || (owner.status_flags & GODMODE))
 		return null
+	owner.limb_struck(src, user, dam, zone_precise, raw_damage, armor_block, was_blunted, weapon)
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// SURREALIS-EDIT - ORIGINAL
 	/*
@@ -361,7 +362,14 @@
 			worsenable_wounds += existing
 	if(length(worsenable_wounds) && prob(clamp(50 + (length(same_type_wounds) - 1) * 10, 50, 90)))
 		var/datum/wound/dynamic/target = pick(worsenable_wounds)
+		var/old_bleed_rate = target.bleed_rate
 		target.upgrade(dam, armor)
+		if(target.bleed_rate > old_bleed_rate * 2)
+			var/datum/harm_source/deepener = owner.live_harm_source()
+			if(deepener)
+				target.harm_source = deepener
+				target.harm_means = owner.damage_record.means
+				target.harmed_at = world.time
 		knock_loose_bandage(target)
 		return target
 

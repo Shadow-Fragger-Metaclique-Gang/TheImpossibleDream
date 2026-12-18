@@ -139,6 +139,7 @@ GLOBAL_LIST_EMPTY(biggates)
 				L.visible_message(span_boldwarning("[src] comes crashing down on [L]'s [BP]!"), \
 						span_userdanger("[src] crushes my [BP]!"))
 				L.emote("agony")
+				L.face_hazard("crushed")
 				BP.add_wound(/datum/wound/fracture)
 				BP.update_disabled()
 				L.apply_damage(90, BRUTE, def_zone)

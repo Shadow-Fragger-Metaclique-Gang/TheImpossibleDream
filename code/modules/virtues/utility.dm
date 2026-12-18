@@ -105,7 +105,7 @@
 					else if(mapname == "Pilgrim")
 						target_z = 4
 
-					if(target_z && (recipient.mind?.assigned_role == "Adventurer"))
+					if(target_z && (recipient.mind?.assigned_role == "Adventurer") && !recipient.mind.is_townsfolk())
 						var/list/possible_chairs = list()
 						var/list/possible_spawns = list()
 

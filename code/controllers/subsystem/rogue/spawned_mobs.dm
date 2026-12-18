@@ -44,6 +44,7 @@ SUBSYSTEM_DEF(spawned_mobs)
 		if(expires <= world.time)
 			unregister_mob(mobref, target)
 			target.visible_message(span_warning("[target] unravels as the power binding it expires!"))
+			target.face_hazard("expired")
 			target.death(FALSE)
 
 		if(MC_TICK_CHECK)

@@ -72,8 +72,6 @@
 #define ARMOR_GLOVES_LEATHER_GOOD list("blunt" = 29, "slash" = 25, "stab" = 51, "piercing" = 72, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
 #define ARMOR_GLOVES_PLATE list("blunt" = 36, "slash" = 82, "stab" = 76, "piercing" = 95, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
 #define ARMOR_GORGET list("blunt" = 50, "slash" = 82, "stab" = 75, "piercing" = 80, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
-#define ARMOR_GRONN_LIGHT list("blunt" = 58, "slash" = 67, "stab" = 30, "piercing" = 30, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
-#define ARMOR_GRUDGEBEARER list("blunt" = 40, "slash" = 200, "stab" = 200, "piercing" = 100, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
 #define ARMOR_HEAD_BAD list("blunt" = 32, "slash" = 20, "stab" = 47, "piercing" = 66, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
 #define ARMOR_HEAD_HELMET list("blunt" = 48, "slash" = 82, "stab" = 77, "piercing" = 92, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)
 #define ARMOR_HEAD_HELMET_BAD list("blunt" = 44, "slash" = 45, "stab" = 61, "piercing" = 78, "fire" = 0, "acid" = 0, "frost" = 0, "electrical" = 0, "magic" = 0)

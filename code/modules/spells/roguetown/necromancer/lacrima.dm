@@ -80,6 +80,7 @@
 		if(!HAS_TRAIT(target, TRAIT_NOPAIN))
 			target.emote("paincrit")
 
+		target.start_harm(user, src)
 		chest.add_wound(/datum/wound/fracture/chest)
 		target.apply_damage(50, BRUTE, BODY_ZONE_CHEST)
 		user.visible_message(span_artery("[user] plunges their fist into [target]'s ribcage, shattering it spectacularly!"))
@@ -141,6 +142,7 @@
 	record_round_statistic(STATS_TORTURES)
 
 	if(!target.mind)
+		target.start_harm(user, src)
 		target.dust(drop_items = TRUE)
 
 	return TRUE

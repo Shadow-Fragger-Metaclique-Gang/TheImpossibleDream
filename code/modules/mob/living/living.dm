@@ -51,6 +51,8 @@
 	sharedSoullinks = null
 	if(craftingthing)
 		QDEL_NULL(craftingthing)
+	QDEL_NULL(damage_record)
+	harm_identity = null
 	QDEL_LIST(simple_wounds)
 	if(simple_embedded_objects)
 		for(var/obj/item/embedded as anything in simple_embedded_objects)
@@ -76,7 +78,9 @@
 					span_danger("I fall down[points]"))
 	if(!isgroundlessturf(T))
 		playsound(src.loc, 'sound/foley/zfall.ogg', 100, FALSE)
+		face_hazard("fall")
 		ZImpactDamage(T, levels)
+		pause_harm()
 		record_round_statistic(STATS_MOAT_FALLERS)
 	return ..()
 
@@ -976,6 +980,7 @@
 	if(full_heal)
 		fully_heal(admin_revive = admin_revive, break_restraints = admin_revive)
 	if(stat == DEAD && (admin_revive || can_be_revived())) //in some cases you can't revive (e.g. no brain)
+		clear_damage_record()
 		GLOB.dead_mob_list -= src	//If any more forms of revival are added, better to use a proc to do this - easier to search
 		GLOB.alive_mob_list += src
 		set_suicide(FALSE)
@@ -1026,6 +1031,7 @@
 
 /// proc used to completely heal a mob. admin_revive = TRUE is used in other procs, for example mob/living/carbon/fully_heal()
 /mob/living/proc/fully_heal(admin_revive = FALSE, break_restraints = FALSE)
+	clear_damage_record()
 	restore_blood()
 	setToxLoss(0, 0) //zero as second argument not automatically call updatehealth().
 	setOxyLoss(0, 0)
@@ -1994,8 +2000,11 @@
 			spread_to.set_fire_stacks(firesplit, fire_type)
 			return
 
+		var/datum/harm_source/arsonist = fire_status.harm_source || get_harm_source()
 		adjust_fire_stacks(-fire_stacks / 2, fire_status.type)
+		spread_to.resume_harm(arsonist, "fire")
 		spread_to.adjust_fire_stacks(fire_stacks, fire_status.type)
+		spread_to.pause_harm()
 		if(spread_to.ignite_mob())
 			log_message("bumped into [key_name(spread_to)] and set them on fire.", LOG_ATTACK)
 		return
@@ -2003,8 +2012,11 @@
 	if(!their_fire_status || !their_fire_status.on_fire)
 		return
 
+	var/datum/harm_source/arsonist = their_fire_status.harm_source || spread_to.get_harm_source()
 	spread_to.adjust_fire_stacks(-spread_to.fire_stacks / 2, their_fire_status.type)
+	resume_harm(arsonist, "fire")
 	adjust_fire_stacks(spread_to.fire_stacks, their_fire_status.type)
+	pause_harm()
 	ignite_mob()
 
 //Mobs on Fire end

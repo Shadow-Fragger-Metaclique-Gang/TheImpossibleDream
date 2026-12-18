@@ -146,7 +146,7 @@ SUBSYSTEM_DEF(city_assembly)
 /datum/controller/subsystem/city_assembly/proc/get_vote_weight(mob/living/carbon/human/user)
 	if(!can_vote(user))
 		return ASSEMBLY_WEIGHT_NONE
-	var/base = assembly_job_weight(user.job)
+	var/base = assembly_job_weight(user.mind?.is_townsfolk() ? "Peasant" : user.job)
 	// Residency/citizenry uplifts transients and peasantry to full burgher weight.
 	if(base > ASSEMBLY_WEIGHT_NONE && base < ASSEMBLY_WEIGHT_2 && HAS_TRAIT(user, TRAIT_RESIDENT))
 		return ASSEMBLY_WEIGHT_2

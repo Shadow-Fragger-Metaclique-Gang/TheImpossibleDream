@@ -339,6 +339,196 @@
 		/obj/item/rogueweapon/huntingknife/bronze = 1,
 		)
 
+/datum/advclass/sfighter/amazon
+	name = "Amazon"
+	tutorial = "Fierce warrior women from distant lands, Amazons choose their armor based on their preferred fighting style - from light and agile to heavily protected."
+	outfit = /datum/outfit/job/roguetown/adventurer/amazon
+	traits_applied = list(TRAIT_STEELHEARTED)
+	subclass_stats = list()
+	extra_context = "This subclass chooses between five armor styles, each with its own stats, skills, training & weapons."
+
+/datum/outfit/job/roguetown/adventurer/amazon/pre_equip(mob/living/carbon/human/H, visualsOnly)
+	..()
+	H.set_blindness(0)
+	armor = /obj/item/clothing/suit/roguetown/armor/leather/bikini
+	shoes = /obj/item/clothing/shoes/roguetown/boots
+	backl = /obj/item/storage/backpack/rogue/satchel
+	belt = /obj/item/storage/belt/rogue/leather
+	neck = /obj/item/storage/belt/rogue/pouch/coins/poor
+	backpack_contents = list(
+		/obj/item/flashlight/flare/torch = 1,
+		/obj/item/rogueweapon/huntingknife = 1,
+		)
+	if(!H.mind)
+		return
+	var/list/armor_styles = list("Leather Kini", "Hide Armor Kini", "Studded Leather Kini", "Half Plate Kini", "Plate Kini")
+	var/armor_choice = input(H, "Choose your armor style.", "AVAILABLE ARMOR STYLES") as anything in armor_styles
+	switch(armor_choice)
+		if("Leather Kini")
+			to_chat(H, span_warning("You are a swift and agile warrior who relies on speed and evasion. Your light leather armor allows for maximum mobility."))
+			H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_APPRENTICE, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/misc/swimming, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/craft/sewing, SKILL_LEVEL_APPRENTICE, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/craft/tanning, SKILL_LEVEL_APPRENTICE, TRUE)
+			H.change_stat(STATKEY_SPD, 4)
+			H.change_stat(STATKEY_CON, 1)
+			H.change_stat(STATKEY_WIL, 1)
+			H.change_stat(STATKEY_STR, 1)
+			ADD_TRAIT(H, TRAIT_DODGEEXPERT, TRAIT_GENERIC)
+			shoes = /obj/item/clothing/shoes/roguetown/boots/furlinedboots
+			choose_light_weapon(H, SKILL_LEVEL_EXPERT)
+		if("Hide Armor Kini")
+			to_chat(H, span_warning("You are a swift and agile warrior who relies on speed and evasion. Your light leather armor allows for maximum mobility."))
+			H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_APPRENTICE, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/misc/swimming, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/craft/sewing, SKILL_LEVEL_APPRENTICE, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/craft/tanning, SKILL_LEVEL_APPRENTICE, TRUE)
+			H.change_stat(STATKEY_SPD, 3)
+			H.change_stat(STATKEY_CON, 1)
+			H.change_stat(STATKEY_WIL, 1)
+			H.change_stat(STATKEY_STR, 2)
+			ADD_TRAIT(H, TRAIT_DODGEEXPERT, TRAIT_GENERIC)
+			armor = /obj/item/clothing/suit/roguetown/armor/leather/hide/bikini
+			wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
+			shoes = /obj/item/clothing/shoes/roguetown/boots/furlinedboots
+			gloves = /obj/item/clothing/gloves/roguetown/fingerless_leather
+			choose_light_weapon(H, SKILL_LEVEL_JOURNEYMAN)
+		if("Studded Leather Kini")
+			to_chat(H, span_warning("You are a refined warrior who combines light protection with precision striking weapons."))
+			H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_APPRENTICE, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_APPRENTICE, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/misc/reading, SKILL_LEVEL_APPRENTICE, TRUE)
+			H.change_stat(STATKEY_SPD, 3)
+			H.change_stat(STATKEY_PER, 2)
+			H.change_stat(STATKEY_STR, 2)
+			ADD_TRAIT(H, TRAIT_DODGEEXPERT, TRAIT_GENERIC)
+			armor = /obj/item/clothing/suit/roguetown/armor/leather/studded/bikini
+			wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
+			gloves = /obj/item/clothing/gloves/roguetown/fingerless_leather
+			backpack_contents = list(
+				/obj/item/flashlight/flare/torch = 1,
+				/obj/item/rogueweapon/huntingknife/idagger/steel = 1,
+				)
+			var/list/weapons = list("Katar", "Longsword", "Whip", "Billhook", "MY BARE HANDS!!!")
+			var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+			switch(weapon_choice)
+				if("Katar")
+					beltr = /obj/item/rogueweapon/katar
+				if("Longsword")
+					backr = /obj/item/rogueweapon/sword/long
+					beltr = /obj/item/rogueweapon/scabbard/sword
+				if("Whip")
+					H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
+					beltr = /obj/item/rogueweapon/whip
+				if("Billhook")
+					H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
+					r_hand = /obj/item/rogueweapon/spear/billhook
+					backr = /obj/item/rogueweapon/scabbard/gwstrap
+				if("MY BARE HANDS!!!")
+					train_bare_hands(H)
+		if("Half Plate Kini")
+			to_chat(H, span_warning("You are a balanced warrior who wears medium armor and wields powerful weapons for devastating strikes."))
+			H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_APPRENTICE, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+			H.change_stat(STATKEY_STR, 3)
+			H.change_stat(STATKEY_WIL, 2)
+			H.change_stat(STATKEY_CON, 2)
+			ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
+			ADD_TRAIT(H, TRAIT_NOPAIN, TRAIT_GENERIC)
+			armor = /obj/item/clothing/suit/roguetown/armor/plate/bikini
+			wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
+			gloves = /obj/item/clothing/gloves/roguetown/angle
+			backpack_contents += list(/obj/item/recipe_book/survival = 1)
+			var/list/weapons = list("Great Sword", "Eagle's Beak", "Battle Axe", "MY BARE HANDS!!!")
+			var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+			switch(weapon_choice)
+				if("Great Sword")
+					H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
+					r_hand = /obj/item/rogueweapon/greatsword
+					backr = /obj/item/rogueweapon/scabbard/gwstrap
+				if("Eagle's Beak")
+					H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
+					r_hand = /obj/item/rogueweapon/eaglebeak
+					backr = /obj/item/rogueweapon/scabbard/gwstrap
+				if("Battle Axe")
+					H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_JOURNEYMAN, TRUE)
+					beltr = /obj/item/rogueweapon/stoneaxe/battle
+				if("MY BARE HANDS!!!")
+					train_bare_hands(H)
+		if("Plate Kini")
+			to_chat(H, span_warning("You are a heavily armored juggernaut who can withstand tremendous punishment behind your shield."))
+			H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.change_stat(STATKEY_STR, 3)
+			H.change_stat(STATKEY_CON, 4)
+			H.change_stat(STATKEY_WIL, 2)
+			H.change_stat(STATKEY_SPD, -1)
+			ADD_TRAIT(H, TRAIT_HEAVYARMOR, TRAIT_GENERIC)
+			armor = /obj/item/clothing/suit/roguetown/armor/plate/full/bikini
+			wrists = /obj/item/clothing/wrists/roguetown/bracers/leather
+			gloves = /obj/item/clothing/gloves/roguetown/angle
+			backpack_contents += list(/obj/item/recipe_book/survival = 1)
+			var/list/weapons = list("Sword and Tower Shield", "Mace and Tower Shield", "TWO TOWER SHIELDS!!!")
+			var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+			switch(weapon_choice)
+				if("Sword and Tower Shield")
+					H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
+					r_hand = /obj/item/rogueweapon/sword/short
+					backr = /obj/item/rogueweapon/shield/tower
+					beltr = /obj/item/rogueweapon/scabbard/sword
+				if("Mace and Tower Shield")
+					H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
+					beltr = /obj/item/rogueweapon/mace
+					backr = /obj/item/rogueweapon/shield/tower
+				if("TWO TOWER SHIELDS!!!")
+					H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_EXPERT, TRUE)
+					train_bare_hands(H)
+					r_hand = /obj/item/rogueweapon/shield/tower
+					l_hand = /obj/item/rogueweapon/shield/tower
+
+/datum/outfit/job/roguetown/adventurer/amazon/proc/choose_light_weapon(mob/living/carbon/human/H, skill_level)
+	var/list/weapons = list("Steel Knuckles", "Axe", "Sword", "Whip", "Spear", "MY BARE HANDS!!!")
+	var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+	switch(weapon_choice)
+		if("Steel Knuckles")
+			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, skill_level, TRUE)
+			r_hand = /obj/item/clothing/gloves/roguetown/knuckles
+		if("Axe")
+			H.adjust_skillrank_up_to(/datum/skill/combat/axes, skill_level, TRUE)
+			beltr = /obj/item/rogueweapon/stoneaxe/boneaxe
+		if("Sword")
+			H.adjust_skillrank_up_to(/datum/skill/combat/swords, skill_level, TRUE)
+			r_hand = /obj/item/rogueweapon/sword/short
+			beltr = /obj/item/rogueweapon/scabbard/sword
+		if("Whip")
+			H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, skill_level, TRUE)
+			beltr = /obj/item/rogueweapon/whip
+		if("Spear")
+			H.adjust_skillrank_up_to(/datum/skill/combat/polearms, skill_level, TRUE)
+			r_hand = /obj/item/rogueweapon/spear/bonespear
+			backr = /obj/item/rogueweapon/scabbard/gwstrap
+		if("MY BARE HANDS!!!")
+			train_bare_hands(H)
+
+/datum/outfit/job/roguetown/adventurer/amazon/proc/train_bare_hands(mob/living/carbon/human/H)
+	H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_EXPERT, TRUE)
+	H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE)
+	ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
+
 /datum/advclass/sfighter/ironclad
 	name = "Ironclad"
 	tutorial = "You are a warrior who puts their trust in durable armor. The best offense is a good defense."

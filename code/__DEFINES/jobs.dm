@@ -19,7 +19,6 @@
 
 #define JOB_DISPLAY_ORDER_DEFAULT 0
 
-#define HOMESTEADER_TITLE_COOLDOWN (15 MINUTES)
 
 #define NOBLEMEN			(1<<0)
 
@@ -84,7 +83,6 @@
 #define SERVANT		(1<<3)
 #define SHOPHAND	(1<<4)
 #define SOILSON		(1<<5)
-#define VILLAGER	(1<<6)
 
 #define SIDEFOLK			(1<<7)
 
@@ -236,7 +234,6 @@
 #define JDO_TAPSTER 7.2
 #define JDO_SERVANT 7.3
 #define JDO_SOILSON 7.5
-#define JDO_VILLAGER 7.6
 
 // Sidefolk - MISC jobs that don't fit any of the other categories really
 #define JDO_LUNATIC 8

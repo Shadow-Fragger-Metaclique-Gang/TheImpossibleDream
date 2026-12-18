@@ -72,6 +72,8 @@
 
 	var/datum/class_age_mod/age_mod = null
 
+	var/master_of
+
 	// [SURREALIS-REMOVE] - VRCOMBAT
 	/*
 	var/class_tempo_faction = null
@@ -99,6 +101,10 @@
 	set waitfor = FALSE
 	if(!H)
 		return FALSE
+
+	if(!dummy && H.mind?.is_townsfolk())
+		H.advjob = name
+		H.settle_as_townsfolk()
 
 	if(outfit)
 		H.equipOutfit(outfit, dummy)
@@ -177,14 +183,14 @@
 	H.mind?.refresh_spell_buttons()
 //======== Massive shitcode, that works at least.
 /datum/advclass/proc/get_vice_limits(mob/living/carbon/human/H)
-	if(length(vice_limits))
-		return vice_limits.Copy()
-	return list()
+	. = length(vice_limits) ? vice_limits.Copy() : list()
+	if(is_townsfolk_class() && H?.mind?.assigned_role == "Adventurer")
+		. += /datum/charflaw/wanted
 
 /datum/advclass/proc/get_prefs_vice_limits(client/player)
-	if(length(vice_limits))
-		return vice_limits.Copy()
-	return list()
+	. = length(vice_limits) ? vice_limits.Copy() : list()
+	if(is_townsfolk_class())
+		. += /datum/charflaw/wanted
 
 /datum/advclass/proc/is_vice_limited(vice, list/limited_vices)
 	if(isnull(limited_vices))
@@ -280,9 +286,8 @@
 		if(has_limited_vice(H.charflaws, current_vice_limits))
 			return FALSE
 
-	if(maximum_possible_slots > -1)
-		if(total_slots_occupied >= maximum_possible_slots)
-			return FALSE
+	if(!has_open_slot())
+		return FALSE
 
 	#ifdef USES_PQ
 	if(min_pq != -100) // If someone sets this we actually do the check.
@@ -292,6 +297,9 @@
 
 	if(prob(pickprob))
 		return TRUE
+
+/datum/advclass/proc/has_open_slot()
+	return maximum_possible_slots <= -1 || total_slots_occupied < maximum_possible_slots
 
 /datum/advclass/proc/prefs_lock_reason(datum/preferences/prefs)
 	if(!prefs)

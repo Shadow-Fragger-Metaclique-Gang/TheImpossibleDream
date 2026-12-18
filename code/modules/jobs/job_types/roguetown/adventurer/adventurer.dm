@@ -46,6 +46,7 @@ GLOBAL_VAR_INIT(adventurer_hugbox_duration_still, 3 MINUTES)
 		/datum/advclass/sfighter/duelist,
 		/datum/advclass/sfighter/mhunter,
 		/datum/advclass/sfighter/barbarian,
+		/datum/advclass/sfighter/amazon,
 		/datum/advclass/sfighter/ironclad,
 		/datum/advclass/sfighter/deprived,
 		/datum/advclass/rogue,
@@ -73,9 +74,98 @@ GLOBAL_VAR_INIT(adventurer_hugbox_duration_still, 3 MINUTES)
 		/datum/advclass/foreigner/shepherd,
 		/datum/advclass/foreigner/fencerguy,
 		/datum/advclass/foreigner/bronzeclad,
-		/datum/advclass/foreigner/lesserblackoak
+		/datum/advclass/foreigner/lesserblackoak,
+		/datum/advclass/mercenary/anthrax,
+		/datum/advclass/mercenary/anthrax_assassin,
+		/datum/advclass/mercenary/atgervi,
+		/datum/advclass/mercenary/atgervi_shaman,
+		/datum/advclass/mercenary/etrusca_condottiero,
+		/datum/advclass/mercenary/etrusca_balestrieri,
+		/datum/advclass/mercenary/desert_rider,
+		/datum/advclass/mercenary/desert_rider_zeybek,
+		/datum/advclass/mercenary/desert_rider_sahir,
+		/datum/advclass/mercenary/desert_rider_almah,
+		/datum/advclass/mercenary/forlorn,
+		/datum/advclass/mercenary/vaquero,
+		/datum/advclass/mercenary/freelancer,
+		/datum/advclass/mercenary/freelancer_lancer,
+		/datum/advclass/mercenary/freelancer_sabrist,
+		/datum/advclass/mercenary/grenzelhoft,
+		/datum/advclass/mercenary/grenzelhoft_halberdier,
+		/datum/advclass/mercenary/grenzelhoft_crossbowman,
+		/datum/advclass/mercenary/grenzelhoft_mage,
+		/datum/advclass/mercenary/gronn,
+		/datum/advclass/mercenary/gronn_heavy,
+		/datum/advclass/mercenary/routier,
+		/datum/advclass/mercenary/rumaclan,
+		/datum/advclass/mercenary/rumaclan_sasu,
+		/datum/advclass/mercenary/hangyaku,
+		/datum/advclass/mercenary/chonin,
+		/datum/advclass/mercenary/steppesman,
+		/datum/advclass/mercenary/warscholar,
+		/datum/advclass/mercenary/warscholar_pontifex,
+		/datum/advclass/mercenary/warscholar_vizier,
+		/datum/advclass/mercenary/blackoak,
+		/datum/advclass/mercenary/blackoak_ranger,
+		/datum/advclass/mercenary/blackoak_adept,
+		/datum/advclass/mercenary/underdweller,
+		/datum/advclass/mercenary/grudgebearer,
+		/datum/advclass/mercenary/grudgebearer_soldier,
+		/datum/advclass/mercenary/trollslayer,
+		/datum/advclass/blacksmith,
+		/datum/advclass/woodworker,
+		/datum/advclass/potter,
+		/datum/advclass/seamstress,
+		/datum/advclass/minstrel,
+		/datum/advclass/barbersurgeon,
+		/datum/advclass/miner,
+		/datum/advclass/peasant,
+		/datum/advclass/fisher,
+		/datum/advclass/cheesemaker,
+		/datum/advclass/drunkard,
+		/datum/advclass/hunter,
+		/datum/advclass/hunter/spear,
+		/datum/advclass/witch,
+		/datum/advclass/elder,
+		/datum/advclass/thug/goon,
+		/datum/advclass/thug/wiseguy,
+		/datum/advclass/thug/bigman,
 	)
 	has_subprefs = TRUE
+	default_subprefs = list("favorite_advclass" = null, "witch_type" = null, "witch_form" = null, "witch_skills" = null)
+	subprefs_window_height = 400
+
+/datum/job/roguetown/adventurer/favorite_class_options(favorite, list/roleprefs)
+	if(favorite != /datum/advclass/witch)
+		return ..()
+	return {"<br/><b>Witch Type:</b> <a href="?src=[REF(src)];witch_type=1">[roleprefs["witch_type"] || "Select"]</a>
+		<br/><b>Second Form:</b> <a href="?src=[REF(src)];witch_form=1">[roleprefs["witch_form"] || "Select"]</a>
+		<br/><b>Practical Skills:</b> <a href="?src=[REF(src)];witch_skills=1">[roleprefs["witch_skills"] || "Select"]</a>
+		<br/><small>Herbalist tends gardens, cooks and tends to focus on their own spaces; Forager fishes, butchers, and travels through the wilds instead of being dependant on a singular location.</small>"}
+
+/datum/job/roguetown/adventurer/Topic(href, list/href_list)
+	. = ..()
+	var/list/prefs = get_roleprefs(usr.client)
+	if(!prefs)
+		return
+	if(href_list["witch_type"])
+		var/list/choices = list("Old Magick", "Godsblood", "Mystagogue")
+		var/choice = tgui_input_list(usr, "How do your powers manifest?", "THE OLD WAYS", choices)
+		if(choice)
+			prefs["witch_type"] = choice
+		update_subprefs_window(usr)
+	if(href_list["witch_form"])
+		var/list/choices = list("Zad", "Cat", "Cat (Black)", "Bat", "Lesser Volf", "Cabbit", "Small Rous", "Lesser Venard")
+		var/choice = tgui_input_list(usr, "What form does your second skin take?", "THE OLD WAYS", choices)
+		if(choice)
+			prefs["witch_form"] = choice
+		update_subprefs_window(usr)
+	if(href_list["witch_skills"])
+		var/list/choices = list("Herbalist", "Forager")
+		var/choice = tgui_input_list(usr, "Which practical skills have you learned?", "THE OLD WAYS", choices)
+		if(choice)
+			prefs["witch_skills"] = choice
+		update_subprefs_window(usr)
 
 /datum/status_effect/advclass_selection
 	id = "advclass_selection"

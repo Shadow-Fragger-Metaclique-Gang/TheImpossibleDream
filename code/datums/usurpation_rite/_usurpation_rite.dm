@@ -186,11 +186,12 @@
 	var/emeritus_title = "[old_rulertype] Emeritus"
 	for(var/mob/living/carbon/human/HL in GLOB.human_list)
 		if(HL.mind?.assigned_role == "Grand Duke")
-			HL.mind.assigned_role = "Towner"
+			HL.mind.assigned_role = "Adventurer"
 			for(var/spell_type in lord_spells)
 				HL.mind.RemoveSpell(spell_type)
 		if(HL.job == "Grand Duke")
-			HL.job = "Towner"
+			HL.job = "Adventurer"
+			ADD_TRAIT(HL, TRAIT_RESIDENT, TRAIT_GENERIC)
 			HL.advjob = emeritus_title
 			GLOB.lord_titles[HL.real_name] = emeritus_title
 

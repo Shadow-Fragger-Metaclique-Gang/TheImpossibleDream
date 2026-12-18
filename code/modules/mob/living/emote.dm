@@ -121,6 +121,7 @@
 		return FALSE
 	L.suicide_log()
 	L.visible_message(span_danger("[L] suddenly collapses, dead!"))
+	L.face_hazard("suicide")
 	L.death()
 	return TRUE
 

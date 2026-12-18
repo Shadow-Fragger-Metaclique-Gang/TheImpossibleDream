@@ -121,6 +121,7 @@
 	new /obj/item/reagent_containers/lux(target.loc)
 	SEND_SIGNAL(user, COMSIG_LUX_EXTRACTED, target)
 	record_round_statistic(STATS_LUX_HARVESTED)
+	target.start_harm(user, tool)
 	target.death()
 	target.visible_message(span_danger("[target] seizes up, the soft hum of their core dying out as they go still as a statue."))
 	return TRUE

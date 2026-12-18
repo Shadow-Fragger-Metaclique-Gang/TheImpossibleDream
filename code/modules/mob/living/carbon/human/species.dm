@@ -1447,15 +1447,14 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 		// var/armor_block = target.run_armor_check(selzone, "blunt", armor_penetration = PEN_NONE, blade_dulling = user.used_intent.blade_class, damage = damage, intdamfactor = base_intdamfactor) // SURREALIS-EDIT - ORIGINAL
 		var/bonus_pen = HAS_TRAIT(user, TRAIT_CIVILIZEDBARBARIAN) ? user.STASTR + (user.STASTR - 10) * STR_PEN_FACTOR : 0
 		var/punch_d_type = user.used_intent?.item_d_type ? user.used_intent.item_d_type : "blunt"
+		target.start_harm(user, worn_gloves?.unarmed_bonus > 1 ? worn_gloves : null, TRUE)
 		var/armor_block = target.run_armor_check(selzone, punch_d_type, armor_penetration = bonus_pen + user.used_intent.penfactor, blade_dulling = user.used_intent.blade_class, damage = damage, intdamfactor = base_intdamfactor, attacker = user)
 		var/actual_damage = target.armor_reduced_damage(damage, armor_block, punch_d_type)
+		target.describe_harm(selzone, damage, armor_block, bonus_pen + user.used_intent.penfactor, actual_damage)
 		// [/SURREALIS-EDIT]
 
-		target.lastattacker = user.real_name
 		if(target.mind)
 			target.mind.attackedme[user.real_name] = world.time
-		target.lastattackerckey = user.ckey
-		target.lastattacker_weakref = WEAKREF(user)
 		user.dna.species.spec_unarmedattacked(user, target)
 		// [SURREALIS-ADD] - VRCOMBAT
 		user.punch_recoil(target, affecting, damage, armor_block, actual_damage)
@@ -1764,9 +1763,6 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 		stander = FALSE
 	if(!get_dist(user, target))
 		if(!stander)
-			target.lastattacker = user.real_name
-			target.lastattackerckey = user.ckey
-			target.lastattacker_weakref = WEAKREF(user)
 			if(target.mind)
 				target.mind.attackedme[user.real_name] = world.time
 			var/selzone = user.zone_selected
@@ -1936,9 +1932,6 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 		else
 			affecting.bodypart_attacked_by(BCLASS_BLUNT, damage, user, selzone)
 		playsound(target, 'sound/combat/hits/kick/kick.ogg', 100, TRUE, -1)
-		target.lastattacker = user.real_name
-		target.lastattackerckey = user.ckey
-		target.lastattacker_weakref = WEAKREF(user)
 		if(target.mind)
 			target.mind.attackedme[user.real_name] = world.time
 		// [SURREALIS-EDIT] - VRCOMBAT
@@ -1985,6 +1978,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 			return
 	if(istype(M.used_intent, /datum/intent/unarmed))
 		harm(M, H, attacker_style)
+		H.finish_harm(M)
 
 /datum/species/proc/spec_attacked_by(obj/item/I, mob/living/user, obj/item/bodypart/affecting, intent, mob/living/carbon/human/H, selzone)
 	// Allows you to put in item-specific reactions based on species
@@ -2102,6 +2096,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 			H.next_attack_msg += VISMSG_ARMOR_BLOCKED
 			var/obj/item/clothing/C = H.get_best_worn_armor(def_zone, I.d_type)	//this is kinda relying on the proc returnig the same as run_armor_check did. Clunky!
 	*/
+	H.start_harm(user, I, TRUE)
 	var/list/bypassed_armors = H.try_precision_strike(I, user, selzone, bladec, pen)
 	var/armor_block = H.run_armor_check(selzone, I.d_type, "", "", pen, damage = Iforce, blade_dulling = bladec, intdamfactor = used_intfactor * user.used_intent.damfactor, bypass_item = length(bypassed_armors) ? bypassed_armors : null, used_weapon = I, attacker = user)
 
@@ -2118,6 +2113,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 		was_blunted = armor_blunts_attack(actual_damage, armor_block, bladec)
 		if(was_blunted)
 			actual_damage = ceil(actual_damage * 0.5)
+		H.describe_harm(selzone, raw_damage, armor_block, pen, actual_damage, was_blunted)
 		if(!apply_damage(actual_damage, I.damtype, def_zone, 0, H, wounds_handled = TRUE))
 			nodmg = TRUE
 			H.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
@@ -2173,6 +2169,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 					user.visible_message(span_notice("[user] embeds [I] within [H]'s [affecting.name]!"), span_notice("I embed my [I.name] in [H]'s [affecting.name]."))
 					var/list/targets = list(H)
 					if(do_after_mob(user,targets, 10, progress = 0, uninterruptible = 1, required_mobility_flags = null))
+						H.start_harm(user, I)
 						affecting.receive_damage(I.embedding.embedded_unsafe_removal_pain_multiplier*I.w_class) //It hurts to rip it out, get surgery you dingus.
 						H.emote("paincrit", TRUE)
 						playsound(H, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)

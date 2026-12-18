@@ -260,6 +260,7 @@
 					throw_target = get_edge_target_turf(AM, pick(GLOB.cardinals))
 				else
 					throw_target = get_edge_target_turf(AM, get_dir(AM, oldloc))
+				L.start_harm(owner, src)
 				L.apply_damage(45, BRUTE)
 				L.OffBalance (2 SECONDS)
 				AM.throw_at(throw_target, rand(8,10), 4, owner, spin = TRUE)
@@ -301,6 +302,7 @@
 	..()
 	if(iscarbon(AM) && owner)
 		if(AM != owner)
+			AM.start_harm(owner, src)
 			AM.adjustBruteLoss(35)
 			AM.Knockdown(5)
 			AM.visible_message(span_suicide("[AM] is disarmed!"),

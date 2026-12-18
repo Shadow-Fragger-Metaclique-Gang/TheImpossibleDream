@@ -33,7 +33,6 @@
 	restricted_roles |= GLOB.church_positions
 	restricted_roles |= GLOB.inquisition_positions
 	restricted_roles |= GLOB.aspirant_eligible_positions
-	restricted_roles |= "Mercenary"
 
 /datum/round_event_control/antagonist/solo/rebel/proc/get_leader_candidates()
 	var/round_started = SSticker.HasRoundStarted() || SSgamemode?.roundstart_live
@@ -120,7 +119,7 @@
 
 	var/list/convert_candidates = cast_control.get_convert_candidates()
 	while(length(convert_candidates) && length(picked) < antag_count)
-		var/mob/picked_ckey = weighted_take(convert_candidates, GLOB.peasant_positions)
+		var/mob/picked_ckey = weighted_take(convert_candidates, GLOB.peasant_positions, TRUE)
 		var/client/picked_client = picked_ckey.client
 		if(QDELETED(picked_client))
 			continue
@@ -160,12 +159,13 @@
 
 	setup = TRUE
 
-/datum/round_event/antagonist/solo/rebel/proc/weighted_take(list/candidates, list/favored_jobs)
+/datum/round_event/antagonist/solo/rebel/proc/weighted_take(list/candidates, list/favored_jobs, favor_townsfolk = FALSE)
 	if(!length(candidates))
 		return null
 	var/list/weighted = list()
 	for(var/mob/candidate as anything in candidates)
-		weighted[candidate] = (candidate.mind?.assigned_role in favored_jobs) ? REBELLION_CLASS_BIAS : 1
+		var/favored = (candidate.mind?.assigned_role in favored_jobs) || (favor_townsfolk && candidate.mind?.is_townsfolk())
+		weighted[candidate] = favored ? REBELLION_CLASS_BIAS : 1
 	var/mob/picked_mob = pickweight(weighted)
 	candidates -= picked_mob
 	return picked_mob

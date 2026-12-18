@@ -180,6 +180,7 @@
 	var/mob/living/carbon/human/W = stored_mob
 	stored_mob = null
 	if(dead)
+		W.adopt_damage_record(src, TRUE)
 		W.death(gibbed)
 
 	W.forceMove(get_turf(src))

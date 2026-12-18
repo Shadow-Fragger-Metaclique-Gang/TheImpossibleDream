@@ -10,9 +10,6 @@
 	typing_indicator_enabled = TRUE
 
 	var/resize = 1 //Badminnery resize
-	var/lastattacker = null
-	var/lastattackerckey = null
-	var/datum/weakref/lastattacker_weakref = null
 	/// Blood Toll bucket key (STATS_KILLED_*); set on NPC subtypes that should tally on death. See code/__HELPERS/blood_toll.dm
 	var/blood_toll_bucket = null
 

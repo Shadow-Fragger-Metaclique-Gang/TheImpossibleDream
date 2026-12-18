@@ -7,7 +7,7 @@
 /proc/count_blood_toll_capita()
 	var/count = 0
 	for(var/datum/mind/mind in SSticker.minds)
-		if(mind.assigned_role == "Adventurer" || mind.assigned_role == "Mercenary")
+		if(mind.assigned_role == "Adventurer")
 			count++
 	return count
 

@@ -27,6 +27,9 @@
 	/// Type of alert we throw
 	var/fire_alert_type = /atom/movable/screen/alert/fire
 
+/datum/status_effect/fire_handler/on_tick_cause()
+	return "fire"
+
 /datum/status_effect/fire_handler/refresh(mob/living/new_owner, new_stacks, forced = FALSE)
 	if(forced)
 		set_stacks(new_stacks)

@@ -618,6 +618,9 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 			if(L.rogue_sneaking)
 				L.mob_timers[MT_FOUNDSNEAK] = world.time
 				L.update_sneak_invis(reset = TRUE)
+	for(var/mob/living/struck in targets)
+		if(struck != user)
+			struck.start_harm(user, src, unproven = TRUE)
 	if(cast(targets, user = user))
 		// Self spells bypass the ranged_ability click pipeline, which is where
 		// releasedrain stamina cost is normally applied (via mob_helpers.dm).

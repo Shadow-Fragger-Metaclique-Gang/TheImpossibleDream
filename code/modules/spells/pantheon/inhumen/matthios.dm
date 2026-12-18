@@ -895,7 +895,7 @@
 				target.adjust_fire_stacks(9, /datum/status_effect/fire_handler/fire_stacks/divine)
 				target.ignite_mob()
 				playsound(owner, 'sound/magic/churn.ogg', 100, TRUE)
-				explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+				explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE, culprit = owner)
 			if(2501 to 9999999) //THE POWER OF MY STAND: 'EXPLODE AND DIE INSTANTLY'
 				target.visible_message(span_danger("[target]'s skin begins to SLOUGH AND BURN HORRIFICALLY, glowing like molten metal!"), span_userdanger("MY LIMBS BURN IN AGONY..."))
 				owner.say("Wealth beyond measure- YOUR FINAL TRANSACTION!!")
@@ -905,13 +905,13 @@
 				target.adjust_fire_stacks(9, /datum/status_effect/fire_handler/fire_stacks/divine)
 				target.ignite_mob()
 				playsound(owner, 'sound/magic/churn.ogg', 100, TRUE)
-				explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+				explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE, culprit = owner)
 				sleep(80)
 
 				target.visible_message(span_danger("[target]'s limbs REND into coin and gem!"), span_userdanger("WEALTH. POWER. THE FINAL SIGHT UPON MYNE EYE IS A DRAGON'S MAW TEARING ME IN TWAIN. MY ENTRAILS ARE OF GOLD AND SILVER."))			//this one's actually pretty good. i like this
 				playsound(owner, 'sound/magic/churn.ogg', 100, TRUE)
 				playsound(owner, 'sound/magic/whiteflame.ogg', 100, TRUE)
-				explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+				explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE, culprit = owner)
 				new /obj/item/roguecoin/silver/pile(target.loc)
 				new /obj/item/roguecoin/gold/pile(target.loc)
 				new /obj/item/roguegem/random(target.loc)
@@ -931,6 +931,7 @@
 							if(limb_turf)
 								new /obj/effect/decal/cleanable/blood/gibs/limb(limb_turf)
 
+				target.start_harm(owner, src)
 				target.death()
 		return TRUE
 
@@ -1089,6 +1090,7 @@
 		if(L == usr)
 			continue
 		var/total_damage = (damage + (usr.get_skill_level(associated_skill, 15)))
+		L.start_harm(owner, src)
 		L.adjustFireLoss(total_damage) // Just straight damage, no firestacks or ignite
 		to_chat(L, span_userdanger("You're scorched by flames!"))
 

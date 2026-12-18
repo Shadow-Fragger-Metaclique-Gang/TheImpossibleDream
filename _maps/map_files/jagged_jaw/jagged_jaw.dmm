@@ -26970,9 +26970,6 @@
 	pixel_x = 4;
 	pixel_y = 4
 	},
-/obj/effect/landmark/start/mercenary{
-	dir = 1
-	},
 /turf/open/floor/carpet/inn,
 /area/rogue/indoors/town/grim)
 "dtG" = (
@@ -40885,10 +40882,6 @@
 /obj/structure/table/vtable,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/shelter)
-"fhG" = (
-/obj/effect/landmark/start/mercenarylate,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/rtfield/grim/south)
 "fhH" = (
 /obj/structure/fluff/statue/knight/interior/r,
 /turf/open/floor/rogue/concrete,
@@ -49011,9 +49004,6 @@
 	pixel_x = -32;
 	pixel_y = 0
 	},
-/obj/effect/landmark/start/mercenary{
-	dir = 4
-	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/grim)
 "glS" = (
@@ -54608,9 +54598,6 @@
 	dir = 4
 	},
 /obj/machinery/light/rogue/candle/l,
-/obj/effect/landmark/start/mercenary{
-	dir = 4
-	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/grim)
 "gYN" = (
@@ -57324,9 +57311,6 @@
 /area/rogue/outdoors/woods/grim/south)
 "hqv" = (
 /obj/structure/chair/wood/rogue/chair3{
-	dir = 4
-	},
-/obj/effect/landmark/start/mercenary{
 	dir = 4
 	},
 /obj/machinery/light/rogue/torchholder/l,
@@ -67644,9 +67628,6 @@
 /area/rogue/indoors/town/grim)
 "iFx" = (
 /obj/structure/chair/wood/rogue/chair3{
-	dir = 8
-	},
-/obj/effect/landmark/start/mercenary{
 	dir = 8
 	},
 /turf/open/floor/rogue/tile,
@@ -89670,9 +89651,6 @@
 	pixel_x = -5;
 	pixel_y = 10
 	},
-/obj/effect/landmark/start/mercenary{
-	dir = 1
-	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/grim)
 "luw" = (
@@ -103189,7 +103167,6 @@
 	pixel_x = -4;
 	pixel_y = -7
 	},
-/obj/effect/landmark/start/mercenary,
 /turf/open/floor/rogue/blocks,
 /area/rogue/outdoors/town/roofs/grim)
 "niE" = (
@@ -105199,13 +105176,6 @@
 /obj/structure/fluff/railing/corner/south_east,
 /turf/open/floor/rogue/churchmarble,
 /area/rogue/indoors/shelter)
-"nww" = (
-/obj/effect/decal/wood/herringbone2,
-/obj/effect/landmark/start/mercenary{
-	dir = 4
-	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
-/area/rogue/indoors/town/grim)
 "nwx" = (
 /obj/structure/fluff/canopy,
 /obj/structure/table/cooling,
@@ -105615,7 +105585,6 @@
 	pixel_x = 7;
 	pixel_y = -4
 	},
-/obj/effect/landmark/start/mercenary,
 /turf/open/floor/rogue/blocks,
 /area/rogue/outdoors/town/roofs/grim)
 "nzb" = (
@@ -110030,9 +109999,6 @@
 /area/rogue/indoors/town/bath/grim)
 "odI" = (
 /obj/structure/chair/stool/rogue,
-/obj/effect/landmark/start/mercenary{
-	dir = 1
-	},
 /turf/open/floor/carpet/inn,
 /area/rogue/indoors/town/grim)
 "odJ" = (
@@ -131266,7 +131232,6 @@
 /turf/closed/mineral/rogue/bedrock,
 /area/rogue/indoors/cave/northern)
 "qLo" = (
-/obj/effect/landmark/start/mercenarylate,
 /obj/structure/bars/grille,
 /obj/effect/landmark/start/courtagent,
 /obj/effect/landmark/latejoin,
@@ -134260,12 +134225,6 @@
 /obj/machinery/light/rogue/candle,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/manor/grim)
-"rfp" = (
-/obj/effect/landmark/start/mercenary{
-	dir = 1
-	},
-/turf/open/floor/rogue/blocks/stonered/tiny,
-/area/rogue/indoors/town/grim)
 "rfq" = (
 /obj/effect/decal/remains/human,
 /obj/effect/spawner/lootdrop/helmet_spawner,
@@ -134305,7 +134264,6 @@
 /area/rogue/indoors/inq/basement)
 "rfF" = (
 /obj/structure/chair/wood/rogue/chair3,
-/obj/effect/landmark/start/mercenary,
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/town/grim)
 "rfL" = (
@@ -136567,15 +136525,6 @@
 /obj/structure/fluff/railing/border/north,
 /turf/open/lava/acid,
 /area/rogue/under/cave/his_vault/puzzle)
-"rvE" = (
-/obj/structure/chair/wood/rogue/chair3{
-	dir = 1
-	},
-/obj/effect/landmark/start/mercenary{
-	dir = 1
-	},
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/town/grim)
 "rvF" = (
 /obj/structure/rack/rogue{
 	density = 0;
@@ -163041,11 +162990,6 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/shelter)
-"uJY" = (
-/obj/effect/landmark/start/mercenary,
-/obj/structure/chair/wood/rogue/chair3,
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/town/grim)
 "uJZ" = (
 /obj/structure/fluff/walldeco/customflag{
 	pixel_y = -32
@@ -163696,9 +163640,6 @@
 /area/rogue/under/cavewet/bogcaves/north)
 "uNN" = (
 /obj/structure/chair/wood/rogue/chair3,
-/obj/effect/landmark/start/mercenary{
-	dir = 8
-	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/grim)
 "uNQ" = (
@@ -177844,7 +177785,7 @@
 "wBw" = (
 /obj/structure/mineral_door/wood/fancywood{
 	resident_key_type = /obj/item/roguekey/townie;
-	resident_role = /datum/job/roguetown/villager;
+	resident_townsfolk = 1;
 	grant_resident_key = 1;
 	locked = 1;
 	name = "Noble Estate";
@@ -490378,7 +490319,7 @@ nuD
 jxb
 nuD
 roK
-rfp
+jyW
 dSw
 acE
 nuD
@@ -492675,7 +492616,7 @@ rfF
 fVO
 lDV
 aCk
-rvE
+fXR
 pGO
 dfx
 dfx
@@ -493053,7 +492994,7 @@ tMB
 opp
 xfj
 vqK
-uJY
+rfF
 ekV
 ots
 ttu
@@ -505744,7 +505685,7 @@ iZX
 oFE
 qDu
 nIa
-fhG
+bDh
 bDh
 bQx
 bQx
@@ -613389,7 +613330,7 @@ pXt
 pXt
 mDI
 hYK
-nww
+swf
 dva
 vRk
 hsj

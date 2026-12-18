@@ -923,7 +923,6 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 */
 /mob/proc/CtrlShiftClickOn(atom/A)
 	A.CtrlShiftClick(src)
-	callout_point(A)
 	return
 
 

@@ -192,13 +192,12 @@ GLOBAL_LIST_INIT(tavern_positions, list(
 	"Cook",
 ))
 
-GLOBAL_LIST_INIT(peasant_positions, list( //Serfs / peasants / generic towners
+GLOBAL_LIST_INIT(peasant_positions, list( //Serfs / peasants
 	"Bathhouse Attendant",
 	"Cook",
 	"Tapster",
 	"Servant",
 	"Soilson",
-	"Towner",
 ))
 
 GLOBAL_LIST_INIT(sidefolk_positions, list( //Weerdoes who hang around the town
@@ -206,7 +205,6 @@ GLOBAL_LIST_INIT(sidefolk_positions, list( //Weerdoes who hang around the town
 	"Vagabond",
 	"Migrant",
 	"Pilgrim",
-	"Mercenary",
 	"Veteran",
 ))
 
@@ -251,7 +249,6 @@ GLOBAL_LIST_INIT(roguefight_positions, list(
 //This list is used to prevent the duke from stripping nobility from certain jobs that aren't intrinsically a part of the town.
 GLOBAL_LIST_INIT(foreign_positions, list(
 	"Adventurer",
-	"Mercenary",
 	"Bandit",
 	"Wretch",
 	"Inquisitor",

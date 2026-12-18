@@ -217,6 +217,8 @@
 	return "[r]"
 
 /obj/structure/roguemachine/talkstatue/mercenary/proc/role_matches(mob/M, target)
+	if(M?.mind?.is_mercenary())
+		return target == "Mercenary"
 	if(role_title(M) == target)
 		return TRUE
 	if(!ishuman(M))

@@ -360,6 +360,7 @@
 				victim.adjustFireLoss(SPELL_DMG_VS(victim, damage))
 			apply_scorch_stack(victim, 2, zone)
 			victim.apply_status_effect(/datum/status_effect/debuff/exposed, 4 SECONDS)
+	summon.start_harm(owner, src)
 	summon.death()
 
 /datum/action/cooldown/spell/command_word/proc/empower_summon(mob/living/summon, key, atom/aim)

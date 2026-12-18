@@ -22,6 +22,7 @@
 
 /proc/scorch_mob(mob/living/L, tox_loss, oxy_loss, ignite, message)
 	var/def_zone_random = pick(BODY_ZONE_CHEST, BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_ARM, BODY_ZONE_R_LEG)
+	L.face_hazard(ignite ? "lava" : "acid")
 	L.adjustFireLoss(30)
 	if(tox_loss)
 		L.adjustToxLoss(tox_loss)

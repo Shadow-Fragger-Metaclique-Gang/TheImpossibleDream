@@ -107,6 +107,7 @@
 		return
 
 	visible_message(span_userdanger("[src] gnaws on [victim]!"))
+	victim.face_hazard("maneater")
 	playsound(src, 'sound/misc/eat.ogg', rand(30,60), TRUE)
 	victim.emote(pick("agony", "scream", "painscream", "paincrit"))
 	if(!iscarbon(victim))

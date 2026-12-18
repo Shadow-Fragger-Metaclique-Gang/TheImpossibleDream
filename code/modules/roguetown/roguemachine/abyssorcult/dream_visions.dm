@@ -32,7 +32,6 @@
 		"Mercenary",
 		"Warden",
 		"Adventurer",
-		"Towner",
 		"Acolyte",
 		"Keeper",
 		"Bishop",
@@ -80,7 +79,7 @@
 	if(HAS_TRAIT(target, TRAIT_LYCANRESILENCE)) // ww bodies are temporary and get QDEL'd upon detransform; we do NOT want to give vision quests to them
 		return FALSE
 	if(length(valid_roles))
-		if(target.mind.assigned_role in valid_roles)
+		if((target.mind.assigned_role in valid_roles) || (("Mercenary" in valid_roles) && target.mind.is_mercenary()))
 			return TRUE
 		return FALSE
 	return TRUE

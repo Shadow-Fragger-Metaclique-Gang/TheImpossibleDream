@@ -186,6 +186,8 @@
 	/// Default state of the subprefs; for most roles, this will just be the subclass selection.
 	var/list/default_subprefs = list("favorite_advclass" = null)
 
+	var/subprefs_window_height = 250
+
 ///Returns the client's subprefs list for this job, initializing it if it does not exist. Will be null if the client or prefs are null.
 /datum/job/proc/get_roleprefs(client/C)
 	if(!C)
@@ -199,6 +201,9 @@
 		prefs.job_subprefs[title] = default_subprefs.Copy()
 	return prefs.job_subprefs[title]
 
+/datum/job/proc/favorite_class_options(favorite, list/roleprefs)
+	return ""
+
 /datum/job/proc/update_subprefs_window(mob/user)
 	if(!advclass_cat_rolls)
 		return
@@ -211,10 +216,11 @@
 	var/HTML = {"
 		<i>You can choose a favorite subclass here. You'll automatically select this subclass on roundstart if possible.</i><br/><br/>
 		<b>Selected class:</b> <a href="?src=[REF(src)];class=1">[favorite_name]</a>
+		[favorite_class_options(favorite, roleprefs)]
 		<center><a href="?src=[REF(src)];subprefsexit=1">EXIT</a>\t\t<a href="?src=[REF(src)];subprefsreset=1">RESET</a></center>
 	"}
 	// the fact that the window width/height will be different each time is the main reason this isn't all done in a parent proc on /datum/job
-	var/datum/browser/popup = new(user, "[JOB_SUBPREFS_WINDOW_ID]", "<div align='center'>[title] Preferences</div>", 500, 250)
+	var/datum/browser/popup = new(user, "[JOB_SUBPREFS_WINDOW_ID]", "<div align='center'>[title] Preferences</div>", 500, subprefs_window_height)
 	popup.set_content(HTML)
 	popup.open(FALSE)
 	if(winexists(usr, "[JOB_SUBPREFS_WINDOW_ID]"))
@@ -230,7 +236,7 @@
 	if(!user?.mind)
 		return FALSE
 	var/datum/job/J = user.job ? SSjob.GetJob(user.job) : null
-	if(J?.townie_contract_gate_exempt)
+	if(J?.townie_contract_gate_exempt && !user.mind.is_townsfolk())
 		return TRUE
 	var/datum/advclass/AC = user.mind.picked_advclass
 	if(!QDELETED(AC) && AC.townie_contract_gate_exempt)
@@ -830,6 +836,8 @@
 		for(var/ctag in advclass_cat_rolls)
 			var/list/subsystem_ctag_list = SSrole_class_handler.sorted_class_categories[ctag]
 			for(var/datum/advclass/advdatum in subsystem_ctag_list)
+				if(advdatum.master_of || advdatum.prefs_lock_reason(prefs))
+					continue
 				class_sel[advdatum.name] = advdatum.type
 		var/input = class_sel[tgui_input_list(usr, "What path do your talents follow?", "Subclass Select", class_sel)]
 		if(input)

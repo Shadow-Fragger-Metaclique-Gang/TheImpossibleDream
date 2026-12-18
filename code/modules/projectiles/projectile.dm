@@ -19,6 +19,7 @@
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 	var/def_zone = ""	//Aiming at
 	var/atom/movable/firer = null//Who shot it
+	var/mob/living/culprit
 	var/atom/fired_from = null // the atom that the projectile was fired from (gun, turret)
 	var/suppressed = FALSE	//Attack message
 	var/yo = null
@@ -911,6 +912,7 @@
 		finalize_hitscan_and_generate_tracers()
 	permutated = null
 	firer = null
+	culprit = null
 	fired_from = null
 	original = null
 	starting = null

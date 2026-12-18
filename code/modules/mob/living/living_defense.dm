@@ -275,6 +275,7 @@
 /mob/living/bullet_act(obj/projectile/P, def_zone = BODY_ZONE_CHEST)
 	if(SEND_SIGNAL(src, COMSIG_ATOM_BULLET_ACT, P, def_zone) & COMPONENT_ATOM_BLOCK_BULLET)
 		return
+	start_harm(P, P, TRUE)
 	var/aimed_zone = def_zone
 	var/list/roll_out = list()
 	def_zone = bullet_hit_accuracy_check(P.get_aim_from(src), def_zone, roll_out, P)
@@ -322,6 +323,7 @@
 			wound_class = BCLASS_BLUNT
 			actual_damage = ceil(actual_damage * 0.5)
 		last_attack_was_blunted = was_blunted
+		describe_harm(def_zone, raw_damage, armor, ap, actual_damage, was_blunted)
 		if(!apply_damage(actual_damage, P.damage_type, def_zone, 0, bclass = P.woundclass, wounds_handled = !!P.woundclass))
 			nodmg = TRUE
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
@@ -393,6 +395,7 @@
 	// [/SURREALIS-EDIT]
 	next_attack_msg.Cut()
 	show_ranged_accuracy_fail(P.firer, aimed_zone, def_zone, roll_out)
+	finish_harm(find_harm_attacker(P))
 
 
 	return on_hit_state ? BULLET_ACT_HIT : BULLET_ACT_BLOCK
@@ -440,6 +443,7 @@
 		if(!blocked)
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// var/armor = run_armor_check(zone, damage_flag, "", "", armor_penetration = I.armor_penetration, damage = I.throwforce, used_weapon = I) // SURREALIS-EDIT - ORIGINAL
+			start_harm(throwingdatum?.thrower || I.thrownby, I, TRUE)
 			var/ap = (damage_flag == "blunt") ? 0 : I.armor_penetration
 			var/armor = run_armor_check(zone, damage_flag, "", "", armor_penetration = ap, damage = I.throwforce, used_weapon = I)
 			// [/SURREALIS-EDIT]
@@ -459,6 +463,7 @@
 			var/was_blunted = ishuman(src) && armor_blunts_attack(actual_damage, armor, I.thrown_bclass)
 			if(was_blunted)
 				actual_damage = ceil(actual_damage * 0.5)
+			describe_harm(zone, throw_damage, armor, ap, actual_damage, was_blunted)
 			if(!apply_damage(actual_damage, I.damtype, zone, 0))
 				nodmg = TRUE
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
@@ -496,6 +501,7 @@
 			visible_message("<span class='danger'>[src] is hit by [I]![next_attack_msg.Join()]</span>", \
 							"<span class='danger'>I'm hit by [I]![next_attack_msg.Join()]</span>")
 			next_attack_msg.Cut()
+			finish_harm(throwingdatum?.thrower || I.thrownby)
 			if(I.thrownby)
 				log_combat(I.thrownby, src, "threw and hit", I)
 			var/volume = I.get_volume_by_throwforce_and_or_w_class()
@@ -754,6 +760,8 @@
 
 ///As the name suggests, this should be called to apply electric shocks.
 /mob/living/proc/electrocute_act(shock_damage, source, siemens_coeff = 1, flags = NONE)
+	if(source != src && !start_harm(source, "shock") && !live_harm_source())
+		face_hazard("shock")
 	SEND_SIGNAL(src, COMSIG_LIVING_ELECTROCUTE_ACT, shock_damage, source, siemens_coeff, flags)
 	shock_damage *= siemens_coeff
 	if((flags & SHOCK_TESLA) && (flags_1 & TESLA_IGNORE_1))

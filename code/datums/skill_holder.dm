@@ -33,9 +33,6 @@
 /mob/living/carbon/human/proc/update_adaptive_name()
 	if(!adaptive_name)
 		return
-	if(adaptive_name_title)
-		advjob = adaptive_name_title
-		return
 
 	var/list/jobnames = list()
 	for(var/skillt in SSskills.all_skills)

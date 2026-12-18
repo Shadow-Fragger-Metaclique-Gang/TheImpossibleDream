@@ -45,11 +45,13 @@
 		throw_power = max(floor(throw_power / 10) - 3, 1)
 		var/turf/target_turf = get_ranged_target_turf(get_turf(src), get_dir(get_turf(user), get_turf(src)), throw_power)
 		smash_knockback_flying = TRUE
+		knockback_source = user.get_harm_owner().get_harm_source()
 		if(!throw_at(target_turf, throw_power, throw_power, src, spin = FALSE, callback = CALLBACK(src, PROC_REF(end_smash_knockback))))
 			smash_knockback_flying = FALSE
 
 /mob/living/carbon
 	var/smash_knockback_flying = FALSE
+	var/datum/harm_source/knockback_source
 
 /mob/living/carbon/proc/end_smash_knockback()
 	smash_knockback_flying = FALSE
@@ -59,7 +61,9 @@
 		return FALSE
 	smash_knockback_flying = FALSE
 	var/tiles_left = min(max(throwingdatum.maxrange - throwingdatum.dist_travelled, 0) + 1, SMASH_IMPACT_MAX_TILES)
+	resume_harm(knockback_source, "knockback")
 	take_bodypart_damage(tiles_left * SMASH_IMPACT_DAMAGE_PER_TILE, check_armor = TRUE)
+	pause_harm()
 	playsound(src, "genblunt", 100, TRUE)
 	if(isclosedturf(hit_atom) && blood_volume && !(NOBLOOD in dna?.species?.species_traits))
 		blood_spray(get_dir(src, hit_atom))

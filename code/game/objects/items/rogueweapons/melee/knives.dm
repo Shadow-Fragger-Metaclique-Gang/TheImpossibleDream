@@ -839,8 +839,6 @@
 
 /obj/item/rogueweapon/huntingknife/idagger/steel/parrying/vaquero
 	name = "sail dagger"
-	force = 15
-	throwforce = 15
 	desc = "An exceptionally protective parrying dagger popular in the Etruscan Isles, this dagger features a plain metal guard in the shape of a ship's sail."
 	max_integrity = 200
 	wdefense = 9		//This way with expert dagger skill you'd have ~13 defense. 2 higher than a kiteshield, but no arrow protection.
@@ -860,7 +858,6 @@
 /obj/item/rogueweapon/huntingknife/idagger/blacksteel/kazengun //Mostly a blacksteel dagger reskin, trades pick for a faster cut.
 	name = "blacksteel tanto"
 	desc = "A finely balanced blacksteel dagger in the Kazengunese style. The subtle curve of the blade aids swift slashes."
-	possible_item_intents = list(/datum/intent/dagger/thrust, /datum/intent/dagger/cut/quick, /datum/intent/dagger/sucker_punch)
 	icon_state = "bs_eastdagger"
 	sheathe_icon = "bs_tanto"
 
@@ -1090,13 +1087,10 @@
 /obj/item/rogueweapon/huntingknife/idagger/steel/silver/elvish
 	name = "elvish dagger"
 	desc = "A wave-bladed dagger of Elven design, whose silvered beauty is only rivaled by its deceptive lethality."
-	force = 22 //One of the rare silver-edged weapons that has a positive damage boost, due to it requiring both silver and gold to create.
 	icon_state = "elfdagger"
 	sheathe_icon = "elfdagger"
 	smeltresult = /obj/item/ingot/gold
 	smelt_bar_num = 1
-	wdefense = 6
-	max_integrity = 100
 
 /obj/item/rogueweapon/huntingknife/idagger/steel/silver/elvish/poopknife
 	name = "thine majesty's nitesoil-cleaver"
@@ -1149,7 +1143,6 @@
 		inv_storage_delay = 0 SECONDS
 
 /obj/item/rogueweapon/huntingknife/idagger/navaja/freifechter
-	possible_item_intents = list(/datum/intent/dagger/thrust,/datum/intent/dagger/cut, /datum/intent/dagger/chop, /datum/intent/dagger/thrust/pick)
 	name = "mountaineer's navaja"
 	icon = 'icons/roguetown/weapons/special/freifechter32.dmi'
 	desc = "A folding Etruscan knife valued by merchants, mercenaries and peasants for its convenience. This specific kind of ornate navaja is endemic to Szöréndnížina."

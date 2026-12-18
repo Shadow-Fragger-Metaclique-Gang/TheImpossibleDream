@@ -22,7 +22,7 @@
 	if(completed)
 		return
 	var/mob/living/carbon/human/victim = dead
-	if(!istype(victim) || victim == owner.current || !victim.mind || !victim.last_hit_by(owner.current))
+	if(!istype(victim) || victim == owner.current || !victim.mind || !victim.was_killed_by(owner.current))
 		return
 	if(steelhearted_only && !HAS_TRAIT(victim, TRAIT_STEELHEARTED))
 		return

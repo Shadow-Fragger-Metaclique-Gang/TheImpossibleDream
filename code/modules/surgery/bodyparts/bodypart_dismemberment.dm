@@ -267,6 +267,8 @@
 	if(!owner)
 		return FALSE
 
+	if(!special)
+		owner.damage_record?.note_wound("severed [parse_zone(body_zone)]")
 	var/atom/drop_location = owner.drop_location()
 	var/mob/living/carbon/was_owner = owner
 	update_limb(dropping_limb = TRUE)

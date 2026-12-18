@@ -6921,11 +6921,6 @@
 /obj/structure/flora/roguegrass/herb/euphrasia,
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/town)
-"csJ" = (
-/obj/structure/chair/wood/rogue/chair3,
-/obj/effect/landmark/start/mercenary,
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/shelter/town/sargoth)
 "csP" = (
 /obj/structure/mineral_door/wood/deadbolt{
 	dir = 1
@@ -11144,10 +11139,6 @@
 	dir = 4
 	},
 /area/rogue/indoors)
-"dQN" = (
-/obj/effect/landmark/start/mercenary,
-/turf/open/floor/rogue/blocks/stonered/tiny,
-/area/rogue/indoors/shelter/town/sargoth)
 "dQS" = (
 /obj/structure/mineral_door/swing_door,
 /obj/effect/decal/cleanable/blood/tracks{
@@ -19670,13 +19661,6 @@
 "gQo" = (
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/bog/north)
-"gQr" = (
-/obj/effect/decal/wood/herringbone2,
-/obj/effect/landmark/start/mercenary{
-	dir = 4
-	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
-/area/rogue/indoors/shelter/town/sargoth)
 "gQs" = (
 /obj/structure/stairs{
 	dir = 1
@@ -27380,7 +27364,6 @@
 /area/rogue/outdoors/beach/central)
 "jjM" = (
 /obj/structure/chair/bench/couch/r,
-/obj/effect/landmark/start/mercenary,
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/shelter/town/sargoth)
 "jjO" = (
@@ -29569,15 +29552,6 @@
 	},
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/cave/dragonden)
-"jWl" = (
-/obj/structure/chair/wood/rogue/chair3{
-	dir = 8
-	},
-/obj/effect/landmark/start/mercenary{
-	dir = 8
-	},
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/shelter/town/sargoth)
 "jWm" = (
 /obj/machinery/light/rogue/hearth,
 /obj/item/cooking/pan,
@@ -33083,15 +33057,6 @@
 "ljp" = (
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/under/cave/dukecourt)
-"ljv" = (
-/obj/structure/chair/wood/rogue/chair3{
-	dir = 4
-	},
-/obj/effect/landmark/start/mercenary{
-	dir = 4
-	},
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/shelter/town/sargoth)
 "ljw" = (
 /obj/structure/chair/stool/rogue,
 /obj/effect/landmark/start/druid{
@@ -50348,7 +50313,6 @@
 "rkw" = (
 /obj/structure/chair/bench/couch,
 /obj/structure/fireaxecabinet/south,
-/obj/effect/landmark/start/mercenary,
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/shelter/town/sargoth)
 "rky" = (
@@ -55950,16 +55914,6 @@
 /obj/structure/flora/roguegrass/water,
 /turf/open/water/ocean,
 /area/rogue/under/cave)
-"thF" = (
-/obj/effect/decal/wood/herringbone2{
-	dir = 1
-	},
-/obj/machinery/light/rogue/candle,
-/obj/effect/landmark/start/mercenary{
-	dir = 8
-	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
-/area/rogue/indoors/shelter/town/sargoth)
 "thN" = (
 /obj/structure/fluff/railing/corner,
 /turf/open/floor/rogue/grass,
@@ -63033,7 +62987,6 @@
 /area/rogue/outdoors/mountains/decap/stepbelow)
 "vCv" = (
 /obj/structure/chair/stool/rogue,
-/obj/effect/landmark/start/mercenary,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
 "vCw" = (
@@ -63455,9 +63408,6 @@
 	},
 /obj/effect/decal/wood/herringbone2{
 	dir = 4
-	},
-/obj/effect/landmark/start/mercenary{
-	dir = 8
 	},
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/shelter/town/sargoth)
@@ -66985,13 +66935,6 @@
 /obj/structure/flora/roguegrass/water,
 /turf/open/water/swamp/deep,
 /area/rogue/under/cave/dungeon1/gethsmane/inner)
-"wWj" = (
-/obj/effect/decal/wood/herringbone2{
-	dir = 1
-	},
-/obj/effect/landmark/start/mercenary,
-/turf/open/floor/rogue/ruinedwood/herringbone,
-/area/rogue/indoors/shelter/town/sargoth)
 "wWm" = (
 /obj/structure/mineral_door/wood/donjon/stone{
 	locked = 1;
@@ -295936,7 +295879,7 @@ vzH
 boy
 eIz
 uCS
-dQN
+pqs
 pqs
 pqs
 boy
@@ -439557,7 +439500,7 @@ cty
 sOc
 kvE
 kvE
-ljv
+kvE
 sOc
 mYA
 kOI
@@ -439906,7 +439849,7 @@ oqZ
 oqZ
 urz
 enB
-csJ
+bMx
 ulS
 qNy
 gVv
@@ -440612,7 +440555,7 @@ mYA
 bVo
 sOc
 ahP
-jWl
+ahP
 ahP
 fUr
 mYA
@@ -577185,7 +577128,7 @@ mYA
 yhO
 mtE
 mYA
-wWj
+nDu
 wDO
 sFR
 mYA
@@ -579302,7 +579245,7 @@ mYA
 mYA
 mYA
 nDu
-gQr
+kgi
 urz
 qwk
 oqZ
@@ -580357,7 +580300,7 @@ mYA
 mYA
 mYA
 mYA
-thF
+rlu
 kgi
 urz
 qwk

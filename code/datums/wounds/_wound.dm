@@ -43,6 +43,10 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 	var/faint_delay = 0
 
 	// [/SURREALIS-ADD]
+	var/datum/harm_source/harm_source
+	var/harm_means
+	var/harmed_at = 0
+	var/blood_spilled = 0
 	/// How many "health points" this wound has, AKA how hard it is to heal
 	var/whp = 60
 	/// How many "health points" this wound gets after being sewn
@@ -110,6 +114,7 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 		werewolf_infection_timer = null
 	bodypart_owner = null
 	owner = null
+	harm_source = null
 	. = ..()
 	return QDEL_HINT_IWILLGC
 
@@ -204,6 +209,7 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 	sortTim(affected.wounds, GLOBAL_PROC_REF(cmp_wound_severity_dsc))
 	bodypart_owner = affected
 	owner = bodypart_owner.owner
+	record_harm_source()
 	// [SURREALIS-ADD] - VRCOMBAT
 	created = world.time
 	// [/SURREALIS-ADD]
@@ -298,6 +304,7 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 	// [/SURREALIS-ADD]
 	sortList(affected.simple_wounds, GLOBAL_PROC_REF(cmp_wound_severity_dsc))
 	owner = affected
+	record_harm_source()
 	owner.simple_bleeding += bleed_rate // immediately apply our base bleed to the host mob
 	on_mob_gain(affected)
 	if(crit_message)
@@ -309,6 +316,14 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 		if(sounding)
 			playsound(affected, sounding, 100, vary = FALSE)
 	return TRUE
+
+/datum/wound/proc/record_harm_source()
+	if(!harm_source)
+		harm_source = owner.live_harm_source()
+		if(harm_source)
+			harm_means = owner.damage_record.means
+			harmed_at = world.time
+	owner.damage_record?.note_wound(name, src)
 
 /datum/wound/proc/kills_on_gain(mob/living/affected)
 	return (mortal && HAS_TRAIT(affected, TRAIT_CRITICAL_WEAKNESS)) || (shatter_wound && HAS_TRAIT(affected, TRAIT_SHATTER_KILL))
@@ -538,6 +553,11 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 /datum/wound/proc/merge_wound(datum/wound/other)
 	if(!can_merge(other))
 		return FALSE
+	if(other.harm_source && other.bleed_rate > bleed_rate)
+		harm_source = other.harm_source
+		harm_means = other.harm_means
+		harmed_at = other.harmed_at
+	blood_spilled += other.blood_spilled
 	whp = round((whp + other.whp) * 0.9, DAMAGE_PRECISION)
 	set_bleed_rate(round(bleed_rate + (other.bleed_rate * 0.5), 0.1))
 	woundpain = round((woundpain + other.woundpain) * 0.85, DAMAGE_PRECISION)

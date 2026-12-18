@@ -189,6 +189,7 @@
 					snap = FALSE
 			if(snap)
 				close_trap()
+				L.face_hazard("trap")
 				L.visible_message(span_danger("[L] triggers \the [src]."), \
 						span_danger("I trigger \the [src]!"))
 				// [SURREALIS-EDIT] - VRCOMBAT

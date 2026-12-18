@@ -530,14 +530,12 @@
 	smeltresult = /obj/item/ingot/aaslag
 
 /obj/item/rogueweapon/shield/tower/raneshen
+	force = 20
+	wdefense = 12
+	possible_item_intents = list(SHIELD_BASH_METAL, SHIELD_BLOCK, SHIELD_SMASH_METAL)
 	name = "rider shield"
 	desc = "A shield of Raneshen design. Clever usage of wood, iron, and leather make an impressive match for any weapon."
 	icon_state = "desert_rider"
-	possible_item_intents = list(SHIELD_BASH_METAL, SHIELD_BLOCK)
-	force = 25
-	throwforce = 25 //for cosplaying captain raneshen
-	wdefense = 11
-	max_integrity = 220 //not fully metal but not fully wood either
 	anvilrepair = /datum/skill/craft/carpentry
 
 /obj/item/rogueweapon/shield/tower/raneshen/getonmobprop(tag)
@@ -750,7 +748,6 @@
 	name = "steppesman shield"
 	desc = "A banded iron shield decorated with traditional Aavnic colours, often seen in the hands of the Steppesmen."
 	icon_state = "ironsh_steppeman"
-	max_integrity = 250 //+30
 
 /*/obj/item/rogueweapon/shield/buckler/freelancer
 	name = "fencer's wrap"
@@ -835,9 +832,7 @@
 	name = "dwarven shield"
 	desc = "A intricately forged kite-shield of dwarven make and use. To protect the hardiest of dwarves."
 	icon_state = "dwshield"
-	force = 22 //10% More damage, why not?
 	throw_range = 2 //Heavy
-	max_integrity = 360 //20% more integrity. It's unique and race-locked.
 	sellprice = 60
 	smeltresult = /obj/item/ingot/steel
 

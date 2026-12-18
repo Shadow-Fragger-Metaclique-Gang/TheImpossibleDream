@@ -33,6 +33,7 @@
 				armor_pen = 0
 				newforce *= EFF_RANGE_MISS_DAMFACTOR
 			var/haha = user.used_intent.item_d_type
+			start_harm(user, I, TRUE)
 			var/armor = run_armor_check(null, haha, armor_penetration = armor_pen, damage = newforce, used_weapon = I)
 			var/nodmg = FALSE
 			next_attack_msg.Cut()
@@ -56,6 +57,7 @@
 			if(!reduced_force)
 				nodmg = TRUE
 				next_attack_msg += VISMSG_ARMOR_BLOCKED
+			describe_harm(selzone, newforce, armor, armor_pen, reduced_force)
 			apply_damage(reduced_force, I.damtype, hitlim, 0)
 			// [/SURREALIS-EDIT]
 			I.remove_bintegrity(1)
@@ -86,6 +88,7 @@
 		send_item_attack_message(I, user, hitlim)
 		next_attack_msg.Cut()
 		I.do_special_attack_effect(user, null, null, src, null)
+		finish_harm(user)
 		if(I.force_dynamic)
 			return TRUE
 
@@ -157,13 +160,15 @@
 			if(armor > 0)
 				next_attack_msg += VISMSG_ARMOR_BLOCKED
 			damage *= weakpoint_damage_mod(selzone)
-			attack_threshold_check(damage, hitlim, armorcheck = armor)
+			start_harm(M, null, TRUE)
+			attack_threshold_check(damage, hitlim, armorcheck = armor, struck_zone = selzone)
 			log_combat(M, src, "attacked")
 			updatehealth()
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// simple_woundcritroll(M.used_intent.blade_class, damage, M, selzone, penfactor = M.used_intent.penfactor, part_mult = M.used_intent.get_part_damage_factor()) // SURREALIS-EDIT - ORIGINAL
 			simple_woundcritroll(M.used_intent.blade_class, damage, M, selzone, penfactor = AP_TO_PEN_TIER(M.used_intent.penfactor), part_mult = M.used_intent.get_part_damage_factor())
 			// [/SURREALIS-EDIT]
+			finish_harm(M)
 			visible_message(span_danger("[M] [atk_verb] [src] in the [span_combatsecondarybp(hitlim)]![next_attack_msg.Join()]"),\
 							span_danger("[M] [atk_verb] me in the [span_userdanger(hitlim)]![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
 			next_attack_msg.Cut()
@@ -259,10 +264,12 @@
 		if(armor > 0)
 			next_attack_msg += VISMSG_ARMOR_BLOCKED
 		damage *= weakpoint_damage_mod(selzone)
-		attack_threshold_check(damage, hitlim, armorcheck = armor)
+		start_harm(M, null, TRUE)
+		attack_threshold_check(damage, hitlim, armorcheck = armor, struck_zone = selzone)
 		log_combat(M, src, "attacked")
 		updatehealth()
 		simple_woundcritroll(M.used_intent.blade_class, damage, M, selzone, part_mult = M.used_intent.get_part_damage_factor())
+		finish_harm(M)
 		visible_message(span_danger("[M] [atk_verb] [src] in the [span_combatsecondarybp(hitlim)]![next_attack_msg.Join()]"),\
 						span_danger("[M] [atk_verb] me in the [span_userdanger(hitlim)]![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
 		next_attack_msg.Cut()
@@ -280,11 +287,13 @@
 		if(armor > 0)
 			next_attack_msg += VISMSG_ARMOR_BLOCKED
 		damage *= weakpoint_damage_mod(selzone)
-		attack_threshold_check(damage, hitlim, M.melee_damage_type, armor)
+		start_harm(M, null, TRUE)
+		attack_threshold_check(damage, hitlim, M.melee_damage_type, armor, selzone)
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// simple_woundcritroll(M.a_intent.blade_class, damage, M, selzone, penfactor = M.a_intent.penfactor, part_mult = M.a_intent.get_part_damage_factor()) // SURREALIS-EDIT - ORIGINAL
 		simple_woundcritroll(M.a_intent.blade_class, damage, M, selzone, penfactor = AP_TO_PEN_TIER(M.armor_penetration), part_mult = M.a_intent.get_part_damage_factor())
 		// [/SURREALIS-EDIT]
+		finish_harm(M)
 		var/attack_verb = pick(M.a_intent.attack_verb)
 		visible_message(span_danger("\The [M] [attack_verb] [src] in the [span_combatsecondarybp(hitlim)]![next_attack_msg.Join()]"), \
 					span_danger("\The [M] [attack_verb] me in the [span_userdanger(hitlim)]![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
@@ -376,9 +385,6 @@
 		to_chat(user, span_danger("I kick [target.name]!"))
 		log_combat(user, target, "kicked")
 		playsound(target, 'sound/combat/hits/kick/kick.ogg', 100, TRUE, -1)
-		target.lastattacker = user.real_name
-		target.lastattackerckey = user.ckey
-		target.lastattacker_weakref = WEAKREF(user)
 		if(target.mind)
 			target.mind.attackedme[user.real_name] = world.time
 		// [SURREALIS-EDIT] - VRCOMBAT
@@ -386,7 +392,7 @@
 		user.stamina_add(15, skill_used = /datum/skill/combat/unarmed)
 		// [/SURREALIS-EDIT]
 
-/mob/living/simple_animal/proc/attack_threshold_check(damage, bodypart = null, damagetype = BRUTE, armorcheck = 0)
+/mob/living/simple_animal/proc/attack_threshold_check(damage, bodypart = null, damagetype = BRUTE, armorcheck = 0, struck_zone)
 	var/temp_damage = damage
 	if(!damage_coeff[damagetype])
 		temp_damage = 0
@@ -399,7 +405,9 @@
 	else
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// apply_damage(damage, damagetype, bodypart, armorcheck) // SURREALIS-EDIT - ORIGINAL
-		apply_damage(armor_reduced_damage(damage, armorcheck, null), damagetype, bodypart, 0)
+		var/reduced_damage = armor_reduced_damage(damage, armorcheck, null)
+		describe_harm(struck_zone, damage, armorcheck, null, reduced_damage)
+		apply_damage(reduced_damage, damagetype, bodypart, 0)
 		// [/SURREALIS-EDIT]
 		return TRUE
 

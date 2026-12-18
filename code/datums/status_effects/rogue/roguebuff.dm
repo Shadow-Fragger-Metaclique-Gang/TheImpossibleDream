@@ -1956,6 +1956,7 @@
 			var/arm_zone = (attacker.active_hand_index % 2 == 0) ? BODY_ZONE_R_ARM : BODY_ZONE_L_ARM
 			var/obj/item/bodypart/arm = attacker.get_bodypart(arm_zone)
 			if(arm)
+				attacker.start_harm(owner, "limb guard")
 				arm.add_wound(/datum/wound/fracture, crit_message = FALSE)
 				owner.flash_fullscreen("whiteflash")
 				defender.flash_fullscreen("whiteflash")
@@ -1987,6 +1988,7 @@
 	owner.flash_fullscreen("whiteflash")
 	target.flash_fullscreen("whiteflash")
 	var/obj/item/bodypart/dumb_biter_skull = target.get_bodypart(BODY_ZONE_HEAD)
+	target.start_harm(owner, "limb guard")
 	dumb_biter_skull.add_wound(/datum/wound/fracture/mouth)
 	var/datum/effect_system/spark_spread/S = new()
 	var/turf/front = get_step(owner, owner.dir)
@@ -2324,6 +2326,7 @@
 	if(target.fire_stacks >= 3)
 		return
 
+	target.start_harm(owner, "Ravox's vow")
 	target.adjust_fire_stacks(1, /datum/status_effect/fire_handler/fire_stacks/divine)
 	INVOKE_ASYNC(target, TYPE_PROC_REF(/mob/living, ignite_mob))
 

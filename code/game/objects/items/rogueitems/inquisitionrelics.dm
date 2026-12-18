@@ -427,7 +427,7 @@ Inquisitorial armory down here
 	if(ismob(A) && on && (user.used_intent.type == /datum/intent/flail/smash/golgotha) && user.cmode)
 		user.visible_message(span_warningbig("[user] smashes the exposed [src], shattering the shard of SYON!"))
 		user.visible_message(span_blue(pick("WHY--!!","SYON BLAS--!!","ENDU--!!","ENDURE THI--!!","WHAT THE F--!!","OH MY ALLFA--!!","OH PSYDO--!!","KABOO--!!","MASHALLA--!!","OH ADONA--!!","OH SHI--!!","PSYDO--!!","PSYDON BLAS--!!")))
-		explosion(get_turf(A), extreme_impact_range = 3, heavy_impact_range = 5, light_impact_range = 6, flame_range = 3, flash_range = 6, smoke = FALSE)
+		explosion(get_turf(A), extreme_impact_range = 3, heavy_impact_range = 5, light_impact_range = 6, flame_range = 3, flash_range = 6, smoke = FALSE, culprit = user)
 		fuel = 0
 		turn_off()
 		icon_state = "psycenser-broken"
@@ -437,6 +437,7 @@ Inquisitorial armory down here
 			if(H.patron?.type == /datum/patron/old_god)	//Psydonites get VERY depressed seeing an artifact get turned into an ullapool caber.
 				H.add_stress(/datum/stressevent/syoncalamity)
 		for(var/mob/living/carbon/human/H in range(1, get_turf(src)))
+			H.start_harm(user, src)
 			H.gib()
 	if(isitem(A) && on && user.used_intent.type == /datum/intent/bless)
 		// hey guys its me again profane dagger bc i cant figure out a better way to do this!! ANOTHER SMARTER DEV PLS REPLACE THIS SNOWFLAKE SHIT
@@ -1034,6 +1035,7 @@ Inquisitorial armory down here
 		if(!C.mind) // NPCs can be choked out twice as fast
 			C.adjustOxyLoss(choke_damage)
 		*/
+		C.strangled_by(user, src)
 		C.adjustChokeOxyLoss(choke_damage)
 		if(!C.mind) // NPCs can be choked out twice as fast
 			C.adjustChokeOxyLoss(choke_damage)
@@ -1385,6 +1387,7 @@ Inquisitorial armory down here
 				if(M.show_redflash())
 					M.flash_fullscreen("redflash3")
 				M.blood_volume = max(user.blood_volume-240, 0)
+				M.start_harm(user, src)
 				M.adjustBruteLoss(40)
 				M.handle_blood()
 				whofedme = M

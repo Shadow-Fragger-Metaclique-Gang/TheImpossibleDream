@@ -332,6 +332,9 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 			var/obj/effect/temp_visual/special_intent/fx = new (T, fade_delay)
 			fx.icon = _icon
 			fx.icon_state = post_icon_state
+		for(var/mob/living/struck in T)
+			if(struck != howner)
+				struck.start_harm(howner, iparent)
 		apply_hit(T)
 	if(sfx_post_delay)
 		playsound(howner, sfx_post_delay, 100, TRUE)
@@ -394,10 +397,13 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 		if(HT.apply_damage(dam, W.damtype, affecting, armor_block))
 			affecting.bodypart_attacked_by(bclass, dam, howner, armor = armor_block, crit_message = TRUE, weapon = W)
 		*/
+		HT.start_harm(howner, W)
 		var/armor_block = HT.run_armor_check(zone, d_type, 0, damage = dam, used_weapon = W, armor_penetration = (no_pen ? AP_NONE : 0))
 		if(full_pen)
 			armor_block = 0		//You block NOTHING, sir!
+		var/raw_damage = dam
 		dam = HT.armor_reduced_damage(dam, armor_block, null)
+		HT.describe_harm(zone, raw_damage, armor_block, null, dam)
 		if(HT.apply_damage(dam, W.damtype, affecting, 0))
 			affecting.bodypart_attacked_by(bclass, dam, howner, armor_block = armor_block, crit_message = TRUE, weapon = W)
 		// [/SURREALIS-EDIT]

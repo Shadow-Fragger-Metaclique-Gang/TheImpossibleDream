@@ -240,6 +240,7 @@
 			continue
 		if(target.mob_timers[MT_BOMB_HIT] && world.time < target.mob_timers[MT_BOMB_HIT] + BOMB_HIT_IMMUNITY_DURATION)
 			continue
+		target.start_harm(thrower, src)
 		target.mob_timers[MT_BOMB_HIT] = world.time
 
 		if(spawn_shard)
@@ -289,6 +290,7 @@
 		if(isliving(A))
 			var/mob/living/L = A
 			var/dmg = PVE_damage * falloff
+			L.start_harm(thrower, src)
 			var/armor = L.run_armor_check(BODY_ZONE_CHEST, "blunt", blade_dulling = BCLASS_BLUNT, damage = dmg, no_debuff = TRUE)
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// L.apply_damage(dmg, BRUTE, BODY_ZONE_CHEST, armor) // SURREALIS-EDIT - ORIGINAL
@@ -300,7 +302,7 @@
 			S.take_damage(PVE_damage * 2 * falloff, BRUTE, "blunt", FALSE)
 	//IMPORTANT!! go into walls /turf/closed/wall/ and see /turf/closed/wall/ex_act. Its bounded with /proc/explosion. Same for /obj/structure and /obj/structure/ex_act because if you going to fuck intergity or whatever this shit called players will skin you alive for breaking their equipment and keys
 	//also /turf/open/floor/ex_act for comment above
-	explosion(T, extreme_impact_range = devrange, heavy_impact_range = heavyrange, light_impact_range = lightrange, ignorecap = ignorecap, flame_range = flamerange, smoke = TRUE, soundin = BOMB_SOUND)
+	explosion(T, extreme_impact_range = devrange, heavy_impact_range = heavyrange, light_impact_range = lightrange, ignorecap = ignorecap, flame_range = flamerange, smoke = TRUE, soundin = BOMB_SOUND, culprit = thrower)
 
 /obj/item/explosive/fused/powder/stick
 	name = "blastpowder stick"
@@ -489,6 +491,7 @@
 			continue
 		if(target.mob_timers[MT_BOMB_HIT] && world.time < target.mob_timers[MT_BOMB_HIT] + BOMB_HIT_IMMUNITY_DURATION)
 			continue
+		target.start_harm(thrower, src)
 		target.mob_timers[MT_BOMB_HIT] = world.time
 
 		var/armor = target.run_armor_check(BODY_ZONE_CHEST, "blunt", blade_dulling = BCLASS_BLUNT, damage = PVE_damage, no_debuff = TRUE)
@@ -505,6 +508,7 @@
 		var/obj/projectile/bullet/bombshard/P = new(T)
 		if(can_crit)
 			P.firer = thrower
+		P.culprit = thrower
 		P.fire(i * 360 / shards + rand(-10, 10))
 
 	explosion(T, heavy_impact_range = 1, light_impact_range = 4, smoke = (tripcrit > 0), adminlog = FALSE, soundin = BOMB_SOUND, bomb_owner = thrower)

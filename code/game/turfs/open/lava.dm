@@ -147,6 +147,7 @@
 
 			if(L)
 				var/def_zone_random = pick(BODY_ZONE_CHEST, BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_ARM, BODY_ZONE_R_LEG)
+				L.face_hazard("lava")
 				L.adjustFireLoss(30)
 				L.adjustOxyLoss(30)
 				L.fire_act(99, 99)
@@ -176,6 +177,7 @@
 			to_chat(C, span_userdanger("OH SWEET PSYDON, WHY DID I THINK THIS WAS A GOOD IDEA?!"))
 			C.flash_fullscreen("redflash3")
 			C.emote("superagony", forced = TRUE)
+			C.face_hazard("drinking lava")
 			C.adjust_fire_stacks(500) //you deserve this.
 			C.ignite_mob()
 			C.adjustFireLoss(1000) //you, literally, deserve this.
@@ -246,6 +248,7 @@
 					to_chat(L, span_danger("Your [C.name] is destroyed by the acid!"))
 					qdel(C)
 			var/def_zone_random = pick(BODY_ZONE_CHEST, BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_ARM, BODY_ZONE_R_LEG)
+			L.face_hazard("lava")
 			L.adjustFireLoss(30)
 			L.adjustToxLoss(15)
 			L.adjustOxyLoss(15)
@@ -275,4 +278,5 @@
 			to_chat(C, span_userdanger("OH SWEET PSYDON, WHY DID I THINK THIS WAS A GOOD IDEA???"))
 			C.flash_fullscreen("redflash3")
 			C.emote("superagony", forced = TRUE)
+			C.face_hazard("drinking acid")
 			C.gib() //YOU. LITERALLY. DESERVE THIS.

@@ -25,6 +25,7 @@
 		to_chat(user, span_warning("You stop before you can disembowel yourself!"))
 		return TRUE
 	var/mob/living/carbon/C = user
+	C.face_hazard("self-disembowelment")
 	C.get_bodypart(BODY_ZONE_CHEST)?.add_wound(/datum/wound/slash/disembowel)
 	var/static/list/spilled_slots = list(ORGAN_SLOT_STOMACH, ORGAN_SLOT_LIVER, ORGAN_SLOT_HEART)
 	for(var/slot in spilled_slots)

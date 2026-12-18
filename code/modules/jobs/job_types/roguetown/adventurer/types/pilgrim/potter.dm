@@ -8,7 +8,8 @@
 	outfit = /datum/outfit/job/roguetown/adventurer/potter
 	traits_applied = list(TRAIT_HOMESTEAD_EXPERT)
 
-	category_tags = list(CTAG_PILGRIM, CTAG_TOWNER)
+	category_tags = list(CTAG_PILGRIM, CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_TRADESMAN
 	subclass_stats = list(
 		STATKEY_PER = 2,
 		STATKEY_WIL = 2,

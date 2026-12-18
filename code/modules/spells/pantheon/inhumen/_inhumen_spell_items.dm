@@ -975,9 +975,10 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 	sleep(30)
 	to_chat(T, span_danger("--The Law's purest essence reveals itself. In nature, nothing is given, nothing is lost. Everything is transformed."))
 	T.Knockdown(30)
+	T.start_harm(user, src)
 	T.adjustBruteLoss(125)
 	T.adjustFireLoss(150)
-	explosion(get_turf(T), light_impact_range = 1, flame_range = 2, smoke = FALSE, adminlog = FALSE)
+	explosion(get_turf(T), light_impact_range = 1, flame_range = 2, smoke = FALSE, adminlog = FALSE, culprit = user)
 
 /obj/item/alchserum/matthios_goodnite
 	name = "vial of goodnite"
@@ -1829,12 +1830,13 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 
 			target.Stun(8 SECONDS)
 			target.emote("agony")
+			target.start_harm(thrower, src)
 			target.adjustFireLoss(50)
 			target.adjust_fire_stacks(9, /datum/status_effect/fire_handler/fire_stacks/divine)
 			target.ignite_mob()
 
 			playsound(target, 'sound/magic/churn.ogg', 100, TRUE)
-			explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+			explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE, culprit = thrower)
 
 			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(truthsnuke_transmute), target), 8 SECONDS)
 			continue
@@ -1851,6 +1853,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 			target.emote("agony")
 			target.Stun(2 SECONDS)
 			target.Knockdown(2 SECONDS)
+			target.start_harm(thrower, src)
 			target.adjustFireLoss(40)
 			to_chat(target, span_artery("IT BURNS! THE TRUTH! IT BURNS!!!"))
 
@@ -1890,7 +1893,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		var/dir = get_dir(T, M)
 		M.throw_at(get_edge_target_turf(M, dir), 6, 3)
 
-	explosion(T, light_impact_range = lightrange, flame_range = flamerange, flash_range = flamerange, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'))
+	explosion(T, light_impact_range = lightrange, flame_range = flamerange, flash_range = flamerange, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'), culprit = thrower)
 
 /proc/truthsnuke_transmute(mob/living/target)
 	if(!target || QDELETED(target))
@@ -1939,6 +1942,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 /obj/item/explosive/impact/pocketsand/blast(turf/T, forced)
 	for(var/mob/living/target in T)
 		if(!target.mind || istype(target, /mob/living/simple_animal))
+			target.start_harm(thrower, src)
 			target.adjustBruteLoss(5)
 		if(iscarbon(target))
 			target.blur_eyes(5)

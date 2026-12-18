@@ -738,10 +738,12 @@ SUBSYSTEM_DEF(treasury)
 		return POLL_LEVY_CAT_MERCHANT
 	if((H.job in list("Innkeeper", "Bathmaster")) || HAS_TRAIT(H, TRAIT_RESIDENT))
 		return POLL_LEVY_CAT_BURGHER
+	if(H.mind?.is_mercenary())
+		return POLL_LEVY_CAT_MERCENARY
+	if(H.mind?.is_townsfolk())
+		return POLL_LEVY_CAT_PEASANT
 	if(H.job in GLOB.wanderer_positions)
 		return POLL_LEVY_CAT_ADVENTURER
-	if(H.job == "Mercenary")
-		return POLL_LEVY_CAT_MERCENARY
 	if((H.job in GLOB.peasant_positions) || (H.job in GLOB.sidefolk_positions) || (H.job == "Shophand"))
 		return POLL_LEVY_CAT_PEASANT
 	return null

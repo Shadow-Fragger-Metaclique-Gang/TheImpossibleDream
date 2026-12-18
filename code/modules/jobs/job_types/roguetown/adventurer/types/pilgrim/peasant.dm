@@ -7,7 +7,8 @@
 
 	outfit = /datum/outfit/job/roguetown/adventurer/peasant
 	cmode_music = 'sound/music/cmode/towner/combat_towner2.ogg'
-	category_tags = list(CTAG_PILGRIM, CTAG_TOWNER)
+	category_tags = list(CTAG_PILGRIM, CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_PEASANT
 	subclass_stats = list(
 		STATKEY_STR = 1,
 		STATKEY_INT = -1

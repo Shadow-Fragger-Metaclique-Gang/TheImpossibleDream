@@ -188,7 +188,7 @@ GLOBAL_LIST_INIT(threat_spawner_budget_mults, alist(
 	if(TR && wave_tp_spent > 0)
 		TR.reduce_latent_ambush(wave_tp_spent)
 		var/list/mobs_to_message = list()
-		var/mob/living/last_hitter = source.lastattacker_weakref?.resolve()
+		var/mob/living/last_hitter = source.damage_record?.killer?.get_mob()
 		if(isliving(last_hitter) && last_hitter.mind)
 			mobs_to_message.Add(last_hitter)
 		for(var/mob/living/L in view(7, src))

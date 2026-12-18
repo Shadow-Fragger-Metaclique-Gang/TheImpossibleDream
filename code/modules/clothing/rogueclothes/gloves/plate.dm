@@ -186,7 +186,6 @@
 	desc = "Gauntlets with gilded fingers fashioned into talons. The tips are all too dull to be of harm."
 	icon_state = "shadowgauntlets"
 	allowed_race = NON_DWARVEN_RACE_TYPES
-	body_parts_covered = HANDS|ARMS //For "heavy" drow merc
 	smeltresult = /obj/item/ingot/drow
 	smelt_bar_num = 1
 
@@ -195,7 +194,6 @@
 	desc = "A set of reinforced Kazengunite gauntlets. Difficult to do much other than fight in, but not entirely arresting."
 	icon_state = "kazengungauntlets"
 	item_state = "kazengungauntlets"
-	body_parts_covered = HANDS|ARMS
 	detail_tag = "_detail"
 	color = "#FFFFFF"
 	detail_color = "#FFFFFF"

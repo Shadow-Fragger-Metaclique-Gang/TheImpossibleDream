@@ -511,6 +511,7 @@
 
 	// Apply damage to targets
 	for(var/mob/living/target in targets)
+		target.start_harm(caster, "immolation")
 		// Apply to random limb for carbons
 		if(iscarbon(target))
 			var/mob/living/carbon/C = target

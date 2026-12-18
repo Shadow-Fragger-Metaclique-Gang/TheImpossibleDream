@@ -98,6 +98,7 @@
 		return
 	var/mob/living/D = target
 	if(!D.mind)
+		D.start_harm(user, "judgement")
 		D.adjustBruteLoss(20)
 		D.adjustFireLoss(20)
 		D.apply_status_effect(/datum/status_effect/debuff/judgement)
@@ -118,6 +119,7 @@
 	if(!istype(user.used_intent, INTENT_HARM))
 		return
 	if(!D.mind)
+		D.start_harm(user, "judgement")
 		D.adjustBruteLoss(20)
 		D.adjustFireLoss(20)
 		D.apply_status_effect(/datum/status_effect/debuff/judgement)

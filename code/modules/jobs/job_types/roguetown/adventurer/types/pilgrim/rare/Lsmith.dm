@@ -11,7 +11,9 @@
 
 	maximum_possible_slots = 1
 	pickprob = 5
-	category_tags = list(CTAG_TOWNER)
+	category_tags = list(CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_TRADESMAN
+	master_of = /datum/advclass/blacksmith
 	traits_applied = list(TRAIT_TRAINED_SMITH, TRAIT_SMITHING_EXPERT)
 	subclass_stats = list(
 		STATKEY_LCK = 4,

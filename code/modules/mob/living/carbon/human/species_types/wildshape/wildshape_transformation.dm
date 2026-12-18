@@ -107,6 +107,7 @@
 	src.adjustOxyLoss(-src.getOxyLoss())
 
 	W.blood_volume = blood_volume
+	W.adopt_damage_record(src)
 	W.set_nutrition(nutrition)
 	W.set_hydration(hydration)
 
@@ -168,6 +169,7 @@
 
 	if (stored_neck)
 		W.equip_to_slot_if_possible(stored_neck, SLOT_NECK)
+	W.adopt_damage_record(src, dead)
 	if(dead)
 		W.death()
 

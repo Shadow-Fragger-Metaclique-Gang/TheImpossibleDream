@@ -55,6 +55,7 @@
 	double.appearance = user.appearance
 	double.name = user.name
 	double.summoner = user.name
+	double.set_summoned_by(user)
 	user.alpha = saved_alpha
 	animate(user, alpha = 0, time = 0 SECONDS, easing = EASE_IN)
 	user.mob_timers[MT_INVISIBILITY] = world.time + 7 SECONDS
