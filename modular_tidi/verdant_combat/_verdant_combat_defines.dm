@@ -175,9 +175,9 @@
 #define INFECTION_CLEAN_PER_SKILL 10
 #define FESTERING_ALCOHOL_BASE_CHANCE 20
 #define FESTERING_ALCOHOL_PER_SKILL 15
-#define CAUTERY_BURN 90
-#define IMPROVISED_CAUTERY_BURN 120
-#define CAUTERY_BURN_PER_SKILL 15
+#define CAUTERY_BURN 60
+#define IMPROVISED_CAUTERY_BURN 80
+#define CAUTERY_BURN_PER_SKILL 10
 /// A gap between living infection ticks longer than this pauses the infection's clock for the gap.
 #define INFECTION_CLOCK_PAUSE_GAP (10 SECONDS)
 /// Shortest time, before the CON modifier, for a fresh infection to fester, and for a corpse's flesh to become infected.
