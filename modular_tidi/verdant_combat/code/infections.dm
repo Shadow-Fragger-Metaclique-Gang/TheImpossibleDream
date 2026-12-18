@@ -259,8 +259,9 @@
 
 /proc/cautery_burn_damage(mob/user, surgical = FALSE)
 	var/skill = user?.get_skill_level(/datum/skill/misc/medicine) || 0
-	var/base_burn = surgical ? CAUTERY_BURN : IMPROVISED_CAUTERY_BURN
-	return max(base_burn - skill * CAUTERY_BURN_PER_SKILL, 0)
+	if(surgical)
+		return max(round(CAUTERY_BURN * (1 - skill / SKILL_LEVEL_LEGENDARY), 1), 0)
+	return max(IMPROVISED_CAUTERY_BURN - skill * IMPROVISED_CAUTERY_BURN_PER_SKILL, 0)
 
 /datum/wound/infection/proc/try_alcohol_treatment(mob/living/healer)
 	if(infection_stage >= INFECTION_STAGE_NECROTIC)
