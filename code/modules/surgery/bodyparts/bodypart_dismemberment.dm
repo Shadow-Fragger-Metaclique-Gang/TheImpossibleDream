@@ -177,7 +177,7 @@
 		C.visible_message(span_danger("<B>The [src.name] is [pick("torn off", "sundered", "severed", "separated", "unsewn")]!</B>"))
 
 	if(!HAS_TRAIT(C, TRAIT_NOPAIN))
-		C.emote("painscream")
+		INVOKE_ASYNC(C, TYPE_PROC_REF(/mob, emote), "painscream")
 
 	if(!skeletonized && !(NOBLOOD in C.dna?.species?.species_traits))
 		add_mob_blood(C)
