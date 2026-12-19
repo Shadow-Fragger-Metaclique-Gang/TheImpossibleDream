@@ -11,6 +11,7 @@ pub mod cell {
     pub const CLASS_WINDOW: u8 = 4;
     pub const CLASS_DENSE_OBJECT: u8 = 5;
     pub const CLASS_UNSAFE: u8 = 6;
+    pub const CLASS_BREAKABLE: u8 = 7;
     pub const TURF_DENSE: u8 = 1 << 3;
     pub const LOS_HARD: u8 = 1 << 4;
     pub const LOS_SOFT: u8 = 1 << 5;
@@ -30,6 +31,10 @@ pub mod cell {
             CLASS_DOOR_LOCKED => 3,
             _ => SOLID,
         }
+    }
+
+    pub fn breakable(code: u8) -> bool {
+        code & OPENSPACE == 0 && code & CLASS_MASK == CLASS_BREAKABLE
     }
 
     pub fn can_open(code: u8) -> bool {

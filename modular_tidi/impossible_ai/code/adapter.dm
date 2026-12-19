@@ -104,6 +104,7 @@
 	return path
 
 /proc/nav_path_valid(list/path, mob/living/caller, id)
+	var/breaks_in = caller.ai_root?.short_sighted
 	for(var/i in 2 to length(path))
 		var/turf/from = path[i - 1]
 		var/turf/into = path[i]
@@ -113,7 +114,7 @@
 		var/obj/structure/stairs/source_stairs = locate() in from
 		if(source_stairs ? source_stairs.get_transit_destination(step_dir) != into : from.z != into.z)
 			return FALSE
-		if(into.density || !into.can_traverse_safely(caller))
+		if((into.density && !(breaks_in && into.nav_breakable())) || !into.can_traverse_safely(caller))
 			return FALSE
 		if(istype(into, /turf/open/water))
 			var/turf/open/water/water_turf = into
@@ -121,10 +122,10 @@
 				return FALSE
 		var/reverse = GLOB.reverse_dir[step_dir]
 		for(var/obj/thing in into)
-			if(!thing.CanAStarPass(id, reverse, caller))
+			if(!thing.CanAStarPass(id, reverse, caller) && !(breaks_in && thing.nav_obstacle_rank() == NAV_RANK_BREAKABLE))
 				return FALSE
 		for(var/obj/thing in from)
-			if(!thing.CanAStarPass(id, step_dir, caller))
+			if(!thing.CanAStarPass(id, step_dir, caller) && !(breaks_in && thing.nav_obstacle_rank() == NAV_RANK_BREAKABLE))
 				return FALSE
 		if(i <= 3)
 			for(var/mob/living/blocker in into)

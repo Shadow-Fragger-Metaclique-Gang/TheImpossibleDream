@@ -96,7 +96,7 @@ GLOBAL_LIST_INIT(clamping_tool_behaviors, list(TOOL_HEMOSTAT, TOOL_WIRECUTTER, T
 
 /obj/item/bodypart/proc/get_dislocation_chance()
 	var/con = owner.STACON
-	return clamp(con < 10 ? 50 + (10 - con) * 50 / 9 : 100 - con * 5, 0, 100)
+	return clamp(con < 10 ? (con - 1) * 50 / 9 : con * 5, 0, 100)
 
 /obj/item/bodypart/proc/calculate_lethal_death_chance(raw_damage, armor_block, mob/living/user)
 	if(!owner || !raw_damage)

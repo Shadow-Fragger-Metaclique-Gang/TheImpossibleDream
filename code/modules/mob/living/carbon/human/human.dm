@@ -133,7 +133,10 @@
 			chat_message = span_danger("I fall on my head!")
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// if(affecting && apply_damage(dam, BRUTE, affecting, run_armor_check(affecting, "blunt", damage = dam))) // SURREALIS-EDIT - ORIGINAL
-	var/armor_block = affecting ? run_armor_check(affecting, "blunt", damage = dam) : 0
+	var/struck_zone = affecting?.body_zone
+	if(struck_zone == BODY_ZONE_HEAD && prob(50))
+		struck_zone = BODY_ZONE_PRECISE_SKULL
+	var/armor_block = affecting ? run_armor_check(struck_zone, "blunt", damage = dam) : 0
 	var/dealt = armor_reduced_damage(dam, armor_block, "blunt")
 	if(affecting && apply_damage(dealt, BRUTE, affecting, 0, wounds_handled = TRUE))
 	// [/SURREALIS-EDIT]
@@ -142,7 +145,7 @@
 		// if(levels >= 1) // SURREALIS-EDIT - ORIGINAL
 		var/pending_messages = length(next_attack_msg)
 		affecting.overkill_crit = TRUE
-		affecting.bodypart_attacked_by(BCLASS_BLUNT, dealt, null, affecting.body_zone, raw_damage = dam, armor_block = armor_block, no_debuff = TRUE)
+		affecting.bodypart_attacked_by(BCLASS_BLUNT, dealt, null, struck_zone, raw_damage = dam, armor_block = armor_block, no_debuff = TRUE)
 		affecting.overkill_crit = FALSE
 		next_attack_msg.Cut(pending_messages + 1)
 		// [/SURREALIS-EDIT]

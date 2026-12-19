@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
 use super::grid::{Annotation, GridMirror};
-use super::nav::{find_path_believing, key, key_x, key_y, key_z, notice, passable, PathProfile, StopRule, QUEUE_DETOUR};
+use super::nav::{find_path_believing, key, key_x, key_y, key_z, notice, open_route, usable_route, PathProfile, StopRule, QUEUE_DETOUR};
 use crate::byond::{self, Args, Value};
 
 static MIRROR: Mutex<Option<GridMirror>> = Mutex::new(None);
@@ -146,14 +146,17 @@ pub(super) fn search(
             return direct;
         };
         let (around, around_cost) = route(avoid, noticed);
-        if !passable(grid, &direct) || passable(grid, &around) && around_cost <= direct_cost + QUEUE_DETOUR {
+        if !usable_route(grid, &direct, &profile) || usable_route(grid, &around, &profile) && around_cost <= direct_cost + QUEUE_DETOUR {
             return around;
         }
         direct[..crowd.max(1) * 3].to_vec()
     };
     let mut path = plan(noticed.as_mut());
-    if profile.seeks_way_in && !passable(grid, &path) && grid.openings().values().any(|opening| noticed.as_ref().is_some_and(|noticed| !noticed.contains(&opening.serial))) {
-        path = plan(None);
+    if profile.seeks_way_in && !open_route(grid, &path) && grid.openings().values().any(|opening| noticed.as_ref().is_some_and(|noticed| !noticed.contains(&opening.serial))) {
+        let known = plan(None);
+        if open_route(grid, &known) {
+            path = known;
+        }
     }
     if let Some(noticed) = noticed.filter(|noticed| noticed.len() > known) {
         with_noticed(|table| {

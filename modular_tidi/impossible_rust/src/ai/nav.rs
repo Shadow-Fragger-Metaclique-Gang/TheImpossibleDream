@@ -13,6 +13,8 @@ pub const CLAIM_FALLBACK_COST: f32 = 4.0 * STRAIGHT_COST;
 pub const NOTICE_NEAR: i32 = 5;
 pub const NOTICE_SIGHT: i32 = 9;
 pub const QUEUE_DETOUR: f32 = 10.0 * STRAIGHT_COST;
+const BREAK_COST: f32 = 100.0 * STRAIGHT_COST;
+const WALL_BREAK_COST: f32 = 200.0 * STRAIGHT_COST;
 
 /// Stop rule for claimed tiles
 pub struct StopRule<'a> {
@@ -30,6 +32,7 @@ pub struct PathProfile {
     pub no_doors: bool,
     pub cardinal: bool,
     pub short_sighted: bool,
+    pub breaks_in: bool,
     pub seeks_way_in: bool,
 }
 
@@ -43,6 +46,7 @@ impl PathProfile {
             strength_bonus: ((bits >> 4) & 0xFF) as f32,
             weapon_force: ((bits >> 12) & 0x3FF) as f32,
             short_sighted: bits & (1 << 22) != 0,
+            breaks_in: bits & (1 << 22) != 0,
             seeks_way_in: bits & (1 << 23) != 0,
         }
     }
@@ -76,7 +80,7 @@ fn laterally_admissible(code: u8, profile: &PathProfile) -> bool {
     if code & cell::TURF_DENSE == 0 {
         return true;
     }
-    profile.smash && class == cell::CLASS_WINDOW
+    profile.smash && class == cell::CLASS_WINDOW || profile.breaks_in && class == cell::CLASS_BREAKABLE
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -132,15 +136,26 @@ fn believed_cell(mirror: &GridMirror, from: u32, into: u32, noticed: &mut Option
         noticed.insert(opening.serial);
         return Some(code);
     }
-    (cell::barrier(opening.was) < cell::SOLID).then_some(opening.was)
+    (cell::barrier(opening.was) < cell::SOLID || cell::breakable(opening.was)).then_some(opening.was)
 }
 
-pub fn passable(mirror: &GridMirror, path: &[f32]) -> bool {
-    !path.is_empty() && path.as_chunks::<3>().0.iter().skip(1).all(|p| cell::barrier(mirror.cell_at(p[0] as i32, p[1] as i32, p[2] as i32)) < cell::SOLID)
+fn crosses_only(mirror: &GridMirror, path: &[f32], allowed: impl Fn(u8) -> bool) -> bool {
+    !path.is_empty() && path.as_chunks::<3>().0.iter().skip(1).all(|p| allowed(mirror.cell_at(p[0] as i32, p[1] as i32, p[2] as i32)))
+}
+
+pub fn open_route(mirror: &GridMirror, path: &[f32]) -> bool {
+    crosses_only(mirror, path, |code| cell::barrier(code) < cell::SOLID)
+}
+
+pub fn usable_route(mirror: &GridMirror, path: &[f32], profile: &PathProfile) -> bool {
+    crosses_only(mirror, path, |code| cell::barrier(code) < cell::SOLID || profile.breaks_in && cell::breakable(code))
 }
 
 #[allow(clippy::too_many_arguments)]
 fn entry_cost(mirror: &GridMirror, code: u8, fz: i32, tx: i32, ty: i32, tz: i32, profile: &PathProfile) -> f32 {
+    if profile.breaks_in && cell::breakable(code) {
+        return STRAIGHT_COST + if code & cell::TURF_DENSE != 0 { WALL_BREAK_COST } else { BREAK_COST };
+    }
     if code & cell::TURF_DENSE != 0 {
         return BLOCKED;
     }

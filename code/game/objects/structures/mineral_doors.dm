@@ -234,9 +234,6 @@
 /mob/living
 	var/next_door_bash = 0
 
-/mob/living/proc/bash_door(obj/structure/mineral_door/door)
-	door.take_damage(attack_damage(), BRUTE)
-
 /obj/structure/mineral_door/Bumped(atom/movable/AM)
 	..()
 	if(door_opened)
@@ -251,7 +248,7 @@
 			if(!quiet)
 				last_bump = world.time
 				basher.visible_message(span_warning("[basher] bashes into [src]!"))
-			basher.bash_door(src)
+			basher.bash_down(src)
 		else
 			playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
 			force_open()

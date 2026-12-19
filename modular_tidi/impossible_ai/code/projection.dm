@@ -8,27 +8,45 @@
 		code |= NAV_CELL_LOS_SOFT
 	if(isopenspace(src))
 		code |= NAV_CELL_OPENSPACE
-	var/rank = istype(src, /turf/open/lava) ? 5 : 0
+	var/rank = istype(src, /turf/open/lava) ? NAV_RANK_UNSAFE : (density && nav_breakable() ? NAV_RANK_BREAKABLE : 0)
 	for(var/atom/movable/thing as anything in contents)
 		if(thing.opacity)
 			code |= NAV_CELL_LOS_SOFT
 			if(thing.density)
 				code |= NAV_CELL_LOS_HARD
-		if(rank < 5 && isobj(thing))
+		if(rank < NAV_RANK_UNSAFE && isobj(thing))
 			var/obj/blocker = thing
 			rank = max(rank, blocker.nav_obstacle_rank())
 	switch(rank)
-		if(5)
+		if(NAV_RANK_UNSAFE)
 			code |= NAV_CLASS_UNSAFE
-		if(4)
+		if(NAV_RANK_SOLID)
 			code |= NAV_CLASS_DENSE_OBJ
-		if(3)
+		if(NAV_RANK_BREAKABLE)
+			code |= NAV_CLASS_BREAKABLE
+		if(NAV_RANK_DOOR_LOCKED)
 			code |= NAV_CLASS_DOOR_LOCKED
-		if(2)
+		if(NAV_RANK_DOOR)
 			code |= NAV_CLASS_DOOR
-		if(1)
+		if(NAV_RANK_CLIMB)
 			code |= NAV_CLASS_CLIMB
 	return code
+
+/turf/proc/nav_breakable()
+	return FALSE
+
+/turf/closed/wall/nav_breakable()
+	return max_integrity > 0 && max_integrity <= NAV_BREAKABLE_LIMIT
+
+/obj/proc/nav_breakable()
+	return !(resistance_flags & INDESTRUCTIBLE) && max_integrity > 0 && max_integrity <= NAV_BREAKABLE_LIMIT
+
+/turf/proc/nav_barrier()
+	if(density)
+		return nav_breakable() ? src : null
+	for(var/obj/thing in src)
+		if(thing.nav_obstacle_rank() == NAV_RANK_BREAKABLE)
+			return thing
 
 /turf/proc/nav_stair_links()
 	var/obj/structure/stairs/stair = locate() in src
@@ -39,32 +57,32 @@
 /obj/proc/nav_obstacle_rank()
 	if(!density)
 		return 0
-	return 4
+	return nav_breakable() ? NAV_RANK_BREAKABLE : NAV_RANK_SOLID
 
 /obj/structure/nav_obstacle_rank()
 	if(!density)
 		return 0
-	return climbable ? 1 : 4
+	return climbable ? NAV_RANK_CLIMB : ..()
 
 /obj/machinery/nav_obstacle_rank()
 	if(!density)
 		return 0
-	return climbable ? 1 : 4
+	return climbable ? NAV_RANK_CLIMB : ..()
 
 /obj/machinery/light/rogue/nav_obstacle_rank()
 	if(on && crossfire)
-		return 5
+		return NAV_RANK_UNSAFE
 	return ..()
 
 /obj/structure/glowshroom/nav_obstacle_rank()
-	return 5
+	return NAV_RANK_UNSAFE
 
 /obj/structure/plasticflaps/nav_obstacle_rank()
-	return 5
+	return NAV_RANK_UNSAFE
 
 /obj/structure/flora/roguegrass/bush/nav_obstacle_rank()
 	if(occupied)
-		return 5
+		return NAV_RANK_UNSAFE
 	return ..()
 
 /obj/structure/closet/nav_obstacle_rank()
@@ -79,14 +97,14 @@
 	return 0
 
 /obj/structure/roguetent/nav_obstacle_rank()
-	return density ? 2 : 0
+	return density ? NAV_RANK_DOOR : 0
 
 /obj/structure/mineral_door/nav_obstacle_rank()
 	if(!density)
 		return 0
 	if(!anchored)
-		return 4
-	return locked ? 3 : 2
+		return ..()
+	return locked ? NAV_RANK_DOOR_LOCKED : NAV_RANK_DOOR
 
 /mob/living/proc/nav_path_profile()
 	var/profile = NAV_PROFILE_CARDINAL
@@ -96,7 +114,7 @@
 		profile |= NAV_PROFILE_NO_DOORS
 	if(ai_root?.short_sighted)
 		profile |= NAV_PROFILE_SHORT_SIGHTED
-		if(!ai_root.target || ai_root.order)
+		if(ai_root.order)
 			profile |= NAV_PROFILE_SEEKS_WAY_IN
 	return profile
 

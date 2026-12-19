@@ -150,6 +150,8 @@
 			root.next_move_tick += root.next_move_delay
 			user.set_glide_size(DELAY_TO_GLIDE_SIZE(root.next_move_delay * 2))
 		return NODE_SUCCESS
+	if(root.short_sighted && user.break_in(next_step))
+		return NODE_FAILURE
 	if(root.can_climb_structures && world.time >= root.next_climb && climb(user, next_step, current_turf))
 		root.next_climb = world.time + AI_CLIMB_INTERVAL
 	step_failed(user, root)
