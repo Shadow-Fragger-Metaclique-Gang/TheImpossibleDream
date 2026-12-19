@@ -14,6 +14,13 @@
 	scent = "a rotten scent"
 	color = "#3a6600"
 
+/datum/pollutant/rot/smell_text(mob/living/carbon/sniffer, power)
+	if(!iscarbon(sniffer) || !sniffer.sickened_by_rot())
+		return
+	if(power >= ROT_STENCH_FOUL)
+		return pick("The reek of putrid flesh makes my eyes water.", "The air is thick with the stench of bloated corpses.", "I can taste the rot in the air.")
+	return pick("Something is rotting nearby.", "A sickly sweet whiff of decay reaches me.", "I smell old death.")
+
 /datum/pollutant/rot/breathe_act(mob/living/carbon/victim, amount, total_amount)
 	. = ..()
 	if(victim.wear_mask)
@@ -23,7 +30,7 @@
 		if((3 / victim.wear_mask.gas_transfer_coefficient) >= amount)
 			return
 	if(amount > 3 && (amount / total_amount >= 0.25))
-		victim.reagents.add_reagent(/datum/reagent/miasmagas, 1)
+		victim.breathe_rot(amount)
 
 // /datum/pollutant/steam
 //	name = "Steam Scent"

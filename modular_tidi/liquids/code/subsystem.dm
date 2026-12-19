@@ -252,8 +252,6 @@ SUBSYSTEM_DEF(liquid)
 		T.douse_contents()
 	if(FLUID_LEVEL_FROM_SUM(sum) != old_level && (cell.band <= FLUID_EMPTY || !T.liquid_overlay))
 		update_cell_image(T)
-	else if((old_sum >= MAX_FLUID_VOLUME) != (sum >= MAX_FLUID_VOLUME) && T.liquid_overlay)
-		update_cell_image(T)
 
 /datum/controller/subsystem/liquid/proc/apply_tail(list/res, cur)
 	var/n_event = res[cur++]

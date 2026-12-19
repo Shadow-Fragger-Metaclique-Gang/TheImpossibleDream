@@ -380,9 +380,9 @@ GLOBAL_LIST_INIT(goblin_pyromancer_aggro, list(
 	*/
 	var/should_update = rot_flesh(C)
 	if(flesh_rotting)
-		var/turf/open/T = C.loc
-		if(istype(T))
-			T.pollute_turf(/datum/pollutant/rot, 1)
+		C.set_stench(necrotic ? STENCH_PUTRID : STENCH_ROTTING)
+	else
+		C.set_stench(STENCH_NONE)
 	if(should_update)
 		C.update_body()
 	if(all_bone)

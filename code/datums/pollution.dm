@@ -91,6 +91,11 @@
 			dominiant_smell_power = smelly_power
 	if(!dominant_pollutant)
 		return
+	var/own_text = dominant_pollutant.smell_text(sniffer, dominiant_smell_power)
+	if(own_text)
+		to_chat(sniffer, span_warning(own_text))
+		dominant_pollutant.on_smell(sniffer)
+		return
 
 	var/smell_string // this code is whack. We just pick a smell string at random that isn't always "unmistakable" and "bombards your nostrils". It sucks, but its better.
 	switch(dominiant_smell_power)

@@ -130,6 +130,8 @@ GLOBAL_LIST_INIT(melee_combat_skills, list( \
 			return FALSE
 	if(TR && !(always && ignore_cooldown) && ((world.time - TR.last_natural_ambush_time) < AMBUSH_REGION_COOLDOWN))
 		return FALSE
+	if(AR.ambush_in_dark && AR.last_ambush_time && !(always && ignore_cooldown) && world.time - AR.last_ambush_time < AMBUSH_REGION_COOLDOWN)
+		return FALSE
 	if(!always && prob(100 - GLOB.ambush_chance_pct))
 		return FALSE
 	if(!always)
@@ -164,7 +166,9 @@ GLOBAL_LIST_INIT(melee_combat_skills, list( \
 		if(player_count >= 5)
 			break
 
-	var/list/possible_targets = get_possible_ambush_spawn(min_dist, max_dist)
+	var/list/possible_targets = AR.ambush_in_dark ? get_dark_ambush_spots() : null
+	if(!length(possible_targets))
+		possible_targets = get_possible_ambush_spawn(min_dist, max_dist)
 	if(!possible_targets.len)
 		return FALSE
 
@@ -176,7 +180,7 @@ GLOBAL_LIST_INIT(melee_combat_skills, list( \
 	var/budget = player_factor * latent_pool * budget_pct
 	if(budget_multiplier_floor && TR)
 		budget = max(budget, budget_multiplier_floor * TR.max_ambush * budget_pct)
-	budget = max(budget, AMBUSH_BUDGET_FLOOR)
+	budget = max(budget, AMBUSH_BUDGET_FLOOR, AR.ambush_budget * player_factor)
 
 	var/list/mobs_to_spawn = list()
 	var/total_tp_spent = 0
@@ -244,6 +248,7 @@ GLOBAL_LIST_INIT(melee_combat_skills, list( \
 		TR.reduce_latent_ambush(actual_drain)
 		TR.last_natural_ambush_time = world.time
 
+	AR.last_ambush_time = world.time
 	mob_timers["ambushlast"] = world.time
 	for(var/mob/living/V in nearby_victims)
 		V.mob_timers["ambushlast"] = world.time
@@ -330,6 +335,43 @@ GLOBAL_LIST_INIT(melee_combat_skills, list( \
 		if(isturf(WF.loc) && !get_dist(WF.loc, src) < min_dist)
 			possible_targets += get_adjacent_ambush_turfs(WF.loc)
 	return possible_targets
+
+/mob/living/proc/get_dark_ambush_spots(min_steps = 5, max_steps = 14)
+	var/list/seen = list()
+	for(var/turf/visible in view(max_steps, src))
+		seen[visible] = TRUE
+	var/turf/start = get_turf(src)
+	var/list/steps = list()
+	steps[start] = 0
+	var/list/frontier = list(start)
+	var/list/hidden = list()
+	var/list/distant = list()
+	var/cursor = 1
+	while(cursor <= length(frontier))
+		var/turf/here = frontier[cursor++]
+		var/taken = steps[here]
+		if(taken >= max_steps)
+			continue
+		for(var/direction in GLOB.cardinals)
+			var/turf/open/floor/next = get_step(here, direction)
+			if(!istype(next) || !isnull(steps[next]) || next.is_flooded() || next.is_blocked_turf(TRUE))
+				continue
+			steps[next] = taken + 1
+			frontier += next
+			if(taken + 1 < min_steps)
+				continue
+			if(!seen[next])
+				hidden += next
+			else if(get_dist(next, start) >= 8)
+				distant += next
+	var/list/spots = length(hidden) ? hidden : distant
+	. = list()
+	if(!length(spots))
+		return
+	var/turf/lair = pick(spots)
+	for(var/turf/spot as anything in spots)
+		if(get_dist(spot, lair) <= 2)
+			. += spot
 
 /proc/get_adjacent_ambush_turfs(turf/T)
 	var/list/adjacent = list()

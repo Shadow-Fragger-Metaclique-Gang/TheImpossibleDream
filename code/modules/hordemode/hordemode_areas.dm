@@ -11,6 +11,7 @@
 /area/rogue/outdoors/woods/horde_clearing
 	name = "The Lodge Clearing"
 	first_time_text = null
+	converted_type = /area/rogue/indoors/shelter/woods/horde
 	ambush_factions = null
 	ambush_mobs = null
 	threat_region = ""
@@ -20,6 +21,12 @@
 	rivers_max = 2
 	lakes_min = 4
 	lakes_max = 7
+	converted_type = /area/rogue/indoors/shelter/woods/horde
+	ambush_factions = null
+	ambush_mobs = null
+	threat_region = ""
+
+/area/rogue/indoors/shelter/woods/horde
 	ambush_factions = null
 	ambush_mobs = null
 	threat_region = ""

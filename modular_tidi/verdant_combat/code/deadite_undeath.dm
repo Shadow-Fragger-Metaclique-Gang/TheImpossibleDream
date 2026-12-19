@@ -38,15 +38,18 @@ GLOBAL_LIST_INIT(deadite_immune_effects, typecacheof(list(
 	var/mob/living/carbon/human/zombie = owner?.current
 	if(zombie && has_turned)
 		zombie.grant_undeath()
+		zombie.start_reeking()
 
 /datum/antagonist/zombie/on_removal()
 	var/mob/living/carbon/human/zombie = owner?.current
 	zombie?.revoke_undeath()
+	zombie?.stop_reeking()
 	return ..()
 
 /mob/living/carbon/human/make_deadite()
 	. = ..()
 	grant_undeath()
+	start_reeking()
 
 /mob/living/proc/begin_deadite_shrug()
 	if(!HAS_TRAIT(src, TRAIT_DEADITE))

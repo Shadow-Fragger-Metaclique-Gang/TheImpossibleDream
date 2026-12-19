@@ -3,6 +3,7 @@
 
 pub mod ai;
 pub mod byond;
+pub mod cave;
 pub mod fire;
 pub mod liquid;
 

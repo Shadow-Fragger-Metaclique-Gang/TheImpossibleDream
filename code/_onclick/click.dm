@@ -56,6 +56,7 @@
 
 /mob/living/proc/changeNext_inCombat(num, override = FALSE)
 	in_combat_until = world.time + num
+	ai_root?.enter_combat()
 	hud_used?.defdelay?.mark_dirty()
 
 /mob/living/proc/changeMaxDodge(num, clamp = FALSE)

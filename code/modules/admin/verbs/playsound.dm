@@ -96,7 +96,7 @@
 		prefs.save_preferences()
 
 		mob.update_channel_volume(CHANNEL_AMBIENCE, prefs.ambiencevol)
-		mob.update_channel_volume(CHANNEL_MUSIC, prefs.ambiencevol)
+		mob.update_channel_volume(CHANNEL_MUSIC, prefs.ambiencevol * (underwater_loop ? UNDERWATER_LOOP_VOLUME : 1))
 		mob.update_channel_volume(CHANNEL_RAIN, prefs.ambiencevol)
 
 /client/verb/change_lobby_music_vol()

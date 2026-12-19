@@ -567,19 +567,31 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	return TRUE
 
 /datum/behavior_tree/node/parallel/root/proc/may_scavenge()
-	if(scavenge_barred)
-		return FALSE
-	if(world.time >= enemy_check_at)
+	return !scavenge_barred && !in_combat()
+
+/datum/behavior_tree/node/parallel/root/proc/in_combat()
+	if(is_live_foe(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]))
+		enter_combat()
+	else if(world.time >= enemy_check_at)
 		enemy_check_at = world.time + SCAVENGE_CHECK_INTERVAL
-		enemy_near = !!find_enemy_near()
-	return !enemy_near
+		if(find_enemy_near())
+			enter_combat()
+	return world.time < combat_until
+
+/datum/behavior_tree/node/parallel/root/proc/enter_combat()
+	combat_until = world.time + AI_COMBAT_HOLD
+	if(blackboard[AIBLK_EATING])
+		pawn?.stop_all_doing()
+
+/datum/behavior_tree/node/parallel/root/proc/is_live_foe(mob/living/foe)
+	return isliving(foe) && !QDELETED(foe) && foe.stat != DEAD
 
 /datum/behavior_tree/node/parallel/root/proc/find_enemy_near()
 	var/mob/living/quarry = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
-	if(isliving(quarry) && !QDELETED(quarry) && quarry.stat != DEAD)
+	if(is_live_foe(quarry))
 		return quarry
 	quarry = blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC] ? blackboard[AIBLK_PURSUIT_SEEN_TARGET] : null
-	if(isliving(quarry) && !QDELETED(quarry) && quarry.stat != DEAD)
+	if(is_live_foe(quarry))
 		return quarry
 	if(possessed_tree?.passive || pawn.pet_passive)
 		for(var/mob/living/grudge in blackboard[AIBLK_BASIC_MOB_RETALIATE_LIST])

@@ -921,7 +921,7 @@
 
 /datum/behavior_tree/node/parallel/root
 	var/scavenge_barred = FALSE
-	var/enemy_near = FALSE
+	var/combat_until = 0
 	var/enemy_check_at = 0
 	var/path_failures = 0
 	var/turf/pending_path_goal
@@ -963,8 +963,7 @@
 /datum/behavior_tree/node/parallel/root/proc/on_attacked(mob/living/source, atom/attacker, damage)
 	SIGNAL_HANDLER
 	blackboard[AIBLK_LAST_HIT_TIME] = world.time
-	enemy_near = TRUE
-	enemy_check_at = world.time + SCAVENGE_HIT_MEMORY
+	enter_combat()
 	wake_for_combat()
 
 /datum/behavior_tree/node/parallel/root/proc/cancel_actions()
@@ -976,8 +975,13 @@
 	bt_combat_cancel(src)
 
 /datum/behavior_tree/node/parallel/root/proc/mirror_key(key)
-	if(key == AIBLK_BASIC_MOB_CURRENT_TARGET)
-		target = blackboard[key]
+	if(key != AIBLK_BASIC_MOB_CURRENT_TARGET)
+		return
+	if(isliving(target))
+		enter_combat()
+	target = blackboard[key]
+	if(is_live_foe(target))
+		enter_combat()
 
 /datum/behavior_tree/node/parallel/root/proc/advance_next_move_tick()
 	if(next_move_tick < world.time)

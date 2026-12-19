@@ -18,7 +18,7 @@
 
 /// Registers into SSseason's tracking list, and - for anything spawned mid-round rather than at map load - immediately catches it up to the current season instead of leaving it looking like whatever season it happened to default to.
 /obj/structure/flora/proc/register_seasonal_flora(mapload)
-	GLOB.seasonal_flora_objs |= src
+	GLOB.seasonal_flora_objs += src
 	if(!mapload)
 		apply_flora_season(SSseason.get_target_flora_season())
 

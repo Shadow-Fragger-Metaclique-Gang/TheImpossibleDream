@@ -183,11 +183,6 @@
 	if(cell?.flow_dir)
 		state = "rivermove"
 		ndir = cell.flow_dir
-	var/nlayer = WATER_OVERLAY_LAYER
-	var/nplane = FLOOR_PLANE
-	if((LIQUID_DEPTH(T) >= MAX_FLUID_VOLUME && isopenspace(get_step_multiz(T, UP))) || T.is_liquid_bed())
-		nlayer = ABOVE_MOB_LAYER
-		nplane = GAME_PLANE_HIGHEST
 	var/nalpha = 0
 	switch(fluid_level)
 		if(FLUID_VERY_LOW)
@@ -202,7 +197,7 @@
 			nalpha = 230
 		if(FLUID_FULL, FLUID_OVERFLOW)
 			nalpha = 255
-	apply_overlay_appearance(overlay, state, ndir, ncolor, fluid_level, nalpha, nlayer, nplane)
+	apply_overlay_appearance(overlay, state, ndir, ncolor, fluid_level, nalpha, WATER_OVERLAY_LAYER, FLOOR_PLANE)
 
 /datum/controller/subsystem/liquid/proc/update_surface_above(turf/bed)
 	var/turf/above = get_step_multiz(bed, UP)

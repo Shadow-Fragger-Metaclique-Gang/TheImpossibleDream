@@ -144,6 +144,18 @@
 		if(BREATH_METER_IDLE)
 			meter.set_fill_color("#2A7A8C")
 
+/client
+	var/underwater_loop = FALSE
+
+/mob/living/proc/refresh_ambient_loop()
+	if(stat != DEAD && !IsSleeping())
+		SSdroning.play_loop(get_area(src), client)
+
+/mob/living/Login()
+	. = ..()
+	if(client && client.underwater_loop != (submersion_level == SUBMERSION_FULL))
+		refresh_ambient_loop()
+
 /mob/living/proc/cure_holdbreath()
 	if(!iscarbon(src))
 		return

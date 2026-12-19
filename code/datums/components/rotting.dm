@@ -30,6 +30,9 @@
 /datum/component/rot/Destroy()
 	if(soundloop)
 		soundloop.stop()
+	var/mob/living/body = parent
+	if(isliving(body) && !QDELETED(body))
+		body.set_stench(STENCH_NONE)
 	. = ..()
 
 /datum/component/rot/process()
@@ -150,10 +153,15 @@
 		qdel(src)
 		return C.dust(drop_items=FALSE)
 
+	if(!findonerotten || C.stat != DEAD)
+		C.set_stench(STENCH_NONE)
+	else
+		C.set_stench(necrotic ? STENCH_PUTRID : STENCH_ROTTING)
 	if(findonerotten)
 		var/turf/open/T = C.loc
 		if(istype(T))
-			T.pollute_turf(/datum/pollutant/rot, 5)
+			if(!C.stench)
+				T.pollute_turf(/datum/pollutant/rot, 5)
 			if(soundloop && soundloop.stopped && !is_zombie)
 				soundloop.start()
 		else
@@ -195,9 +203,7 @@
 	if(amount > rot_start)
 		if(soundloop && soundloop.stopped)
 			soundloop.start()
-		var/turf/open/T = get_turf(L)
-		if(istype(T))
-			T.pollute_turf(/datum/pollutant/rot, 5)
+		L.set_stench(amount > (rot_start + dust_time) / 2 ? STENCH_PUTRID : STENCH_ROTTING)
 	if(amount > dust_time)
 		qdel(src)
 		return L.dust(drop_items=TRUE)

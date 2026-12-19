@@ -52,6 +52,7 @@
 	if(craftingthing)
 		QDEL_NULL(craftingthing)
 	QDEL_NULL(damage_record)
+	QDEL_NULL(stench)
 	harm_identity = null
 	QDEL_LIST(simple_wounds)
 	if(simple_embedded_objects)

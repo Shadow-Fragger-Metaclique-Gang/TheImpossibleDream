@@ -1,3 +1,6 @@
+/atom/movable
+	var/submersion_whole = FALSE
+
 /mob/living
 	var/submersion_level = SUBMERSION_NONE
 	var/submersion_line = 0
@@ -72,7 +75,7 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	if(prone && depth > SUBMERSION_PRONE_FLUID_THRESHOLD)
 		return SUBMERSION_FULL
 	if(depth >= SUBMERSION_FLUID_THRESHOLD)
-		return depth >= MAX_FLUID_VOLUME ? SUBMERSION_FULL : SUBMERSION_PARTIAL
+		return depth > FLUID_BAND_EDGE_6 ? SUBMERSION_FULL : SUBMERSION_PARTIAL
 	return SUBMERSION_NONE
 
 /mob/living/proc/compute_submersion_line(turf/T = loc)
@@ -80,18 +83,33 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 		return 0
 	return T.submersion_line()
 
+/atom/movable/proc/set_submersion_whole(whole)
+	submersion_whole = whole
+	if(whole)
+		add_filter(SUBMERSION_WHOLE_FILTER_ID, 1, color_matrix_filter(list(1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,SUBMERSION_WHOLE_OPACITY, 0,0,0,0)))
+	else
+		remove_filter(SUBMERSION_WHOLE_FILTER_ID)
+
 /mob/living/proc/update_submersion(ease_time = 0)
+	var/turf/T = loc
+	var/whole = isturf(T) && COVERED_BY_LIQUID(T) && (!submersion_exempt || !T.liquid_cell.basin_level)
 	var/new_level = compute_submersion_level()
-	var/new_line = compute_submersion_line()
+	var/new_line = whole ? 0 : compute_submersion_line()
 	if(submersion_boat && new_level != SUBMERSION_FULL)
 		new_level = SUBMERSION_NONE
 		new_line = 0
+	if(whole != submersion_whole)
+		set_submersion_whole(whole)
+		ease_time = 0
 	if(new_level == submersion_level && new_line == submersion_line)
 		if(new_line && world.time >= submersion_slide_end)
 			update_submersion_filter(ease_time)
 		return
+	var/ears_changed = (new_level == SUBMERSION_FULL) != (submersion_level == SUBMERSION_FULL)
 	submersion_level = new_level
 	submersion_line = new_line
+	if(ears_changed && client)
+		refresh_ambient_loop()
 	if(new_level >= SUBMERSION_PARTIAL)
 		underwater_float_start()
 	else
@@ -133,7 +151,7 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 /proc/submersion_signature(depth)
 	if(depth <= SUBMERSION_PRONE_FLUID_THRESHOLD)
 		return 0
-	return submersion_waterline_px(depth) + (depth >= SUBMERSION_FLUID_THRESHOLD ? 100 : 0) + (depth >= MAX_FLUID_VOLUME ? 200 : 0)
+	return submersion_waterline_px(depth) + (depth >= SUBMERSION_FLUID_THRESHOLD ? 100 : 0) + (depth > FLUID_BAND_EDGE_6 ? 200 : 0)
 
 /proc/submersion_signature_table()
 	var/list/table = new /list(SUBMERSION_SIGNATURE_MAX + 1)
@@ -341,7 +359,10 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 
 /obj/proc/update_submersion_cut(ease_time = 0)
 	var/turf/T = loc
-	if(!isturf(T) || (obj_flags & IGNORE_SINK) || PLATFORM_OVER_LIQUID(T))
+	var/whole = isturf(T) && !(obj_flags & IGNORE_SINK) && COVERED_BY_LIQUID(T)
+	if(whole != submersion_whole)
+		set_submersion_whole(whole)
+	if(whole || !isturf(T) || (obj_flags & IGNORE_SINK) || PLATFORM_OVER_LIQUID(T))
 		clear_submersion_cut()
 		return
 	var/line = T.submersion_line()
@@ -469,7 +490,7 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 		rider.update_submersion()
 
 /obj/refresh_own_submersion()
-	if(isturf(loc) || submersion_cut)
+	if(isturf(loc) || submersion_cut || submersion_whole)
 		update_submersion_cut()
 
 /datum/thrownthing/finalize(hit = FALSE, target = null)
@@ -536,7 +557,7 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 /obj/Moved(atom/OldLoc, Dir)
 	. = ..()
 	var/turf/T = loc
-	if(submersion_cut || (isturf(T) && (istype(T, /turf/open/water) || LIQUID_DEPTH(T) > SUBMERSION_PRONE_FLUID_THRESHOLD)))
+	if(submersion_cut || submersion_whole || (isturf(T) && (istype(T, /turf/open/water) || LIQUID_DEPTH(T) > SUBMERSION_PRONE_FLUID_THRESHOLD)))
 		update_submersion_cut()
 
 /obj/Destroy(force)

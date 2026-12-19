@@ -104,8 +104,8 @@
 
 /datum/status_effect/incapacitating/sleeping/on_remove()
 	if(ishuman(owner))
-		SSdroning.play_area_sound(get_area(src), owner.client)
-		SSdroning.play_loop(get_area(src), owner.client)
+		SSdroning.play_area_sound(get_area(owner), owner.client)
+		SSdroning.play_loop(get_area(owner), owner.client)
 	. = ..()
 
 /datum/status_effect/incapacitating/sleeping/Destroy()

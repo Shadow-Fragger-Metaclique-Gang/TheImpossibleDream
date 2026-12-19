@@ -181,11 +181,17 @@ SUBSYSTEM_DEF(droning)
 /datum/controller/subsystem/droning/proc/play_loop(area/area_entered, client/dreamer)
 	if(!area_entered || !dreamer)
 		return
+	var/mob/living/diver = dreamer.mob
+	var/underwater = isliving(diver) && diver.submersion_level == SUBMERSION_FULL
+	if(underwater && dreamer.underwater_loop)
+		return
 	//kill the previous looping
 	kill_loop(dreamer)
 
 	var/amb_sound_list = null
-	if(area_entered.we_looping_here)
+	if(underwater)
+		amb_sound_list = list('sound/ambience/noises/underwater_loop.ogg')
+	else if(area_entered.we_looping_here)
 		if(GLOB.tod == "night")
 			if(area_entered.ambientnight)
 				amb_sound_list = area_entered.ambientnight
@@ -195,15 +201,17 @@ SUBSYSTEM_DEF(droning)
 
 	if(!amb_sound_list)
 		return
-	var/sound/loop_sound = sound(pick(amb_sound_list), repeat = TRUE, wait = 0, channel = CHANNEL_MUSIC, volume = dreamer?.prefs.ambiencevol)
+	var/sound/loop_sound = sound(pick(amb_sound_list), repeat = TRUE, wait = 0, channel = CHANNEL_MUSIC, volume = dreamer?.prefs.ambiencevol * (underwater ? UNDERWATER_LOOP_VOLUME : 1))
 	SEND_SOUND(dreamer, loop_sound)
 	dreamer.loop_sound = TRUE
+	dreamer.underwater_loop = underwater
 
 /datum/controller/subsystem/droning/proc/kill_loop(client/victim)
 	if(!victim?.loop_sound)
 		return
 	victim?.mob.stop_sound_channel(CHANNEL_MUSIC)
 	victim?.loop_sound = FALSE
+	victim?.underwater_loop = FALSE
 
 /datum/controller/subsystem/droning/proc/kill_rain(client/victim)
 	if(!victim?.rain_sound)
