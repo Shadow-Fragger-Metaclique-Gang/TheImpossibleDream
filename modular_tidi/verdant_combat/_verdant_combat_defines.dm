@@ -398,6 +398,13 @@
 #define TRAIT_FILTHY_WEAPON "filthy_weapon"
 #define TRAIT_BP_CRASH "bp_crash" // Blood pressure has crashed.
 
+#define PAIN_MILD 5
+#define PAIN_MODERATE 20
+#define PAIN_SHARP 40
+#define PAIN_SEVERE 60
+#define PAIN_AGONIZING 80
+#define PAIN_EXCRUCIATING 100
+
 #define STATIC_DEFENSE_ROLL 10
 #define DEFEND_STANCE_ROLL_BONUS 2
 

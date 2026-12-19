@@ -399,7 +399,7 @@
 		var/actual_damage = armor_reduced_damage(damage, armor, M.d_type)
 		describe_harm(dam_zone, damage, armor, ap, actual_damage)
 		var/nodmg = FALSE
-		if(!apply_damage(actual_damage, M.melee_damage_type, affecting, 0))
+		if(!apply_damage(actual_damage, M.melee_damage_type, affecting, 0, wounds_handled = !!(affecting && M.a_intent.blade_class)))
 			nodmg = TRUE
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else

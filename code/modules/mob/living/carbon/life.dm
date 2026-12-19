@@ -89,7 +89,7 @@
 /mob/living/carbon/handle_random_events()//BP/WOUND BASED PAIN
 	//Being sundered will shut off no_pain trait, until the sunder flames wear off.
 	//Werewolves are exempt.
-	if(HAS_TRAIT(src, TRAIT_NOPAIN) && !HAS_TRAIT(src, TRAIT_LYCANRESILENCE) && (!has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || !has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))
+	if(!feels_pain())
 		return
 	if(!stat)
 		var/painpercent = get_complex_pain() / pain_threshold
@@ -228,26 +228,31 @@
 
 	return TRUE
 
-#define BURN_PAIN_WEIGHT 0.6
+/mob/living/carbon/proc/feels_pain()
+	return !HAS_TRAIT(src, TRAIT_NOPAIN) || HAS_TRAIT(src, TRAIT_LYCANRESILENCE) || (has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+
+/mob/living/carbon/proc/felt_pain_percent()
+	if(!feels_pain())
+		return 0
+	return 100 * get_complex_pain() / max(pain_threshold, 1)
+
+/obj/item/bodypart/proc/get_pain()
+	if(!owner || status == BODYPART_ROBOTIC || (skeletonized && !owner.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && !owner.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))
+		return 0
+	. = 0
+	for(var/datum/wound/wound in wounds)
+		. += wound.woundpain
+	. = min(., max_pain_damage)
+	if(HAS_TRAIT(owner, TRAIT_ADRENALINE_RUSH))
+		. *= 0.5
 
 /mob/living/carbon/proc/get_complex_pain()
 	. = 0
-	var/has_adrenaline = HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH)
-	for(var/obj/item/bodypart/limb as anything in bodyparts)
-		if(limb.status == BODYPART_ROBOTIC || limb.skeletonized && !has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && !has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
-			continue //If we're not sundered, skeletonised limbs do not hurt.
-		var/bodypart_pain = ((limb.brute_dam + (limb.burn_dam * BURN_PAIN_WEIGHT)) / limb.max_damage) * limb.max_pain_damage
-		for(var/datum/wound/wound as anything in limb.wounds)
-			bodypart_pain += wound?.woundpain
-		bodypart_pain = min(bodypart_pain, limb.max_pain_damage)
-		if(has_adrenaline)
-			bodypart_pain *= 0.5
-		. += bodypart_pain
+	for(var/obj/item/bodypart/limb in bodyparts)
+		. += limb.get_pain()
 	// [SURREALIS-ADD] - VRCOMBAT
 	. = round(., 0.1)
 	// [/SURREALIS-ADD]
-
-#undef BURN_PAIN_WEIGHT
 
 /mob/living/carbon/human/get_complex_pain()
 	. = ..()

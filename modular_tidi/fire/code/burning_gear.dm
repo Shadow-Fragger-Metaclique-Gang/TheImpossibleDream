@@ -251,10 +251,6 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 		return
 	addtimer(CALLBACK(src, PROC_REF(burn_to_bone), owner.live_harm_source(), owner.damage_record?.means), 0)
 
-/obj/item/bodypart/proc/sear(damage)
-	var/datum/wound/dynamic/burn/burn = has_wound(/datum/wound/dynamic/burn) || add_wound(/datum/wound/dynamic/burn)
-	burn?.upgrade(damage, 0)
-
 /obj/item/bodypart/proc/char_in_flames(damage)
 	queue_charred_bone()
 	var/datum/wound/burn/charred/wound = add_wound(/datum/wound/burn/charred, FALSE, FALSE, damage)
@@ -267,6 +263,7 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	var/list/shielded = list()
 	var/list/skin = list()
 	var/list/heat = list()
+	var/ticking = FALSE
 
 /datum/status_effect/fire_handler/fire_stacks/gear/on_creation(mob/living/new_owner, new_stacks, forced = FALSE)
 	. = ..()
@@ -278,7 +275,7 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 		douse(-new_stacks)
 
 /datum/status_effect/fire_handler/fire_stacks/gear/on_remove()
-	for(var/obj/item/clothing/item as anything in burning.Copy())
+	for(var/obj/item/clothing/item in burning.Copy())
 		forget_gear(item)
 	return ..()
 
@@ -324,13 +321,22 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	forget_gear(item)
 	addtimer(CALLBACK(item, TYPE_PROC_REF(/obj/item/clothing, keep_burning)), 0)
 	recount()
+	die_out()
 
 /datum/status_effect/fire_handler/fire_stacks/gear/proc/gear_gone(obj/item/clothing/item)
 	SIGNAL_HANDLER
 	forget_gear(item)
 
+/datum/status_effect/fire_handler/fire_stacks/gear/proc/die_out()
+	if(ticking || length(burning) || length(skin))
+		return FALSE
+	qdel(src)
+	return TRUE
+
 /datum/status_effect/fire_handler/fire_stacks/gear/proc/douse(amount)
-	for(var/obj/item/clothing/item as anything in burning)
+	if(QDELETED(src))
+		return
+	for(var/obj/item/clothing/item in burning)
 		var/list/zones = burning[item]
 		for(var/zone in zones)
 			if(amount <= 0)
@@ -345,6 +351,7 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 		skin[zone] = 0
 	clear_dead_flames()
 	recount()
+	die_out()
 
 /datum/status_effect/fire_handler/fire_stacks/gear/proc/pat_down()
 	douse(GEAR_FIRE_PAT)
@@ -358,6 +365,9 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 /datum/status_effect/fire_handler/fire_stacks/gear/proc/clear_dead_flames()
 	for(var/i in length(burning) to 1 step -1)
 		var/obj/item/clothing/item = burning[i]
+		if(QDELETED(item))
+			burning.Cut(i, i + 1)
+			continue
 		var/list/zones = burning[item]
 		for(var/j in length(zones) to 1 step -1)
 			if(zones[zones[j]] <= 0)
@@ -370,7 +380,7 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 
 /datum/status_effect/fire_handler/fire_stacks/gear/proc/recount()
 	var/total = length(skin)
-	for(var/obj/item/clothing/item as anything in burning)
+	for(var/obj/item/clothing/item in burning)
 		var/list/zones = burning[item]
 		for(var/zone in zones)
 			total += zones[zone]
@@ -404,7 +414,11 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 		if(item.burnt_out(zone))
 			zones[zone] = 0
 			burn_through(item, zone)
+			if(!burning[item])
+				return
 			continue
+		if(!burning[item])
+			return
 		if(level < stats[3] && prob(GEAR_FLAME_GROW_CHANCE))
 			zones[zone] = min(level + 1, stats[3])
 		if(prob(GEAR_FLAME_SPREAD_CHANCE * level))
@@ -445,12 +459,13 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 		owner.resist_fire()
 		if(QDELETED(src))
 			return
+	ticking = TRUE
 	for(var/zone in GLOB.gear_fire_zones)
 		heat[zone] = 0
 	for(var/zone in skin)
 		heat[zone] = GLOB.gear_flame_damage[1]
 		skin[zone]--
-	for(var/obj/item/clothing/item as anything in burning)
+	for(var/obj/item/clothing/item in burning)
 		if(QDELETED(item) || item.loc != owner)
 			forget_gear(item)
 			continue
@@ -458,10 +473,10 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	burn_flesh()
 	if(QDELETED(src))
 		return
+	ticking = FALSE
 	clear_dead_flames()
 	recount()
-	if(!length(burning) && !length(skin))
-		qdel(src)
+	if(die_out())
 		return
 	var/turf/location = get_turf(owner)
 	location?.hotspot_expose(700, 5, TRUE)

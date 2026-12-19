@@ -78,6 +78,9 @@
 			if(prob(30))
 				burn += rand(20,40)
 
+		if(can_hold_flesh_wounds())
+			brute = 0
+			burn = 0
 		if(brute >= DAMAGE_PRECISION)
 			switch(brute/max_damage)
 				if(0.75 to INFINITY)
@@ -149,12 +152,17 @@
 		if(prob(30))
 			burn += rand(20,40)
 
+	if(can_hold_flesh_wounds())
+		var/pain = describe_pain(user)
+		if(pain)
+			status += pain
+
 	if(advanced)
 		if(brute)
 			status += brute >= 10 ? span_danger("[brute] BRUTE") : span_warning("[brute] BRUTE")
 		if(burn)
 			status += burn >= 10 ? span_danger("[burn] BURN") : span_warning("[burn] BURN")
-	else
+	else if(!can_hold_flesh_wounds())
 		if(brute >= DAMAGE_PRECISION)
 			switch(brute/max_damage)
 				if(0.75 to INFINITY)

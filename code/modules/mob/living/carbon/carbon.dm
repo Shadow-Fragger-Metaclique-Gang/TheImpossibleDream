@@ -1048,8 +1048,7 @@
 		clear_fullscreen("brute")*/
 	var/hurtdamage = 0
 	if(show_redflash())
-		// Divide by 0 prevention, for sanity sake.
-		hurtdamage = ((get_complex_pain() / (max(STAWIL, 1) * 10)) * 100) //what percent out of 100 to max pain
+		hurtdamage = felt_pain_percent()
 	if(hurtdamage > 5) //float
 		var/severity = 0
 		switch(hurtdamage)

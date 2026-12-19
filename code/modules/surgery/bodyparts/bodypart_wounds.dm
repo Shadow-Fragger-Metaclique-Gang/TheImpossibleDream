@@ -104,6 +104,8 @@
 		qdel(wound)
 		return
 	// [/SURREALIS-EDIT]
+	if(wound.damage_kind && !istype(wound, /datum/wound/healing))
+		settle_damage_wounds()
 	return wound
 
 /// Removes a wound from this bodypart, removing any associated effects
@@ -379,6 +381,7 @@
 
 	var/datum/wound/dynamic/newwound = add_wound(woundtype, FALSE, FALSE, dam, user, weapon)
 	if(!newwound)
+		settle_damage_wounds()
 		return null
 	if(!newwound.silent_progress)
 		owner.visible_message(span_red("A new [newwound.name] appears on [owner]'s [LOWER_TEXT(bodyzone2readablezone(bodypart_to_zone(newwound.bodypart_owner)))]!"))

@@ -523,8 +523,7 @@
 
 			var/toxloss = getToxLoss()
 			var/oxyloss = getOxyLoss()
-			var/painpercent = get_complex_pain() / pain_threshold
-			painpercent = painpercent * 100
+			var/painpercent = felt_pain_percent()
 
 
 			var/usedloss = 0

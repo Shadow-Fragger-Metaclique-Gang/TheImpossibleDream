@@ -1473,7 +1473,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 		else
 			affecting.bodypart_attacked_by(user.used_intent.blade_class, damage, user, selzone, crit_message = TRUE)
 		*/
-		if(!target.apply_damage(actual_damage, user.dna.species.attack_type, affecting, 0))
+		if(!target.apply_damage(actual_damage, user.dna.species.attack_type, affecting, 0, wounds_handled = !!affecting))
 			nodmg = TRUE
 			target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
@@ -1785,7 +1785,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 			target.next_attack_msg.Cut()
 			var/nodmg = FALSE
 			damage = target.armor_reduced_damage(damage, armor_block, null)
-			if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, 0))
+			if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, 0, wounds_handled = !!affecting))
 			// [/SURREALIS-EDIT]
 				nodmg = TRUE
 				target.next_attack_msg += VISMSG_ARMOR_BLOCKED
@@ -1926,7 +1926,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 		*/
 		var/armor_block = target.run_armor_check(selzone, "blunt", armor_penetration = (HAS_TRAIT(user, TRAIT_CIVILIZEDBARBARIAN) ? max(user.STASTR + (user.STASTR - 10) * STR_PEN_FACTOR, 0) : 0), blade_dulling = BCLASS_BLUNT)
 		var/damage = target.armor_reduced_damage(user.get_punch_dmg(), armor_block, null)
-		if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, 0))
+		if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, 0, wounds_handled = !!affecting))
 		// [/SURREALIS-EDIT]
 			target.next_attack_msg += VISMSG_ARMOR_BLOCKED
 		else
@@ -2516,9 +2516,12 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 	if(prob(FIRE_FLARE_CHANCE + FIRE_FLARE_CHANCE_PER_STACK * own_stacks))
 		engulfed = pick(H.bodyparts)
 	var/redraw = FALSE
-	for(var/obj/item/bodypart/part as anything in H.bodyparts)
-		if(part != engulfed && part.receive_damage(0, burn_share, updating_health = FALSE, wounds_handled = TRUE))
+	for(var/obj/item/bodypart/part in H.bodyparts)
+		if(part == engulfed || QDELETED(part))
+			continue
+		if(part.receive_damage(0, burn_share, updating_health = FALSE, wounds_handled = TRUE))
 			redraw = TRUE
+		part.sear(burn_share)
 	if(engulfed?.receive_damage(0, burn_damage, updating_health = FALSE))
 		redraw = TRUE
 	H.updatehealth()

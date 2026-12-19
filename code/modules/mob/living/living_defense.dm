@@ -464,7 +464,7 @@
 			if(was_blunted)
 				actual_damage = ceil(actual_damage * 0.5)
 			describe_harm(zone, throw_damage, armor, ap, actual_damage, was_blunted)
-			if(!apply_damage(actual_damage, I.damtype, zone, 0))
+			if(!apply_damage(actual_damage, I.damtype, zone, 0, wounds_handled = !!I.thrown_bclass))
 				nodmg = TRUE
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 			else

@@ -66,7 +66,7 @@
 	var/light_brute_msg = "bruised"
 	var/no_brute_msg = "unbruised"
 
-	var/heavy_burn_msg = "CHARRED"
+	var/heavy_burn_msg = "BLACKENED"
 	var/medium_burn_msg = "peeling"
 	var/light_burn_msg = "blistered"
 	var/no_burn_msg = "unburned"
@@ -380,6 +380,11 @@
 	stamina_dam += round(CLAMP(stamina, 0, max_stamina_damage - stamina_dam), DAMAGE_PRECISION)
 
 	// [SURREALIS-ADD] - VRCOMBAT
+	if(brute > 0 && owner && !wounds_handled)
+		if(bclass && bclass != BCLASS_BLUNT)
+			manage_dynamic_wound(bclass, brute)
+		else
+			bruise(brute)
 	if(burn > 0 && owner && !wounds_handled)
 		bclass = bclass || BCLASS_BURN
 		apply_burn_wound(burn, bclass)
@@ -448,6 +453,8 @@
 	brute_dam	= round(max(brute_dam - brute, 0), DAMAGE_PRECISION)
 	burn_dam	= round(max(burn_dam - burn, 0), DAMAGE_PRECISION)
 	stamina_dam = round(max(stamina_dam - stamina, 0), DAMAGE_PRECISION)
+	if(brute_dam != brute_was || burn_dam != burn_was)
+		settle_damage_wounds()
 	if(owner && updating_health)
 		// [SURREALIS-EDIT] - PLASMA_OPTS
 		// owner.updatehealth() // SURREALIS-EDIT - ORIGINAL

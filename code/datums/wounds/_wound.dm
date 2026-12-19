@@ -274,6 +274,8 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 	// [/SURREALIS-ADD]
 	on_bodypart_loss(was_bodypart)
 	on_mob_loss(was_owner)
+	if(damage_kind)
+		was_bodypart.settle_damage_wounds(src)
 	return TRUE
 
 /// Effects when a wound is lost on a bodypart

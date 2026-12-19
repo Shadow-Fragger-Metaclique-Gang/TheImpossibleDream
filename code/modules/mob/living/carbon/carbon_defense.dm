@@ -261,7 +261,7 @@
 	if(statforce)
 		next_attack_msg.Cut()
 		affecting.bodypart_attacked_by(user.used_intent.blade_class, statforce, crit_message = TRUE, weapon = I)
-		apply_damage(statforce, I.damtype, affecting)
+		apply_damage(statforce, I.damtype, affecting, wounds_handled = TRUE)
 		if(I.damtype == BRUTE && affecting.status == BODYPART_ORGANIC)
 			if(prob(statforce))
 				I.add_mob_blood(src)
