@@ -1053,7 +1053,7 @@
 /obj/structure/fluff/railing/wood/west{
 	pixel_x = -11
 	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/town/marsh)
 "aAx" = (
 /obj/item/net,
@@ -3245,7 +3245,7 @@
 /obj/structure/fluff/railing/wood/east{
 	pixel_x = 11
 	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/town/marsh)
 "bAB" = (
 /obj/structure/fluff/railing/corner/south_east,
@@ -3605,13 +3605,10 @@
 /obj/structure/table/wood/large_table/south_west{
 	dir = 9
 	},
-/obj/effect/decal/wood/herringbone2{
-	dir = 4
-	},
 /obj/structure/fluff/railing/wood/east{
 	pixel_x = 11
 	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/town/marsh)
 "bJI" = (
 /obj/structure/table/wood/fancy/black,
@@ -4243,7 +4240,7 @@
 /obj/item/book/rogue/abyssor{
 	pixel_x = -8
 	},
-/turf/open/floor/carpet/purple,
+/turf/open/floor/rogue/tile/bluebrick,
 /area/rogue/indoors/town/bath/marsh)
 "bYK" = (
 /obj/structure/fluff/walldeco/psybanner/astrata/red{
@@ -7144,7 +7141,7 @@
 /obj/structure/table/wood/poor,
 /obj/machinery/light/rogue/candle/blue/l,
 /obj/machinery/light/rogue/candle/floorcandle,
-/turf/open/floor/carpet/purple,
+/turf/open/floor/rogue/tile/bluebrick,
 /area/rogue/indoors/town/bath/marsh)
 "drA" = (
 /obj/structure/table/wood{
@@ -9756,7 +9753,7 @@
 /obj/structure/fluff/railing/wood/west{
 	pixel_x = -11
 	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/town/marsh)
 "eCw" = (
 /obj/structure/fluff/railing/wood,
@@ -11638,7 +11635,7 @@
 /obj/item/deck/playing_cards,
 /obj/machinery/light/rogue/candle/l,
 /obj/machinery/light/rogue/candle/floorcandle,
-/turf/open/floor/carpet/purple,
+/turf/open/floor/rogue/tile/bluebrick,
 /area/rogue/indoors/town/bath/marsh)
 "frY" = (
 /obj/effect/decal/cleanable/blood/tracks{
@@ -14273,7 +14270,7 @@
 /obj/structure/chair/wood/rogue/chair4{
 	dir = 2
 	},
-/turf/open/floor/carpet/purple,
+/turf/open/floor/rogue/tile/bluebrick,
 /area/rogue/indoors/town/bath/marsh)
 "gvo" = (
 /obj/structure/mannequin/male{
@@ -17602,15 +17599,6 @@
 /obj/effect/spawner/trap,
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/cave/licharena/grim)
-"hSB" = (
-/obj/effect/decal/wood/herringbone2{
-	dir = 9
-	},
-/obj/effect/decal/wood/herringbone2{
-	dir = 8
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/exposed/town/marsh)
 "hSN" = (
 /obj/structure/rack/rogue/shelf/big{
 	icon_state = "shelf_biggest";
@@ -17937,15 +17925,6 @@
 	},
 /turf/open/floor/carpet/inn,
 /area/rogue/indoors/town/tavern)
-"hZo" = (
-/obj/effect/decal/wood/herringbone2{
-	dir = 10
-	},
-/obj/effect/decal/wood/herringbone2{
-	dir = 8
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/exposed/town/marsh)
 "hZs" = (
 /obj/structure/chair/wood/rogue/chair3{
 	dir = 4
@@ -25648,7 +25627,7 @@
 /obj/structure/fluff/railing/wood/east{
 	pixel_x = 11
 	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/town/marsh)
 "lwx" = (
 /turf/open/floor/rogue/rooftop/green/north,
@@ -26682,15 +26661,6 @@
 "lWF" = (
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors/town/pestra_sanctum)
-"lWJ" = (
-/obj/effect/decal/wood/herringbone2{
-	dir = 5
-	},
-/obj/effect/decal/wood/herringbone2{
-	dir = 4
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/exposed/town/marsh)
 "lWW" = (
 /obj/structure/fluff/railing/border/west,
 /obj/structure/fluff/railing/border/north,
@@ -31752,15 +31722,6 @@
 /obj/structure/flora/roguegrass/water/reeds,
 /turf/open/water/swamp/deep,
 /area/rogue/outdoors/bog/marsh/south)
-"oiP" = (
-/obj/effect/decal/wood/herringbone2{
-	dir = 4
-	},
-/obj/structure/fluff/railing/wood/east{
-	pixel_x = 11
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/exposed/town/marsh)
 "oiQ" = (
 /obj/item/restraints/legcuffs/beartrap/armed/camouflage,
 /turf/open/floor/rogue/carpet/lord/right{
@@ -32370,11 +32331,6 @@
 	pixel_y = 32
 	},
 /obj/structure/fluff/railing/border/east,
-/obj/structure/lever/wall{
-	pixel_x = 12;
-	redstone_id = "stewardshutter";
-	name = "shutters"
-	},
 /turf/open/floor/rogue/woodturned,
 /area/rogue/indoors/town/steward)
 "owY" = (
@@ -32553,12 +32509,11 @@
 /obj/effect/decal/wood/herringbone2{
 	dir = 4
 	},
-/obj/effect/decal/wood/herringbone2,
 /obj/structure/fluff/railing/wood/east{
 	pixel_x = 11
 	},
 /obj/structure/fluff/railing/wood,
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/closed/basic,
 /area/rogue/outdoors/exposed/town/marsh)
 "oAE" = (
 /obj/structure/bed/rogue{
@@ -38070,9 +38025,6 @@
 /obj/structure/chair/wood/rogue/chair3{
 	dir = 4
 	},
-/obj/effect/decal/wood/herringbone2{
-	dir = 4
-	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/town/marsh)
 "qYS" = (
@@ -39111,12 +39063,6 @@
 /obj/structure/bed/rogue/inn/hay,
 /turf/open/floor/rogue/twig,
 /area/rogue/outdoors/mountains/decap/marsh)
-"rBf" = (
-/obj/effect/decal/wood/herringbone2{
-	dir = 8
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/exposed/town/marsh)
 "rBl" = (
 /obj/structure/roguemachine/scomm{
 	scom_tag = "Keep - VIP Guest Room II"
@@ -39764,17 +39710,13 @@
 /turf/open/floor/rogue/tile/brownbrick/browner,
 /area/rogue/indoors/town/manor/marsh)
 "rNq" = (
-/obj/effect/decal/wood/herringbone2{
-	dir = 8
-	},
-/obj/effect/decal/wood/herringbone2,
 /obj/structure/table/wood/large_table/south_west{
 	dir = 6
 	},
 /obj/structure/fluff/railing/wood/west{
 	pixel_x = -11
 	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/town/marsh)
 "rNx" = (
 /obj/structure/fluff/railing/border/west,
@@ -40846,15 +40788,6 @@
 "slc" = (
 /turf/closed/mineral/random/rogue/high,
 /area/rogue/outdoors/mountains/decap/marsh)
-"slg" = (
-/obj/effect/decal/wood/herringbone2{
-	dir = 6
-	},
-/obj/effect/decal/wood/herringbone2{
-	dir = 4
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/exposed/town/marsh)
 "slt" = (
 /obj/structure/mineral_door/wood/donjon{
 	lockid = "inquisition";
@@ -45580,15 +45513,6 @@
 /obj/structure/fluff/railing/border/west,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/under/cave/licharena/bossroom/grim)
-"uGx" = (
-/obj/effect/decal/wood/herringbone2{
-	dir = 4
-	},
-/obj/structure/fluff/railing/wood/east{
-	pixel_x = 11
-	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
-/area/rogue/outdoors/exposed/town/marsh)
 "uGK" = (
 /obj/machinery/light/rogue/lanternpost{
 	dir = 1
@@ -47812,7 +47736,7 @@
 /obj/structure/chair/wood/rogue/chair4{
 	dir = 1
 	},
-/turf/open/floor/carpet/purple,
+/turf/open/floor/rogue/tile/bluebrick,
 /area/rogue/indoors/town/bath/marsh)
 "vFx" = (
 /obj/structure/fluff/railing/border{
@@ -50233,14 +50157,15 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/cave/licharena/grim)
 "wIu" = (
-/obj/effect/decal/wood/herringbone2{
-	dir = 8
+/obj/structure/fluff/railing/raisedtrim,
+/obj/structure/lever/wall{
+	pixel_x = -17;
+	redstone_id = "stewardshutter";
+	name = "shutters";
+	dir = 1
 	},
-/obj/structure/fluff/railing/wood/west{
-	pixel_x = -11
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/exposed/town/marsh)
+/turf/open/floor/rogue/metal/barograte/open,
+/area/rogue/indoors/town/steward)
 "wIB" = (
 /obj/effect/decal/edge{
 	dir = 8;
@@ -52721,13 +52646,10 @@
 /obj/structure/chair/wood/rogue/chair3{
 	dir = 4
 	},
-/obj/effect/decal/wood/herringbone2{
-	dir = 8
-	},
 /obj/structure/fluff/railing/wood/west{
 	pixel_x = -11
 	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/town/marsh)
 "xOz" = (
 /obj/structure/mirror{
@@ -53212,13 +53134,10 @@
 	pixel_x = 9;
 	pixel_y = 10
 	},
-/obj/effect/decal/wood/herringbone2{
-	dir = 8
-	},
 /obj/structure/fluff/railing/wood/west{
 	pixel_x = -11
 	},
-/turf/open/floor/rogue/ruinedwood/herringbone,
+/turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/town/marsh)
 "xZA" = (
 /obj/effect/landmark/events/haunts,
@@ -86293,14 +86212,14 @@ skR
 gOn
 kuB
 uWK
-rBf
-hSB
-rBf
-rBf
+skR
+skR
+skR
+skR
 iVF
-rBf
-hZo
-wIu
+skR
+skR
+gOn
 lfV
 jnB
 lDU
@@ -87492,9 +87411,9 @@ fpz
 fpz
 isZ
 qJI
-lsz
-lsz
-lsz
+dJV
+dJV
+dJV
 heV
 heV
 heV
@@ -89029,14 +88948,14 @@ skR
 cXD
 aTc
 xMl
-mlB
-lWJ
-mlB
-mlB
+skR
+skR
+skR
+skR
 qtY
 qYI
-slg
-oiP
+skR
+cXD
 pUd
 jnB
 pML
@@ -89184,7 +89103,7 @@ hUU
 gIQ
 bAz
 lws
-uGx
+cXD
 vUP
 bJp
 oAw
@@ -107538,7 +107457,7 @@ iQY
 iQY
 sdR
 vsx
-fYh
+wIu
 hnO
 fqm
 gaj
@@ -130032,9 +129951,9 @@ bUV
 uFX
 uFX
 oMN
-mlT
-jYo
-jYo
+oMN
+oMN
+oMN
 oMN
 oMN
 slv
@@ -130184,7 +130103,7 @@ bUV
 uFX
 oMN
 tpT
-jYo
+mlT
 jYo
 jYo
 iSZ
