@@ -2078,6 +2078,7 @@
 #include "code\modules\food_and_drinks\recipes\container_craft\pot\rendered.dm"
 #include "code\modules\food_and_drinks\recipes\container_craft\roastseeds\roastseeds.dm"
 #include "code\modules\holiday\holidays.dm"
+#include "code\modules\hordemode\horde_bounty.dm"
 #include "code\modules\hordemode\horde_director.dm"
 #include "code\modules\hordemode\hordemode_areas.dm"
 #include "code\modules\hordemode\hordemode_themes.dm"

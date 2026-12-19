@@ -1,6 +1,7 @@
 /mob/living/proc/burn_on_tile(level)
 	if(HAS_TRAIT(src, TRAIT_NOFIRE) || has_status_effect(/datum/status_effect/buff/emberward))
 		return
+	var/blamed = resume_harm(SSfire.arsonists[loc], "burning ground")
 	switch(level)
 		if(FIRE_EMBERS)
 			step_on_embers()
@@ -15,6 +16,8 @@
 		if(FIRE_MAX_LEVEL)
 			scorch_skin(6)
 			fire_act(4, 20)
+	if(blamed)
+		pause_harm()
 
 /mob/living/proc/scorch_skin(amount)
 	if(HAS_TRAIT(src, TRAIT_FIRE_RESIST))

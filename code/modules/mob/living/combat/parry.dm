@@ -43,8 +43,8 @@
 		if(!istype(rmb_intent, /datum/rmb_intent/riposte))
 			return FALSE
 	*/
-	var/obj/item/mainhand = get_active_held_item()
-	var/obj/item/offhand = get_inactive_held_item()
+	var/obj/item/mainhand = get_active_held_item() || null
+	var/obj/item/offhand = get_inactive_held_item() || null
 	var/skill_cooldown_reduction = 0
 	if(mainhand && mainhand.can_parry && mainhand.associated_skill)
 		skill_cooldown_reduction = max(skill_cooldown_reduction, defender.get_wskill(mainhand))

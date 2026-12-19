@@ -19,6 +19,7 @@
 	var/lifetime = 5
 	var/opaque = 1 //whether the smoke can block the view when in enough amount
 	var/breathin = TRUE
+	var/datum/harm_source/harm_source
 
 /obj/effect/particle_effect/smoke/proc/fade_out(frames = 16)
 	if(alpha == 0) //Handle already transparent case
@@ -93,6 +94,7 @@
 		S.amount = amount-1
 		S.add_atom_colour(color, FIXED_COLOUR_PRIORITY)
 		S.lifetime = lifetime
+		S.harm_source = harm_source
 		if(S.amount>0)
 			if(opaque)
 				S.set_opacity(TRUE)
@@ -105,6 +107,7 @@
 
 /datum/effect_system/smoke_spread
 	var/amount = 10
+	var/datum/harm_source/harm_source
 	effect_type = /obj/effect/particle_effect/smoke
 
 /datum/effect_system/smoke_spread/set_up(radius = 5, loca)
@@ -118,6 +121,7 @@
 	if(holder)
 		location = get_turf(holder)
 	var/obj/effect/particle_effect/smoke/S = new effect_type(location)
+	S.harm_source = harm_source
 	S.amount = amount
 	if(S.amount)
 		S.spread_smoke()
@@ -133,6 +137,8 @@
 /obj/effect/particle_effect/smoke/bad/smoke_mob(mob/living/carbon/M)
 	breathin = TRUE
 	if(..())
+		if(M.keeps_out_fumes())
+			return FALSE
 		M.drop_all_held_items()
 		M.adjustOxyLoss(1)
 		M.emote("cough")
@@ -153,9 +159,12 @@
 /obj/effect/particle_effect/smoke/poison_gas/smoke_mob(mob/living/carbon/M)
 	breathin = TRUE
 	if(..())
-		if(HAS_TRAIT(M, TRAIT_HOLDBREATH))
+		if(M.keeps_out_fumes())
 			return FALSE
+		var/blamed = M.resume_harm(harm_source, "poison gas")
 		M.adjustToxLoss(20, 0)
+		if(blamed)
+			M.pause_harm()
 		M.emote("cough")
 		return TRUE
 
@@ -174,7 +183,7 @@
 /obj/effect/particle_effect/smoke/healing_gas/smoke_mob(mob/living/carbon/M)
 	breathin = TRUE
 	if(..())
-		if(HAS_TRAIT(M, TRAIT_HOLDBREATH))
+		if(M.is_holding_breath())
 			return FALSE
 		M.adjustBruteLoss(-5, 0)
 		M.adjustFireLoss(-2, 0)
@@ -208,7 +217,10 @@
 /obj/effect/particle_effect/smoke/fire_gas/smoke_mob(mob/living/carbon/M)
 	breathin = FALSE
 	if(..())
+		var/blamed = M.resume_harm(harm_source, "burning gas")
 		M.set_alight(2, BODY_ZONE_CHEST)
+		if(blamed)
+			M.pause_harm()
 		M.emote("scream")
 		return TRUE
 
@@ -226,7 +238,7 @@
 /obj/effect/particle_effect/smoke/blind_gas/smoke_mob(mob/living/carbon/M)
 	breathin = FALSE
 	if(..())
-		if(HAS_TRAIT(M, TRAIT_HOLDBREATH))
+		if(M.is_holding_breath())
 			return FALSE
 		if(M.has_status_effect(STATUS_EFFECT_BLINDED))
 			return FALSE
@@ -249,7 +261,7 @@
 /obj/effect/particle_effect/smoke/mute_gas/smoke_mob(mob/living/carbon/M)
 	breathin = FALSE
 	if(..())
-		if(HAS_TRAIT(M, TRAIT_HOLDBREATH))
+		if(M.is_holding_breath())
 			return FALSE
 		M.silent = max(M.silent, 20)
 		return TRUE
@@ -268,7 +280,7 @@
 /obj/effect/particle_effect/smoke/sleeping/smoke_mob(mob/living/carbon/M)
 	breathin = TRUE
 	if(..())
-		if(HAS_TRAIT(M, TRAIT_HOLDBREATH))
+		if(M.is_holding_breath())
 			return FALSE
 		M.Sleeping(200)
 		M.emote("cough")

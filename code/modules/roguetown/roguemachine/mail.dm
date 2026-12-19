@@ -1063,7 +1063,8 @@
 
 /obj/item/roguemachine/mastermail/Destroy()
 	set_light(0)
-	SSroguemachine.hermailers -= src
+	if(SSroguemachine.hermailermaster == src)
+		SSroguemachine.hermailermaster = null
 	var/datum/component/storage/STR = GetComponent(/datum/component/storage)
 	if(STR)
 		var/list/things = STR.contents()

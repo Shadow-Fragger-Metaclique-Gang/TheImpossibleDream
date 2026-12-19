@@ -1101,7 +1101,7 @@
 
 	// [SURREALIS-EDIT] - FIRE
 	// new /obj/effect/hotspot(damage_turf) // This is the actual scary part // SURREALIS-EDIT - ORIGINAL
-	new /obj/effect/hotspot/magic/matthios(damage_turf) // This is the actual scary part
+	new /obj/effect/hotspot/magic/matthios(damage_turf, null, null, null, owner) // This is the actual scary part
 	// [/SURREALIS-EDIT]
 
 /obj/effect/temp_visual/telegraph/firebreath

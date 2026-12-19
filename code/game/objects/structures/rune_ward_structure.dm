@@ -97,7 +97,9 @@
 	playsound(src, pick('sound/misc/explode/incendiary (1).ogg', 'sound/misc/explode/incendiary (2).ogg'), 80, TRUE)
 	// [SURREALIS-EDIT] - FIRE
 	// new /obj/effect/hotspot(get_turf(src)) // SURREALIS-EDIT - ORIGINAL
-	new /obj/effect/hotspot/magic/flame_rune(get_turf(src))
+	var/mob/living/owner = owner_ref?.resolve()
+	L.start_harm(owner, src)
+	new /obj/effect/hotspot/magic/flame_rune(get_turf(src), null, null, null, owner)
 	// [/SURREALIS-EDIT]
 	L.Slowdown(4)
 	L.set_alight(3, BODY_ZONE_CHEST)

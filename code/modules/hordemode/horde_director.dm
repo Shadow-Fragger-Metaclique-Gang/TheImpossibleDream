@@ -57,6 +57,9 @@ SUBSYSTEM_DEF(horde)
 	var/ambush_wave = 3
 	var/ambush_alive_max = 40
 	var/list/tier_by_night = list(10, 15, 20, 25, 30, 40, 50, 80)
+	var/mammon_per_tier = 0.5
+	var/assist_share = 0.5
+	var/list/datum/horde_purse/purses = list()
 	var/tier_bias_growth = 0.25
 	var/tier_bias_max = 1.5
 	var/mutator_chance = 35
@@ -197,6 +200,7 @@ SUBSYSTEM_DEF(horde)
 	marcher = new_marcher
 	objective = new_objective
 	still_since = world.time
+	SShorde.RegisterSignal(marcher, COMSIG_LIVING_DEATH, TYPE_PROC_REF(/datum/controller/subsystem/horde, claim_bounty))
 
 /datum/horde_night
 	var/number

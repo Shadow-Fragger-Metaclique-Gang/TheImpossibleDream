@@ -47,6 +47,11 @@
 		master = summoned_by?.resolve()
 	return isliving(master) ? master : src
 
+/mob/living/simple_animal/get_harm_owner()
+	. = ..()
+	if(. == src && tame && isliving(owner))
+		return owner
+
 /mob/living/carbon/human/species/familiar/get_harm_owner()
 	return QDELETED(familiar_summoner) ? ..() : familiar_summoner
 

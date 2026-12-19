@@ -19,6 +19,7 @@ ROAD = "/turf/open/floor/rogue/dirt/road"
 AIR = "/turf/open/transparent/openspace"
 WOOD = "/turf/open/floor/rogue/wood"
 WALL = "/turf/closed/wall/mineral/rogue/wooddark"
+STONE_WALL = "/turf/closed/wall/mineral/rogue/stone"
 ROOF = "/turf/open/floor/rogue/rooftop/green"
 CELLAR = "/turf/open/floor/rogue/blocks"
 
@@ -53,10 +54,10 @@ UPPER = [
     "oooooooooooooooooo",
 ]
 CELLAR_PLAN = [
-    "##################",
-    "#qq.qqp###########",
-    "#..S..l###########",
-    "#l....+###########",
+    "#######Vss########",
+    "#qq.qqp.Am########",
+    "#..S..l...########",
+    "#l....+..l########",
     "#lppppp###########",
 ]
 CELLAR_PLAN += ["#" * len(GROUND[0])] * (len(GROUND) - len(CELLAR_PLAN))
@@ -68,7 +69,7 @@ LODGE_Y = (SIZE - HEIGHT) // 2 + 1
 CLEARING = 5
 NORTH, SOUTH, EAST, WEST = 1, 2, 4, 8
 STEPS = {NORTH: (-1, 0), SOUTH: (1, 0), EAST: (0, 1), WEST: (0, -1)}
-WALLS = "W#"
+WALLS = "W#Vs"
 SOLID = "XCYpqkBHrTKPMN"
 INNER_DOORS = {"1": NORTH, "2": SOUTH, "4": EAST, "8": WEST}
 
@@ -123,6 +124,10 @@ def lodge_tile(plan, row, col, level):
     objs = []
     if ch == "W":
         return [WALL], area
+    if ch == "s":
+        return [STONE_WALL], area
+    if ch == "V":
+        return ["/obj/structure/roguemachine/goldface/public/lodge", STONE_WALL], area
     if ch == "#":
         return [ROCK], AREA_ROCK
     if ch == "^":
@@ -177,6 +182,10 @@ def lodge_tile(plan, row, col, level):
         objs.append("/obj/structure/closet/crate/chest/crate/horde_rations/provisions")
     elif ch == "q":
         objs.append("/obj/structure/fermentation_keg/water")
+    elif ch == "A":
+        objs.append('/obj/structure/roguemachine/atm{\n\tlocation_tag = "The Last Lodge"\n\t}')
+    elif ch == "m":
+        objs.append("/obj/structure/roguemachine/mail/lodge")
     elif ch == "+":
         objs.append("/obj/effect/landmark/strata_origin")
     elif ch == "M":
@@ -285,6 +294,8 @@ def check_access(plan):
         assert (near & seen) if ch in SOLID else (row, col) in seen, "%s at row %d col %d cannot be reached" % (ch, row, col)
     for row, line in enumerate(plan):
         for col, ch in enumerate(line):
+            if ch == "V":
+                assert (row + 1, col) in seen, "%s at row %d col %d cannot be reached from its south" % (ch, row, col)
             if ch in "wD" or ch in INNER_DOORS:
                 down, right = STEPS[inward(plan, row, col)]
                 assert (row + down, col + right) in seen, "%s at row %d col %d cannot be worked from inside" % (ch, row, col)
@@ -296,8 +307,8 @@ def build():
     for plan in (CELLAR_PLAN, GROUND, UPPER):
         for row, line in enumerate(plan):
             for col, ch in enumerate(line):
-                if ch in "FRi":
-                    assert plan[row - 1][col] in "W#", "%s at row %d col %d needs a wall to its north" % (ch, row, col)
+                if ch in "FRimA":
+                    assert plan[row - 1][col] in WALLS, "%s at row %d col %d needs a wall to its north" % (ch, row, col)
         check_access(plan)
     for lower, upper in ((CELLAR_PLAN, GROUND), (GROUND, UPPER)):
         for row, line in enumerate(lower):

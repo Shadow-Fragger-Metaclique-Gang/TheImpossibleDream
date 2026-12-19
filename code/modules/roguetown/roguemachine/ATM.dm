@@ -21,7 +21,7 @@
 	if(!ishuman(user))
 		return
 	var/mob/living/carbon/human/H = user
-	if(HAS_TRAIT(user, TRAIT_OUTLAW) || HAS_TRAIT(user, TRAIT_TECHNOPHOBE))
+	if(!SShorde.enabled && (HAS_TRAIT(user, TRAIT_OUTLAW) || HAS_TRAIT(user, TRAIT_TECHNOPHOBE)))
 		if(HAS_TRAIT(user, TRAIT_OUTLAW))
 			to_chat(H, span_warning("The machine senses that you are an outlaw in these lands and rejects you."))
 		else
@@ -43,7 +43,7 @@
 				return
 		to_chat(H, span_warning("The MEISTER's mouth hangs open and mangled. It can't serve you while it is being drilled."))
 		return
-	if(!SStreasury.has_account(H))
+	if(!SShorde.open_account(H))
 		to_chat(user, span_warning("The machine bites my finger."))
 		if(!drilled)
 			icon_state = "atm-b"
@@ -80,7 +80,7 @@
 
 		if(istype(P, /obj/item/roguecoin))
 			var/mob/living/carbon/human/H = user
-			if(SStreasury.has_account(H))
+			if(SShorde.open_account(H))
 
 				if(SStreasury.generate_money_account(P.get_real_price(), H))
 					record_round_statistic(STATS_MAMMONS_DEPOSITED, P.get_real_price())

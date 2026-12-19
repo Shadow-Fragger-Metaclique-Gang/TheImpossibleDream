@@ -24,6 +24,7 @@ SUBSYSTEM_DEF(fire)
 	var/list/stale_turfs = list()
 	var/list/active_fire_turfs = list()
 	var/list/ember_turfs = list()
+	var/list/arsonists = list()
 	var/list/exposing
 	var/list/smoke_looks
 
@@ -159,7 +160,25 @@ SUBSYSTEM_DEF(fire)
 	exposing = active_fire_turfs + ember_turfs
 	return TRUE
 
+/datum/controller/subsystem/fire/proc/blame_tile(turf/T, mob/living/culprit)
+	if(active_fire_turfs[T] || ember_turfs[T])
+		return
+	if(isliving(culprit))
+		arsonists[T] = culprit.get_harm_owner().get_harm_source()
+	else
+		arsonists -= T
+
+/datum/controller/subsystem/fire/proc/inherit_blame(turf/T)
+	for(var/turf/near as anything in RANGE_TURFS(1, T))
+		if(arsonists[near] && active_fire_turfs[near])
+			arsonists[T] = arsonists[near]
+			return
+
 /datum/controller/subsystem/fire/proc/set_level(turf/T, level)
+	if(!level)
+		arsonists -= T
+	else if(length(arsonists) && !arsonists[T] && !active_fire_turfs[T] && !ember_turfs[T])
+		inherit_blame(T)
 	if(level > 0)
 		active_fire_turfs[T] = level
 	else if(active_fire_turfs[T])

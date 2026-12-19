@@ -147,23 +147,18 @@
 	..()
 	if(HAS_TRAIT(src, TRAIT_NOBREATH))
 		return TRUE
-	if(HAS_TRAIT(src, TRAIT_HOLDBREATH))
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// SURREALIS-EDIT - ORIGINAL
 		/*
-		adjustOxyLoss(10)
 	if(istype(loc, /obj/structure/closet/dirthole))
 		adjustOxyLoss(5)
 		*/
-		face_hazard("holding breath")
-		adjustChokeOxyLoss(10)
-		pause_harm()
-	if(istype(loc, /obj/structure/closet/dirthole))
+	if(istype(loc, /obj/structure/closet/dirthole) && !keeps_out_fumes())
 		adjustChokeOxyLoss(5)
 		// [/SURREALIS-EDIT]
 	if(istype(loc, /obj/structure/closet/burial_shroud))
 		var/obj/O = loc
-		if(istype(O.loc, /obj/structure/closet/dirthole))
+		if(istype(O.loc, /obj/structure/closet/dirthole) && !keeps_out_fumes())
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// adjustOxyLoss(10) // SURREALIS-EDIT - ORIGINAL
 			adjustChokeOxyLoss(10)
@@ -217,7 +212,7 @@
 		// [/SURREALIS-EDIT]
 		emote("drown")
 
-	if(istype(onturf, /turf/open/water/sewer) && !HAS_TRAIT(src, TRAIT_HOLDBREATH))
+	if(istype(onturf, /turf/open/water/sewer) && !is_holding_breath())
 		add_stress(/datum/stressevent/sewertouched)
 
 	if(istype(onturf, /turf/open/water/swamp) && HAS_TRAIT(src, TRAIT_NOBLE_UNLANDED))

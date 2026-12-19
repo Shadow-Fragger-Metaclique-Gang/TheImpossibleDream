@@ -555,6 +555,9 @@
 	playsound(T, smokesound, smokevol)
 	var/datum/effect_system/smoke_spread/smoke = new smoke_type
 	smoke.set_up(smokerange, T)
+	if(isliving(thrower))
+		var/mob/living/culprit = thrower
+		smoke.harm_source = culprit.get_harm_owner().get_harm_source()
 	smoke.start()
 	new residue(T)
 

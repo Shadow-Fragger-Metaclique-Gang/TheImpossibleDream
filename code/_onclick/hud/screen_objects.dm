@@ -2335,6 +2335,9 @@
 	src.icon = icon
 	src.parent_screen = parent_screen
 
+/atom/movable/screen/bloodpool_maskpart/Click(location, control, params)
+	return parent_screen?.Click(location, control, params)
+
 /atom/movable/screen/bloodpool_maskpart/examine_ui(mob/user)
 	return parent_screen?.examine_ui(user)
 

@@ -11,7 +11,7 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	engine_managed = FALSE
 	var/spreads
 
-/obj/effect/hotspot/magic/Initialize(mapload, starting_volume, starting_temperature, life)
+/obj/effect/hotspot/magic/Initialize(mapload, starting_volume, starting_temperature, life, mob/living/culprit)
 	engine_managed = isnull(spreads) ? GLOB.magic_fire_spreads : spreads
 	return ..()
 
@@ -36,7 +36,7 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	message_admins("[key_name_admin(src)] turned magical fire spread [GLOB.magic_fire_spreads ? "ON" : "OFF"].")
 	log_admin("[key_name(src)] turned magical fire spread [GLOB.magic_fire_spreads ? "on" : "off"].")
 
-/obj/effect/hotspot/Initialize(mapload, starting_volume, starting_temperature, life)
+/obj/effect/hotspot/Initialize(mapload, starting_volume, starting_temperature, life, mob/living/culprit)
 	. = ..()
 	if(!SSfire.live || !engine_managed || . == INITIALIZE_HINT_QDEL)
 		return
@@ -74,9 +74,10 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	var/mob/living/L = AM
 	L.burn_on_tile(firelevel)
 
-/turf/proc/expose_to_flame(lights_objects = FALSE)
+/turf/proc/expose_to_flame(lights_objects = FALSE, mob/living/culprit)
 	if(ignite_liquid() || prob(fire_catch_chance(lights_objects)))
 		fire_queue(FIRE_OP_IGNITE, src, 1)
+		SSfire.blame_tile(src, culprit)
 
 /turf/hotspot_expose(added, maxstacks, soh = 0)
 	. = ..()
@@ -133,7 +134,7 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	if(!SSfire.live || !isturf(loc))
 		return
 	var/turf/T = loc
-	T.expose_to_flame(TRUE)
+	T.expose_to_flame(TRUE, get_mob_by_key(fingerprintslast) || thrownby)
 
 /obj/item/flashlight/flare/torch/lantern/open_flame(flame_heat = 700)
 	return

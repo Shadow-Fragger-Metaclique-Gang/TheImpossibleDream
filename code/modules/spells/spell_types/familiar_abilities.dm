@@ -304,6 +304,9 @@
 	if(!istype(target))
 		revert_cast()
 		return FALSE
+	if(isliving(target))
+		var/mob/living/victim = target
+		victim.start_harm(user, src)
 	target.fire_act(1,10) // shouldn't be oppressive by any means it's 1 stack every 10 seconds
 
 /datum/action/cooldown/spell/matthios/raze/infernal
@@ -329,7 +332,7 @@
 	for(var/turf/T in range(2, center))
 		// [SURREALIS-EDIT] - FIRE
 		// new /obj/effect/hotspot(T, null, null, 10) // SURREALIS-EDIT - ORIGINAL
-		new /obj/effect/hotspot/magic/familiar(T, null, null, 10)
+		new /obj/effect/hotspot/magic/familiar(T, null, null, 10, user)
 		// [/SURREALIS-EDIT]
 		new /obj/effect/temp_visual/fire(T)
 

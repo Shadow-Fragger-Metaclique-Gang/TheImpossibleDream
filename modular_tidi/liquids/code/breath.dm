@@ -3,6 +3,7 @@
 	var/holding_breath = FALSE
 	var/drowning_active = FALSE
 	var/breath_hold_auto = FALSE
+	var/foul_air_until = 0
 
 /mob/living/carbon/proc/get_breath_max()
 	return max(BREATH_FLOOR, BREATH_BASE_TIME + get_skill_level(/datum/skill/misc/swimming) * BREATH_PER_SWIM_LEVEL + (STAWIL - 10) * BREATH_PER_ENDURANCE)
@@ -13,7 +14,45 @@
 		. += DROWN_DAMAGE_ABYSSOR_BONUS
 
 /mob/living/carbon/proc/is_holding_breath()
-	return holding_breath && breath_remaining > 0
+	return holding_breath && breath_remaining > 0 && stat == CONSCIOUS && !IsSleeping() && !IsUnconscious()
+
+/mob/living/carbon/proc/hold_breath(automatic = FALSE)
+	if(holding_breath || stat != CONSCIOUS || IsSleeping() || IsUnconscious() || HAS_TRAIT(src, TRAIT_NOBREATH))
+		return FALSE
+	if(breath_remaining < 0)
+		breath_remaining = get_breath_max()
+	if(!breath_remaining)
+		if(!automatic)
+			to_chat(src, span_warning("I have no breath left to hold."))
+		return FALSE
+	holding_breath = TRUE
+	breath_hold_auto = automatic
+	if(automatic)
+		to_chat(src, span_notice("I hold my breath."))
+	else
+		visible_message(span_notice("[src] begins to hold [p_their()] breath."), span_notice("I begin to hold my breath."))
+	return TRUE
+
+/mob/living/carbon/proc/toggle_breath()
+	if(!holding_breath)
+		return hold_breath()
+	holding_breath = FALSE
+	breath_hold_auto = FALSE
+	visible_message(span_notice("[src] stops holding [p_their()] breath."), span_notice("I stop holding my breath."))
+	return TRUE
+
+/mob/living/carbon/human/toggle_breath()
+	. = ..()
+	update_breath_meter()
+
+/mob/living/carbon/proc/keeps_out_fumes()
+	return is_holding_breath()
+
+/mob/living/carbon/human/keeps_out_fumes()
+	foul_air_until = world.time + FOUL_AIR_LINGER
+	if(mind && hold_breath(TRUE))
+		update_breath_meter()
+	return ..()
 
 /mob/living/carbon/proc/drown_tick(in_smoke = FALSE)
 	face_hazard(in_smoke ? "smoke" : "drowning")
@@ -35,10 +74,13 @@
 /mob/living/carbon/human/proc/handle_breath()
 	var/max_breath = get_breath_max()
 	var/smoke = smoke_exposure()
+	var/airless = smoke >= SMOKE_BAND_THICK
+	if(airless)
+		keeps_out_fumes()
 	if(smoke)
 		breathe_smoke(smoke)
-	var/airless = smoke >= SMOKE_BAND_THICK
-	if(HAS_TRAIT(src, TRAIT_NOBREATH) || (!airless && HAS_TRAIT(src, TRAIT_WATERBREATHING)))
+	var/fouled = world.time < foul_air_until
+	if(HAS_TRAIT(src, TRAIT_NOBREATH) || (!fouled && HAS_TRAIT(src, TRAIT_WATERBREATHING)))
 		breath_remaining = max_breath
 		drowning_active = FALSE
 		hud_used?.shutdown_breath_meter()
@@ -50,11 +92,9 @@
 	if(holding_breath && !awake)
 		holding_breath = FALSE
 		breath_hold_auto = FALSE
-	else if(underwater && awake && !holding_breath && breath_remaining > 0)
-		holding_breath = TRUE
-		breath_hold_auto = TRUE
-		to_chat(src, span_notice("I hold my breath."))
-	else if(!underwater && holding_breath && breath_hold_auto)
+	else if(underwater)
+		hold_breath(TRUE)
+	else if(!fouled && holding_breath && breath_hold_auto)
 		holding_breath = FALSE
 		breath_hold_auto = FALSE
 	if(holding_breath)
@@ -66,7 +106,7 @@
 				INVOKE_ASYNC(src, PROC_REF(emote), "gasp")
 				to_chat(src, span_userdanger("I can't hold my breath any longer!"))
 	else if(airless)
-		breath_remaining = max(0, breath_remaining - BREATH_DRAIN_PER_TICK * (HAS_TRAIT(src, TRAIT_HOLDBREATH) ? 1 : SMOKE_GASPING_DRAIN))
+		breath_remaining = max(0, breath_remaining - BREATH_DRAIN_PER_TICK * SMOKE_GASPING_DRAIN)
 	if(underwater ? !is_holding_breath() : (airless && breath_remaining <= 0))
 		if(!drowning_active)
 			drowning_active = TRUE
@@ -79,7 +119,7 @@
 		drown_tick(airless)
 	else
 		drowning_active = FALSE
-	if(!holding_breath && !underwater && !airless)
+	if(!holding_breath && !underwater && !fouled)
 		breath_remaining = min(max_breath, breath_remaining + BREATH_REGEN_PER_TICK)
 	update_breath_meter(max_breath)
 
@@ -104,8 +144,7 @@
 		if(BREATH_METER_IDLE)
 			meter.set_fill_color("#2A7A8C")
 
-/mob/living/cure_holdbreath(source)
-	. = ..()
+/mob/living/proc/cure_holdbreath()
 	if(!iscarbon(src))
 		return
 	var/mob/living/carbon/C = src
@@ -123,6 +162,7 @@
 	if(breath_meter)
 		return
 	breath_meter = new /atom/movable/screen/bloodpool/breath(null, src)
+	breath_meter.hud = src
 	if(bloodpool)
 		infodisplay -= bloodpool
 	infodisplay += breath_meter
@@ -148,15 +188,9 @@
 	overlays += image('modular_tidi/liquids/icons/breath.dmi', "breath_marker")
 
 /atom/movable/screen/bloodpool/breath/Click(location, control, params)
+	if(params2list(params)["shift"])
+		return ..()
 	var/mob/living/carbon/C = hud?.mymob
 	if(!iscarbon(C) || C != usr || C.stat != CONSCIOUS)
 		return
-	if(C.holding_breath)
-		C.holding_breath = FALSE
-		C.visible_message(span_notice("[C] stops holding [C.p_their()] breath."), span_notice("I stop holding my breath."))
-		return
-	if(C.breath_remaining < 0)
-		C.breath_remaining = C.get_breath_max()
-	C.holding_breath = TRUE
-	C.breath_hold_auto = FALSE
-	C.visible_message(span_notice("[C] begins to hold [C.p_their()] breath."), span_notice("I begin to hold my breath."))
+	C.toggle_breath()

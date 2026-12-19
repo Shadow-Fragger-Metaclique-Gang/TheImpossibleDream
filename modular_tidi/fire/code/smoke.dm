@@ -78,7 +78,7 @@
 	if(band >= SMOKE_BAND_MEDIUM)
 		apply_status_effect(/datum/status_effect/debuff/smoke_haze)
 		blur_eyes(SMOKE_BLUR * (band - 1))
-	if(stat != CONSCIOUS || HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_HOLDBREATH) || is_holding_breath())
+	if(stat != CONSCIOUS || HAS_TRAIT(src, TRAIT_NOBREATH) || is_holding_breath())
 		return
 	if(prob(band == SMOKE_BAND_THIN ? 15 : 45))
 		INVOKE_ASYNC(src, PROC_REF(emote), "cough")

@@ -9,7 +9,7 @@
 	alpha = 160
 	var/static/particles/smoke/burning/plume/plume = new
 
-/obj/effect/hotspot/Initialize(mapload, starting_volume, starting_temperature, life)
+/obj/effect/hotspot/Initialize(mapload, starting_volume, starting_temperature, life, mob/living/culprit)
 	if(lit_by_neighbor())
 		light_outer_range = 0
 	. = ..()

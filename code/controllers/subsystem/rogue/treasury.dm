@@ -281,12 +281,12 @@ SUBSYSTEM_DEF(treasury)
 			return TRUE
 	return FALSE
 
-/datum/controller/subsystem/treasury/proc/create_bank_account(mob/living/owner, initial_deposit, defer_levies = TRUE)
+/datum/controller/subsystem/treasury/proc/create_bank_account(mob/living/owner, initial_deposit, defer_levies = TRUE, share_name = FALSE)
 	if(!owner)
 		return
 	if(has_account(owner))
 		return
-	if(is_name_taken(owner.real_name))
+	if(!share_name && is_name_taken(owner.real_name))
 		return
 	var/datum/fund/account = new(owner.real_name, owner, 0, CURRENCY_MAMMON)
 	bank_accounts[owner] = account
@@ -632,7 +632,11 @@ SUBSYSTEM_DEF(treasury)
 	return list("revenue" = total_revenue, "units" = total_units, "lines" = lines)
 
 /datum/controller/subsystem/treasury/proc/remove_person(mob/living/person)
-	retire_fund(bank_accounts[person])
+	var/datum/fund/account = bank_accounts[person]
+	if(account && SShorde.holds_account(account))
+		register_auxiliary_fund(account)
+	else
+		retire_fund(account)
 	noble_incomes -= person
 	bank_accounts -= person
 	write_off_poll_levy_receivable(poll_levy_owed[person] || 0, "Poll levy arrears written off (departed)")

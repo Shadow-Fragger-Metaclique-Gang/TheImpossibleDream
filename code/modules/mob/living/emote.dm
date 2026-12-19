@@ -709,11 +709,12 @@
 	key = "hold"
 	key_third_person = "holds"
 	message = null
+	mute_time = 0
 
 /mob/living/carbon/human/verb/emote_hold()
 	set name = "Hold Breath"
 	set category = "Emotes"
-	emote("hold", intentional = TRUE)
+	toggle_breath()
 
 /datum/emote/living/holdbreath/can_run_emote(mob/living/user, status_check = TRUE, intentional)
 	. = ..()
@@ -726,22 +727,7 @@
 		return FALSE
 
 	var/mob/living/carbon/human/H = user
-	var/is_holding = HAS_TRAIT(H, TRAIT_HOLDBREATH)
-
-	if(is_holding)
-		REMOVE_TRAIT(H, TRAIT_HOLDBREATH, "[type]")
-		H.visible_message(
-			span_notice("[H] stops holding [H.p_their()] breath."),
-			span_notice("You stop holding your breath.")
-		)
-	else
-		ADD_TRAIT(H, TRAIT_HOLDBREATH, "[type]")
-		H.visible_message(
-			span_notice("[H] begins to hold [H.p_their()] breath."),
-			span_notice("You begin to hold your breath.")
-		)
-
-	return TRUE
+	return H.toggle_breath()
 
 
 /datum/emote/living/slap
