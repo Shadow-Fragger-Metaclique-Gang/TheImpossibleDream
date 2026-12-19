@@ -1,6 +1,6 @@
 #define SUPPORT_BEAM_DISTANCE_CHECK 7 // passive check for any surrounding support beams
 #define SUPPORT_BEAM_ACTIVE_COLLAPSE_CHECK 3 // when there is a active collapse, lower the distance check for support beams
-#define MINESHAFT_FLOOR_TYPE /turf/open/floor/rogue/naturalstone // why? its so if players were to mine out their den and replace the floor with carpet/twigs/etc, they will be immune to cave-in
+#define MINESHAFT_FLOOR_TYPE /turf/open/floor/rogue/stone/naturalstone // why? its so if players were to mine out their den and replace the floor with carpet/twigs/etc, they will be immune to cave-in
 
 GLOBAL_VAR_INIT(mine_collapse_active, 0)
 

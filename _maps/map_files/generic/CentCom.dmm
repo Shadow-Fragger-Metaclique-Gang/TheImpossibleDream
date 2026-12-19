@@ -407,7 +407,7 @@
 /obj/item/rogueweapon/greatsword/zwei,
 /obj/item/rogueweapon/greatsword/zwei,
 /obj/item/rogueweapon/greatsword/zwei,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "aT" = (
 /obj/structure/table/wood{
@@ -417,7 +417,7 @@
 /obj/item/rogueweapon/flail,
 /obj/item/rogueweapon/flail,
 /obj/item/rogueweapon/flail,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "aU" = (
 /obj/structure/table/wood{
@@ -426,7 +426,7 @@
 	},
 /obj/item/rogueweapon/eaglebeak/lucerne,
 /obj/item/rogueweapon/eaglebeak/lucerne,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "aV" = (
 /obj/structure/table/wood{
@@ -435,7 +435,7 @@
 	},
 /obj/item/rogueweapon/halberd/bardiche,
 /obj/item/rogueweapon/halberd/bardiche,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "aW" = (
 /obj/structure/table/wood{
@@ -444,7 +444,7 @@
 	},
 /obj/item/rogueweapon/spear,
 /obj/item/rogueweapon/spear,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "aX" = (
 /obj/structure/table/wood{
@@ -455,7 +455,7 @@
 /obj/item/rogueweapon/sword/long/exe,
 /obj/item/rogueweapon/sword/long/exe,
 /obj/item/rogueweapon/sword/long/exe,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "aY" = (
 /obj/structure/table/wood{
@@ -468,7 +468,7 @@
 /obj/item/rogueweapon/sword/long,
 /obj/item/rogueweapon/sword/long,
 /obj/item/rogueweapon/sword/long,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "aZ" = (
 /obj/structure/table/wood{
@@ -481,7 +481,7 @@
 /obj/item/rogueweapon/sword/iron,
 /obj/item/rogueweapon/sword/iron,
 /obj/item/rogueweapon/sword/iron,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "ba" = (
 /obj/structure/table/wood{
@@ -493,7 +493,7 @@
 /obj/item/rogueweapon/sword/decorated,
 /obj/item/rogueweapon/sword/decorated,
 /obj/item/rogueweapon/sword/decorated,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bb" = (
 /obj/structure/table/wood{
@@ -504,7 +504,7 @@
 /obj/item/rogueweapon/sword,
 /obj/item/rogueweapon/sword,
 /obj/item/rogueweapon/sword,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bd" = (
 /obj/structure/table/wood{
@@ -513,7 +513,7 @@
 	},
 /obj/item/rogueweapon/sword/rapier,
 /obj/item/rogueweapon/sword/rapier/dec,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "be" = (
 /obj/structure/table/wood{
@@ -524,7 +524,7 @@
 /obj/item/rogueweapon/mace/woodclub,
 /obj/item/rogueweapon/mace/woodclub,
 /obj/item/rogueweapon/mace/woodclub,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bf" = (
 /obj/structure/table/wood{
@@ -534,7 +534,7 @@
 /obj/item/rogueweapon/mace,
 /obj/item/rogueweapon/mace,
 /obj/item/rogueweapon/mace,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bg" = (
 /obj/effect/landmark/events/testportal{
@@ -567,15 +567,15 @@
 /obj/item/rogueweapon/mace/goden,
 /obj/item/rogueweapon/mace/goden,
 /obj/item/rogueweapon/mace/goden,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bm" = (
 /obj/item/reagent_containers/glass/bucket,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bn" = (
 /obj/item/roguebin/water/gross,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bo" = (
 /obj/structure/table/wood{
@@ -585,7 +585,7 @@
 /obj/item/rogueweapon/stoneaxe,
 /obj/item/rogueweapon/stoneaxe,
 /obj/item/rogueweapon/stoneaxe,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bp" = (
 /obj/structure/table/wood{
@@ -598,7 +598,7 @@
 /obj/item/rogueweapon/stoneaxe/woodcut,
 /obj/item/rogueweapon/stoneaxe/woodcut,
 /obj/item/rogueweapon/stoneaxe/woodcut,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bq" = (
 /obj/structure/table/wood{
@@ -610,7 +610,7 @@
 /obj/item/rogueweapon/stoneaxe/battle,
 /obj/item/rogueweapon/stoneaxe/battle,
 /obj/item/rogueweapon/stoneaxe/battle,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "br" = (
 /obj/structure/table/wood{
@@ -619,7 +619,7 @@
 	},
 /obj/item/rogueweapon/shield/tower/metal,
 /obj/item/rogueweapon/shield/tower/metal,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bs" = (
 /obj/structure/table/wood{
@@ -628,7 +628,7 @@
 	},
 /obj/item/rogueweapon/shield/wood,
 /obj/item/rogueweapon/shield/wood,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bt" = (
 /obj/structure/table/wood{
@@ -640,7 +640,7 @@
 /obj/item/rogueweapon/mace/goden/steel,
 /obj/item/rogueweapon/mace/goden/steel,
 /obj/item/rogueweapon/mace/goden/steel,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bu" = (
 /obj/effect/landmark/events/testportal{
@@ -670,18 +670,18 @@
 /obj/item/rogueweapon/mace/steel,
 /obj/item/rogueweapon/mace/steel,
 /obj/item/rogueweapon/mace/steel,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "bz" = (
 /obj/effect/decal/cleanable/blood/gibs,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "bC" = (
 /obj/machinery/light/rogue/cauldron,
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors/shelter/bog_hag)
 "bE" = (
-/turf/open/floor/rogue/cobble/mossy,
+/turf/open/floor/rogue/stone/cobble/mossy,
 /area/rogue/indoors/lich_start/lich_lair)
 "bX" = (
 /turf/closed/mineral/rogue/bedrock,
@@ -700,31 +700,31 @@
 /obj/item/reagent_containers/food/snacks/grown/berries/rogue/poison,
 /obj/structure/closet/crate/chest/crate,
 /obj/machinery/light/rogue/candle,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "cm" = (
 /obj/structure/mineral_door/wood/violet{
 	lockid = "hag"
 	},
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "cF" = (
 /turf/open/water/swamp/deep,
 /area/rogue/indoors/shelter/bog_hag)
 "cM" = (
 /obj/structure/spider/stickyweb,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "cP" = (
 /obj/structure/stairs/stone{
 	dir = 8
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "dd" = (
 /obj/structure/bed/rogue/shit,
 /mob/living/simple_animal/hostile/retaliate/rogue/mudcrab/cabbit,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "do" = (
 /obj/structure/table/wood{
@@ -733,17 +733,17 @@
 	},
 /obj/item/rogueweapon/sword/sabre,
 /obj/item/rogueweapon/sword/sabre,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "dq" = (
 /obj/structure/fluff/statue/gargoyle/moss/candles,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/underworld/dream)
 "du" = (
 /obj/effect/decal/carpet/kover_purple{
 	pixel_y = 16
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "dB" = (
 /obj/machinery/light/rogue/candle/weak,
@@ -751,7 +751,7 @@
 /obj/structure/fluff/walldeco/chains{
 	icon_state = "chains5"
 	},
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "dE" = (
 /obj/item/clothing/cloak/lordcloak/ladycloak,
@@ -775,7 +775,7 @@
 /obj/item/storage/belt/rogue/leather,
 /obj/item/clothing/mask/rogue/facemask/steel/paalloy,
 /obj/item/clothing/head/roguetown/roguehood/unholy/lich,
-/turf/open/floor/rogue/ruinedwood/spiral,
+/turf/open/floor/rogue/wood/ruined/spiral,
 /area/rogue/indoors/lich_start)
 "dL" = (
 /obj/structure/stairs/fancy/l,
@@ -790,14 +790,14 @@
 /area/rogue/underworld/dream)
 "dQ" = (
 /obj/structure/spider/stickyweb,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "dZ" = (
 /obj/structure/bars/pipe{
 	dir = 4
 	},
 /obj/structure/roguewindow/stained/zizo,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "ep" = (
 /obj/structure/fluff/pillow/green,
@@ -811,11 +811,11 @@
 /obj/structure/stairs{
 	dir = 1
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "eN" = (
 /obj/effect/spawner/lootdrop/hag/enchanted_moss,
-/turf/open/floor/rogue/grassyel,
+/turf/open/floor/rogue/grass/yel,
 /area/rogue/indoors/shelter/bog_hag)
 "fi" = (
 /obj/structure/table/wood{
@@ -825,24 +825,24 @@
 /obj/item/rogueweapon/eaglebeak,
 /obj/item/rogueweapon/eaglebeak,
 /obj/item/rogueweapon/eaglebeak,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "fq" = (
 /obj/item/natural/ash,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "fy" = (
 /obj/effect/decal/remains/wolf,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "fF" = (
 /obj/item/roguestatue/aalloy,
-/turf/open/floor/rogue/ruinedwood/spiral,
+/turf/open/floor/rogue/wood/ruined/spiral,
 /area/rogue/indoors/lich_start)
 "fH" = (
 /obj/machinery/light/rogue/candle/blue,
 /obj/structure/spider/stickyweb,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "fO" = (
 /obj/machinery/light/rogue/candle/blue/r,
@@ -854,7 +854,7 @@
 /turf/open/floor/rogue/underworld/road,
 /area/rogue/indoors/deathsedge)
 "gd" = (
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "gi" = (
 /obj/structure/fluff/railing/border{
@@ -863,11 +863,11 @@
 /obj/machinery/light/rogue/candle/floorcandle/pink{
 	pixel_x = 5
 	},
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "gl" = (
 /obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "gw" = (
 /obj/structure/bars/pipe{
@@ -887,7 +887,7 @@
 	pixel_y = 6
 	},
 /obj/machinery/light/rogue/candle/floorcandle/alt,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "gJ" = (
 /turf/open/floor/rogue/grass,
@@ -898,7 +898,7 @@
 "gQ" = (
 /obj/structure/fluff/psycross/zizocross/golden,
 /obj/structure/fluff/wallclock/vampire,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "gX" = (
 /obj/structure/fluff/statue/knight/r,
@@ -906,7 +906,7 @@
 /area/rogue/indoors/ravoxarena)
 "hg" = (
 /obj/structure/bookcase/random,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "hi" = (
 /obj/structure/fluff/walldeco/psybanner/zizo{
@@ -924,14 +924,14 @@
 /area/rogue/indoors/lich_start)
 "hQ" = (
 /obj/structure/roguewindow/stained/zizo,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "hU" = (
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
 	dir = 4
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "ij" = (
 /obj/structure/fluff/statue/tdummy,
@@ -947,7 +947,7 @@
 /area/rogue/indoors/shelter/bog_hag)
 "iC" = (
 /obj/structure/mineral_door/wood/fancywood,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "iE" = (
 /turf/closed/wall/mineral/rogue/decostone,
@@ -959,11 +959,11 @@
 "iI" = (
 /obj/structure/table/vtable,
 /obj/machinery/light/rogue/candle/floorcandle,
-/turf/open/floor/rogue/ruinedwood/spiral,
+/turf/open/floor/rogue/wood/ruined/spiral,
 /area/rogue/indoors/lich_start)
 "iP" = (
 /obj/structure/globe,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "iQ" = (
 /obj/structure/flora/roguetree/underworld,
@@ -995,7 +995,7 @@
 /area/rogue/indoors/shelter/bog_hag)
 "iX" = (
 /obj/effect/decal/remains/human,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "iZ" = (
 /obj/structure/bookcase/random,
@@ -1003,7 +1003,7 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "jk" = (
 /obj/item/reagent_containers/glass/bucket,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "jB" = (
 /obj/structure/fluff/statue/femalestatue/zizo{
@@ -1012,14 +1012,14 @@
 /obj/structure/fluff/railing/border{
 	dir = 1
 	},
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "jF" = (
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
 	dir = 8
 	},
-/turf/open/floor/rogue/churchmarble,
+/turf/open/floor/rogue/stone/churchmarble,
 /area/rogue/indoors/lich_start/lich_lair)
 "jH" = (
 /obj/structure/table/wood{
@@ -1028,7 +1028,7 @@
 	},
 /obj/item/rogueweapon/flail/sflail,
 /obj/item/rogueweapon/flail/sflail,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "jI" = (
 /obj/structure/chair/wood/rogue{
@@ -1038,14 +1038,14 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "jL" = (
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/shelter/bog_hag)
 "jN" = (
 /obj/item/kitchen/spoon/aalloy,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "jQ" = (
 /obj/structure/table/wood{
@@ -1055,12 +1055,12 @@
 /obj/item/rogueweapon/huntingknife/idagger,
 /obj/item/rogueweapon/huntingknife/idagger,
 /obj/item/rogueweapon/huntingknife/idagger,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "jR" = (
 /obj/effect/decal/remains/human,
 /obj/item/natural/ash,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "jT" = (
 /obj/item/grown/log/tree/stick,
@@ -1068,7 +1068,7 @@
 /area/rogue/indoors/shelter/bog_hag)
 "kc" = (
 /obj/structure/bars/cemetery,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "kh" = (
 /obj/structure/table/wood/fancy/black,
@@ -1081,7 +1081,7 @@
 /obj/machinery/light/rogue/candle/blue{
 	pixel_y = -32
 	},
-/turf/open/floor/rogue/cobble/mossy,
+/turf/open/floor/rogue/stone/cobble/mossy,
 /area/rogue/indoors/lich_start/lich_lair)
 "kF" = (
 /obj/structure/table/wood{
@@ -1092,13 +1092,13 @@
 /obj/item/rogueweapon/greatsword,
 /obj/item/rogueweapon/greatsword,
 /obj/item/rogueweapon/greatsword,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "kN" = (
 /obj/machinery/light/rogue/candle/floorcandle/pink{
 	pixel_y = -11
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "kX" = (
 /obj/effect/wisp/prestidigitation/willowwisp{
@@ -1112,7 +1112,7 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/ravoxarena)
 "lw" = (
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "lB" = (
 /obj/effect/decal/edge{
@@ -1122,7 +1122,7 @@
 /obj/structure/chair/wood/rogue/chair3{
 	dir = 4
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/shelter/bog_hag)
 "lC" = (
 /obj/structure/fluff/walldeco/med6,
@@ -1146,7 +1146,7 @@
 /area/rogue/indoors/lich_start)
 "mq" = (
 /obj/effect/decal/cleanable/blood/gibs/body,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "ms" = (
 /obj/structure/deaths_door_shrine,
@@ -1158,7 +1158,7 @@
 "mx" = (
 /obj/structure/fluff/railing/border/north,
 /obj/item/natural/ash,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "my" = (
 /obj/structure/table/wood/fancy/black,
@@ -1167,33 +1167,33 @@
 	pixel_x = -9;
 	pixel_y = 2
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "mD" = (
 /obj/structure/spider/stickyweb,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/underworld/dream)
 "mE" = (
 /obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "mF" = (
 /obj/machinery/light/rogue/oven/south,
 /obj/item/flint,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "mY" = (
 /obj/item/reagent_containers/powder/flour,
 /obj/item/reagent_containers/food/snacks/butterslice,
 /obj/structure/table/wood/long_table/right,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "nb" = (
 /obj/structure/stairs/stone{
 	dir = 1
 	},
 /obj/structure/fluff/railing/border/east,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "nf" = (
 /obj/structure/fluff/walldeco/moon,
@@ -1208,7 +1208,7 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "nq" = (
 /obj/effect/decal/cleanable/black_rot_vomit,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "nt" = (
 /turf/closed/wall/mineral/rogue/decostone/mossy/red,
@@ -1216,7 +1216,7 @@
 "nz" = (
 /obj/machinery/light/rogue/hearth,
 /obj/item/reagent_containers/glass/bucket/pot,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "nF" = (
 /obj/item/rogueweapon/pick/aalloy,
@@ -1224,11 +1224,11 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "nK" = (
 /obj/item/clothing/shoes/roguetown/sandals/aalloy,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "nO" = (
 /obj/structure/roguewindow/stained/zizo,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start)
 "nP" = (
 /obj/effect/decal/cleanable/dirt/cobweb/cobweb2,
@@ -1241,18 +1241,18 @@
 	},
 /obj/item/rogueweapon/sword/cutlass,
 /obj/item/rogueweapon/sword/cutlass,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "oe" = (
 /obj/effect/decal/remains/human,
-/turf/open/floor/rogue/ruinedwood/spiral,
+/turf/open/floor/rogue/wood/ruined/spiral,
 /area/rogue/indoors/lich_start)
 "ol" = (
 /obj/effect/spawner/lootdrop/hag/raw_botanicals,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/shelter/bog_hag)
 "op" = (
-/turf/open/floor/rogue/grasscold,
+/turf/open/floor/rogue/grass/cold,
 /area/rogue/underworld/dream)
 "ox" = (
 /obj/effect/decal/cleanable/dreamfiend_ichor/huge{
@@ -1263,7 +1263,7 @@
 	pixel_x = -3;
 	pixel_y = 20
 	},
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/underworld/dream)
 "oA" = (
 /obj/effect/decal/cleanable/dirt/cobweb{
@@ -1271,11 +1271,11 @@
 	},
 /obj/machinery/light/rogue/candle/blue/l,
 /obj/item/natural/ash,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "oE" = (
 /obj/machinery/light/rogue/candle,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/indoors/shelter/bog_hag)
 "oF" = (
 /turf/open/floor/rogue/dirt,
@@ -1307,14 +1307,14 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "po" = (
 /obj/structure/fluff/psycross/zizocross/stone,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "pr" = (
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
 "ps" = (
 /obj/machinery/light/rogue/candle/floorcandle/pink,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "pw" = (
 /obj/effect/decal/edge_corner{
@@ -1331,10 +1331,10 @@
 /obj/item/rogueweapon/shovel,
 /obj/item/rogueweapon/shovel,
 /obj/item/rogueweapon/shovel,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "pJ" = (
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "pO" = (
 /obj/structure/flora/roguetree/stump/burnt,
@@ -1345,13 +1345,13 @@
 /turf/closed/wall/mineral/rogue/decostone/mossy/red/long,
 /area/rogue/indoors/lich_start/lich_lair)
 "pZ" = (
-/turf/open/floor/rogue/grassred,
+/turf/open/floor/rogue/grass/red,
 /area/rogue/indoors/shelter/bog_hag)
 "qf" = (
 /obj/structure/mineral_door/bars{
 	lockid = "hag"
 	},
-/turf/open/floor/rogue/cobble/mossy,
+/turf/open/floor/rogue/stone/cobble/mossy,
 /area/rogue/indoors/shelter/bog_hag)
 "ql" = (
 /obj/structure/table/wood/long_table/mid/alt,
@@ -1362,11 +1362,11 @@
 	pixel_y = -32
 	},
 /obj/structure/bookcase/random,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "qL" = (
 /obj/structure/roguemachine/hag_heart,
-/turf/open/floor/rogue/grassred,
+/turf/open/floor/rogue/grass/red,
 /area/rogue/indoors/shelter/bog_hag)
 "qQ" = (
 /obj/structure/fluff/walldeco/bigpainting/lake{
@@ -1382,11 +1382,11 @@
 /obj/structure/chair/wood/rogue{
 	dir = 8
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "qX" = (
 /obj/item/natural/ash,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "rn" = (
 /obj/structure/bars/pipe{
@@ -1420,7 +1420,7 @@
 "rL" = (
 /obj/structure/fluff/railing/border/east,
 /obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "rQ" = (
 /turf/closed,
@@ -1437,7 +1437,7 @@
 /obj/structure/chair/wood/rogue/chair3{
 	dir = 8
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/shelter/bog_hag)
 "rZ" = (
 /turf/open/floor/rogue/dark_ice,
@@ -1450,7 +1450,7 @@
 /turf/open/floor/rogue/underworld/road,
 /area/rogue/indoors/deathsedge)
 "st" = (
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "sz" = (
 /obj/effect/landmark/events/testportal{
@@ -1467,7 +1467,7 @@
 /obj/item/rogueweapon/halberd/glaive,
 /obj/item/rogueweapon/halberd/glaive,
 /obj/item/rogueweapon/halberd/glaive,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "sZ" = (
 /obj/structure/table/wood/long_table/right,
@@ -1476,12 +1476,12 @@
 	pixel_y = -3;
 	pixel_x = 7
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/shelter/bog_hag)
 "ta" = (
 /obj/structure/table/vtable,
 /obj/machinery/light/rogue/candle/floorcandle,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "tb" = (
 /obj/structure/stairs/fancy/l,
@@ -1489,7 +1489,7 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "tg" = (
 /obj/structure/flora/mushroomcluster,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "ts" = (
 /obj/effect/landmark/deaths_door/entry/tr,
@@ -1513,10 +1513,10 @@
 /obj/item/clothing/gloves/roguetown/plate/aalloy,
 /obj/item/clothing/under/roguetown/platelegs/aalloy,
 /obj/effect/decal/cleanable/dirt/cobweb,
-/turf/open/floor/rogue/ruinedwood/spiral,
+/turf/open/floor/rogue/wood/ruined/spiral,
 /area/rogue/indoors/lich_start)
 "tC" = (
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/shelter/bog_hag)
 "tK" = (
 /obj/structure/flora/roguegrass/herb/random,
@@ -1527,7 +1527,7 @@
 /area/rogue/under)
 "tR" = (
 /obj/effect/decal/cleanable/blood/gibs/down,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "tU" = (
 /obj/structure/table/wood,
@@ -1549,7 +1549,7 @@
 	dir = 1
 	},
 /obj/structure/fluff/railing/border/west,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "ur" = (
 /turf/open/floor/rogue/twig,
@@ -1564,7 +1564,7 @@
 "ux" = (
 /obj/structure/bookcase/random,
 /obj/effect/decal/cleanable/dirt/cobweb,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "uy" = (
 /obj/effect/spawner/lootdrop/hag/enchanted_moss,
@@ -1581,18 +1581,18 @@
 /obj/structure/closet/crate/chest/neu,
 /obj/item/rogueweapon/shovel,
 /obj/item/rogueweapon/hoe,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/indoors/shelter/bog_hag)
 "uD" = (
 /obj/machinery/light/rogue/candle/blue,
-/turf/open/floor/rogue/cobble/mossy,
+/turf/open/floor/rogue/stone/cobble/mossy,
 /area/rogue/indoors/lich_start/lich_lair)
 "va" = (
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/ravoxarena)
 "vf" = (
 /obj/effect/decal/cleanable/blood/gibs/up,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "vl" = (
 /obj/structure/table/wood{
@@ -1601,7 +1601,7 @@
 	},
 /obj/item/rogueweapon/halberd,
 /obj/item/rogueweapon/halberd,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "vq" = (
 /obj/structure/table/wood{
@@ -1610,13 +1610,13 @@
 	},
 /obj/item/rogueweapon/shield/tower,
 /obj/item/rogueweapon/shield/tower,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "vs" = (
 /obj/structure/mineral_door/wood/donjon{
 	dir = 4
 	},
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "vB" = (
 /obj/effect/decal/remains/human,
@@ -1625,7 +1625,7 @@
 "vF" = (
 /obj/structure/stairs/stone,
 /obj/structure/fluff/railing/border/east,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "vM" = (
 /obj/effect/landmark/start/haglate,
@@ -1644,10 +1644,10 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/turf/open/floor/rogue/churchmarble,
+/turf/open/floor/rogue/stone/churchmarble,
 /area/rogue/indoors/lich_start/lich_lair)
 "wg" = (
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "wo" = (
 /obj/structure/bars/pipe{
@@ -1667,11 +1667,11 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "wJ" = (
 /obj/structure/mineral_door/bars,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "wN" = (
 /obj/structure/mineral_door/wood/donjon,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "wO" = (
 /turf/closed,
@@ -1681,7 +1681,7 @@
 /obj/effect/decal/cleanable/dirt/cobweb{
 	icon_state = "cobweb2"
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "xf" = (
 /obj/effect/decal/cleanable/dirt/cobweb{
@@ -1707,7 +1707,7 @@
 /obj/structure/stairs/stone{
 	dir = 4
 	},
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "xA" = (
 /obj/structure/stairs/fancy/r{
@@ -1724,7 +1724,7 @@
 /obj/item/roguecoin/aalloy/pile,
 /obj/item/roguecoin/aalloy/pile,
 /obj/item/roguecoin/aalloy/pile,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "xO" = (
 /obj/structure/table/wood{
@@ -1736,11 +1736,11 @@
 /obj/item/rogueweapon/huntingknife/idagger/steel,
 /obj/item/rogueweapon/huntingknife/idagger/steel,
 /obj/item/rogueweapon/huntingknife/idagger/steel,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "xV" = (
 /obj/effect/decal/cleanable/dirt/cobweb/cobweb2,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/underworld/dream)
 "ya" = (
 /obj/structure/fluff/walldeco/stone/stone6,
@@ -1768,7 +1768,7 @@
 /obj/item/clothing/head/roguetown/helmet/heavy/guard/aalloy,
 /obj/item/clothing/gloves/roguetown/plate/aalloy,
 /obj/item/clothing/under/roguetown/platelegs/aalloy,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "yk" = (
 /obj/effect/decal/carpet/kover_black{
@@ -1791,7 +1791,7 @@
 /obj/item/clothing/head/roguetown/helmet/heavy/guard/aalloy,
 /obj/item/clothing/gloves/roguetown/plate/aalloy,
 /obj/item/clothing/under/roguetown/platelegs/aalloy,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "yK" = (
 /turf/closed,
@@ -1813,15 +1813,15 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "yT" = (
-/turf/open/floor/rogue/cobble/mossy,
+/turf/open/floor/rogue/stone/cobble/mossy,
 /area/rogue/indoors/shelter/bog_hag)
 "yU" = (
 /obj/effect/decal/remains/human,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "yW" = (
 /obj/structure/fluff/railing/corner/south_west,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "za" = (
 /obj/structure/fluff/walldeco/psybanner/zizo{
@@ -1834,11 +1834,11 @@
 /obj/item/reagent_containers/glass/bottle/rogue/healthpot,
 /obj/item/reagent_containers/glass/bottle/rogue/healthpot,
 /obj/item/reagent_containers/glass/bottle/rogue/healthpot,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "zl" = (
 /obj/effect/decal/cleanable/dreamfiend_ichor,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/underworld/dream)
 "zw" = (
 /turf/closed/wall/mineral/rogue/decostone/mossy/red/long,
@@ -1854,7 +1854,7 @@
 /obj/machinery/light/rogue/candle/blue{
 	pixel_y = -32
 	},
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "zF" = (
 /obj/item/storage/roguebag{
@@ -1869,7 +1869,7 @@
 "zQ" = (
 /obj/structure/glowshroom,
 /obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "zY" = (
 /obj/effect/decal/cleanable/dreamfiend_ichor/large{
@@ -1888,14 +1888,14 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "Ab" = (
 /obj/structure/bars/pipe{
 	dir = 4
 	},
 /obj/structure/bars/tough,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "Af" = (
 /turf/closed/wall/mineral/rogue/stone,
@@ -1911,11 +1911,11 @@
 /obj/item/roguecoin/aalloy/pile,
 /obj/item/roguecoin/aalloy/pile,
 /obj/item/roguecoin/aalloy/pile,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "An" = (
 /obj/structure/bed/rogue/shit,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "Ax" = (
 /obj/structure/roguemachine/hag_cauldron,
@@ -1928,14 +1928,14 @@
 	},
 /obj/item/storage/belt/rogue/surgery_bag/full,
 /obj/item/storage/belt/rogue/surgery_bag/full,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "AU" = (
 /turf/closed/mineral/rogue/bedrock,
 /area/rogue/outdoors)
 "Bg" = (
 /obj/structure/flagpole,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "BC" = (
 /obj/item/natural/bundle/fibers/full{
@@ -1956,7 +1956,7 @@
 /obj/structure/fluff/walldeco/chains{
 	pixel_x = 22
 	},
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "Cu" = (
 /obj/structure/table/wood,
@@ -2012,7 +2012,7 @@
 /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow,
 /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow,
 /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/outdoors)
 "Do" = (
 /turf/open/floor/rogue/grass,
@@ -2042,7 +2042,7 @@
 /area/rogue/underworld/dream)
 "DZ" = (
 /obj/structure/fluff/railing/corner/south_west,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "Ee" = (
 /obj/item/hag_catalyst/synth_base,
@@ -2050,7 +2050,7 @@
 /area/rogue/indoors/shelter/bog_hag)
 "El" = (
 /obj/effect/decal/cleanable/blood/gibs/limb,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "Eo" = (
 /obj/structure/spider/stickyweb,
@@ -2058,7 +2058,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "Eq" = (
 /obj/structure/table/wood{
@@ -2069,14 +2069,14 @@
 /obj/item/rogueweapon/huntingknife/idagger/steel/silver,
 /obj/item/rogueweapon/huntingknife/idagger/steel/silver,
 /obj/item/rogueweapon/huntingknife/idagger/steel/silver,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "Es" = (
 /obj/structure/spider/stickyweb,
 /obj/machinery/light/rogue/candle/blue{
 	pixel_y = -32
 	},
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "Et" = (
 /obj/structure/stairs/fancy/l{
@@ -2087,7 +2087,7 @@
 "Ez" = (
 /obj/machinery/light/rogue/candle/blue,
 /obj/structure/bookcase/random,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "EB" = (
 /obj/structure/table/wood/long_table/mid/alt,
@@ -2122,7 +2122,7 @@
 /area/rogue/indoors/shelter/bog_hag)
 "ET" = (
 /obj/machinery/light/rogue/candle/blue/r,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "Ff" = (
 /obj/structure/bars/pipe{
@@ -2148,7 +2148,7 @@
 /area/rogue/indoors/ravoxarena)
 "Ft" = (
 /obj/item/grown/log/tree/stick,
-/turf/open/floor/rogue/grassyel,
+/turf/open/floor/rogue/grass/yel,
 /area/rogue/indoors/shelter/bog_hag)
 "Fv" = (
 /turf/open/water/cleanshallow,
@@ -2169,44 +2169,44 @@
 	color = "#3f3f3f";
 	dir = 1
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/shelter/bog_hag)
 "FY" = (
 /turf/closed/mineral/rogue/bedrock,
 /area/rogue/indoors/eventarea)
 "Gc" = (
 /obj/effect/decal/remains/human,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "Gj" = (
 /obj/effect/spawner/lootdrop/hag/raw_botanicals,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "Gp" = (
 /obj/structure/roguerock,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/underworld/dream)
 "Gt" = (
 /obj/item/storage/roguebag/leechbait{
 	pixel_x = 10;
 	pixel_y = -4
 	},
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/indoors/shelter/bog_hag)
 "Gu" = (
 /obj/structure/stairs/fancy/r,
 /turf/open/floor/rogue/carpet/lord/right,
 /area/rogue/indoors/lich_start/lich_lair)
 "Gx" = (
-/turf/open/floor/rogue/hexstone,
+/turf/open/floor/rogue/stone/hexstone,
 /area/rogue/indoors/eventarea)
 "GI" = (
 /obj/structure/flora/tinymushrooms,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "GN" = (
 /obj/structure/bars/tough,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "GT" = (
 /obj/structure/chair/wood/rogue/throne,
@@ -2226,7 +2226,7 @@
 /area/rogue/indoors/lich_start)
 "Hi" = (
 /obj/effect/decal/cleanable/blood/gibs/core,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "Hk" = (
 /obj/structure/table/vtable,
@@ -2234,12 +2234,12 @@
 /obj/item/rogueweapon/handsaw/bronze{
 	pixel_y = 8
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "HA" = (
 /obj/structure/stairs/stone,
 /obj/structure/fluff/railing/border/west,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "HE" = (
 /obj/structure/fluff/walldeco/psybanner/zizo,
@@ -2254,7 +2254,7 @@
 /area/rogue/indoors/deathsedge)
 "HV" = (
 /obj/item/kitchen/spoon/aalloy,
-/turf/open/floor/rogue/ruinedwood/spiral,
+/turf/open/floor/rogue/wood/ruined/spiral,
 /area/rogue/indoors/lich_start)
 "HZ" = (
 /turf/open/floor/rogue/underworld/space/sparkle_quiet/dense,
@@ -2265,11 +2265,11 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "Ib" = (
 /obj/effect/decal/remains/human,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "Ig" = (
 /obj/item/hag_catalyst/varnish_base,
@@ -2277,7 +2277,7 @@
 /area/rogue/indoors/shelter/bog_hag)
 "Ik" = (
 /obj/effect/spawner/lootdrop/hag/mothers_cache,
-/turf/open/floor/rogue/grassyel,
+/turf/open/floor/rogue/grass/yel,
 /area/rogue/indoors/shelter/bog_hag)
 "Im" = (
 /obj/structure/fluff/walldeco/rpainting/crown,
@@ -2285,7 +2285,7 @@
 /area/rogue/indoors/lich_start)
 "Is" = (
 /obj/machinery/gear_painter,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "Iy" = (
 /obj/structure/table/wood/map/three,
@@ -2299,18 +2299,18 @@
 	pixel_x = 2;
 	pixel_y = 10
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "IL" = (
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "IN" = (
 /obj/machinery/light/rogue/candle/weak,
 /obj/effect/spawner/lootdrop/hag/raw_botanicals,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "IS" = (
-/turf/open/floor/rogue/churchmarble,
+/turf/open/floor/rogue/stone/churchmarble,
 /area/rogue/indoors/lich_start/lich_lair)
 "IU" = (
 /obj/effect/dream_horror{
@@ -2344,7 +2344,7 @@
 	pixel_x = 5;
 	pixel_y = -12
 	},
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "Jj" = (
 /obj/effect/decal/remains/human,
@@ -2355,13 +2355,13 @@
 	pixel_y = -32
 	},
 /obj/structure/spider/stickyweb,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "Jm" = (
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/shelter/bog_hag)
 "Jn" = (
 /obj/structure/stairs/fancy/l{
@@ -2380,7 +2380,7 @@
 /obj/item/rogueweapon/sword/falx,
 /obj/item/rogueweapon/sword/falx,
 /obj/item/rogueweapon/sword/falx,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "Jt" = (
 /obj/structure/bars/pipe{
@@ -2400,7 +2400,7 @@
 /obj/item/quiver/arrows,
 /obj/item/quiver/arrows,
 /obj/item/quiver/arrows,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/outdoors)
 "JJ" = (
 /obj/structure/table/wood{
@@ -2411,7 +2411,7 @@
 /obj/item/rogueweapon/pick,
 /obj/item/rogueweapon/pick,
 /obj/item/rogueweapon/pick,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "JM" = (
 /turf/open/floor/rogue/wood,
@@ -2419,7 +2419,7 @@
 "Kc" = (
 /obj/structure/table/vtable/v2,
 /obj/machinery/light/rogue/candle/floorcandle/alt,
-/turf/open/floor/rogue/ruinedwood/spiral,
+/turf/open/floor/rogue/wood/ruined/spiral,
 /area/rogue/indoors/lich_start)
 "Kn" = (
 /obj/structure/table/wood/map/two,
@@ -2428,7 +2428,7 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "Ko" = (
 /obj/structure/bed/rogue/shit,
-/turf/open/floor/rogue/grasscold,
+/turf/open/floor/rogue/grass/cold,
 /area/rogue/underworld/dream)
 "Ks" = (
 /turf/open/floor/carpet/royalblack,
@@ -2436,7 +2436,7 @@
 "Ky" = (
 /obj/item/natural/ash,
 /obj/structure/fluff/railing/corner/south_east,
-/turf/open/floor/rogue/cobble/mossy,
+/turf/open/floor/rogue/stone/cobble/mossy,
 /area/rogue/indoors/lich_start/lich_lair)
 "KG" = (
 /obj/structure/fluff/walldeco/psybanner/zizo{
@@ -2476,7 +2476,7 @@
 /area/rogue)
 "LA" = (
 /obj/machinery/light/rogue/candle,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "LC" = (
 /obj/structure/fluff/railing/border/north,
@@ -2484,7 +2484,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "LE" = (
 /obj/structure/table/wood{
@@ -2494,7 +2494,7 @@
 /obj/item/rogueweapon/spear/billhook,
 /obj/item/rogueweapon/spear/billhook,
 /obj/item/rogueweapon/spear/billhook,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "LI" = (
 /turf/closed/wall/mineral/rogue/stone/moss,
@@ -2506,16 +2506,16 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "Mi" = (
 /obj/structure/stairs/stone,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "MB" = (
 /obj/effect/decal/remains/human,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "MF" = (
 /obj/structure/fluff/railing/border,
 /obj/structure/fluff/railing/corner/north_east,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "MH" = (
 /obj/machinery/light/rogue/firebowl/stump,
@@ -2523,7 +2523,7 @@
 /area/rogue/indoors/shelter/bog_hag)
 "MV" = (
 /obj/structure/fluff/railing/corner/south_east,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "MW" = (
 /obj/structure/flora/roguetree/stump/burnt,
@@ -2538,7 +2538,7 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/turf/open/floor/rogue/churchmarble,
+/turf/open/floor/rogue/stone/churchmarble,
 /area/rogue/indoors/lich_start/lich_lair)
 "Ni" = (
 /obj/structure/vine,
@@ -2556,7 +2556,7 @@
 /turf/open/floor/rogue/shroud/hag,
 /area/rogue/indoors/shelter/bog_hag)
 "Nm" = (
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/indoors/shelter/bog_hag)
 "Nn" = (
 /turf/open/floor/rogue/dirt/road,
@@ -2565,7 +2565,7 @@
 /obj/structure/mineral_door/wood/red{
 	lockid = "hag"
 	},
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/indoors/shelter/bog_hag)
 "NF" = (
 /obj/structure/table/wood/map/four,
@@ -2574,19 +2574,19 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "NI" = (
 /obj/item/natural/ash,
-/turf/open/floor/rogue/ruinedwood/spiral,
+/turf/open/floor/rogue/wood/ruined/spiral,
 /area/rogue/indoors/lich_start)
 "NM" = (
 /obj/machinery/light/rogue/candle/floorcandle/pink{
 	pixel_x = -3;
 	pixel_y = -12
 	},
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "NO" = (
 /obj/structure/table/vtable/v2,
 /obj/machinery/light/rogue/candle/floorcandle,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "NQ" = (
 /obj/structure/table/wood/long_table/mid/alt,
@@ -2603,20 +2603,20 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/turf/open/floor/rogue/churchmarble,
+/turf/open/floor/rogue/stone/churchmarble,
 /area/rogue/indoors/lich_start/lich_lair)
 "Od" = (
 /obj/structure/bookcase/random,
 /obj/effect/decal/cleanable/dirt/cobweb{
 	dir = 1
 	},
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "Of" = (
 /turf/open/floor/rogue/underworld/space/dense,
 /area/rogue)
 "Oh" = (
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/underworld/dream)
 "On" = (
 /obj/effect/decal/edge_corner{
@@ -2640,7 +2640,7 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "Oy" = (
 /obj/machinery/light/rogue/candle/blue/l,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "OD" = (
 /obj/structure/fluff/walldeco/rpainting/forest,
@@ -2664,7 +2664,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "OV" = (
 /obj/effect/decal/edge{
@@ -2678,14 +2678,14 @@
 /obj/item/clothing/neck/roguetown/psicross/inhumen/g{
 	pixel_y = 8
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "Pe" = (
 /obj/structure/glowshroom,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "Ph" = (
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/outdoors)
 "Pu" = (
 /obj/structure/table/wood/fancy/black,
@@ -2701,18 +2701,18 @@
 /area/rogue)
 "PJ" = (
 /obj/effect/spawner/lootdrop/hag/wyrd_artifacts,
-/turf/open/floor/rogue/grassred,
+/turf/open/floor/rogue/grass/red,
 /area/rogue/indoors/shelter/bog_hag)
 "PQ" = (
 /obj/item/kitchen/fork/aalloy,
-/turf/open/floor/rogue/ruinedwood/spiral,
+/turf/open/floor/rogue/wood/ruined/spiral,
 /area/rogue/indoors/lich_start)
 "PZ" = (
 /obj/item/natural/ash,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "Qc" = (
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "Qm" = (
 /obj/structure/table/wood/long_table/right,
@@ -2732,7 +2732,7 @@
 /area/rogue/underworld/dream)
 "Qq" = (
 /obj/structure/roguerock,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "Qz" = (
 /obj/effect/decal/remains/bear,
@@ -2745,23 +2745,23 @@
 	dir = 4;
 	pixel_x = -7
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "QI" = (
 /obj/structure/mirror/fancy/hag,
-/turf/open/floor/rogue/grassred,
+/turf/open/floor/rogue/grass/red,
 /area/rogue/indoors/shelter/bog_hag)
 "QK" = (
 /obj/structure/fluff/traveltile/lich{
 	aportalgoesto = "lichout";
 	aportalid = "lichin"
 	},
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "QO" = (
 /obj/effect/decal/remains/human,
 /obj/structure/fluff/railing/corner,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "QQ" = (
 /turf/open/floor/rogue/dirt,
@@ -2774,11 +2774,11 @@
 /obj/structure/ritualcircle/zizo{
 	icon_state = "zizo_active"
 	},
-/turf/open/floor/rogue/churchmarble,
+/turf/open/floor/rogue/stone/churchmarble,
 /area/rogue/indoors/lich_start/lich_lair)
 "Ry" = (
 /obj/effect/decal/remains/human,
-/turf/open/floor/rogue/grasscold,
+/turf/open/floor/rogue/grass/cold,
 /area/rogue/underworld/dream)
 "RH" = (
 /turf/open/floor/rogue/dirt/road,
@@ -2796,13 +2796,13 @@
 "RR" = (
 /obj/structure/table/wood/fancy/black,
 /obj/item/cooking/platter/aalloy,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "RX" = (
 /turf/closed/indestructible/riveted,
 /area/start)
 "Sb" = (
-/turf/open/floor/rogue/ruinedwood/spiral,
+/turf/open/floor/rogue/wood/ruined/spiral,
 /area/rogue/indoors/lich_start)
 "Sc" = (
 /turf/closed/wall/mineral/rogue/decostone/mossy/red/cand,
@@ -2811,7 +2811,7 @@
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/indoors/eventarea)
 "Sp" = (
-/turf/open/floor/rogue/grassyel,
+/turf/open/floor/rogue/grass/yel,
 /area/rogue/indoors/shelter/bog_hag)
 "Sr" = (
 /obj/structure/fluff/big_chain,
@@ -2820,7 +2820,7 @@
 "St" = (
 /obj/effect/decal/remains/human,
 /obj/machinery/light/rogue/candle/blue/r,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "Su" = (
 /obj/structure/fluff/walldeco/rpainting/crown,
@@ -2835,17 +2835,17 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "SE" = (
 /obj/structure/stairs/stone{
 	dir = 1
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "SI" = (
 /obj/effect/decal/cleanable/black_rot_vomit,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/indoors/shelter/bog_hag)
 "SJ" = (
 /obj/structure/rack/rogue/shelf/biggest,
@@ -2896,11 +2896,11 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "Tq" = (
 /obj/item/grown/log/tree/stick,
-/turf/open/floor/rogue/grassred,
+/turf/open/floor/rogue/grass/red,
 /area/rogue/indoors/shelter/bog_hag)
 "Ty" = (
 /obj/item/natural/cloth,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "TT" = (
 /obj/machinery/light/rogue/candle,
@@ -2912,11 +2912,11 @@
 	dir = 4
 	},
 /obj/structure/bars/tough,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start/lich_lair)
 "Ua" = (
 /obj/effect/decal/remains/fox,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/underworld/dream)
 "Ub" = (
 /obj/structure/table/wood{
@@ -2927,7 +2927,7 @@
 /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow,
 /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow,
 /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/outdoors)
 "Ud" = (
 /obj/structure/winch{
@@ -2935,10 +2935,10 @@
 	redstone_id = "thronegate";
 	dir = 4
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "Uf" = (
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/underworld/dream)
 "Ut" = (
 /obj/structure/table/wood{
@@ -2946,11 +2946,11 @@
 	icon_state = "tablewood2"
 	},
 /obj/item/rogueweapon/mace/cudgel,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "UG" = (
 /obj/structure/bed/rogue/inn/wool,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/underworld/dream)
 "US" = (
 /obj/item/reagent_containers/glass/bottle/rogue{
@@ -2971,7 +2971,7 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "UY" = (
 /obj/item/kitchen/fork/aalloy,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "Vh" = (
 /obj/structure/table/wood{
@@ -2983,7 +2983,7 @@
 /obj/item/quiver/bolt/standard,
 /obj/item/quiver/bolt/standard,
 /obj/item/quiver/bolt/standard,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/outdoors)
 "Vk" = (
 /turf/open/floor/rogue/underworld/road,
@@ -2997,7 +2997,7 @@
 /obj/item/rogueweapon/sword/short/gladius,
 /obj/item/rogueweapon/sword/short/gladius,
 /obj/item/rogueweapon/sword/short/gladius,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue)
 "Vz" = (
 /turf/closed/indestructible/splashscreen,
@@ -3022,7 +3022,7 @@
 "VI" = (
 /obj/structure/table/wood/poor,
 /obj/machinery/light/rogue/candle/floorcandle,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/underworld/dream)
 "VS" = (
 /turf/open/water/swamp,
@@ -3033,7 +3033,7 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "Wk" = (
 /obj/effect/decal/edge{
@@ -3047,11 +3047,11 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "Xd" = (
 /obj/structure/fluff/railing/corner/north_east,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "Xi" = (
 /obj/item/natural/ash,
@@ -3059,7 +3059,7 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "Xj" = (
 /obj/structure/bars/pipe{
@@ -3090,7 +3090,7 @@
 /obj/structure/fluff/walldeco/bigpainting{
 	pixel_x = 2
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "XN" = (
 /obj/effect/decal/remains/human,
@@ -3099,7 +3099,7 @@
 	color = "#3f3f3f";
 	dir = 8
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "XP" = (
 /obj/effect/decal/remains/human,
@@ -3111,7 +3111,7 @@
 	color = "#3f3f3f";
 	dir = 4
 	},
-/turf/open/floor/rogue/churchmarble,
+/turf/open/floor/rogue/stone/churchmarble,
 /area/rogue/indoors/lich_start/lich_lair)
 "XX" = (
 /turf/open/water/pond,
@@ -3125,7 +3125,7 @@
 /area/rogue/indoors/ravoxarena)
 "Yd" = (
 /obj/structure/mineral_door/wood/fancywood,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/lich_start)
 "Yl" = (
 /obj/structure/gate{
@@ -3138,12 +3138,12 @@
 /obj/structure/stairs{
 	dir = 1
 	},
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start)
 "YF" = (
 /obj/structure/table/vtable,
 /obj/machinery/light/rogue/candle/floorcandle/alt,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "YN" = (
 /obj/effect/decal/edge{
@@ -3154,11 +3154,11 @@
 /area/rogue/underworld/dream)
 "YQ" = (
 /obj/machinery/light/rogue/candle/floorcandle/pink,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "YS" = (
 /obj/effect/decal/remains/bear,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "YV" = (
 /turf/open/floor/rogue/AzureSand,
@@ -3173,21 +3173,21 @@
 	pixel_y = 13
 	},
 /obj/item/cooking/platter,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/shelter/bog_hag)
 "Zr" = (
 /obj/structure/table/wood/long_table/mid/alt,
 /obj/item/reagent_containers/powder/flour,
 /obj/item/rogueweapon/huntingknife/chefknife,
 /obj/item/kitchen/rollingpin,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "Zv" = (
 /obj/effect/decal/edge{
 	color = "#3f3f3f";
 	dir = 4
 	},
-/turf/open/floor/rogue/churchmarble,
+/turf/open/floor/rogue/stone/churchmarble,
 /area/rogue/indoors/lich_start/lich_lair)
 "ZA" = (
 /turf/closed/wall/shroud/hag,
@@ -3195,7 +3195,7 @@
 "ZE" = (
 /obj/structure/fluff/railing/border,
 /obj/structure/fluff/railing/border/north,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/indoors/lich_start/lich_lair)
 "ZL" = (
 /obj/structure/flora/tinymushrooms,
@@ -3203,26 +3203,26 @@
 /area/rogue/indoors/lich_start/lich_lair)
 "ZO" = (
 /obj/structure/spider/stickyweb,
-/turf/open/floor/rogue/churchbrick,
+/turf/open/floor/rogue/stone/churchbrick,
 /area/rogue/indoors/lich_start/lich_lair)
 "ZP" = (
 /obj/item/millstone,
 /obj/structure/table/wood/long_table,
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/shelter/bog_hag)
 "ZR" = (
 /obj/structure/bookcase/random,
 /obj/effect/decal/cleanable/dirt/cobweb{
 	dir = 8
 	},
-/turf/open/floor/rogue/cobble,
+/turf/open/floor/rogue/stone/cobble,
 /area/rogue/indoors/lich_start/lich_lair)
 "ZW" = (
 /obj/effect/decal/edge_corner{
 	color = "#3f3f3f";
 	dir = 4
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/rogue/indoors/shelter/bog_hag)
 
 (1,1,1) = {"
