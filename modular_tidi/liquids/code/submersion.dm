@@ -564,21 +564,19 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	. = ..()
 	update_submersion()
 
-/mob/proc/refresh_waterline()
-	return
-
-/mob/living/refresh_waterline()
+/mob/living/proc/refresh_waterline()
 	update_submersion_filter()
+	update_pit_mask()
 
-/mob/pixel_shift(direction)
+/mob/living/pixel_shift(direction)
 	. = ..()
 	refresh_waterline()
 
-/mob/unpixel_shift()
+/mob/living/unpixel_shift()
 	. = ..()
 	refresh_waterline()
 
-/mob/pixel_rotate(angle)
+/mob/living/carbon/pixel_rotate(angle)
 	. = ..()
 	refresh_waterline()
 

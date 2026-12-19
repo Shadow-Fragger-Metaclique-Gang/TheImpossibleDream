@@ -2,6 +2,10 @@
 #define AI_STATUS_OFF		2
 #define AI_STATUS_IDLE		3
 
+#define AI_PAUSE_ALONE (1<<0)
+#define AI_PAUSE_HORDE (1<<1)
+#define AI_ORDER_SLACK 3
+
 /// INT baseline at which NPC tactical chances are at 100%. Below scales down, above stays capped.
 #define AI_INT_BASELINE 10
 /// Scales a probability by the pawn's INT relative to baseline. INT 4 = 40%, INT 10 = 100%. Capped at 100%.

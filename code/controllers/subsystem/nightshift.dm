@@ -66,6 +66,26 @@ SUBSYSTEM_DEF(nightshift)
 		current_tod = GLOB.tod
 		update_nightshift()
 
+/datum/controller/subsystem/nightshift/proc/phase_starts()
+	return list(
+		"dawn" = nightshift_dawn_start,
+		"day" = nightshift_day_start,
+		"dusk" = nightshift_dusk_start,
+		"night" = nightshift_start_time,
+	)
+
+/datum/controller/subsystem/nightshift/proc/next_phase()
+	var/list/starts = phase_starts()
+	var/now = station_time()
+	for(var/phase in starts)
+		if(now <= starts[phase])
+			return phase
+	return starts[1]
+
+/datum/controller/subsystem/nightshift/proc/jump_to_phase(phase)
+	GLOB.todoverride = null
+	SSticker.set_station_clock(phase_starts()[phase] + 1 SECONDS)
+
 /datum/controller/subsystem/nightshift/proc/update_nightshift()
 	set waitfor = FALSE
 	for(var/obj/A in GLOB.TodUpdate)

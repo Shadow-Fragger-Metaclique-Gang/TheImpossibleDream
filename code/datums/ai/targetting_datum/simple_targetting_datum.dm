@@ -39,6 +39,8 @@
 
 	if(isliving(the_target)) //Targetting vs living mobs
 		var/mob/living/L = the_target
+		if(living_mob.ai_root?.ordered_target == L)
+			return L.stat != DEAD
 		if(living_mob.summoner && living_mob.summoner == the_target.name) // won't attack whomever summoned it
 			return FALSE
 		// Short circuits the expensive faction check call if they are dead

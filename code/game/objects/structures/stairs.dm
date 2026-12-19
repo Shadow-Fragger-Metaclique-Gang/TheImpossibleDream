@@ -21,6 +21,7 @@
 	destroy_sound = 'sound/combat/hits/onwood/destroywalldoor.ogg'
 	attacked_sound = 'sound/combat/hits/onwood/woodimpact (1).ogg'
 	var/stonework = FALSE
+	var/carved_pit = FALSE
 
 /obj/structure/stairs/Initialize(mapload)
 	. = ..()
@@ -77,8 +78,11 @@
 	. = ..()
 	resistance_flags &= ~INDESTRUCTIBLE
 
-/obj/structure/stairs/obj_destruction(damage_flag)
+/obj/structure/stairs/deconstruct(disassembled = TRUE)
 	var/list/joined = list()
+	var/list/pits = list()
+	if(carved_pit)
+		pits += get_turf(src)
 	for(var/way in list(dir, REVERSE_DIR(dir)))
 		var/turf/far_end = get_target_loc(way)
 		if(!far_end)
@@ -86,9 +90,20 @@
 		for(var/obj/structure/stairs/partner in far_end)
 			if(partner.dir == dir && !(partner.resistance_flags & INDESTRUCTIBLE))
 				joined += partner
+				if(partner.carved_pit)
+					pits += far_end
 	visible_message(span_danger("[src] collapse!"))
 	. = ..()
 	QDEL_LIST(joined)
+	for(var/turf/pit as anything in pits)
+		pit.open_pit()
+
+/turf/proc/open_pit(mob/living/digger)
+	var/turf/closed/mineral/rock = GET_TURF_BELOW(src)
+	if(istype(rock))
+		rock.mined_by(digger)
+	if(isopenturf(GET_TURF_BELOW(src)))
+		ChangeTurf(/turf/open/transparent/openspace, flags = CHANGETURF_INHERIT_AIR)
 
 /obj/structure/stairs/get_mechanics_examine(mob/user)
 	. = ..()

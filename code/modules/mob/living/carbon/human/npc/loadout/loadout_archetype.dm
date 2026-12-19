@@ -88,6 +88,7 @@ GLOBAL_LIST_INIT(npc_crafting_skills, list(
 		H.Taurize(taur_type, length(taur_colors) ? pick(taur_colors) : "#ffffff")
 	H.equipOutfit(build_outfit())
 	apply_stat_modifiers(H)
+	H.update_move_intent_slowdown()
 	if(npc_body)
 		npc_body.apply_appearance(H)
 		npc_body.apply_name(H)

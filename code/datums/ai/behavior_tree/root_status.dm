@@ -33,6 +33,8 @@
 	STOP_PROCESSING(SSai_idle, src)
 
 /datum/behavior_tree/node/parallel/root/proc/set_ai_status(new_ai_status)
+	if(pause_sources)
+		new_ai_status = AI_STATUS_OFF
 	if(ai_status == new_ai_status)
 		return FALSE
 	ai_status = new_ai_status
@@ -63,7 +65,7 @@
 	return AI_STATUS_ON
 
 /datum/behavior_tree/node/parallel/root/proc/should_idle()
-	if(!can_idle)
+	if(!can_idle || order)
 		return FALSE
 	var/alert_until = blackboard[AIBLK_AI_ALERT_MODE_UNTIL] || 0
 	if(alert_until > world.time)

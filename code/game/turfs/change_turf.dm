@@ -390,7 +390,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	if(src in GLOB.mined_resource_loc)
 		GLOB.mined_resource_loc.Remove(src)
 
-	ChangeTurf(picked)
+	PlaceOnTop(picked)
 
 	for(var/direction in GLOB.cardinals)
 		var/turf/open/neighbor = get_step(src, direction)

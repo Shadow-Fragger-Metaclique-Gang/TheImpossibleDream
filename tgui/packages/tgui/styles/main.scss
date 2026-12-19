@@ -26,6 +26,7 @@
 @include meta.load-css('./themes/azure_lingyue.scss');
 @include meta.load-css('./themes/trey_liam.scss');
 @include meta.load-css('./themes/grimoire.scss');
+@include meta.load-css('./themes/horde.scss');
 @include meta.load-css('./themes/parchment.scss');
 @include meta.load-css('./themes/parchment_vellum.scss');
 @include meta.load-css('./themes/parchment_leatherbound.scss');
@@ -49,6 +50,7 @@
 @include meta.load-css('./interfaces/Fishing.scss');
 @include meta.load-css('./interfaces/GameMaster.scss');
 @include meta.load-css('./interfaces/HellishRunes.scss');
+@include meta.load-css('./interfaces/HordeMenu.scss');
 @include meta.load-css('./interfaces/HotKeysHelp.scss');
 @include meta.load-css('./interfaces/Hypertorus.scss');
 @include meta.load-css('./interfaces/IntegratedCircuit.scss');

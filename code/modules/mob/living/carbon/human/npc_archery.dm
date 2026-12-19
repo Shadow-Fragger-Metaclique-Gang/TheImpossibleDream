@@ -48,7 +48,7 @@
 
 /// Returns the arrow to pick up
 /mob/living/carbon/human/proc/npc_arrow_wanted()
-	if(!npc_archer_equipment_valid())
+	if(ai_root.order || !npc_archer_equipment_valid())
 		return null
 	var/obj/item/quiver/Q = ai_bb_get(AIBLK_ARCHER_NPC_QUIVER)
 

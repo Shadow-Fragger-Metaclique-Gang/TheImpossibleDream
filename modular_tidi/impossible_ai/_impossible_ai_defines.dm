@@ -20,6 +20,8 @@
 #define NAV_PROFILE_NO_DOORS (1<<2)
 #define NAV_PROFILE_CARDINAL (1<<3)
 #define NAV_PROFILE_STRENGTH_SHIFT 4
+#define NAV_PROFILE_SHORT_SIGHTED (1<<22)
+#define NAV_PROFILE_SEEKS_WAY_IN (1<<23)
 
 #define NAV_NIBBLE(v) ascii2text(48 + (v))
 

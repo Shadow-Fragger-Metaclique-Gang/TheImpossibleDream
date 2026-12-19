@@ -239,7 +239,7 @@
 		mimic_pawn.undisguise()
 
 /datum/behavior_tree/node/decorator/service/target_scan/proc/find_target(mob/living/npc, datum/behavior_tree/node/parallel/root/root, list/blackboard)
-	if(npc.pet_passive)
+	if(npc.pet_passive || root.ordered_target)
 		return FALSE
 	var/datum/targetting_datum/targetting_datum = blackboard[AIBLK_TARGETTING_DATUM]
 	if(!targetting_datum)
@@ -427,7 +427,11 @@
 	if(blackboard[AIBLK_TARGET_UNTHOUGHT])
 		return NODE_FAILURE
 	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
-	if(!isliving(current_target) || (need_los && !can_see(user, current_target, view_distance)))
+	if(!isliving(current_target))
+		return NODE_FAILURE
+	if(need_los && !can_see(user, current_target, view_distance))
+		if(current_target == user.ai_root.ordered_target)
+			plan(user, BT_SPACING_PURSUE, current_target, minimum_distance)
 		return NODE_FAILURE
 	var/range = get_dist(user, current_target)
 	var/attack_ready = ready_to_attack(user)

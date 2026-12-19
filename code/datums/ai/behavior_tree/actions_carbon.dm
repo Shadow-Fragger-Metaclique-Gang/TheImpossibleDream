@@ -561,7 +561,7 @@
 	return blackboard[AIBLK_UTIL_CHOICE] == HUMANOID_UTIL_EQUIP
 
 /mob/living/carbon/human/proc/npc_think_loot(datum/behavior_tree/node/parallel/root/root, list/blackboard)
-	if(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET] || blackboard[AIBLK_BASIC_MOB_FLEEING])
+	if(root.order || blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET] || blackboard[AIBLK_BASIC_MOB_FLEEING])
 		return
 	if(world.time < (blackboard[AIBLK_LOOT_NEXT_SCAN] || 0))
 		return
@@ -757,7 +757,7 @@ GLOBAL_DATUM_INIT(humanoid_weapon_finder, /bt_action/find/weapon, new)
 	blackboard[AIBLK_LEASH_CELL] = cell
 
 /bt_action/melee/human/proc/track_sneaking(mob/living/user, atom/approach, list/blackboard)
-	if(!isliving(approach))
+	if(!isliving(approach) || approach == user.ai_root.ordered_target)
 		return
 	var/mob/living/living_target = approach
 	if(!living_target.rogue_sneaking)

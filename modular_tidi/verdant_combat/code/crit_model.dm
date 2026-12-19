@@ -8,6 +8,7 @@
 	var/last_bleed_increase = 0
 	var/spell_crit_halved = FALSE
 	var/projectile_crit = FALSE
+	var/overkill_crit = FALSE
 
 GLOBAL_LIST_INIT(clamping_tool_behaviors, list(TOOL_HEMOSTAT, TOOL_WIRECUTTER, TOOL_IMPROVISED_HEMOSTAT))
 
@@ -69,7 +70,7 @@ GLOBAL_LIST_INIT(clamping_tool_behaviors, list(TOOL_HEMOSTAT, TOOL_WIRECUTTER, T
 
 #ifndef HUGBOX
 /obj/item/bodypart/proc/crit_curve_mult(damage_dividend, dam)
-	if(!projectile_crit && dam >= CRIT_CURVE_OVERKILL + owner.STACON)
+	if(overkill_crit || (!projectile_crit && dam >= CRIT_CURVE_OVERKILL + owner.STACON))
 		return 1
 	var/prior_fraction = max(0, damage_dividend - (dam / max_damage))
 	var/readiness = min(1, prior_fraction / CRIT_CURVE_FULL_FRACTION) ** CRIT_CURVE_EXPONENT
@@ -91,7 +92,11 @@ GLOBAL_LIST_INIT(clamping_tool_behaviors, list(TOOL_HEMOSTAT, TOOL_WIRECUTTER, T
 	return wound_type
 
 /obj/item/bodypart/proc/get_overkill_threshold(difficulty, damage_dividend, damage, resistance)
-	return damage >= (difficulty + owner.STACON)
+	return overkill_crit || damage >= (difficulty + owner.STACON)
+
+/obj/item/bodypart/proc/get_dislocation_chance()
+	var/con = owner.STACON
+	return clamp(con < 10 ? 50 + (10 - con) * 50 / 9 : 100 - con * 5, 0, 100)
 
 /obj/item/bodypart/proc/calculate_lethal_death_chance(raw_damage, armor_block, mob/living/user)
 	if(!owner || !raw_damage)

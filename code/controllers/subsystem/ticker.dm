@@ -38,6 +38,7 @@ SUBSYSTEM_DEF(ticker)
 	// 8 AM
 	var/gametime_offset = 288001		//Deciseconds to add to world.time for station time.
 	var/station_time_rate_multiplier = 50		//factor of station time progressal vs real time.
+	var/station_clock_held_at = 0
 	var/time_until_vote = 180 MINUTES
 	var/last_vote_time = null
 	var/autovote = TRUE

@@ -94,6 +94,10 @@
 		profile |= NAV_PROFILE_PROVOKED | (255 << NAV_PROFILE_STRENGTH_SHIFT)
 	else if(!ishuman(src))
 		profile |= NAV_PROFILE_NO_DOORS
+	if(ai_root?.short_sighted)
+		profile |= NAV_PROFILE_SHORT_SIGHTED
+		if(!ai_root.target || ai_root.order)
+			profile |= NAV_PROFILE_SEEKS_WAY_IN
 	return profile
 
 /mob/living/proc/nav_has_relaxed_passage()

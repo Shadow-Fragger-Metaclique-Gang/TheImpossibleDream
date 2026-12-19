@@ -5,8 +5,8 @@ use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::thread;
 
 use super::grid::GridMirror;
-use super::nav::{find_path_stopping, key, PathProfile, StopRule};
-use super::service::{blockers_near, claims_snapshot, export, snapshot};
+use super::nav::key;
+use super::service::{self, blockers_near, claims_snapshot, export, snapshot, start_noticing};
 use crate::byond::{self, Args, Value};
 
 struct Job {
@@ -52,25 +52,7 @@ fn search(grid: &Option<GridMirror>, job: &Job) -> Vec<f32> {
     let Some(mirror) = grid.as_ref() else {
         return Vec::new();
     };
-    let claims = claims_snapshot();
-    let rule = StopRule {
-        min_dist: job.min_dist,
-        claims: &claims,
-        claimer: job.claimer,
-    };
-    find_path_stopping(
-        mirror,
-        job.start.0,
-        job.start.1,
-        job.start.2,
-        job.goal.0,
-        job.goal.1,
-        job.goal.2,
-        job.max_cost,
-        &PathProfile::unpack(job.profile),
-        &job.avoid,
-        (job.min_dist > 0).then_some(&rule),
-    )
+    service::search(mirror, &claims_snapshot(), job.start, job.goal, job.max_cost, job.profile, &job.avoid, job.min_dist, job.claimer)
 }
 
 fn work(jobs: Receiver<Job>) {
@@ -113,6 +95,7 @@ pub fn submit(start: (i32, i32, i32), goal: (i32, i32, i32), max_cost: f32, prof
         Ok(id) | Err(id) => id,
     };
     results().get_or_insert_with(HashMap::new).insert(id, None);
+    start_noticing(profile, claimer);
     let job = Job {
         id,
         start,

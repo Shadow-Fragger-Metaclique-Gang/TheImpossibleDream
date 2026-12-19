@@ -10,6 +10,9 @@ const BLOCKED: f32 = 10000.0;
 pub const MAX_EXPANSIONS: usize = 250_000;
 /// Extra search cost allowed after the first claimed tile
 pub const CLAIM_FALLBACK_COST: f32 = 4.0 * STRAIGHT_COST;
+pub const NOTICE_NEAR: i32 = 5;
+pub const NOTICE_SIGHT: i32 = 9;
+pub const QUEUE_DETOUR: f32 = 10.0 * STRAIGHT_COST;
 
 /// Stop rule for claimed tiles
 pub struct StopRule<'a> {
@@ -26,6 +29,8 @@ pub struct PathProfile {
     pub weapon_force: f32,
     pub no_doors: bool,
     pub cardinal: bool,
+    pub short_sighted: bool,
+    pub seeks_way_in: bool,
 }
 
 impl PathProfile {
@@ -37,6 +42,8 @@ impl PathProfile {
             cardinal: bits & 8 != 0,
             strength_bonus: ((bits >> 4) & 0xFF) as f32,
             weapon_force: ((bits >> 12) & 0x3FF) as f32,
+            short_sighted: bits & (1 << 22) != 0,
+            seeks_way_in: bits & (1 << 23) != 0,
         }
     }
 }
@@ -83,7 +90,57 @@ pub fn move_cost(
     tz: i32,
     profile: &PathProfile,
 ) -> f32 {
-    let code = mirror.cell_at(tx, ty, tz);
+    entry_cost(mirror, mirror.cell_at(tx, ty, tz), fz, tx, ty, tz, profile)
+}
+
+pub fn notice(mirror: &GridMirror, x: i32, y: i32, z: i32, noticed: &mut HashSet<u32>) {
+    if mirror.openings().is_empty() {
+        return;
+    }
+    for ny in y - NOTICE_SIGHT..=y + NOTICE_SIGHT {
+        for nx in x - NOTICE_SIGHT..=x + NOTICE_SIGHT {
+            if !mirror.in_bounds(nx, ny, z) {
+                continue;
+            }
+            let Some(opening) = mirror.openings().get(&key(nx, ny, z)) else {
+                continue;
+            };
+            if noticed.contains(&opening.serial) {
+                continue;
+            }
+            let near = (nx - x).abs().max((ny - y).abs()) <= NOTICE_NEAR;
+            let seen = || [(0, 0), (0, 1), (0, -1), (1, 0), (-1, 0)].iter().any(|&(dx, dy)| !mirror.los_blocked(x, y, z, nx + dx, ny + dy, z, true));
+            if near || seen() {
+                noticed.insert(opening.serial);
+            }
+        }
+    }
+}
+
+fn believed_cell(mirror: &GridMirror, from: u32, into: u32, noticed: &mut Option<&mut HashSet<u32>>) -> Option<u8> {
+    let code = mirror.cell_at(key_x(into), key_y(into), key_z(into));
+    let Some(noticed) = noticed.as_deref_mut() else {
+        return Some(code);
+    };
+    let Some(opening) = mirror.openings().get(&into) else {
+        return Some(code);
+    };
+    if noticed.contains(&opening.serial) {
+        return Some(code);
+    }
+    if mirror.openings().get(&from).is_some_and(|behind| noticed.contains(&behind.serial)) {
+        noticed.insert(opening.serial);
+        return Some(code);
+    }
+    (cell::barrier(opening.was) < cell::SOLID).then_some(opening.was)
+}
+
+pub fn passable(mirror: &GridMirror, path: &[f32]) -> bool {
+    !path.is_empty() && path.as_chunks::<3>().0.iter().skip(1).all(|p| cell::barrier(mirror.cell_at(p[0] as i32, p[1] as i32, p[2] as i32)) < cell::SOLID)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn entry_cost(mirror: &GridMirror, code: u8, fz: i32, tx: i32, ty: i32, tz: i32, profile: &PathProfile) -> f32 {
     if code & cell::TURF_DENSE != 0 {
         return BLOCKED;
     }
@@ -290,7 +347,25 @@ pub fn find_path_stopping(
     avoid: &HashSet<u32>,
     stop: Option<&StopRule>,
 ) -> Vec<f32> {
-    let out = Vec::new();
+    find_path_believing(mirror, sx, sy, sz, tx, ty, tz, max_cost, profile, avoid, stop, None).0
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn find_path_believing(
+    mirror: &GridMirror,
+    sx: i32,
+    sy: i32,
+    sz: i32,
+    tx: i32,
+    ty: i32,
+    tz: i32,
+    max_cost: f32,
+    profile: &PathProfile,
+    avoid: &HashSet<u32>,
+    stop: Option<&StopRule>,
+    mut noticed: Option<&mut HashSet<u32>>,
+) -> (Vec<f32>, f32) {
+    let out = (Vec::new(), 0.0);
     if !mirror.in_bounds(sx, sy, sz) || !mirror.in_bounds(tx, ty, tz) {
         return out;
     }
@@ -305,7 +380,7 @@ pub fn find_path_stopping(
     });
 
     let mut expansions = 0usize;
-    let mut neighbors = [0u32; 12];
+    let mut neighbors = [(0u32, 0u8); 12];
     let mut fallback: Option<(u32, f32)> = None;
     while !open.is_empty() {
         let current = open.top().key;
@@ -319,7 +394,7 @@ pub fn find_path_stopping(
         let current_cost = current_node.cost;
 
         if current == goal {
-            return trace_path(&mut nodes, current);
+            return (trace_path(&mut nodes, current), current_cost);
         }
         if let Some(rule) = stop {
             let (cx, cy, cz) = (key_x(current), key_y(current), key_z(current));
@@ -330,12 +405,12 @@ pub fn find_path_stopping(
                             fallback = Some((current, current_cost));
                         }
                     }
-                    _ => return trace_path(&mut nodes, current),
+                    _ => return (trace_path(&mut nodes, current), current_cost),
                 }
             }
             if let Some((claimed, claimed_cost)) = fallback {
                 if current_cost > claimed_cost + CLAIM_FALLBACK_COST {
-                    return trace_path(&mut nodes, claimed);
+                    return (trace_path(&mut nodes, claimed), claimed_cost);
                 }
             }
         }
@@ -343,7 +418,7 @@ pub fn find_path_stopping(
         expansions += 1;
         if expansions > MAX_EXPANSIONS {
             return match fallback {
-                Some((claimed, _)) => trace_path(&mut nodes, claimed),
+                Some((claimed, claimed_cost)) => (trace_path(&mut nodes, claimed), claimed_cost),
                 None => out,
             };
         }
@@ -364,10 +439,13 @@ pub fn find_path_stopping(
                 if stairs.iter().any(|&link| link != 0 && key_x(link) == nx && key_y(link) == ny) {
                     continue;
                 }
-                if !laterally_admissible(mirror.cell_at(nx, ny, cz), profile) {
+                let candidate = key(nx, ny, cz);
+                let Some(code) = believed_cell(mirror, current, candidate, &mut noticed) else {
+                    continue;
+                };
+                if !laterally_admissible(code, profile) {
                     continue;
                 }
-                let candidate = key(nx, ny, cz);
                 if candidate != goal && avoid.contains(&candidate) {
                     continue;
                 }
@@ -375,12 +453,15 @@ pub fn find_path_stopping(
                 if candidate == goal && stop.is_some_and(|rule| rule.min_dist > 0) {
                     continue;
                 }
-                neighbors[neighbor_count] = candidate;
+                neighbors[neighbor_count] = (candidate, code);
                 neighbor_count += 1;
             }
         }
         for &link in stairs.iter().filter(|&&link| link != 0) {
-            if !laterally_admissible(mirror.cell_at(key_x(link), key_y(link), key_z(link)), profile) {
+            let Some(code) = believed_cell(mirror, current, link, &mut noticed) else {
+                continue;
+            };
+            if !laterally_admissible(code, profile) {
                 continue;
             }
             if link != goal && avoid.contains(&link) {
@@ -389,32 +470,38 @@ pub fn find_path_stopping(
             if link == goal && stop.is_some_and(|rule| rule.min_dist > 0) {
                 continue;
             }
-            neighbors[neighbor_count] = link;
+            neighbors[neighbor_count] = (link, code);
             neighbor_count += 1;
         }
         if mirror.cell_at(cx, cy, cz) & cell::Z_MOVER != 0 {
             let above = mirror.z_above(cz);
             if above != 0 && mirror.in_bounds(cx, cy, above) {
-                neighbors[neighbor_count] = key(cx, cy, above);
-                neighbor_count += 1;
+                let hatch = key(cx, cy, above);
+                if let Some(code) = believed_cell(mirror, current, hatch, &mut noticed) {
+                    neighbors[neighbor_count] = (hatch, code);
+                    neighbor_count += 1;
+                }
             }
             let below = mirror.z_below(cz);
             if below != 0 && mirror.in_bounds(cx, cy, below) {
-                neighbors[neighbor_count] = key(cx, cy, below);
-                neighbor_count += 1;
+                let hatch = key(cx, cy, below);
+                if let Some(code) = believed_cell(mirror, current, hatch, &mut noticed) {
+                    neighbors[neighbor_count] = (hatch, code);
+                    neighbor_count += 1;
+                }
             }
         }
 
-        for &neighbor in &neighbors[..neighbor_count] {
+        for &(neighbor, code) in &neighbors[..neighbor_count] {
             let known = nodes.get(&neighbor).copied();
             if known.is_some_and(|node| node.closed) {
                 continue;
             }
             let (nx, ny, nz) = (key_x(neighbor), key_y(neighbor), key_z(neighbor));
             let step = if nz != cz && (nx != cx || ny != cy) {
-                move_cost(mirror, cx, cy, nz, nx, ny, nz, profile) + STAIR_RISE_COST
+                entry_cost(mirror, code, nz, nx, ny, nz, profile) + STAIR_RISE_COST
             } else {
-                move_cost(mirror, cx, cy, cz, nx, ny, nz, profile)
+                entry_cost(mirror, code, cz, nx, ny, nz, profile)
             };
             let tentative = current_cost + step;
             if max_cost > 0.0 && tentative > max_cost {
@@ -434,7 +521,7 @@ pub fn find_path_stopping(
         }
     }
     match fallback {
-        Some((claimed, _)) => trace_path(&mut nodes, claimed),
+        Some((claimed, claimed_cost)) => (trace_path(&mut nodes, claimed), claimed_cost),
         None => out,
     }
 }

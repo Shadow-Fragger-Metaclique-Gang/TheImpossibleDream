@@ -147,10 +147,11 @@
 	plane = GAME_PLANE_FOV_HIDDEN
 	appearance_flags = PLANE_MASTER
 	blend_mode = BLEND_OVERLAY
+	var/casts_shadow = TRUE
 
 /atom/movable/screen/plane_master/game_world_fov_hidden/backdrop(mob/mymob)
 	clear_filters()
-	if(istype(mymob) && mymob.client && mymob.client.prefs && mymob.client.prefs.ambientocclusion)
+	if(casts_shadow && istype(mymob) && mymob.client && mymob.client.prefs && mymob.client.prefs.ambientocclusion)
 		filters += AMBIENT_OCCLUSION
 	if(istype(mymob) && mymob.eye_blurry)
 		filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
@@ -160,6 +161,11 @@
 			if(L.has_status_effect(/datum/status_effect/buff/druqks))
 				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
 	filters += filter(type = "alpha", render_source = FIELD_OF_VISION_BLOCKER_RENDER_TARGET, flags = MASK_INVERSE)
+
+/atom/movable/screen/plane_master/game_world_fov_hidden/sunken
+	name = "sunken game world plane master"
+	plane = GAME_PLANE_SUNKEN
+	casts_shadow = FALSE
 
 /atom/movable/screen/plane_master/game_world_above
 	name = "above game world plane master"

@@ -1,0 +1,29 @@
+@use 'azure_base' as *;
+
+.theme-horde:root {
+  @include azure-theme((
+    'base':            #14100d,
+    'base-light':      #231913,
+    'base-dark':       #0e0b09,
+    'section':         rgba(46, 36, 29, 0.55),
+    'section-title':   #f0dfc6,
+    'text':            #ded3c4,
+    'label':           #a39685,
+    'accent':          #574637,
+    'accent-bright':   #d8722c,
+    'border':          #33291f,
+    'btn-text':        #e8dccb,
+    'btn-selected':    #a3521c,
+    'btn-disabled':    #6b6055,
+    'scrollbar-thumb': #574637,
+    'glow':            transparent,
+    'link':            #eb9a4a,
+    'link-visited':    #eb9a4a,
+    'link-hover':      #f7d9ae,
+  ), '../assets/azure_default/topbar_red.svg');
+
+  --number-input-border-color: #574637;
+  --number-input-border-color-active: #eb9a4a;
+  --tab-color: #a39685;
+  --tab-color-selected: #f7d9ae;
+}

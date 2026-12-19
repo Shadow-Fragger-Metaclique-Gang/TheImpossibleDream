@@ -196,12 +196,16 @@
 		else
 			return
 	else
-		if(lastminer.goodluck(2) && mineralType)
-	//		to_chat(lastminer, span_notice("Bonus ducks!"))
-			new mineralType(src)
-		gets_drilled(lastminer)
+		mined_by(lastminer)
 		QUEUE_SMOOTH_NEIGHBORS(src)
 	..()
+
+/turf/closed/mineral/proc/mined_by(mob/living/user)
+	lastminer = user
+	if(user?.goodluck(2) && mineralType)
+//		to_chat(lastminer, span_notice("Bonus ducks!"))
+		new mineralType(src)
+	gets_drilled(user)
 
 /turf/closed/mineral/proc/gets_drilled(mob/living/user, triggered_by_explosion = FALSE, give_exp = TRUE)
 	new /obj/item/natural/stone(src)

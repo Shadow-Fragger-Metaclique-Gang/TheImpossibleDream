@@ -70,6 +70,7 @@
 			return
 		SSai.Unregister(src)
 
+	update_move_intent_slowdown()
 	ai_root = new /datum/behavior_tree/node/parallel/root(typepath, src)
 	if(!ai_root.blackboard)
 		ai_root.blackboard = new
@@ -294,6 +295,8 @@
 	if(path_request_id)
 		npc.collect_ai_path()
 	move_node.evaluate(npc, target, blackboard)
+	if(order?.steer())
+		return NODE_SUCCESS
 
 	if(running_node && (world.time < next_think_tick || !running_node.interruptible()))
 		if(world.time >= next_think_tick && !npc.doing)
@@ -921,6 +924,7 @@
 
 /datum/behavior_tree/node/parallel/root
 	var/scavenge_barred = FALSE
+	var/short_sighted = FALSE
 	var/combat_until = 0
 	var/enemy_check_at = 0
 	var/path_failures = 0
@@ -995,7 +999,7 @@
 		blackboard[AIBLK_TARGET_SCAN_READY_AT] = world.time
 
 /datum/behavior_tree/node/parallel/root/proc/target_in_leash(atom/movement_target)
-	if(!movement_target || get_dist_3d(pawn, movement_target) <= max_target_distance)
+	if(!movement_target || movement_target == ordered_target || get_dist_3d(pawn, movement_target) <= max_target_distance)
 		return TRUE
 	var/last_hit = blackboard[AIBLK_LAST_RANGED_HIT_TIME] || 0
 	var/mob/last_shooter = blackboard[AIBLK_LAST_RANGED_ATTACKER]
@@ -1013,6 +1017,9 @@
 	if(path_request_id)
 		nav_native_cancel(path_request_id)
 		path_request_id = 0
+	if(short_sighted && isliving(pawn))
+		nav_forget(pawn)
+	QDEL_NULL(order)
 	STOP_PROCESSING(SSai_idle, src)
 	if(possessed_tree && pawn)
 		possessed_tree.unpossess_pawn(pawn)
@@ -1051,7 +1058,7 @@
 	return TRUE
 
 /datum/behavior_tree/node/parallel/root/proc/movement_upkeep(atom/movement_target)
-	if(isliving(movement_target))
+	if(isliving(movement_target) && movement_target != ordered_target)
 		var/mob/living/living_target = movement_target
 		if(!living_target.rogue_sneaking)
 			blackboard -= AIBLK_SNEAK_FAILS

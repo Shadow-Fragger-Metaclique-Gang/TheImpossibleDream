@@ -118,11 +118,11 @@
 	var/chat_message
 	switch(rand(1,4))
 		if(1)
-			affecting = get_bodypart(pick(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG))
+			affecting = get_bodypart(pick(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG)) || get_bodypart(BODY_ZONE_CHEST)
 			chat_message = span_danger("I fall on my [LOWER_TEXT(affecting.name)]!")
 		if(2)
-			affecting = get_bodypart(pick(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM))
-			chat_message = span_danger("I fall on my arm!")
+			affecting = get_bodypart(pick(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM)) || get_bodypart(BODY_ZONE_CHEST)
+			chat_message = span_danger("I fall on my [LOWER_TEXT(affecting.name)]!")
 		if(3)
 			affecting = get_bodypart(BODY_ZONE_CHEST)
 			chat_message = span_danger("I fall flat! I'm winded!")
@@ -133,15 +133,19 @@
 			chat_message = span_danger("I fall on my head!")
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// if(affecting && apply_damage(dam, BRUTE, affecting, run_armor_check(affecting, "blunt", damage = dam))) // SURREALIS-EDIT - ORIGINAL
-	if(affecting && apply_damage(armor_reduced_damage(dam, run_armor_check(affecting, "blunt", damage = dam), "blunt"), BRUTE, affecting, 0))
+	var/armor_block = affecting ? run_armor_check(affecting, "blunt", damage = dam) : 0
+	var/dealt = armor_reduced_damage(dam, armor_block, "blunt")
+	if(affecting && apply_damage(dealt, BRUTE, affecting, 0, wounds_handled = TRUE))
 	// [/SURREALIS-EDIT]
 		update_damage_overlays()
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// if(levels >= 1) // SURREALIS-EDIT - ORIGINAL
-		if(levels >= 1 && !affecting.crit_immune_to())
+		var/pending_messages = length(next_attack_msg)
+		affecting.overkill_crit = TRUE
+		affecting.bodypart_attacked_by(BCLASS_BLUNT, dealt, null, affecting.body_zone, raw_damage = dam, armor_block = armor_block, no_debuff = TRUE)
+		affecting.overkill_crit = FALSE
+		next_attack_msg.Cut(pending_messages + 1)
 		// [/SURREALIS-EDIT]
-			//absurd damage to guarantee a crit
-			affecting.try_crit(BCLASS_TWIST, 300)
 
 	if(chat_message)
 		to_chat(src, chat_message)

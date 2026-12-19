@@ -128,7 +128,7 @@
 	// [/SURREALIS-EDIT]
 	var/image/I = image(src, src)
 	I.override = 1
-	I.plane = GAME_PLANE_UPPER
+	I.plane = plane == GAME_PLANE_SUNKEN ? FLOOR_PLANE : GAME_PLANE_UPPER
 	I.layer = layer
 	I.pixel_x = 0
 	I.pixel_y = 0
@@ -142,7 +142,7 @@
 	I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
 	new_hidden += I
 	// [/SURREALIS-EDIT]
-	if(buckled)
+	if(buckled && buckled.plane != FLOOR_PLANE)
 		var/image/IB = image(buckled, buckled)
 		IB.override = 1
 		IB.plane = GAME_PLANE_UPPER
@@ -161,7 +161,7 @@
 	if(pulling)
 		var/image/IB = image(pulling, pulling)
 		IB.override = 1
-		IB.plane = GAME_PLANE_UPPER
+		IB.plane = pulling.plane == GAME_PLANE_SUNKEN ? FLOOR_PLANE : GAME_PLANE_UPPER
 		IB.layer = IB.layer
 		IB.pixel_x = 0
 		IB.pixel_y = 0

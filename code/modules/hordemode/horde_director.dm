@@ -1,10 +1,6 @@
 #define HORDE_TRAIT "horde"
 #define HORDE_FACTION "horde"
 
-#define HORDE_BUILD "build"
-#define HORDE_PEAK "peak"
-#define HORDE_RELAX "relax"
-
 #define HORDE_L4D_SPAWNING FALSE
 
 SUBSYSTEM_DEF(horde)
@@ -41,7 +37,10 @@ SUBSYSTEM_DEF(horde)
 	var/forest_max_y
 	var/last_tod
 	var/datum/horde_night/night
+	var/datum/horde_night/upcoming
 	var/list/datum/horde_night/history = list()
+	var/ai_paused = FALSE
+	var/spawning_paused_at = 0
 	var/nights = 0
 	var/budget_base = 50
 	var/budget_per_player = 45
@@ -223,6 +222,8 @@ SUBSYSTEM_DEF(horde)
 	var/list/roster
 	var/list/weights
 	var/list/rear_units
+	var/warband
+	var/list/overrides = list()
 	var/list/pending
 	var/pending_cost = 0
 	var/stage = HORDE_BUILD
@@ -258,22 +259,43 @@ SUBSYSTEM_DEF(horde)
 	switch(stage)
 		if(HORDE_BUILD)
 			if(spent >= budget || pressure >= SShorde.intensity_high)
-				stage = HORDE_PEAK
-				stage_ends = world.time + SShorde.peak_max
+				enter_stage(HORDE_PEAK)
 		if(HORDE_PEAK)
 			if(world.time >= stage_ends || (foes <= cap * SShorde.remnant_fraction && pressure <= SShorde.intensity_low))
-				stage = HORDE_RELAX
-				stage_ends = world.time + rand(SShorde.relax_min, SShorde.relax_max) * (calm ? 2 : 1)
+				enter_stage(HORDE_RELAX)
 		if(HORDE_RELAX)
 			if(world.time >= stage_ends)
-				stage = HORDE_BUILD
-				wave++
-				spent = 0
-				pending = null
-				pending_cost = 0
+				enter_stage(HORDE_BUILD)
 
-/datum/horde_night/proc/build_group(headroom)
-	var/remaining = budget - spent
+/datum/horde_night/proc/enter_stage(new_stage)
+	stage = new_stage
+	switch(new_stage)
+		if(HORDE_BUILD)
+			wave++
+			spent = 0
+			stage_ends = 0
+			forget_pending()
+		if(HORDE_PEAK)
+			stage_ends = world.time + SShorde.peak_max
+		if(HORDE_RELAX)
+			stage_ends = world.time + rand(SShorde.relax_min, SShorde.relax_max) * (calm ? 2 : 1)
+
+/datum/horde_night/proc/forget_pending()
+	pending = null
+	pending_cost = 0
+
+/datum/horde_night/proc/apply_overrides()
+	for(var/knob in overrides)
+		vars[knob] = overrides[knob]
+
+/datum/horde_night/proc/omens()
+	. = list()
+	if(!mutator?.replaces_theme)
+		. += span_danger(flavor || theme.announcement)
+	if(mutator)
+		. += span_danger(mutator.announcement)
+
+/datum/horde_night/proc/build_group(headroom, remaining = budget - spent)
 	var/lead = pickweight(weights)
 	if(cost_of(lead) > remaining)
 		lead = null
@@ -309,6 +331,8 @@ SUBSYSTEM_DEF(horde)
 	validate_costs()
 	for(var/turf/objective as anything in objectives)
 		building_of(objective)
+	for(var/client/admin as anything in GLOB.admins)
+		admin.add_horde_verbs()
 	return ..()
 
 /datum/controller/subsystem/horde/proc/validate_costs()
@@ -331,13 +355,19 @@ SUBSYSTEM_DEF(horde)
 			msg += "Night [night.number] [night.theme.name][night.mutator ? " / [night.mutator.name]" : ""] | [night.spent]/[night.budget] TP | [length(marches)]/[night.cap] | Wave [night.wave] [night.stage], intensity [round(mean_intensity())]"
 		else
 			msg += "[GLOB.tod] | Nights [nights] | Marching [length(marches)]"
+		if(ai_paused)
+			msg += " | AI PAUSED"
+		if(spawning_paused_at)
+			msg += " | SPAWNING PAUSED"
 	return ..()
 
 /datum/controller/subsystem/horde/fire(resumed)
 	if(!SSticker.round_start_time)
 		return
 	check_tod()
-	if(night)
+	if(night && spawning_paused_at)
+		gauge_intensity()
+	else if(night)
 		feed_night()
 		feed_ambushes()
 	direct_marches()
@@ -368,7 +398,8 @@ SUBSYSTEM_DEF(horde)
 	if(!length(objectives))
 		CRASH("Horde night began but the map has no /obj/effect/landmark/horde_objective")
 	nights++
-	var/datum/horde_night/tonight = plan_night(nights, max(1, count_living_players()))
+	var/datum/horde_night/tonight = forecast(nights)
+	upcoming = null
 	var/datum/horde_mutator/mutator = tonight.mutator
 	night = tonight
 	for(var/turf/objective as anything in objectives)
@@ -379,11 +410,7 @@ SUBSYSTEM_DEF(horde)
 			rally(march)
 	if(!forest_z)
 		find_forest(objectives[1].z)
-	var/list/lines = list(span_userdanger("Night [nights] falls. The horde wakes."))
-	if(!mutator?.replaces_theme)
-		lines += span_danger(tonight.flavor || tonight.theme.announcement)
-	if(mutator)
-		lines += span_danger(mutator.announcement)
+	var/list/lines = list(span_userdanger("Night [nights] falls. The horde wakes.")) + tonight.omens()
 	tell_living(lines.Join("\n"))
 	mark_stragglers()
 	to_chat(world, span_notice("No soul may join the vigil until dawn."))
@@ -393,14 +420,42 @@ SUBSYSTEM_DEF(horde)
 	var/datum/horde_night/tonight = new
 	tonight.number = number
 	tonight.players = players
-	tonight.tier_cap = tier_by_night[min(number, length(tier_by_night))]
-	tonight.theme = roll_theme(tonight.tier_cap)
+	reroll_night(tonight)
+	return tonight
+
+/datum/controller/subsystem/horde/proc/reroll_night(datum/horde_night/tonight)
+	tonight.theme = roll_theme(tier_cap_for(tonight.number))
 	tonight.mutator = roll_mutator(tonight)
+	tonight.warband = null
+	compose_night(tonight)
+
+/datum/controller/subsystem/horde/proc/tier_cap_for(number)
+	return tier_by_night[min(number, length(tier_by_night))]
+
+/datum/controller/subsystem/horde/proc/forecast(number = nights + 1)
+	RETURN_TYPE(/datum/horde_night)
+	var/players = max(1, count_living_players())
+	if(upcoming?.number != number)
+		upcoming = plan_night(number, players)
+	else if(upcoming.players != players)
+		upcoming.players = players
+		scale_night(upcoming)
+	return upcoming
+
+/datum/controller/subsystem/horde/proc/scale_night(datum/horde_night/tonight)
 	var/datum/horde_mutator/mutator = tonight.mutator
+	var/number = tonight.number
 	var/growth = 1 + budget_growth * (number - 1)
 	tonight.budget = round((budget_base + budget_per_player * tonight.players) * growth * (mutator ? mutator.budget_mult : 1))
 	tonight.cap = max(2, round(min(cap_max, cap_base + cap_per_player * tonight.players + cap_growth * (number - 1)) * (mutator ? mutator.cap_mult : 1)))
-	tonight.tier_bias = min(tier_bias_max, tier_bias_growth * (number - 1)) + (mutator ? mutator.tier_bias : 0)
+	tonight.apply_overrides()
+
+/datum/controller/subsystem/horde/proc/compose_night(datum/horde_night/tonight)
+	var/datum/horde_mutator/mutator = tonight.mutator
+	tonight.forget_pending()
+	tonight.flavor = null
+	tonight.tier_cap = tier_cap_for(tonight.number)
+	tonight.tier_bias = min(tier_bias_max, tier_bias_growth * (tonight.number - 1)) + (mutator ? mutator.tier_bias : 0)
 	tonight.tier_floor = mutator ? mutator.tier_floor : 0
 	tonight.cost_mult = mutator ? mutator.cost_mult : 1
 	tonight.group_min = mutator?.group_min || tonight.theme.group_min
@@ -415,8 +470,8 @@ SUBSYSTEM_DEF(horde)
 	var/list/override = mutator?.roll_units(tonight, history)
 	if(length(override))
 		tonight.roster = override
+	scale_night(tonight)
 	tonight.build_weights()
-	return tonight
 
 /datum/controller/subsystem/horde/proc/roll_theme(tier_cap)
 	var/list/choices = list()
@@ -739,15 +794,19 @@ SUBSYSTEM_DEF(horde)
 			rear_spots += spot
 	if(!length(rear_spots))
 		rear_spots = front_spots
+	var/mob/living/prey = (target && !near_haven(target)) ? target : null
 	for(var/recruit_type in members)
-		var/mob/living/recruit = new recruit_type(pick((recruit_type in rear_units) ? rear_spots : front_spots))
-		var/datum/horde_march/march = new(recruit, pick(objectives))
-		march.ambusher = ambush
-		if(target && !near_haven(target))
-			march.prey = target
-		marches += march
-		enlist(recruit)
+		muster(new recruit_type(pick((recruit_type in rear_units) ? rear_spots : front_spots)), ambush, prey)
 	return TRUE
+
+/datum/controller/subsystem/horde/proc/muster(mob/living/recruit, ambush = FALSE, mob/living/prey)
+	RETURN_TYPE(/datum/horde_march)
+	var/datum/horde_march/march = new(recruit, pick(objectives))
+	march.ambusher = ambush
+	march.prey = prey
+	marches += march
+	enlist(recruit)
+	return march
 
 /datum/controller/subsystem/horde/proc/warn_player(mob/living/player, human)
 	if(player.cmode || (player.in_combat_until && world.time < player.in_combat_until + alert_quiet))
@@ -770,7 +829,12 @@ SUBSYSTEM_DEF(horde)
 	if(!HAS_TRAIT_FROM(recruit, TRAIT_BASHDOORS, HORDE_TRAIT))
 		ADD_TRAIT(recruit, TRAIT_BASHDOORS, HORDE_TRAIT)
 	var/datum/behavior_tree/node/parallel/root/brain = recruit.ai_root
-	if(brain?.can_idle)
+	if(!brain)
+		return
+	brain.short_sighted = TRUE
+	if(ai_paused && !(brain.pause_sources & AI_PAUSE_HORDE))
+		brain.pause(AI_PAUSE_HORDE)
+	if(brain.can_idle)
 		brain.can_idle = FALSE
 		recruit.ai_reset_status()
 
@@ -782,6 +846,8 @@ SUBSYSTEM_DEF(horde)
 	march.waypoint = null
 	march.quarry = null
 	march.prey = null
+	if(fleer.ai_root?.order)
+		return
 	pacify(fleer)
 	march.waypoint = leg_toward(get_turf(fleer), march.exit)
 	send_to(fleer, march.waypoint)
@@ -850,6 +916,11 @@ SUBSYSTEM_DEF(horde)
 		if(QDELETED(marcher) || marcher.stat == DEAD)
 			marches -= march
 			continue
+		if(marcher.ai_root?.pause_sources)
+			continue
+		if(marcher.ai_root?.order)
+			march.waypoint = null
+			continue
 		if(march.exit)
 			direct_retreat(march)
 			continue
@@ -884,6 +955,9 @@ SUBSYSTEM_DEF(horde)
 	if(!watched(fleer))
 		marches -= march
 		qdel(fleer)
+		return
+	if(!fleer.pet_passive)
+		begin_retreat(march)
 		return
 	var/turf/here = get_turf(fleer)
 	if(here != march.last_turf)
@@ -969,9 +1043,6 @@ SUBSYSTEM_DEF(horde)
 			return spot
 	return null
 
-#undef HORDE_BUILD
-#undef HORDE_PEAK
-#undef HORDE_RELAX
 #undef HORDE_L4D_SPAWNING
 #undef HORDE_TRAIT
 #undef HORDE_FACTION

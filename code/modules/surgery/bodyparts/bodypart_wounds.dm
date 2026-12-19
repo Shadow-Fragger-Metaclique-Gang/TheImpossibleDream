@@ -513,7 +513,8 @@
 
 	if(bclass in GLOB.fracture_bclasses)
 		var/frac_chance = calculate_crit_chance(damage_dividend, dam, resistance, armor_resistance = armor_resistance, bonus = strong_bonus + (brittle ? 10 : 0), skeletal_crush = is_skeletal_crush(bclass))
-		var/frac_type = (damage_dividend >= CRIT_LIMB_FRACTURE_DIVISOR) ? /datum/wound/fracture : /datum/wound/dislocation
+		var/dislocates = (bclass in GLOB.crush_bclasses) ? prob(get_dislocation_chance()) : (damage_dividend < CRIT_LIMB_FRACTURE_DIVISOR)
+		var/frac_type = (dislocates && !brittle) ? /datum/wound/dislocation : /datum/wound/fracture
 		attempted_wounds += try_add_crit_wound(frac_type, damage_dividend, dam, resistance, frac_chance, CRIT_LIMB_DISLOCATION_DIVISOR, CRIT_LIMB_DISLOCATION_THRESHOLD)
 
 	if(bclass in GLOB.artery_bclasses)

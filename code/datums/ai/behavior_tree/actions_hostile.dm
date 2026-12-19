@@ -20,6 +20,8 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 /datum/behavior_tree/node/decorator/service/aggro_scan/service_tick(mob/living/npc, list/blackboard)
 	npc.ai_root?.possessed_tree?.before_scan(npc, blackboard)
 	npc.ai_root?.refresh_target_memory()
+	if(npc.ai_root?.ordered_target)
+		return FALSE
 	if((blackboard[AIBLK_SCAN_READY_AT] || 0) > world.time)
 		npc.ai_root.note_queued_behavior(FALSE)
 		return FALSE
@@ -160,6 +162,8 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	return child.evaluate(npc, target, blackboard)
 
 /datum/behavior_tree/node/decorator/service/retaliate_scan/service_tick(mob/living/npc, list/blackboard)
+	if(npc.ai_root.ordered_target)
+		return FALSE
 	if(fleeing_only && !blackboard[AIBLK_BASIC_MOB_FLEEING])
 		return FALSE
 	if((blackboard[AIBLK_RETALIATE_READY_AT] || 0) > world.time)

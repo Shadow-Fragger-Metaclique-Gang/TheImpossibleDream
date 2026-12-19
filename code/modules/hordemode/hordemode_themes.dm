@@ -3,15 +3,27 @@
 	var/announcement = "The horde stirs in the wood."
 	var/weight = 10
 	var/list/units = list()
+	var/list/warbands
+	var/list/warband_announcements
 	var/group_min = 2
 	var/group_max = 4
 	var/kinship = 60
 
 /datum/horde_theme/proc/roll_units(datum/horde_night/night)
-	return units.Copy()
+	if(!warbands)
+		return units.Copy()
+	if(!warbands[night.warband])
+		night.warband = SShorde.pick_warband(warbands, night.tier_cap)
+	night.flavor = warband_announcements[night.warband]
+	var/list/roster = warbands[night.warband]
+	return roster.Copy()
 
 /datum/horde_theme/proc/all_units()
-	return units
+	if(!warbands)
+		return units
+	. = list()
+	for(var/warband in warbands)
+		. += warbands[warband]
 
 /datum/horde_theme/deadites
 	name = "Deadites"
@@ -69,7 +81,7 @@
 	name = "Conventional Troops"
 	group_min = 2
 	group_max = 5
-	var/list/companies = list(
+	warbands = list(
 		"sea raiders" = list(
 			/mob/living/carbon/human/species/human/northern/searaider/ambush = 10,
 			/mob/living/carbon/human/species/human/northern/searaider/archer/ambush = 5,
@@ -91,22 +103,11 @@
 			/mob/living/carbon/human/species/elf/dark/drowraider/drider/ambush = 1,
 		),
 	)
-	var/list/company_announcements = list(
+	warband_announcements = list(
 		"sea raiders" = "Horns sound from the coast road. Sea raiders have come for plunder.",
 		"highwaymen" = "Torches bob between the trees. The highwaymen want everything you have.",
 		"drow" = "Pale shapes slip out of the deep places. The drow are hunting tonight.",
 	)
-
-/datum/horde_theme/troops/roll_units(datum/horde_night/night)
-	var/company = SShorde.pick_warband(companies, night.tier_cap)
-	night.flavor = company_announcements[company]
-	var/list/roster = companies[company]
-	return roster.Copy()
-
-/datum/horde_theme/troops/all_units()
-	. = list()
-	for(var/company in companies)
-		. += companies[company]
 
 /datum/horde_theme/greenskins
 	name = "Greenskins"
@@ -150,7 +151,7 @@
 	name = "Magical Creatures"
 	group_min = 2
 	group_max = 4
-	var/list/courts = list(
+	warbands = list(
 		"elementals" = list(
 			/mob/living/simple_animal/hostile/retaliate/rogue/elemental/crawler = 10,
 			/mob/living/simple_animal/hostile/retaliate/rogue/elemental/warden = 5,
@@ -169,22 +170,11 @@
 			/mob/living/simple_animal/hostile/retaliate/rogue/infernal/fiend = 1,
 		),
 	)
-	var/list/court_announcements = list(
+	warband_announcements = list(
 		"elementals" = "The ground groans and the stones begin to walk.",
 		"fae" = "Laughter drifts through the trees, bright and cruel. The fae have come to play.",
 		"infernals" = "The air reeks of brimstone. Something has torn the veil open.",
 	)
-
-/datum/horde_theme/magical/roll_units(datum/horde_night/night)
-	var/court = SShorde.pick_warband(courts, night.tier_cap)
-	night.flavor = court_announcements[court]
-	var/list/roster = courts[court]
-	return roster.Copy()
-
-/datum/horde_theme/magical/all_units()
-	. = list()
-	for(var/court in courts)
-		. += courts[court]
 
 /datum/horde_mutator
 	var/name = "mutator"

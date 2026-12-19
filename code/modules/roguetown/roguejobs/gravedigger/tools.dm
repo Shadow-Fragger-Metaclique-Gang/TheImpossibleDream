@@ -43,7 +43,7 @@
 	. = ..()
 	. += span_info("Left-click a patch of dirt, while the 'SCOOP' intent is selected, to begin digging. Left-click on another tile to deposit whatever you've scooped up.")
 	. += span_info("Grass, snow and sand must be scooped away first, which bares the dirt beneath.")
-	. += span_info("A full-sized pit opens into any hollow directly beneath it. If there is solid rock below instead, a pick can carve a staircase down from the pit.")
+	. += span_info("A full-sized pit opens into any hollow directly beneath it. If there is solid rock below instead, keep digging to break through it, which is quicker the stronger you are. You can also use a pick to carve a staircase down from the pit.")
 	. += span_info("Once a patch of dirt is cleared, left-clicking it again will dig a small hole. Left-click the hole while a scoop of dirt is still on the shovel to fill it up.")
 	. += span_info("By repeatedly digging-and-refilling a small hole, you can root around the patch of dirt for any subterranean delights: stones, clay, worms, and more.")
 	. += span_info("Left-click the hole to widen it. Once it has been dug out to its maximum size, click-drag an adjacent structure, item, or body onto it to shove it inside.")

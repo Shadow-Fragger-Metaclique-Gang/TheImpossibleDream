@@ -5,7 +5,7 @@
 	var/smooth_icon = null
 	var/prettifyturf = FALSE
 	icon = 'icons/turf/roguefloor.dmi'
-	baseturfs = list(/turf/open/transparent/openspace)
+	baseturfs = /turf/open/transparent/openspace
 	neighborlay = ""
 	var/winter_type
 	/// The reverse of winter_type - set on the Winter form, pointing back to what it thaws to.
