@@ -3,7 +3,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	/turf/baseturf_bottom,
 	)))
 
-/turf/proc/empty(turf_type=/turf/open/floor/rogue/naturalstone, baseturf_type, list/ignore_typecache, flags)
+/turf/proc/empty(turf_type=/turf/open/floor/rogue/stone/naturalstone, baseturf_type, list/ignore_typecache, flags)
 	// Remove all atoms except observers, landmarks, docking ports
 	var/static/list/ignored_atoms = typecacheof(list(/mob/dead, /obj/effect/landmark, /atom/movable/lighting_object))
 	var/list/raw_contents = GetAllContentsIgnoring(ignore_typecache)
@@ -64,12 +64,12 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 		if(null)
 			return
 		if(/turf/baseturf_bottom)
-			path = SSmapping.level_trait(z, ZTRAIT_BASETURF) || /turf/open/floor/rogue/naturalstone
+			path = SSmapping.level_trait(z, ZTRAIT_BASETURF) || /turf/open/floor/rogue/stone/naturalstone
 			if (!ispath(path))
 				path = text2path(path)
 				if (!ispath(path))
 					warning("Z-level [z] has invalid baseturf '[SSmapping.level_trait(z, ZTRAIT_BASETURF)]'")
-					path = /turf/open/floor/rogue/naturalstone
+					path = /turf/open/floor/rogue/stone/naturalstone
 
 	if(!ispath(path))
 		return
@@ -205,7 +205,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 		if(turf_type == /turf/open/transparent/openspace)
 			var/turf/below = get_step_multiz(src, DOWN)
 			if(!below) //We are at the LOWEST z-level.
-				turf_type = /turf/open/floor/rogue/naturalstone
+				turf_type = /turf/open/floor/rogue/stone/naturalstone
 			else
 				if(isclosedturf(below)) //must destroy bottom closed turfs to create a hole
 					var/turf/closed/C = below
@@ -232,7 +232,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	if(baseturfs == /turf/open/transparent/openspace)
 		var/turf/below = get_step_multiz(src, DOWN)
 		if(!below) //We are at the LOWEST z-level.
-			used_type = /turf/open/floor/rogue/naturalstone
+			used_type = /turf/open/floor/rogue/stone/naturalstone
 		else
 			if(isclosedturf(below)) //must destroy bottom closed turfs to create a hole
 				var/turf/closed/C = below

@@ -444,8 +444,7 @@
 	. = ..()
 	if(!seer)
 		return INITIALIZE_HINT_QDEL
-
-	var/image/I = image(icon = 'icons/effects/footprints.dmi', icon_state = "keen1", loc = src, dir = step_dir)
+	var/image/I = image(icon = 'icons/effects/effects.dmi',  icon_state = "emote", loc = src, dir = step_dir)
 	I.plane = vision_obscured(seer) ? (FULLSCREEN_PLANE + 1) : ABOVE_LIGHTING_PLANE
 	I.layer = ABOVE_MOB_LAYER
 	I.alpha = 200

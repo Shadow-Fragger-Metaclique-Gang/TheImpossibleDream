@@ -285,6 +285,7 @@
 	base_state = "torchwall"
 	density = FALSE
 	light_outer_range = 5 //same as the held torch, if you put a torch into a sconce, it shouldn't magically become twice as bright, it's inconsistent.
+	light_color = "#f5a885"
 	var/obj/item/flashlight/flare/torch/torchy
 	fueluse = FALSE //we use the torch's fuel
 	no_refuel = TRUE
@@ -320,15 +321,16 @@
 	torchy = new /obj/item/flashlight/flare/torch(src)
 	torchy.spark_act()
 	torchy.weather_resistant = TRUE
+	set_light(initial(torchy.light_outer_range), l_color = initial(torchy.light_color), l_on = TRUE)
 	. = ..()
 /obj/machinery/light/rogue/torchholder/Entered(obj/O, oldloc)
 	. = ..()
 	if(istype(O, /obj/item/flashlight/flare/torch))
-		O.light_system = STATIC_LIGHT
+		O.set_light_on(FALSE)
 /obj/machinery/light/rogue/torchholder/Exited(obj/O, atom/newLoc)
 	. = ..()
 	if(istype(O, /obj/item/flashlight/flare/torch))
-		O.light_system = MOVABLE_LIGHT
+		O.set_light_on(TRUE)
 
 /obj/machinery/light/rogue/torchholder/OnCrafted(dirin, user)
 	if(dirin == NORTH)

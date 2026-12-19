@@ -10,7 +10,7 @@
 	smoothing_list = SMOOTH_GROUP_MINERAL_WALLS
 	flags_1 = CHECK_RICOCHET_1
 
-	baseturfs = /turf/open/floor/rogue/naturalstone
+	baseturfs = /turf/open/floor/rogue/stone/naturalstone
 	opacity = 1
 	density = TRUE
 //	layer = EDGED_TURF_LAYER
@@ -50,7 +50,7 @@
 					Spread(T)
 	var/turf/open/transparent/openspace/target = get_step_multiz(src, UP)
 	if(istype(target))
-		target.ChangeTurf(/turf/open/floor/rogue/naturalstone)
+		target.ChangeTurf(/turf/open/floor/rogue/stone/naturalstone)
 
 /turf/closed/mineral/get_smooth_underlay_icon(mutable_appearance/underlay_appearance, turf/asking_turf, adjacency_dir)
 	if(turf_type)
@@ -293,9 +293,9 @@
 	icon_state = MAP_SWITCH("mineral", "rand_low")
 
 	wallclimb = TRUE
-	turf_type = /turf/open/floor/rogue/naturalstone
-	above_floor = /turf/open/floor/rogue/naturalstone
-	baseturfs = /turf/open/floor/rogue/naturalstone
+	turf_type = /turf/open/floor/rogue/stone/naturalstone
+	above_floor = /turf/open/floor/rogue/stone/naturalstone
+	baseturfs = /turf/open/floor/rogue/stone/naturalstone
 	mineralSpawnChanceList = list(
 		/turf/closed/mineral/rogue/salt = 5,
 		/turf/closed/mineral/rogue/iron = 15,
@@ -347,10 +347,10 @@
 	smoothing_groups = SMOOTH_GROUP_CLOSED + SMOOTH_GROUP_MINERAL_WALLS
 	smoothing_list = SMOOTH_GROUP_MINERAL_WALLS
 	wallclimb = TRUE
-	turf_type = /turf/open/floor/rogue/naturalstone
-	baseturfs = /turf/open/floor/rogue/naturalstone
+	turf_type = /turf/open/floor/rogue/stone/naturalstone
+	baseturfs = /turf/open/floor/rogue/stone/naturalstone
 	mineralAmt = 1
-	above_floor = /turf/open/floor/rogue/naturalstone
+	above_floor = /turf/open/floor/rogue/stone/naturalstone
 	mineralType = null
 	rockType = null
 	spreadChance = 0

@@ -16,7 +16,7 @@
 	spread_chance = 15
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_CARPET
 	smoothing_list = SMOOTH_GROUP_FLOOR_CARPET
-
+	track_prob = 10
 /turf/open/floor/carpet/examine(mob/user)
 	. = ..()
 //	. += "<span class='notice'>There's a <b>small crack</b> on the edge of it.</span>"
@@ -65,3 +65,47 @@
 
 /turf/open/floor/carpet/get_smooth_underlay_icon(mutable_appearance/underlay_appearance, turf/asking_turf, adjacency_dir)
 	return FALSE
+
+/turf/open/floor/rogue/carpet
+	icon_state = "carpet"
+	desc = "Plush fabric softens your step. Did you remember to wipe your shoes?"
+	landsound = 'sound/foley/jumpland/carpetland.wav'
+	footstep = FOOTSTEP_CARPET
+	barefootstep = FOOTSTEP_SOFT_BAREFOOT
+	clawfootstep = FOOTSTEP_SOFT_BAREFOOT
+	heavyfootstep = FOOTSTEP_GENERIC_HEAVY
+
+	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_CARPET
+
+/turf/open/floor/rogue/carpet/lord
+	icon_state = ""
+
+/turf/open/floor/rogue/carpet/lord/Initialize(mapload)
+	. = ..()
+	if(GLOB.lordprimary)
+		lordcolor(GLOB.lordprimary,GLOB.lordsecondary)
+	GLOB.lordcolor += src
+
+/turf/open/floor/rogue/carpet/lord/Destroy()
+	GLOB.lordcolor -= src
+	return ..()
+
+/turf/open/floor/rogue/carpet/lord/lordcolor(primary,secondary)
+	if(!primary || !secondary)
+		return
+	var/mutable_appearance/M = mutable_appearance(icon, "[icon_state]_primary", -(layer+0.1))
+	M.color = primary
+	add_overlay(M)
+
+/turf/open/floor/rogue/carpet/lord/center
+	icon_state = "carpet_c"
+
+/turf/open/floor/rogue/carpet/lord/center/Initialize(mapload)
+	dir = pick(GLOB.cardinals)
+	..()
+
+/turf/open/floor/rogue/carpet/lord/left
+	icon_state = "carpet_l"
+
+/turf/open/floor/rogue/carpet/lord/right
+	icon_state = "carpet_r"

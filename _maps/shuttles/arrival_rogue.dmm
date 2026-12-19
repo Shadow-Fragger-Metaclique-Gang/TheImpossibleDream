@@ -11,7 +11,7 @@
 	icon_state = "border";
 	dir = 4
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "c" = (
 /obj/structure/fluff/railing/border{
@@ -26,7 +26,7 @@
 	icon_state = "border";
 	dir = 9
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "d" = (
 /obj/structure/fluff/railing/border{
@@ -37,7 +37,7 @@
 	icon_state = "border";
 	dir = 5
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "e" = (
 /obj/structure/fluff/railing/border{
@@ -52,7 +52,7 @@
 	icon_state = "border";
 	dir = 5
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "f" = (
 /obj/structure/fluff/railing/border{
@@ -63,7 +63,7 @@
 	icon_state = "torchwall1";
 	dir = 8
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "g" = (
 /turf/closed/wall/mineral/rogue/wooddark,
@@ -77,22 +77,22 @@
 	icon_state = "torchwall1";
 	dir = 4
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "i" = (
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "j" = (
 /obj/structure/boatbell{
 	pixel_y = 20
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "k" = (
 /obj/docking_port/mobile/arrivals{
 	dir = 1
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "l" = (
 /obj/structure/fluff/railing/border{
@@ -100,11 +100,11 @@
 	dir = 8
 	},
 /obj/effect/landmark/latejoin,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "m" = (
 /obj/effect/landmark/latejoin,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "n" = (
 /obj/structure/fluff/railing/border{
@@ -112,7 +112,7 @@
 	dir = 4
 	},
 /obj/effect/landmark/latejoin,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "o" = (
 /obj/structure/fluff/railing/border{
@@ -125,7 +125,7 @@
 	dir = 10
 	},
 /obj/effect/landmark/latejoin,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "p" = (
 /obj/structure/fluff/railing/border{
@@ -137,7 +137,7 @@
 	dir = 6
 	},
 /obj/effect/landmark/latejoin,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 "q" = (
 /obj/structure/fluff/railing/border,
@@ -150,7 +150,7 @@
 	dir = 6
 	},
 /obj/effect/landmark/latejoin,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/shuttle/arrival)
 
 (1,1,1) = {"

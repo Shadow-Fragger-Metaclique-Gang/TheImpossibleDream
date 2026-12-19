@@ -7,7 +7,7 @@
 	icon_state = "border";
 	dir = 1
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "e" = (
 /obj/structure/fluff/railing/border{
@@ -22,7 +22,7 @@
 	icon_state = "border";
 	dir = 5
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "f" = (
 /obj/structure/fluff/railing/border{
@@ -37,14 +37,14 @@
 	icon_state = "border";
 	dir = 9
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "h" = (
 /obj/structure/fluff/railing/border{
 	icon_state = "border";
 	dir = 9
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "i" = (
 /turf/closed/wall/mineral/rogue/wooddark{
@@ -52,14 +52,14 @@
 	},
 /area/template_noop)
 "j" = (
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "l" = (
 /obj/structure/fluff/railing/border{
 	icon_state = "border";
 	dir = 5
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "o" = (
 /obj/structure/fluff/railing/border{
@@ -67,21 +67,21 @@
 	dir = 1
 	},
 /obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "p" = (
 /obj/machinery/light/rogue/torchholder{
 	icon_state = "torchwall1";
 	dir = 8
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "r" = (
 /obj/structure/fluff/railing/border{
 	icon_state = "border";
 	dir = 4
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "s" = (
 /obj/structure/fluff/railing/border,
@@ -93,31 +93,31 @@
 	icon_state = "border";
 	dir = 10
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "t" = (
 /obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "u" = (
 /obj/structure/fluff/railing/border{
 	icon_state = "border";
 	dir = 10
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "v" = (
 /obj/structure/boatbell{
 	pixel_y = 20
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "w" = (
 /obj/structure/fluff/railing/border{
 	icon_state = "border";
 	dir = 6
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "x" = (
 /obj/structure/fluff/railing/border,
@@ -129,18 +129,18 @@
 	icon_state = "border";
 	dir = 6
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "C" = (
 /obj/machinery/light/rogue/torchholder{
 	icon_state = "torchwall1";
 	dir = 4
 	},
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 "E" = (
 /obj/structure/fluff/sign,
-/turf/open/floor/rogue/ruinedwood,
+/turf/open/floor/rogue/wood/ruined,
 /area/template_noop)
 
 (1,1,1) = {"

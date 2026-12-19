@@ -59,7 +59,7 @@
 	desc = "A stained glass window bearing religious imagery." // Basic template, if any more subtypes are added.
 	icon_state = null
 	base_state = null
-	opacity = TRUE
+	opacity = FALSE
 	max_integrity = 200
 	integrity_failure = 0.5
 
