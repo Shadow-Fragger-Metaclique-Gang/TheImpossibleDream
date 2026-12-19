@@ -218,8 +218,15 @@
 	threat_region = THREAT_REGION_MOUNT_DECAP
 	detail_text = DETAIL_TEXT_DECAP_TARICHEA
 	area_sniff_message = "You smell stone floors and sulfur."
-//PILGRIM
 
+//DAFTMARSH
+/area/rogue/outdoors/mountains/decap/marsh
+	droning_sound = 'sound/music/area/decap_alt.ogg'
+	droning_sound_dusk = 'sound/music/area/grimdusk.ogg'
+	droning_sound_night = 'sound/music/area/decap_alt.ogg'
+	droning_sound_dawn = 'sound/music/area/grimdawn.ogg'
+
+//PILGRIM
 /area/rogue/outdoors/mountains/decap/grim
 	name = "Mount Grymspyre"
 	loot_budget = LOOT_BUDGET_MOUNT_GRYMSPYRE

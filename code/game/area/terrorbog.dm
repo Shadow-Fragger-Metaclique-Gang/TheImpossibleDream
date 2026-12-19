@@ -110,8 +110,22 @@
 	name = "The Deepest Roots"
 	icon_state = "bog"
 	first_time_text = "THE DEEPROOT"
-//PILGRIM
 
+//MARSH
+/area/rogue/outdoors/bog/marsh
+	name = "The Bayou"
+	first_time_text = "THE BAYOU"
+	droning_sound = 'sound/music/area/marshbayou.ogg'
+	droning_sound_night = 'sound/music/area/marshbayou.ogg'
+	droning_sound_dusk = 'sound/music/area/grimdusk.ogg'
+
+/area/rogue/outdoors/bog/marsh/north
+	name = "The Bayou - North"
+
+/area/rogue/outdoors/bog/marsh/south
+	name = "The Bayou - South"
+
+//PILGRIM
 /area/rogue/indoors/shelter/bog/grim
 	icon_state = "bog"
 	droning_sound = 'sound/music/area/grimbog.ogg'
