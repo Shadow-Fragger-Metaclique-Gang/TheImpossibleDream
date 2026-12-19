@@ -50,6 +50,40 @@
 	keep_area = TRUE
 	detail_text = DETAIL_TEXT_MANOR
 
+//DAFTMARSH
+/area/rogue/indoors/town/manor/marsh
+	name = "a vine-choked manor"
+	first_time_text = "DECREPIT MANOR"
+	droning_sound = list('sound/music/area/marshmanor_a.ogg', 'sound/music/area/marshmanor_b.ogg', 'sound/music/area/marshmanor_c.ogg')
+	droning_sound_night = list('sound/music/area/marshmanor_a.ogg', 'sound/music/area/marshmanor_b.ogg', 'sound/music/area/marshmanor_c.ogg')
+	converted_type = /area/rogue/outdoors/exposed/town/marsh
+
+/area/rogue/indoors/town/bath/marsh
+	droning_sound = list('sound/music/area/bathchill.ogg', 'sound/music/area/grimpeace.ogg', 'sound/music/area/bathcalm.ogg')
+	droning_sound_dusk = 'sound/music/area/townalright.ogg'
+	droning_sound_night = list('sound/music/area/bathchill.ogg', 'sound/music/area/grimpeace.ogg', 'sound/music/area/bathcalm.ogg')
+
+/area/rogue/outdoors/exposed/town/marsh
+	ambientsounds = AMB_BOGDAY
+	ambientnight = AMB_BOGNIGHT
+	spookysounds = SPOOKY_FROG
+	spookynight = SPOOKY_GEN
+	droning_sound = list('sound/music/area/townmarsh.ogg', 'sound/music/area/towngen.ogg', 'sound/music/area/townchill.ogg', 'sound/music/area/townstroll.ogg', 'sound/music/area/townwander.ogg')
+	droning_sound_dusk = 'sound/music/area/townalright.ogg'
+	droning_sound_night = list('sound/music/area/townmarsh.ogg', 'sound/music/area/townambient.ogg', 'sound/music/area/grimnight.ogg')
+	droning_sound_dawn = 'sound/music/area/grimtowndawn.ogg'
+
+/area/rogue/indoors/town/church/marsh
+	name = "a shrine to the Pentacle"
+	first_time_text = "THE SHRINE"
+	droning_sound = 'sound/music/area/marshchapel.ogg'
+	droning_sound_dusk = 'sound/music/area/townalright.ogg'
+	droning_sound_night = 'sound/music/area/marshchapel.ogg'
+	droning_sound_dawn = 'sound/music/area/grimtowndawn.ogg'
+
+/area/rogue/indoors/town/magician/marsh
+	ceiling_protected = TRUE
+
 //PILGRIM
 /area/rogue/indoors/town/grim
 	name = "indoors"

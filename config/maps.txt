@@ -27,6 +27,11 @@ map dun_world
 	votable
 endmap
 
+map daftmarsh
+	default
+	votable
+endmap
+
 map lyndvhar_port
 	default
 	votable

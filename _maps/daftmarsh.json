@@ -1,0 +1,21 @@
+{
+	"map_name": "Marsh-Before-Pharos",
+	"map_path": "map_files/daftmarsh",
+	"map_file": ["daftmarsh_mini.dmm"],
+	"load_dungeon": false,
+	"traits": [
+		{ "Name": "daftmarsh", "Up": true },
+		{ "Up": true, "Down": true },
+		{ "Up": true, "Down": true },
+		{ "Up": true, "Down": true },
+		{ "Down": true }
+	],
+	"other_z": ["_maps/map_files/otherz/wretch_coast.json"],
+	"space_empty_levels": 0,
+	"space_ruin_levels": 0,
+	"shuttles": {
+		"cargo": "cargo_rogue",
+		"whiteship": "whiteship_box",
+		"emergency": "emergency_rogue"
+	}
+}
