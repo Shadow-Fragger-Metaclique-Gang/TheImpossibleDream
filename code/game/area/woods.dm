@@ -73,8 +73,39 @@
 	warden_area = FALSE
 	ambush_mobs = null
 	threat_region = ""
-//PILGRIM
 
+//DAFTMARSH
+/area/rogue/outdoors/woods/marsh
+	name = "The Overgrowth"
+	first_time_text = "THE OVERGROWTH"
+	ambush_mobs = list(
+		/mob/living/simple_animal/hostile/retaliate/rogue/spider = 39,
+		/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob = 5,
+		/datum/npc_warband/bog_guard_deserters = 49,
+		/datum/npc_warband/bog_guard_deserters/hard = 25,
+		/datum/npc_warband/mirespiders_ambush = 108,
+		/datum/npc_warband/mirespiders_crawlers = 25,
+		/datum/npc_warband/mirespiders_aragn = 10,
+		/datum/npc_warband/mirespiders_unfair = 5,
+	)
+	droning_sound = 'sound/music/area/overgrowth.ogg'
+	droning_sound_night = 'sound/music/area/overgrowth.ogg'
+	ambientsounds = AMB_BOGDAY
+	ambientnight = AMB_BOGNIGHT
+	spookysounds = SPOOKY_FROG
+	spookynight = SPOOKY_GEN
+
+/area/rogue/outdoors/woods/marsh/northeast
+	name = "The Overgrowth - Northeast"
+
+/area/rogue/outdoors/woods/marsh/south
+	name = "The Overgrowth - South"
+
+/area/rogue/indoors/shelter/woods/marsh
+	name = "The Overgrowth"
+	first_time_text = "THE OVERGROWTH"
+
+//PILGRIM
 /area/rogue/outdoors/woods/grim
 	name = "The Jaggedjaw Grove"
 	icon_state = "woods"
