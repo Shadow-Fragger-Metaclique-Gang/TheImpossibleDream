@@ -1,6 +1,6 @@
 /// Checks if melee should wait for the weapon search
 /mob/living/carbon/human/proc/npc_melee_waits_for_weapon()
-	if(ai_npc_has_weapon(src))
+	if(!npc_needs_weapon())
 		return FALSE
 	var/unreachable = ai_bb_get(AIBLK_UNREACHABLE_WEAPON)
 	for(var/obj/item/rogueweapon/nearby_weapon in view(7, src))
@@ -12,7 +12,7 @@
 /mob/living/carbon/human/proc/npc_find_better_weapon(weapon_type, search_range)
 	if(incapacitated())
 		return null
-	if(ai_npc_has_weapon(src))
+	if(!npc_needs_weapon())
 		return null
 	var/obj/item/held_item = get_active_held_item()
 	if(istype(held_item, /obj/item/rogueweapon/shield))
@@ -32,7 +32,7 @@
 
 /// Checks if an item is a weapon worth getting
 /mob/living/carbon/human/proc/npc_weapon_wanted(atom/movable/checking, weapon_type)
-	if(checking == src || incapacitated() || ai_npc_has_weapon(src) || checking == ai_bb_get(AIBLK_UNREACHABLE_WEAPON))
+	if(checking == src || incapacitated() || !npc_needs_weapon() || checking == ai_bb_get(AIBLK_UNREACHABLE_WEAPON))
 		return FALSE
 	if(!istype(checking, weapon_type))
 		return FALSE
@@ -93,6 +93,12 @@
 		return FALSE
 	STR.handle_item_insertion(target, prevent_warning = TRUE, user = src)
 	return TRUE
+
+/mob/living/carbon/human/proc/npc_can_use_items()
+	return !HAS_TRAIT(src, TRAIT_CHUNKYFINGERS)
+
+/mob/living/carbon/human/proc/npc_needs_weapon()
+	return npc_can_use_items() && !ai_npc_has_weapon(src)
 
 /proc/ai_npc_has_weapon(mob/living/carbon/human/pawn)
 	if(!istype(pawn))

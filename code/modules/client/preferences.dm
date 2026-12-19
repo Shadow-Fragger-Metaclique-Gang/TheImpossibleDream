@@ -28,6 +28,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	// Custom Keybindings
 	var/list/key_bindings = list()
+	var/list/known_keybindings
 
 	var/tgui_lock = TRUE
 	var/tgui_theme = "azure_default"

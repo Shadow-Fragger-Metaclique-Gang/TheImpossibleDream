@@ -25,40 +25,40 @@ CELLAR = "/turf/open/floor/rogue/blocks"
 
 GROUND = [
     "WWWWWWWWwWWWWWWWWW",
-    "WRRZRXXW.rWOOHBkFW",
-    "w..^...W..4......w",
-    "Wr....XWlXWcccc.KW",
-    "Wr...lXW..WTTTT.PW",
+    "WRRZRdvW.rWOOHBkFW",
+    "w..^..)W..4......w",
+    "Wr....xW(XWcccc.KW",
+    "Wr....uW..WTtTT.PW",
     "WWWW1WWW.SWcccc.YW",
-    "Wi...i..l.Wl...lkW",
+    "Wi...i...)W(....kW",
     "W.cccc....WWW1WWWW",
-    "w.TTTT.l...F...F.w",
-    "W.cccc..G..cccc.lW",
-    "D..........TTTT..D",
-    "Wl...l....rcccc.XW",
+    "w.tTTt.....F...F.w",
+    "W.cccc..G..cccc.)W",
+    "D..........TtTT..D",
+    "W(........rcccc.XW",
     "WWWwWWwWDDWWWWWwWW",
 ]
 UPPER = [
     "oooooooooooooooooo",
     "oWWWwWWWwWWWWwWWWo",
     "oWbL.LbW..WRR.R.Wo",
-    "ow..l..W..4.....Do",
-    "oWbL.LbW.ZW..l.XWo",
+    "ow....)W..4.....Do",
+    "oWbL.LbW.ZW(...XWo",
     "oD.....W.^W....XWo",
     "oWbL.LbW..WWWWWWWo",
-    "ow..l..8..4.....wo",
-    "oWbL.LbW..WMN..bWo",
-    "oWC...CW..WB.lbbWo",
+    "ow.....8..4..i..wo",
+    "oWbL.LeW..WMN..bWo",
+    "oWC...CW..WB..bbWo",
     "oWWWwWWWDWWWWwWWWo",
     "oooooooooooooooooo",
     "oooooooooooooooooo",
 ]
 CELLAR_PLAN = [
     "#######Vss########",
-    "#qq.qqp.Am########",
-    "#..S..l...########",
-    "#l....+..l########",
-    "#lppppp###########",
+    "#qqiqqp.Am########",
+    "#..S......########",
+    "#(....+..)########",
+    "#.ppppp###########",
 ]
 CELLAR_PLAN += ["#" * len(GROUND[0])] * (len(GROUND) - len(CELLAR_PLAN))
 
@@ -70,7 +70,21 @@ CLEARING = 5
 NORTH, SOUTH, EAST, WEST = 1, 2, 4, 8
 STEPS = {NORTH: (-1, 0), SOUTH: (1, 0), EAST: (0, 1), WEST: (0, -1)}
 WALLS = "W#Vs"
-SOLID = "XCYpqkBHrTKPMN"
+SOLID = "XCYpqkBHrTtKPMNdvxu"
+TABLES = "TtKPMN"
+STORES = {"Y": "rations", "p": "rations/provisions", "d": "lumber", "v": "masonry", "x": "workshop", "u": "sundries"}
+SHELVES = {
+    (Z_GROUND, 1, 1): [("rogueweapon/handsaw", 0, 37)],
+    (Z_GROUND, 1, 2): [("rogueweapon/hammer/iron", -7, 41), ("candle/yellow", 5, 38), ("candle/yellow", 11, 38)],
+    (Z_GROUND, 1, 4): [("natural/bundle/cloth/roll", 0, 39)],
+    (Z_GROUND, 3, 1): [("flashlight/flare/torch", -8, 5), ("flashlight/flare/torch", 0, 5), ("flashlight/flare/torch", 8, 5)],
+    (Z_GROUND, 4, 1): [("natural/bundle/stick/full", 0, 8), ("natural/bundle/fibers/full", 0, -5)],
+    (Z_GROUND, 1, 9): [("flashlight/flare/torch/lantern", -7, 2), ("flashlight/flare/torch/lantern", 6, 2)],
+    (Z_GROUND, 11, 10): [("reagent_containers/glass/bottle/rogue/beer", -9, 10), ("reagent_containers/glass/bottle/rogue/wine", 0, 10), ("reagent_containers/glass/bottle/rogue/beer", 9, 10), ("reagent_containers/glass/cup/wooden", -8, -7), ("reagent_containers/glass/cup/wooden", 2, -7)],
+    (Z_UPPER, 2, 11): [("book/rogue/cooking", -5, 39), ("book/rogue/fishing", 6, 39)],
+    (Z_UPPER, 2, 12): [("storage/roguebag", -7, 41), ("storage/roguebag", 6, 41)],
+    (Z_UPPER, 2, 14): [("candle/yellow", -10, 38), ("candle/yellow", -4, 38), ("soap", 6, 38)],
+}
 INNER_DOORS = {"1": NORTH, "2": SOUTH, "4": EAST, "8": WEST}
 
 
@@ -88,6 +102,30 @@ def inward(plan, row, col):
     raise ValueError("%s at row %d col %d is not in an outer wall" % (ch, row, col))
 
 
+def table_piece(plan, row, col):
+    north, south, east, west = (cell(plan, row + down, col + right) in TABLES for down, right in (STEPS[NORTH], STEPS[SOUTH], STEPS[EAST], STEPS[WEST]))
+    if east or west:
+        piece = "long_table/mid/alt" if east and west else "long_table" if east else "long_table/right"
+    elif north or south:
+        piece = "long_table/mid" if north and south else "long_table/north_east" if south else "long_table/east"
+    else:
+        piece = "poor"
+    return "/obj/structure/table/wood/" + piece
+
+
+def shelf_goods(level, row, col):
+    goods = []
+    for kind, right, up in SHELVES.get((level, row, col), []):
+        goods.append("/obj/item/%s{\n\tpixel_x = %d;\n\tpixel_y = %d\n\t}" % (kind, right, up))
+    return goods
+
+
+def wall_candle(ch, level):
+    if level == ROCK_LEVELS:
+        return "/obj/machinery/light/rogue/candle{\n\tpixel_x = %d;\n\tpixel_y = %d\n\t}" % {"i": (0, 20), "(": (-24, 4), ")": (24, 4)}[ch]
+    return "/obj/machinery/light/rogue/candle" + {"i": "", "(": "/l", ")": "/r"}[ch]
+
+
 def railings(row, col):
     sides = []
     if row == 0:
@@ -103,9 +141,7 @@ def railings(row, col):
 
 def stair_railings(plan, row, col):
     sides = []
-    if plan[row][col] == "S":
-        sides = [side for side, step in ((4, 1), (8, -1)) if plan[row][col + step] not in "W#"]
-    elif plan[row][col] not in "W#^oZ":
+    if plan[row][col] not in "W#^oZS":
         if col > 0 and plan[row][col - 1] == "^":
             sides.append(8)
         if col < WIDTH - 1 and plan[row][col + 1] == "^":
@@ -140,16 +176,20 @@ def lodge_tile(plan, row, col, level):
         objs.append("/obj/structure/mineral_door/wood/deadbolt{\n\tdir = %d\n\t}" % inward(plan, row, col))
     elif ch in ("S", "Z"):
         objs.append("/obj/structure/stairs{\n\tdir = 1\n\t}")
-    elif ch == "b":
+    elif ch in "be":
         objs += ["/obj/structure/bed/rogue/inn", "/obj/item/bedsheet/rogue/fabric"]
+        if ch == "e":
+            objs.append("/obj/machinery/light/rogue/candle/r")
     elif ch == "L":
         objs.append("/obj/effect/landmark/start/adventurerlate")
     elif ch == "G":
         objs.append("/obj/effect/landmark/horde_objective")
-    elif ch == "l":
-        objs.append("/obj/machinery/light/rogue/candle/floorcandle")
-    elif ch == "T":
-        objs.append("/obj/structure/table/wood/poor")
+    elif ch in "(i)":
+        objs.append(wall_candle(ch, level))
+    elif ch in "Tt":
+        objs.append(table_piece(plan, row, col))
+        if ch == "t":
+            objs.append("/obj/machinery/light/rogue/candle/floorcandle{\n\tpixel_y = 2\n\t}")
     elif ch == "c":
         objs.append("/obj/structure/chair/stool/rogue")
     elif ch == "F":
@@ -159,9 +199,9 @@ def lodge_tile(plan, row, col, level):
     elif ch == "H":
         objs += ["/obj/machinery/light/rogue/hearth", "/obj/item/reagent_containers/glass/bucket/pot"]
     elif ch == "K":
-        objs += ["/obj/structure/table/wood/poor", "/obj/item/cooking/pan", "/obj/item/rogueweapon/huntingknife/chefknife", "/obj/item/kitchen/rollingpin"]
+        objs += [table_piece(plan, row, col), "/obj/item/cooking/pan", "/obj/item/rogueweapon/huntingknife/chefknife", "/obj/item/kitchen/rollingpin"]
     elif ch == "P":
-        objs += ["/obj/structure/table/wood/poor", "/obj/item/cooking/platter", "/obj/item/reagent_containers/glass/bowl", "/obj/item/kitchen/spoon", "/obj/item/reagent_containers/glass/cup/wooden"]
+        objs += [table_piece(plan, row, col), "/obj/item/cooking/platter", "/obj/item/reagent_containers/glass/bowl", "/obj/item/kitchen/spoon", "/obj/item/reagent_containers/glass/cup/wooden"]
     elif ch == "k":
         objs.append("/obj/structure/fermentation_keg/random/water")
     elif ch == "B":
@@ -169,17 +209,13 @@ def lodge_tile(plan, row, col, level):
     elif ch == "C":
         objs.append("/obj/structure/closet/crate/roguecloset/inn")
     elif ch == "R":
-        objs.append("/obj/structure/rack/rogue/shelf")
+        objs += ["/obj/structure/rack/rogue/shelf"] + shelf_goods(level, row, col)
     elif ch == "r":
-        objs.append("/obj/structure/rack/rogue/shelf/biggest")
-    elif ch == "i":
-        objs.append("/obj/machinery/light/rogue/candle")
+        objs += ["/obj/structure/rack/rogue/shelf/biggest"] + shelf_goods(level, row, col)
     elif ch == "X":
         objs.append("/obj/structure/closet/crate/chest")
-    elif ch == "Y":
-        objs.append("/obj/structure/closet/crate/chest/crate/horde_rations")
-    elif ch == "p":
-        objs.append("/obj/structure/closet/crate/chest/crate/horde_rations/provisions")
+    elif ch in STORES:
+        objs.append("/obj/structure/closet/crate/chest/crate/horde_stores/" + STORES[ch])
     elif ch == "q":
         objs.append("/obj/structure/fermentation_keg/water")
     elif ch == "A":
@@ -189,9 +225,9 @@ def lodge_tile(plan, row, col, level):
     elif ch == "+":
         objs.append("/obj/effect/landmark/strata_origin")
     elif ch == "M":
-        objs += ["/obj/structure/table/wood/poor", "/obj/item/natural/bundle/cloth/bandage/full", "/obj/item/needle", "/obj/item/natural/cloth", "/obj/item/natural/cloth"]
+        objs += [table_piece(plan, row, col), "/obj/item/natural/bundle/cloth/bandage/full", "/obj/item/needle", "/obj/item/natural/cloth", "/obj/item/natural/cloth"]
     elif ch == "N":
-        objs += ["/obj/structure/table/wood/poor", "/obj/item/reagent_containers/glass/bottle/rogue/healthpot", "/obj/item/reagent_containers/glass/bottle/rogue/healthpot", "/obj/item/reagent_containers/glass/bottle/rogue/antidote"]
+        objs += [table_piece(plan, row, col), "/obj/item/reagent_containers/glass/bottle/rogue/healthpot", "/obj/item/reagent_containers/glass/bottle/rogue/healthpot", "/obj/item/reagent_containers/glass/bottle/rogue/antidote"]
     elif ch != ".":
         raise ValueError("unknown plan glyph %r" % ch)
     return stair_railings(plan, row, col) + objs + [floor], area
@@ -309,6 +345,8 @@ def build():
             for col, ch in enumerate(line):
                 if ch in "FRimA":
                     assert plan[row - 1][col] in WALLS, "%s at row %d col %d needs a wall to its north" % (ch, row, col)
+                if ch in "()e":
+                    assert plan[row][col + (-1 if ch == "(" else 1)] in WALLS, "the candle at row %d col %d needs a wall beside it" % (row, col)
         check_access(plan)
     for lower, upper in ((CELLAR_PLAN, GROUND), (GROUND, UPPER)):
         for row, line in enumerate(lower):
@@ -317,6 +355,8 @@ def build():
                     assert upper[row][col] == "^", "floor above needs an opening over the stair at row %d col %d" % (row, col)
                     top = min(r for r, l in enumerate(lower) if l[col] == "S")
                     assert upper[top - 1][col] == "Z", "floor above needs a landing stair north of the flight in col %d" % col
+    racks = {(level, row, col) for level, plan in ((Z_GROUND, GROUND), (Z_UPPER, UPPER)) for row, line in enumerate(plan) for col, ch in enumerate(line) if ch in "Rr"}
+    assert racks == set(SHELVES), "racks and their goods do not match: %s" % sorted(racks ^ set(SHELVES))
     keys = {}
     grid = {}
     for z in range(1, Z_TOP + 1):

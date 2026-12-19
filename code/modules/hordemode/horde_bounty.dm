@@ -73,7 +73,6 @@
 	return FALSE
 
 /obj/structure/roguemachine/goldface/public/lodge
-	motto = "SILVERFACE - Charged straight to your Meister."
 	categories_gamer = list(
 		"Armor (Light)",
 		"Armor (Iron)",

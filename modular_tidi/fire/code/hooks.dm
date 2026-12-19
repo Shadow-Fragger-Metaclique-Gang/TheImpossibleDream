@@ -79,6 +79,10 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 		fire_queue(FIRE_OP_IGNITE, src, 1)
 		SSfire.blame_tile(src, culprit)
 
+/turf/proc/catch_spark()
+	if(SSfire.live && ignite_liquid())
+		fire_queue(FIRE_OP_IGNITE, src, 1)
+
 /turf/hotspot_expose(added, maxstacks, soh = 0)
 	. = ..()
 	if((!soh || GLOB.burning_mobs_ignite) && SSfire.live)

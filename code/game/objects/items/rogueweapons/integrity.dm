@@ -130,7 +130,7 @@
 	add_bintegrity((ST.sharpening_factor * factor), user)
 
 	if(prob(ST.spark_chance))
-		var/datum/effect_system/spark_spread/S = new()
+		var/datum/effect_system/spark_spread/tinder/S = new()
 		var/turf/front = get_step(user,user.dir)
 		S.set_up(1, 1, front)
 		S.start()

@@ -640,7 +640,7 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 
 	if(istype(containment, /obj/item/flint))
 		var/turf/front = get_step(src, firedirection)
-		var/datum/effect_system/spark_spread/S = new()
+		var/datum/effect_system/spark_spread/tinder/S = new()
 		S.set_up(1, 1, front)
 		S.start()
 		return

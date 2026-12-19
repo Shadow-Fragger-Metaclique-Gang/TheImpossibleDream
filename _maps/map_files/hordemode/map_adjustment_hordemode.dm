@@ -10,6 +10,7 @@
 	SSgamemode.allow_vote = FALSE
 	SSgamemode.halted_storyteller = TRUE
 	SShorde.enabled = TRUE
+	SStreasury.set_tax_rate(TAX_CATEGORY_IMPORT_TARIFF, 0)
 	SSnightshift.nightshift_dawn_start = 8 HOURS
 	SSnightshift.nightshift_day_start = 11 HOURS
 	SSnightshift.nightshift_dusk_start = 17 HOURS

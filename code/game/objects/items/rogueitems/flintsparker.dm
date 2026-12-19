@@ -24,7 +24,7 @@
 	flick("flintstrike", src)
 	if(prob(80))
 		user.flash_fullscreen("whiteflash")
-		var/datum/effect_system/spark_spread/S = new()
+		var/datum/effect_system/spark_spread/tinder/S = new()
 		var/turf/front = get_step(user,user.dir)
 		S.set_up(1, 1, front)
 		S.start()

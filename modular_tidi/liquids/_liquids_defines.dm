@@ -104,6 +104,7 @@
 #define SUBMERSION_FILTER_ID "submersion_mask"
 #define SUBMERSION_WHOLE_FILTER_ID "submersion_whole"
 #define SUBMERSION_WHOLE_OPACITY 0.45
+#define SUBMERSION_LINE_COVERED 100
 #define COVERED_BY_LIQUID(T) (LIQUID_DEPTH(T) > FLUID_BAND_EDGE_6 && !(T).liquid_art && !isopenspace(T) && !PLATFORM_OVER_LIQUID(T))
 #define UNDERWATER_LOOP_VOLUME 0.5
 #define SUBMERSION_EXEMPT_FLIGHT (1<<0)
@@ -114,9 +115,9 @@
 #define SUBMERSION_MASK_OFFSET_NONE -16
 #define SUBMERSION_BOB_HEIGHT 2
 #define SUBMERSION_BOB_HALF (1.5 SECONDS)
-#define SUBMERSION_LEVEL_TIME_PER_PX 0.5
-#define SUBMERSION_LEVEL_TIME_MAX (1 SECONDS)
 #define SUBMERSION_ANGLE_STEP 5
+#define SUBMERSION_GLIDES(A, from) ((A).glide_size > 0 && isturf(from) && (from).z == (A).z && get_dist(from, A) == 1)
+#define SUBMERSION_GLIDE_TIME(A) (CEILING(world.icon_size / max((A).glide_size, 0.1), 1) * world.tick_lag)
 #define SUBMERSION_MASK_SIZE 64
 #define SUBMERSION_MASK_SOLID rgb(0, 0, 0, 254)
 #define SUBMERSION_FRAME(M) ((!(M) || (!(M).b && (M).e == 1 && (M).a == 1)) ? SSliquid.upright_frame : SSliquid.frame_of(M))

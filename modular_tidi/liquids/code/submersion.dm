@@ -4,12 +4,12 @@
 /mob/living
 	var/submersion_level = SUBMERSION_NONE
 	var/submersion_line = 0
-	var/submersion_clear_token = 0
 	var/underwater_bobbing = FALSE
 	var/submersion_exempt = NONE
 	var/submersion_boat = FALSE
 	var/submersion_bob_start = 0
-	var/submersion_slide_end = 0
+	var/submersion_glide_start = 0
+	var/submersion_glide_line = SUBMERSION_LINE_COVERED
 	var/obj/effect/submersion_mask/submersion_mask
 	var/submersion_shift = 0
 	var/submersion_squeeze = 1
@@ -79,7 +79,11 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	return SUBMERSION_NONE
 
 /mob/living/proc/compute_submersion_line(turf/T = loc)
-	if(!isturf(T) || submersion_exempt || PLATFORM_OVER_LIQUID(T))
+	if(!isturf(T))
+		return 0
+	if(COVERED_BY_LIQUID(T) && (!submersion_exempt || !T.liquid_cell.basin_level))
+		return SUBMERSION_LINE_COVERED
+	if(submersion_exempt || PLATFORM_OVER_LIQUID(T))
 		return 0
 	return T.submersion_line()
 
@@ -90,20 +94,34 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	else
 		remove_filter(SUBMERSION_WHOLE_FILTER_ID)
 
-/mob/living/proc/update_submersion(ease_time = 0)
-	var/turf/T = loc
-	var/whole = isturf(T) && COVERED_BY_LIQUID(T) && (!submersion_exempt || !T.liquid_cell.basin_level)
+/mob/living/proc/submersion_line_mid_glide(line, atom/from)
+	if(from)
+		submersion_glide_start = world.time
+		submersion_glide_line = SUBMERSION_GLIDES(src, from) ? compute_submersion_line(from) : SUBMERSION_LINE_COVERED
+	if(submersion_glide_line >= line)
+		return line
+	var/remaining = submersion_glide_start + SUBMERSION_GLIDE_TIME(src) - world.time
+	if(remaining <= 0)
+		return line
+	addtimer(CALLBACK(src, PROC_REF(update_submersion)), from ? world.tick_lag : remaining, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
+	return submersion_glide_line
+
+/mob/living/proc/update_submersion(atom/from)
 	var/new_level = compute_submersion_level()
-	var/new_line = whole ? 0 : compute_submersion_line()
+	var/new_line = compute_submersion_line()
 	if(submersion_boat && new_level != SUBMERSION_FULL)
 		new_level = SUBMERSION_NONE
 		new_line = 0
+	if(new_line > (submersion_whole ? SUBMERSION_LINE_COVERED : submersion_line))
+		new_line = submersion_line_mid_glide(new_line, from)
+	var/whole = new_line == SUBMERSION_LINE_COVERED
+	if(whole)
+		new_line = 0
 	if(whole != submersion_whole)
 		set_submersion_whole(whole)
-		ease_time = 0
 	if(new_level == submersion_level && new_line == submersion_line)
-		if(new_line && world.time >= submersion_slide_end)
-			update_submersion_filter(ease_time)
+		if(new_line)
+			update_submersion_filter()
 		return
 	var/ears_changed = (new_level == SUBMERSION_FULL) != (submersion_level == SUBMERSION_FULL)
 	submersion_level = new_level
@@ -114,7 +132,7 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 		underwater_float_start()
 	else
 		underwater_float_stop()
-	update_submersion_filter(ease_time)
+	update_submersion_filter()
 
 /mob/living/proc/is_submerged()
 	return submersion_level != SUBMERSION_NONE
@@ -158,11 +176,6 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	for(var/depth in 0 to SUBMERSION_SIGNATURE_MAX)
 		table[depth + 1] = submersion_signature(depth)
 	return table
-
-/proc/submersion_level_time(old_depth, new_depth)
-	var/old_line = old_depth > SUBMERSION_PRONE_FLUID_THRESHOLD ? SUBMERSION_WATERLINE(old_depth) : 0
-	var/new_line = new_depth > SUBMERSION_PRONE_FLUID_THRESHOLD ? SUBMERSION_WATERLINE(new_depth) : 0
-	return min(abs(new_line - old_line) * SUBMERSION_LEVEL_TIME_PER_PX, SUBMERSION_LEVEL_TIME_MAX)
 
 /proc/submersion_bob_offset(phase)
 	if(phase < SUBMERSION_BOB_HALF)
@@ -232,6 +245,10 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	return !T || T.density || PLATFORM_OVER_LIQUID(T) || !T.submersion_line()
 
 /mob/living/proc/fit_submersion_banks(width, list/size)
+	if(mobility_flags & MOBILITY_STAND)
+		submersion_shift = 0
+		submersion_squeeze = 1
+		return
 	var/turf/T = loc
 	var/east = submersion_bank(get_step(T, EAST))
 	var/west = submersion_bank(get_step(T, WEST))
@@ -291,11 +308,9 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	if(!QDELETED(src))
 		update_vision_cone()
 
-/mob/living/proc/update_submersion_filter(ease_time = 0)
+/mob/living/proc/update_submersion_filter()
 	var/obj/effect/submersion_mask/mask = submersion_mask
-	if(!submersion_line && (!ease_time || !mask?.shown))
-		submersion_clear_token++
-		submersion_slide_end = 0
+	if(!submersion_line)
 		hide_submersion_mask()
 		return
 	var/list/size = SUBMERSION_ICON_SIZE(src)
@@ -303,35 +318,22 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	var/list/frame = SUBMERSION_FRAME(turned)
 	var/rise = submersion_line - size[2] / 2 - pixel_y - pixel_z
 	var/list/shape = SUBMERSION_MASK_SHAPE(size, rise)
-	var/width = shape ? shape[1] : SUBMERSION_MASK_SIZE
-	if(submersion_line)
-		fit_submersion_banks(width, size)
+	fit_submersion_banks(shape ? shape[1] : SUBMERSION_MASK_SIZE, size)
 	var/fresh = !mask?.shown || !filters[SUBMERSION_FILTER_ID]
 	if(!fresh && mask.rise == rise && mask.angle == frame[1] && mask.bobbing == underwater_bobbing && mask.shift == submersion_shift && mask.squeeze == submersion_squeeze)
 		return
-	submersion_clear_token++
-	submersion_slide_end = 0
 	if(fresh)
 		mask = show_submersion_mask()
 	apply_submersion_shape(mask, shape)
-	if(fresh && ease_time)
-		mask.transform = submersion_mask_matrix(rise - submersion_line, 0, frame, submersion_shift, submersion_squeeze)
-	else if(!fresh && mask.angle != frame[1])
-		ease_time = 0
 	mask.rise = rise
 	mask.angle = frame[1]
 	mask.shift = submersion_shift
 	mask.squeeze = submersion_squeeze
-	var/phase = (world.time - submersion_bob_start) % (SUBMERSION_BOB_HALF * 2)
-	mask.bobbing = underwater_bobbing && !ease_time
-	if(ease_time)
-		animate(mask, transform = submersion_mask_matrix(rise, underwater_bobbing ? submersion_bob_offset(phase) : 0, frame, submersion_shift, submersion_squeeze), time = ease_time)
-		submersion_slide_end = world.time + ease_time
-		addtimer(CALLBACK(src, PROC_REF(finish_submersion_slide), submersion_clear_token), ease_time)
-	else if(underwater_bobbing)
-		animate_submersion_bob(mask, rise, phase, frame)
+	mask.bobbing = underwater_bobbing
+	if(underwater_bobbing)
+		animate_submersion_bob(mask, rise, (world.time - submersion_bob_start) % (SUBMERSION_BOB_HALF * 2), frame)
 	else
-		mask.transform = submersion_mask_matrix(rise, 0, frame, submersion_shift, submersion_squeeze)
+		animate(mask, transform = submersion_mask_matrix(rise, 0, frame, submersion_shift, submersion_squeeze), time = 0)
 
 /mob/living/proc/animate_submersion_bob(obj/effect/submersion_mask/mask, rise, phase, list/frame)
 	var/matrix/rest = submersion_mask_matrix(rise, 0, frame, mask.shift, mask.squeeze)
@@ -347,17 +349,12 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	animate(transform = crest, time = SUBMERSION_BOB_HALF)
 	animate(transform = start, time = phase - SUBMERSION_BOB_HALF)
 
-/mob/living/proc/finish_submersion_slide(token)
-	if(token != submersion_clear_token)
-		return
-	update_submersion_filter()
-
 /mob/living/Destroy()
 	hide_submersion_mask()
 	QDEL_NULL(submersion_mask)
 	return ..()
 
-/obj/proc/update_submersion_cut(ease_time = 0)
+/obj/proc/update_submersion_cut()
 	var/turf/T = loc
 	var/whole = isturf(T) && !(obj_flags & IGNORE_SINK) && COVERED_BY_LIQUID(T)
 	if(whole != submersion_whole)
@@ -377,7 +374,6 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	if(submersion_cut && submersion_waterline == waterline && submersion_frame_key == frame_key)
 		return
 	var/matrix/placed = submersion_mask_matrix(waterline, 0, frame)
-	var/easing = ease_time && submersion_cut_mask && submersion_frame_key == frame_key
 	submersion_cut = TRUE
 	submersion_waterline = waterline
 	submersion_frame_key = frame_key
@@ -387,10 +383,7 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 		vis_contents += submersion_cut_mask
 		add_filter(SUBMERSION_FILTER_ID, 1, alpha_mask_filter(0, 0, null, submersion_cut_mask.render_target, MASK_INVERSE))
 	apply_submersion_shape(submersion_cut_mask, SUBMERSION_MASK_SHAPE(size, waterline))
-	if(easing)
-		animate(submersion_cut_mask, transform = placed, time = ease_time)
-	else
-		submersion_cut_mask.transform = placed
+	submersion_cut_mask.transform = placed
 
 /obj/proc/submersion_continues_south()
 	var/run_vertical = (flags_1 & ON_BORDER_1) && (dir == EAST || dir == WEST)
@@ -415,39 +408,36 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 		vis_contents -= submersion_cut_mask
 		QDEL_NULL(submersion_cut_mask)
 
-/obj/effect/update_submersion_cut(ease_time = 0)
+/obj/effect/update_submersion_cut()
 	return
 
-/obj/projectile/update_submersion_cut(ease_time = 0)
+/obj/projectile/update_submersion_cut()
 	return
 
-/obj/structure/hotspring/update_submersion_cut(ease_time = 0)
+/obj/structure/hotspring/update_submersion_cut()
 	return
 
-/obj/structure/stairs/update_submersion_cut(ease_time = 0)
+/obj/structure/stairs/update_submersion_cut()
 	clear_submersion_cut()
 	var/turf/T = loc
 	layer = isturf(T) && T.fluid_depth() > SUBMERSION_PRONE_FLUID_THRESHOLD ? WATER_OVERLAY_LAYER - 0.01 : initial(layer)
 
-/turf/proc/refresh_submersion(ease_time = 0)
+/turf/proc/refresh_submersion()
 	for(var/mob/living/L in src)
-		L.update_submersion(ease_time)
+		L.update_submersion()
 	for(var/obj/O in src)
-		O.update_submersion_cut(ease_time)
-	refresh_bank_side(get_step(src, EAST), ease_time)
-	refresh_bank_side(get_step(src, WEST), ease_time)
+		O.update_submersion_cut()
+	refresh_bank_side(get_step(src, EAST))
+	refresh_bank_side(get_step(src, WEST))
 
-/proc/refresh_bank_side(turf/T, ease_time)
+/proc/refresh_bank_side(turf/T)
 	for(var/mob/living/L in T)
-		if(L.submersion_line)
-			L.update_submersion_filter(ease_time)
+		if(L.submersion_line && !(L.mobility_flags & MOBILITY_STAND))
+			L.update_submersion_filter()
 
 /mob/living/Moved(atom/OldLoc, Dir)
 	. = ..()
-	if(glide_size > 0 && isturf(OldLoc) && isturf(loc) && OldLoc.z == z && get_dist(OldLoc, loc) == 1)
-		update_submersion(round(world.icon_size / glide_size * world.tick_lag, world.tick_lag))
-		return
-	update_submersion()
+	update_submersion(OldLoc)
 
 /atom/movable/proc/refresh_own_submersion()
 	return
@@ -557,8 +547,13 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 /obj/Moved(atom/OldLoc, Dir)
 	. = ..()
 	var/turf/T = loc
-	if(submersion_cut || submersion_whole || (isturf(T) && (istype(T, /turf/open/water) || LIQUID_DEPTH(T) > SUBMERSION_PRONE_FLUID_THRESHOLD)))
+	if(submersion_cut || submersion_whole)
 		update_submersion_cut()
+	else if(isturf(T) && (istype(T, /turf/open/water) || LIQUID_DEPTH(T) > SUBMERSION_PRONE_FLUID_THRESHOLD))
+		if(pulledby && SUBMERSION_GLIDES(src, OldLoc))
+			addtimer(CALLBACK(src, PROC_REF(update_submersion_cut)), SUBMERSION_GLIDE_TIME(src), TIMER_UNIQUE)
+		else
+			update_submersion_cut()
 
 /obj/Destroy(force)
 	if(submersion_cut_mask)
@@ -573,8 +568,6 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	return
 
 /mob/living/refresh_waterline()
-	if(world.time < submersion_slide_end)
-		return
 	update_submersion_filter()
 
 /mob/pixel_shift(direction)

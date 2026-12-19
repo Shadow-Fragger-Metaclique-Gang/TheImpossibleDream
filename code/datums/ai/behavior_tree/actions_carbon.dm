@@ -487,7 +487,7 @@
 		blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_HALT
 
 	var/obj/item/equip_target = blackboard[AIBLK_MOB_EQUIP_TARGET]
-	if(QDELETED(equip_target) && !ai_npc_has_weapon(src))
+	if(QDELETED(equip_target) && npc_needs_weapon())
 		if(isnull(blackboard[AIBLK_UTIL_FIND_QUEUED]))
 			blackboard[AIBLK_UTIL_FIND_QUEUED] = world.time
 			blackboard[AIBLK_UTIL_FIND_TARGET] = current_target
@@ -495,7 +495,7 @@
 		blackboard -= AIBLK_UTIL_FIND_QUEUED
 
 	if(equip_target)
-		if(ai_npc_has_weapon(src))
+		if(!npc_needs_weapon())
 			root.clear_blackboard_key(AIBLK_MOB_EQUIP_TARGET)
 		else
 			blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_EQUIP
@@ -565,7 +565,7 @@
 		return
 	if(world.time < (blackboard[AIBLK_LOOT_NEXT_SCAN] || 0))
 		return
-	if(incapacitated())
+	if(incapacitated() || !npc_can_use_items())
 		return
 	var/datum/component/ai_inventory_manager/inv = GetComponent(/datum/component/ai_inventory_manager)
 	if(!inv)
@@ -589,7 +589,7 @@ GLOBAL_DATUM_INIT(humanoid_weapon_finder, /bt_action/find/weapon, new)
 	watches_weapons = TRUE
 
 /bt_action/find/weapon/wants_search(mob/living/carbon/human/user, list/blackboard)
-	return ..() && !ai_npc_has_weapon(user)
+	return ..() && user.npc_needs_weapon()
 
 /bt_action/find/weapon/search(mob/living/carbon/human/user, list/blackboard)
 	return user.npc_find_better_weapon(blackboard[AIBLK_WEAPON_TYPE], search_range)

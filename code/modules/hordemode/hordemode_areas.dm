@@ -44,10 +44,18 @@
 	SShorde.objectives += get_turf(src)
 	return INITIALIZE_HINT_QDEL
 
-/obj/structure/closet/crate/chest/crate/horde_rations
+/obj/structure/closet/crate/chest/crate/horde_stores
+	var/list/stock = list()
+
+/obj/structure/closet/crate/chest/crate/horde_stores/PopulateContents()
+	for(var/kind in stock)
+		for(var/i in 1 to stock[kind])
+			new kind(src)
+
+/obj/structure/closet/crate/chest/crate/horde_stores/rations
 	name = "ration crate"
 	desc = "Whatever the last occupants could scrounge, packed in a hurry."
-	var/list/rations = list(
+	stock = list(
 		/obj/item/reagent_containers/food/snacks/rogue/meat/wolf = 2,
 		/obj/item/reagent_containers/food/snacks/rogue/meat/spider = 2,
 		/obj/item/reagent_containers/food/snacks/rogue/meat/steak = 2,
@@ -58,18 +66,53 @@
 		/obj/item/reagent_containers/food/snacks/grown/oat = 4,
 	)
 
-/obj/structure/closet/crate/chest/crate/horde_rations/PopulateContents()
-	for(var/ration_type in rations)
-		for(var/i in 1 to rations[ration_type])
-			new ration_type(src)
-
-/obj/structure/closet/crate/chest/crate/horde_rations/provisions
+/obj/structure/closet/crate/chest/crate/horde_stores/rations/provisions
 	name = "provisions crate"
 	desc = "Dried, salted and hard-baked stores, laid down for a long siege."
-	rations = list(
+	stock = list(
 		/obj/item/reagent_containers/food/snacks/rogue/crackerscooked = 4,
 		/obj/item/reagent_containers/food/snacks/rogue/meat/coppiette = 3,
 		/obj/item/reagent_containers/food/snacks/rogue/meat/salami = 2,
 		/obj/item/reagent_containers/food/snacks/rogue/raisins = 2,
 		/obj/item/reagent_containers/food/snacks/rogue/cheese = 2,
+	)
+
+/obj/structure/closet/crate/chest/crate/horde_stores/lumber
+	name = "lumber crate"
+	desc = "Cut boards and logs, enough to patch a wall or two."
+	stock = list(
+		/obj/item/natural/wood/plank = 14,
+		/obj/item/grown/log/tree/small = 6,
+		/obj/item/grown/log/tree/stick = 6,
+	)
+
+/obj/structure/closet/crate/chest/crate/horde_stores/masonry
+	name = "masonry crate"
+	desc = "Dressed stone blocks and rubble for the mason."
+	stock = list(
+		/obj/item/natural/stoneblock = 12,
+		/obj/item/natural/stone = 8,
+	)
+
+/obj/structure/closet/crate/chest/crate/horde_stores/workshop
+	name = "workshop crate"
+	desc = "Nails, repair kits and the tools to use them."
+	stock = list(
+		/obj/item/construction/nail = 8,
+		/obj/item/construction/repairkit/structure = 2,
+		/obj/item/rogueweapon/stoneaxe/woodcut = 1,
+		/obj/item/rogueweapon/shovel = 1,
+		/obj/item/rogueweapon/pick = 1,
+		/obj/item/rope = 2,
+	)
+
+/obj/structure/closet/crate/chest/crate/horde_stores/sundries
+	name = "sundries crate"
+	desc = "Cloth, fibers, torches and other odds and ends."
+	stock = list(
+		/obj/item/natural/cloth = 8,
+		/obj/item/natural/fibers = 8,
+		/obj/item/flashlight/flare/torch = 4,
+		/obj/item/needle = 1,
+		/obj/item/flint = 1,
 	)

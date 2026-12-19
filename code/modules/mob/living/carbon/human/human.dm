@@ -538,7 +538,7 @@
 				hud_used.bloods.icon_state = "dam0"
 				if(toxloss > 0)
 					var/toxoverlay
-					switch(toxloss)
+					switch(round(toxloss))
 						if(1 to 20)
 							toxoverlay = "toxloss20"
 						if(21 to 49)
@@ -556,7 +556,7 @@
 
 				if(oxyloss > 0)
 					var/oxyoverlay
-					switch(oxyloss)
+					switch(round(oxyloss))
 						if(1 to 20)
 							oxyoverlay = "oxyloss20"
 						if(21 to 49)
@@ -579,7 +579,7 @@
 					hud_used.bloods.icon_state = "damelse"
 			if(painpercent > 0)
 				var/painoverlay
-				switch(painpercent)
+				switch(round(painpercent))
 					if(1 to 29)
 						painoverlay = "painloss20"
 					if(30 to 59)

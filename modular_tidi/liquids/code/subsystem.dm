@@ -237,14 +237,13 @@ SUBSYSTEM_DEF(liquid)
 		wake_art_basins(T, cell, sum)
 	if(istype(T, /turf/open/water))
 		var/turf/open/water/W = T
-		var/old_reading = WATER_TIER_FLUID_DEPTH(W.drawn_tier)
 		if(W.sync_water_tier())
-			refresh_submersion_around(T, submersion_level_time(old_reading, WATER_TIER_FLUID_DEPTH(W.drawn_tier)))
+			refresh_submersion_around(T)
 	else if(max(old_sum, sum, cell.vis_depth) > SUBMERSION_PRONE_FLUID_THRESHOLD)
 		var/old_visual = cell.vis_depth >= 0 ? cell.vis_depth : old_sum
 		var/new_visual = cell.vis_depth >= 0 ? cell.vis_depth : sum
 		if(SUBMERSION_SIGNATURE(old_sum) != SUBMERSION_SIGNATURE(sum) || SUBMERSION_SIGNATURE(old_visual) != SUBMERSION_SIGNATURE(new_visual))
-			refresh_submersion_around(T, submersion_level_time(old_visual, new_visual))
+			refresh_submersion_around(T)
 	if(sum < LIQUID_DOUSE_THRESHOLD)
 		cell.doused = FALSE
 	else if(!cell.doused)
@@ -279,17 +278,17 @@ SUBSYSTEM_DEF(liquid)
 		if(T)
 			apply_band(T, band, mat, rgb, vis)
 
-/datum/controller/subsystem/liquid/proc/refresh_submersion_around(turf/T, level_time)
-	submersion_dirty[T] = max(submersion_dirty[T], level_time)
+/datum/controller/subsystem/liquid/proc/refresh_submersion_around(turf/T)
+	submersion_dirty[T] = TRUE
 	var/turf/above = GET_TURF_ABOVE(T)
 	if(above && isopenspace(above))
-		submersion_dirty[above] = max(submersion_dirty[above], level_time)
+		submersion_dirty[above] = TRUE
 
 /datum/controller/subsystem/liquid/proc/flush_submersion()
 	var/list/dirty = submersion_dirty
 	submersion_dirty = list()
 	for(var/turf/T as anything in dirty)
-		T.refresh_submersion(dirty[T])
+		T.refresh_submersion()
 
 /datum/controller/subsystem/liquid/proc/add_puddle(turf/T, datum/liquid_cell/cell)
 	if(cell.puddle_index)
@@ -316,7 +315,7 @@ SUBSYSTEM_DEF(liquid)
 		cell.vis_depth = vis
 		var/new_visual = vis >= 0 ? vis : cell.depth
 		if(SUBMERSION_SIGNATURE(old_visual) != SUBMERSION_SIGNATURE(new_visual) && !istype(T, /turf/open/water))
-			refresh_submersion_around(T, submersion_level_time(old_visual, new_visual))
+			refresh_submersion_around(T)
 	if(cell.band == band && cell.band_mat == mat && cell.band_rgb == rgb)
 		return
 	var/was_surface = cell.band >= FLUID_FULL

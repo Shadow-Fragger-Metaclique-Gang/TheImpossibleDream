@@ -894,7 +894,7 @@
 	user.visible_message(span_notice("[user] sharpens [W]!"))
 	W.add_bintegrity(12, user)
 	if(prob(35))
-		var/datum/effect_system/spark_spread/S = new()
+		var/datum/effect_system/spark_spread/tinder/S = new()
 		var/turf/front = get_step(user, user.dir)
 		S.set_up(1, 1, front)
 		S.start()

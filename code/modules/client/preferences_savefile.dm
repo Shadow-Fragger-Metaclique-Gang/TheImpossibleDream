@@ -170,6 +170,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	// Custom hotkeys
 	S["key_bindings"]		>> key_bindings
+	S["known_keybindings"]	>> known_keybindings
 
 	//try to fix any outdated data if necessary
 	if(needs_update >= 0)
@@ -260,6 +261,24 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		if(!length(binds))
 			key_bindings -= key
 	// End
+	add_new_keybindings()
+
+/datum/preferences/proc/add_new_keybindings()
+	var/list/known = islist(known_keybindings) ? known_keybindings : (GLOB.keybindings_by_name - list("fly_up", "fly_down"))
+	var/list/saved_keys = key_bindings.Copy()
+	for(var/name in GLOB.keybindings_by_name - known)
+		if(has_keybinding(name))
+			continue
+		var/datum/keybinding/added = GLOB.keybindings_by_name[name]
+		for(var/key in added.hotkey_keys)
+			if(key != "Unbound" && !saved_keys[key])
+				key_bindings[key] += list(name)
+
+/datum/preferences/proc/has_keybinding(name)
+	for(var/key in key_bindings)
+		if(name in key_bindings[key])
+			return TRUE
+	return FALSE
 
 /client/verb/export_savefile()
 	set name = "Export Preferences"
@@ -338,6 +357,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["auto_fit_viewport"], auto_fit_viewport)
 	WRITE_FILE(S["menuoptions"], menuoptions)
 	WRITE_FILE(S["key_bindings"], key_bindings)
+	WRITE_FILE(S["known_keybindings"], assoc_list_strip_value(GLOB.keybindings_by_name))
 	WRITE_FILE(S["attack_blip_frequency"] , attack_blip_frequency)
 	WRITE_FILE(S["compliance_notifs"], compliance_notifs)
 	WRITE_FILE(S["roll_tokens"], roll_tokens)
