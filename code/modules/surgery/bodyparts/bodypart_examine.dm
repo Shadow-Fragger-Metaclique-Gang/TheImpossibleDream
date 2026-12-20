@@ -101,6 +101,8 @@
 		if(!location_accessible)
 			bodypart_status += "Obscured by clothing."
 
+		if(splint)
+			bodypart_status += "<a href='?src=[owner_ref];splinted_limb=[REF(src)]' class='notice'>Splinted</a>"
 		if(bandage || length(wounds))
 			bodypart_status += "<B>Wounds:</B>"
 			if(bandage)
@@ -240,6 +242,9 @@
 			if(!extra_text && cloth.medicine_amount)
 				extra_text = " (medicated)"
 		status += "<a href='?src=[owner_ref];bandaged_limb=[REF(src)];bandage=[REF(bandage)]' class='[usedclass]'>[bandage_label][extra_text]</a>"
+
+	if(splint)
+		status += "<a href='?src=[owner_ref];splinted_limb=[REF(src)]' class='info'>SPLINT</a>"
 
 	if(disabled)
 		status += wound_tooltip(STATUS_TIP_CRIPPLED, span_deadsay("CRIPPLED"))

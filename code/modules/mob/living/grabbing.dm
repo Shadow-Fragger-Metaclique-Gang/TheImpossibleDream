@@ -207,6 +207,9 @@
 		combat_modifier += 0.15
 	switch(user.used_intent.type)
 		if(/datum/intent/grab/upgrade)
+			if(!user.cmode && limb_grabbed?.get_loose_bone() && !(M == user && limb_grabbed.held_index && user.get_item_for_held_index(limb_grabbed.held_index) == src))
+				set_loose_bone(M, user)
+				return TRUE
 			if(!(M.status_flags & CANPUSH) || HAS_TRAIT(M, TRAIT_PUSHIMMUNE))
 				to_chat(user, span_warning("Can't get a grip!"))
 				return FALSE

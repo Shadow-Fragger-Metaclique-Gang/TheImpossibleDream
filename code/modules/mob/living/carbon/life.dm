@@ -236,6 +236,8 @@
 		return 0
 	. = 0
 	for(var/datum/wound/wound in wounds)
+		if(splint && istype(wound, /datum/wound/fracture))
+			continue
 		. += wound.woundpain
 	. = min(., max_pain_damage)
 	if(HAS_TRAIT(owner, TRAIT_ADRENALINE_RUSH))

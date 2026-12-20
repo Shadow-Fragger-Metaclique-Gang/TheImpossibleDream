@@ -184,6 +184,7 @@
 		owner = null
 	if(bandage)
 		QDEL_NULL(bandage)
+	QDEL_NULL(splint)
 	for(var/datum/wound/wound as anything in wounds)
 		qdel(wound)
 	if(embedded_objects && length(embedded_objects))
@@ -284,6 +285,7 @@
 /obj/item/bodypart/proc/skeletonize(lethal = TRUE)
 	if(bandage)
 		remove_bandage()
+	remove_splint()
 	for(var/obj/item/I in embedded_objects)
 		remove_embedded_object(I)
 	for(var/obj/item/I in src) //dust organs
@@ -491,6 +493,8 @@
 	//yes this does mean vampires can use rotten limbs
 	if((rotted || skeletonized) && !(owner.mob_biotypes & MOB_UNDEAD))
 		return BODYPART_DISABLED_ROT
+	if(splint)
+		return BODYPART_DISABLED_WOUND
 	for(var/datum/wound/ouchie as anything in wounds)
 		if(isnull(ouchie) || !istype(ouchie, /datum/wound))
 			continue

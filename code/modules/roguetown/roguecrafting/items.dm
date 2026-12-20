@@ -61,6 +61,15 @@
 	skillcraft = /datum/skill/craft/sewing
 	craftdiff = 4 //Expert
 
+/datum/crafting_recipe/roguetown/survival/splint
+	name = "splint"
+	result = /obj/item/splint
+	reqs = list(
+		/obj/item/grown/log/tree/stick = 2,
+		/obj/item/natural/fibers = 1,
+		)
+	craftdiff = 0
+
 /datum/crafting_recipe/roguetown/survival/tneedle
 	name = "sewing needle"
 	result = /obj/item/needle/thorn

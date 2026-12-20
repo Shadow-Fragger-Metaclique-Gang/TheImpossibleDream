@@ -25,7 +25,7 @@
 #define WOUND_TIP_DISLOCATION "The joint is out of its socket. Someone must force the bone back into place."
 #define WOUND_TIP_DISLOCATION_NECK "My neck is out of joint. Someone must carefully force it back into place."
 #define WOUND_TIP_DISMEMBERMENT "A ragged stump where my limb once was! It must be sewn or seared shut."
-#define WOUND_TIP_FRACTURE "My bone is broken and will not knit on its own. I need surgery to set the bone."
+#define WOUND_TIP_FRACTURE "My bone is broken and will not knit on its own. It must be set, and a broken arm or leg kept in a splint until it heals."
 #define WOUND_TIP_FRACTURE_HEAD "My skull is cracked! A surgeon must open the scalp and set the bone, if I live that long."
 #define WOUND_TIP_FRACTURE_HEAD_SHATTER "My skull is shattered! My body will not answer me! I need surgery to set the bone."
 #define WOUND_TIP_FRACTURE_HEAD_BRAIN_SHATTER "My skull is shattered and my body will not answer me. I need surgery to set the bone."

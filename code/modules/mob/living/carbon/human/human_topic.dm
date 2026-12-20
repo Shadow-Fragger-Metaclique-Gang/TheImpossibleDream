@@ -92,6 +92,14 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			L.remove_bandage()
 			usr.put_in_hands(I)
 
+	if(href_list["splinted_limb"] && usr.canUseTopic(src, BE_CLOSE, NO_DEXTERITY))
+		var/obj/item/bodypart/limb = locate(href_list["splinted_limb"]) in bodyparts
+		if(!limb?.splint || !usr.Adjacent(src) || !do_after(usr, 5 SECONDS, target = src))
+			return
+		if(QDELETED(limb) || limb.owner != src || !limb.splint)
+			return
+		usr.put_in_hands(limb.remove_splint())
+
 	if(href_list["item"]) //canUseTopic check for this is handled by mob/Topic()
 		var/slot = text2num(href_list["item"])
 		if(slot in check_obscured_slots(TRUE))
