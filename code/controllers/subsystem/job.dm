@@ -835,6 +835,12 @@ SUBSYSTEM_DEF(job)
 		var/mob/living/carbon/human/spawned_human = H
 		spawned_human.flag_gear_as_worn()
 
+//SURREALIS EDIT BEGIN
+	//We stick this WAY at the end. So it's not lost easily.
+	//Could I have delayed it? Sure. But that's boring and this is fun. - Carl
+	job.job_help_message(M)
+//SURREALIS EDIT END
+
 	return H
 
 /datum/controller/subsystem/job/proc/handle_auto_deadmin_roles(client/C, rank)
