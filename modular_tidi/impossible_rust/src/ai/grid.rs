@@ -9,6 +9,7 @@ pub mod cell {
     pub const CLASS_DOOR_LOCKED: u8 = 2;
     pub const CLASS_CLIMB: u8 = 3;
     pub const CLASS_WINDOW: u8 = 4;
+    pub const CLASS_SWIM: u8 = 4;
     pub const CLASS_DENSE_OBJECT: u8 = 5;
     pub const CLASS_UNSAFE: u8 = 6;
     pub const CLASS_BREAKABLE: u8 = 7;
@@ -31,6 +32,25 @@ pub mod cell {
             CLASS_DOOR_LOCKED => 3,
             _ => SOLID,
         }
+    }
+
+    pub fn swim(code: u8) -> bool {
+        code & OPENSPACE != 0 && code & CLASS_MASK == CLASS_SWIM
+    }
+
+    pub fn gap(code: u8) -> bool {
+        let class = code & CLASS_MASK;
+        if code & TURF_DENSE != 0 {
+            return false;
+        }
+        if code & OPENSPACE != 0 {
+            return class == CLASS_NONE || class == CLASS_SWIM;
+        }
+        class == CLASS_UNSAFE
+    }
+
+    pub fn footing(code: u8) -> bool {
+        code & (TURF_DENSE | OPENSPACE) == 0 && code & CLASS_MASK == CLASS_NONE
     }
 
     pub fn breakable(code: u8) -> bool {

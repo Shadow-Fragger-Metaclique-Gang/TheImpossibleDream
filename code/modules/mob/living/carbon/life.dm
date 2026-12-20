@@ -224,7 +224,7 @@
 	return TRUE
 
 /mob/living/carbon/proc/feels_pain()
-	return !HAS_TRAIT(src, TRAIT_NOPAIN) || HAS_TRAIT(src, TRAIT_LYCANRESILENCE) || (has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+	return !HAS_TRAIT(src, TRAIT_NOPAIN) || HAS_TRAIT(src, TRAIT_LYCANRESILENCE) || has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 
 /mob/living/carbon/proc/felt_pain_percent()
 	if(!feels_pain())

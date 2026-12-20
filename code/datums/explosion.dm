@@ -198,6 +198,7 @@ GLOBAL_LIST_EMPTY(explosions)
 				arcyne_strike(L, L, null, brute, zone, BCLASS_BLUNT, AP_BSTEEL, "extreme concussive impact", TRUE, TRUE, FALSE, BRUTE, null, TRUE)
 				arcyne_strike(L, L, null, burn, zone, BCLASS_BURN, AP_BSTEEL, "extreme concussive blast", TRUE, TRUE, FALSE, BURN, null, TRUE)
 				// [/SURREALIS-EDIT]
+			L.finish_harm(culprit)
 
 	if(!isnull(heavy_impact_range))
 		for(var/mob/living/L in viewers(heavy_impact_range, epicenter))
@@ -220,6 +221,7 @@ GLOBAL_LIST_EMPTY(explosions)
 				arcyne_strike(L, L, null, brute, zone, BCLASS_BLUNT, AP_HEAVY, "heavy concussive impact", TRUE, TRUE, FALSE, BRUTE, null, TRUE)
 				arcyne_strike(L, L, null, burn, zone, BCLASS_BURN, AP_HEAVY, "heavy concussive blast", TRUE, TRUE, FALSE, BURN, null, TRUE)
 				// [/SURREALIS-EDIT]
+			L.finish_harm(culprit)
 
 	if(!isnull(light_impact_range))
 		for(var/mob/living/L in viewers(light_impact_range, epicenter))
@@ -242,6 +244,7 @@ GLOBAL_LIST_EMPTY(explosions)
 				arcyne_strike(L, L, null, brute, zone, BCLASS_BLUNT, AP_NONE, "concussive impact", TRUE, TRUE, FALSE, BRUTE, null, TRUE)
 				arcyne_strike(L, L, null, burn, zone, BCLASS_BURN, AP_NONE, "concussive blast", TRUE, TRUE, FALSE, BURN, null, TRUE)
 				// [/SURREALIS-EDIT]
+			L.finish_harm(culprit)
 
 	EX_PREPROCESS_CHECK_TICK
 
@@ -297,7 +300,7 @@ GLOBAL_LIST_EMPTY(explosions)
 					A.ex_act(dist)
 
 		if(flame_dist && !istransparentturf(T))
-			new /obj/effect/curtain_fire(T, 10 SECONDS, bomb_owner, BODY_ZONE_CHEST) // fuck yo ambience, you ruined this games balance >:(
+			new /obj/effect/curtain_fire(T, 10 SECONDS, culprit, BODY_ZONE_CHEST) // fuck yo ambience, you ruined this games balance >:(
 
 		if(dist > EXPLODE_NONE)
 			T.explosion_level = max(T.explosion_level, dist)	//let the bigger one have it

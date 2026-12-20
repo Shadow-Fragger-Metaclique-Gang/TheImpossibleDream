@@ -36,6 +36,9 @@
 /datum/wound/healing/can_stack_with(datum/wound/other)
 	return other.type != type
 
+/datum/wound/healing/record_harm_source()
+	return
+
 /obj/item/bodypart/proc/can_hold_flesh_wounds()
 	return !skeletonized && is_organic_limb()
 

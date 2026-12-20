@@ -1,15 +1,20 @@
 /datum/controller/subsystem/liquid
 	var/list/wet_ground = list()
 	var/next_wetness = 0
+	var/drying_cursor = 0
 
 /datum/controller/subsystem/liquid/proc/dry_ground()
-	next_wetness = world.time + LIQUID_WETNESS_INTERVAL
-	var/list/dried
-	for(var/turf/open/T as anything in wet_ground)
+	if(drying_cursor <= 0)
+		drying_cursor = length(wet_ground)
+	drying_cursor = min(drying_cursor, length(wet_ground))
+	while(drying_cursor > 0)
+		var/turf/open/T = wet_ground[drying_cursor]
 		if(!istype(T) || T.dry_out())
-			LAZYADD(dried, T)
-	for(var/turf/T as anything in dried)
-		wet_ground -= T
+			wet_ground.Cut(drying_cursor, drying_cursor + 1)
+		drying_cursor--
+		if(MC_TICK_CHECK)
+			return
+	next_wetness = world.time + LIQUID_WETNESS_INTERVAL
 
 /turf/open/proc/dry_out()
 	wetness = max(wetness - LIQUID_WETNESS_DRY_STEP, 0)

@@ -82,7 +82,7 @@ const OrderBar = (props: { amount: number }) => {
           <Stack.Item>
             <Button.Checkbox
               checked={!!hold_on_arrival}
-              tooltip="Stay and guard the spot after a move order"
+              tooltip="Guard after arrival"
               onClick={() => act('toggle_hold')}
             >
               Hold on arrival
@@ -92,7 +92,7 @@ const OrderBar = (props: { amount: number }) => {
             <Button
               icon="link-slash"
               disabled={!ordered}
-              tooltip="Drop the order and rejoin the horde"
+              tooltip="Drop orders and rejoin the horde"
               onClick={() => act('release', { scope: 'selected' })}
             >
               Release
@@ -317,7 +317,8 @@ export const MobDetail = () => {
             <Icon name="crosshairs" size={4} color="#4a4038" />
           </Stack.Item>
           <Stack.Item color="label" textAlign="center">
-            Pick a mob from the list. Ctrl-click adds more.
+            Select a mob to see its details here. Hold control to select
+            multiple mobs.
           </Stack.Item>
           <Stack.Item>
             <Button
@@ -325,9 +326,7 @@ export const MobDetail = () => {
               selected={click_mode === 'pick'}
               onClick={() => act('arm', { mode: 'pick' })}
             >
-              {click_mode === 'pick'
-                ? 'Click a horde mob'
-                : 'Pick one in the world'}
+              {click_mode === 'pick' ? 'Click' : 'Pick'}
             </Button>
           </Stack.Item>
         </Stack>

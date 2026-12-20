@@ -26,6 +26,8 @@ SUBSYSTEM_DEF(nav)
 /datum/controller/subsystem/nav/Initialize()
 	if(!impossible_ai_load() || !start_grid())
 		can_fire = FALSE
+	else
+		impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:nav_clear_claims")(), "nav_clear_claims")
 	return ..()
 
 /datum/controller/subsystem/nav/stat_entry(msg)

@@ -240,6 +240,7 @@ GLOBAL_LIST_EMPTY(heretical_players)
 			if(HL.mind)
 				if(HL.mind.assigned_role == "Grand Duke")
 					HL.mind.assigned_role = "Adventurer" //So they don't get the innate traits of the king
+					ADD_TRAIT(HL, TRAIT_RESIDENT, TRAIT_GENERIC)
 			if(HL.job == "Grand Duke")
 				HL.job = emeritus_title
 

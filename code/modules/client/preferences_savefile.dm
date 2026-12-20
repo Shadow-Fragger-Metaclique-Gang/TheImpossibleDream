@@ -963,6 +963,14 @@ GLOBAL_LIST_INIT(loadout_renamed_items, list(
 	if(!valid_headshot_link(null, nsfw_ooc_extra_img, TRUE, list("jpg", "jpeg", "png", "gif")))
 		nsfw_ooc_extra_img = null
 
+	for(var/old_title in list("Towner", "Mercenary"))
+		if(isnull(job_preferences[old_title]))
+			continue
+		job_preferences["Adventurer"] = max(job_preferences["Adventurer"], job_preferences[old_title])
+		job_preferences -= old_title
+	if(job_subprefs?["Towner"] && !job_subprefs["Adventurer"])
+		job_subprefs["Adventurer"] = job_subprefs["Towner"]
+
 	//Validate job prefs
 	var/topjob_found = FALSE
 	for(var/j in job_preferences)

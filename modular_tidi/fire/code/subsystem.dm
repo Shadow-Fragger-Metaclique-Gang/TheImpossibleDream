@@ -50,6 +50,17 @@ SUBSYSTEM_DEF(fire)
 	log_world("Fire: engine live ([world.maxx]x[world.maxy]x[world.maxz])")
 	return TRUE
 
+/datum/controller/subsystem/fire/proc/lose_engine()
+	live = FALSE
+	in_flight = FALSE
+	tick_rows = null
+	for(var/turf/T as anything in active_fire_turfs + ember_turfs)
+		qdel(engine_hotspot(T))
+	active_fire_turfs.Cut()
+	ember_turfs.Cut()
+	arsonists.Cut()
+	exposing = null
+
 /datum/controller/subsystem/fire/proc/load_plane(z)
 	var/list/props = new /list(world.maxx * world.maxy)
 	var/i = 0
@@ -84,6 +95,8 @@ SUBSYSTEM_DEF(fire)
 	if(!islist(res))
 		liquid_check(res, "fire_tick_collect")
 		in_flight = FALSE
+		if(liquid_engine_lost(res))
+			lose_engine()
 		return FALSE
 	if(!length(res))
 		return FALSE
@@ -109,6 +122,8 @@ SUBSYSTEM_DEF(fire)
 	var/begun = call_ext(IMPOSSIBLE_RUST, "byond:fire_tick_begin")()
 	if(liquid_check(begun, "fire_tick_begin"))
 		in_flight = TRUE
+	else if(liquid_engine_lost(begun))
+		lose_engine()
 
 /datum/controller/subsystem/fire/proc/flush_edits()
 	. = FALSE
@@ -169,10 +184,16 @@ SUBSYSTEM_DEF(fire)
 		arsonists -= T
 
 /datum/controller/subsystem/fire/proc/inherit_blame(turf/T)
-	for(var/turf/near as anything in RANGE_TURFS(1, T))
+	return blame_from(T, T) || blame_from(T, GET_TURF_BELOW(T)) || blame_from(T, GET_TURF_ABOVE(T))
+
+/datum/controller/subsystem/fire/proc/blame_from(turf/T, turf/level)
+	if(!level)
+		return FALSE
+	for(var/turf/near as anything in RANGE_TURFS(1, level))
 		if(arsonists[near] && active_fire_turfs[near])
 			arsonists[T] = arsonists[near]
-			return
+			return TRUE
+	return FALSE
 
 /datum/controller/subsystem/fire/proc/set_level(turf/T, level)
 	if(!level)

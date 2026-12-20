@@ -29,8 +29,8 @@
 			var/adjusted = round(min(strength * ((target.resting || target.lying) ? 1.25 : 1), shock_damage))
 			if(adjusted < SHOCK_CONDUCT_MIN_POWER)
 				continue
-			target.start_harm(source_mob.damage_record?.striker, "shock", TRUE)
-			target.electrocute_act(adjusted, source_mob, ishuman(target) ? 1 : siemens_coeff, SHOCK_CONDUCTED)
+			target.pass_shock_blame(source_mob)
+			target.electrocute_act(adjusted, source_mob, 1, SHOCK_CONDUCTED)
 			shocked = TRUE
 		var/next_strength = strength * SHOCK_TILE_CONDUCTIVITY
 		if(next_strength < SHOCK_CONDUCT_MIN_POWER)

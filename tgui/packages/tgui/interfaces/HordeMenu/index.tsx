@@ -51,8 +51,8 @@ export const HordeMenu = () => {
           </Stack.Item>
           {data.click_mode && (
             <Stack.Item className="HordeMenu__banner">
-              Your next click in the world counts. Shift-click keeps going,
-              right-click cancels.
+              Click a turf to move, or a mob to attack. Hold shift to continue
+              issuing orders. Right click to cancel.
             </Stack.Item>
           )}
           <Stack.Item grow style={{ minHeight: 0 }}>

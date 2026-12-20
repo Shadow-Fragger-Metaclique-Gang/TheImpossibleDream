@@ -89,7 +89,7 @@ const Placement = () => {
         className={armed ? 'HordeMenu__armed' : ''}
         onClick={() => act('arm', { mode: 'spawn' })}
       >
-        {armed ? 'Click where they should appear' : 'Place with a click'}
+        {armed ? 'Click to place' : 'Place'}
       </Button>
       <Button
         fluid
@@ -97,7 +97,7 @@ const Placement = () => {
         disabled={!chosen}
         onClick={() => act('spawn_edge')}
       >
-        Send from the horde's spawn ground
+        Spawn at the edge of the map.
       </Button>
       <Box className="HordeMenu__subtitle">Ambush a player</Box>
       {players.length ? (
@@ -112,7 +112,7 @@ const Placement = () => {
           </Button>
         ))
       ) : (
-        <Box color="label">No players are in the world.</Box>
+        <Box color="label">No players exist in the world.</Box>
       )}
     </Section>
   );
@@ -126,14 +126,15 @@ const Reinforcements = () => {
   return (
     <Section fill title="Horde spawning">
       <Button fluid icon="people-group" onClick={() => act('send_group')}>
-        Send a group from the roster now
+        Send a group from the roster
       </Button>
       <Button.Checkbox
         fluid
         checked={!!director.near_spawns}
         onClick={() => act('toggle_near_spawns')}
       >
-        Spawn hidden around players, not at the forest's edge
+        Spawns mobs in unseen areas within 10-50 turfs of players; modeled after
+        L4D2's spawn system (experimental)
       </Button.Checkbox>
       <Button
         fluid
@@ -142,7 +143,7 @@ const Reinforcements = () => {
         className={armed ? 'HordeMenu__armed' : ''}
         onClick={() => act('arm', { mode: 'enlist' })}
       >
-        {armed ? 'Click an NPC' : 'Enlist an existing NPC into the horde'}
+        {armed ? 'Click an NPC to add them to the horde' : 'Enlist'}
       </Button>
     </Section>
   );

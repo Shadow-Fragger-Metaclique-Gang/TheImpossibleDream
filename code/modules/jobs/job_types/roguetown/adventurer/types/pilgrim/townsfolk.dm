@@ -15,14 +15,15 @@
 	var/list/homes = GLOB.jobspawn_overrides["Townsfolk"]
 	if(length(homes))
 		var/atom/arrival
-		if(islatejoin)
-			arrival = pick(SSjob.latejoin_trackers)
-		else
+		if(!islatejoin)
 			for(var/obj/effect/landmark/start/home as anything in shuffle(homes))
 				arrival = home
 				if(!(locate(/mob/living) in home.loc))
 					break
-		forceMove(get_turf(arrival))
+		else if(length(SSjob.latejoin_trackers))
+			arrival = pick(SSjob.latejoin_trackers)
+		if(arrival)
+			forceMove(get_turf(arrival))
 	if(islatejoin)
 		scom_announce("[real_name] the [advjob] arrives to Pharos.")
 	SStreasury.create_bank_account(src)
@@ -36,3 +37,7 @@
 			continue
 		mind.person_knows_me(neighbour)
 		mind.i_know_person(neighbour)
+	for(var/mob/living/carbon/human/known in GLOB.player_list)
+		if(HAS_TRAIT(known, TRAIT_WELLKNOWN))
+			mind.person_knows_me(known)
+			mind.i_know_person(known)

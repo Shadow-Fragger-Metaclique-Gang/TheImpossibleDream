@@ -254,6 +254,7 @@
 /obj/structure/trap/fire/trap_effect(mob/living/L)
 	to_chat(L, span_danger("<B>Spontaneous combustion!</B>"))
 	L.Paralyze(20)
+	L.face_hazard("trap")
 	new /obj/effect/hotspot(get_turf(src))
 
 /obj/structure/trap/chill
@@ -343,6 +344,7 @@
 /obj/structure/trap/flame/trap_effect(mob/living/L)
 	..()
 	to_chat(L,span_danger("The ground suddenly erupts in flame!"))
+	L.face_hazard("trap")
 	new /obj/effect/hotspot(get_turf(src))
 
 /obj/structure/trap/shock

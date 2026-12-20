@@ -124,7 +124,9 @@ GLOBAL_LIST_INIT(animal_to_undead, list(
 	playsound(mob, 'sound/combat/fracture/fracturewet (2).ogg', 100, TRUE)
 	animate(mob)
 	var/undead_type = GLOB.animal_to_undead[mob.type]
-	new undead_type(mob.loc)
+	var/mob/living/risen = new undead_type(mob.loc)
+	if(SShorde.is_horde(mob))
+		SShorde.adopt(risen)
 	mob.visible_message(span_danger("[mob] walks again... As a terrifying deadite!"))
 
 	qdel(mob)

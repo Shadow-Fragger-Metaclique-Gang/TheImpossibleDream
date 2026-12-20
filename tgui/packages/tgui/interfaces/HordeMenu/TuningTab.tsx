@@ -13,7 +13,7 @@ export const TuningTab = () => {
     <Section
       fill
       scrollable
-      title="Rules for every night to come"
+      title="Rule tuning (changes apply to next night)"
       buttons={
         <Button.Confirm
           icon="rotate-left"

@@ -77,7 +77,7 @@
 		points += "!"
 	visible_message(span_danger("[src] falls down[points]"), \
 					span_danger("I fall down[points]"))
-	if(!isgroundlessturf(T))
+	if(!isgroundlessturf(T) && !T.surface_swimmable())
 		playsound(src.loc, 'sound/foley/zfall.ogg', 100, FALSE)
 		face_hazard("fall")
 		ZImpactDamage(T, levels)
@@ -1993,10 +1993,18 @@
 	if(!prob(25))
 		return
 
-	if(has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear))
-		spread_to.set_alight(1)
-	else if(spread_to.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear))
-		set_alight(1)
+	var/datum/status_effect/fire_handler/worn_fire = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
+	var/mob/living/catcher = spread_to
+	var/mob/living/carrier = src
+	if(!worn_fire)
+		worn_fire = spread_to.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
+		catcher = src
+		carrier = spread_to
+	if(worn_fire)
+		var/blamed = catcher.resume_harm(worn_fire.harm_source || carrier.get_harm_source(), "fire")
+		catcher.set_alight(1)
+		if(blamed)
+			catcher.pause_harm()
 
 	var/datum/status_effect/fire_handler/fire_stacks/fire_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks)
 	var/datum/status_effect/fire_handler/fire_stacks/their_fire_status = spread_to.has_status_effect(/datum/status_effect/fire_handler/fire_stacks)

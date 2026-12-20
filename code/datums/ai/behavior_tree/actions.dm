@@ -130,6 +130,9 @@
 
 /bt_action/process_movement/evaluate(mob/living/user, atom/target, list/blackboard)
 	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
+	if(user.throwing)
+		root.advance_next_move_tick()
+		return NODE_SUCCESS
 	var/turf/current_turf = get_turf(user)
 	var/turf/next_step = root.path[1]
 	if(current_turf == next_step)
@@ -140,6 +143,9 @@
 		next_step = root.path[1]
 	root.advance_next_move_tick()
 	if(get_dist(current_turf, next_step) > 1)
+		if(current_turf.z == next_step.z && user.can_leap_gap(current_turf, next_step) && user.ai_leap(next_step))
+			root.path_failures = 0
+			return NODE_SUCCESS
 		user.clear_ai_path()
 		step_failed(user, root)
 		return NODE_FAILURE

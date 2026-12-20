@@ -108,6 +108,10 @@
 	for(var/i in 2 to length(path))
 		var/turf/from = path[i - 1]
 		var/turf/into = path[i]
+		if(from.z == into.z && get_dist(from, into) > 1)
+			if(!caller.can_leap_gap(from, into))
+				return FALSE
+			continue
 		var/step_dir = get_dir(from, into) & ~(UP|DOWN)
 		if(!(step_dir in GLOB.cardinals))
 			return FALSE

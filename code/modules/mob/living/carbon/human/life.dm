@@ -137,8 +137,8 @@
 	//If have no DNA or can be Ignited, call parent handling to light user
 	//If firestacks are high enough
 	if(!dna || dna.species.Canignite_mob(src))
+		var/datum/status_effect/fire_handler/fire_stacks/fire_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks)
 		if(!on_fire)
-			var/datum/status_effect/fire_handler/fire_stacks/fire_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks)
 			var/datum/status_effect/fire_handler/fire_stacks/sunder_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder)
 			var/datum/status_effect/fire_handler/fire_stacks/divine_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/divine)
 			var/datum/status_effect/fire_handler/fire_stacks/vheslyn_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/vheslyn)
@@ -149,10 +149,10 @@
 					emote("firescream", TRUE)
 				else
 					emote("pain", TRUE)
-			if(fire_status && !fire_status.on_fire && !HAS_TRAIT(src, TRAIT_NOFIREDECAY) && !HAS_TRAIT(src, TRAIT_NO_EXTINGUISH))
-				var/fuel = fire_status.stacks
-				remove_status_effect(/datum/status_effect/fire_handler/fire_stacks)
-				set_alight(max(1, CEILING(fuel / 2, 1)))
+		if(fire_status && !fire_status.on_fire && !HAS_TRAIT(src, TRAIT_NOFIREDECAY) && !HAS_TRAIT(src, TRAIT_NO_EXTINGUISH))
+			var/fuel = fire_status.stacks
+			remove_status_effect(/datum/status_effect/fire_handler/fire_stacks)
+			set_alight(max(1, CEILING(fuel / 2, 1)))
 		return ..()
 	. = FALSE //No ignition
 

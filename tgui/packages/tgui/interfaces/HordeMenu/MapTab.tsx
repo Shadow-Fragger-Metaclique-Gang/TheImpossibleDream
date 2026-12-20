@@ -115,9 +115,9 @@ export const MapTab = () => {
           </svg>
         </Stack.Item>
         <Stack.Item className="HordeMenu__mapKey">
-          Circles are the horde, triangles are players, the box is the lodge.
-          Hollow marks are above or below ground. Map orders use the ground
-          floor.
+          NPCs are circles, players are triangles and the box in the center is
+          the lodge. Hollow shapes indicate someone or something above or below
+          ground. Map orders sent to horde mobs always use the ground floor.
         </Stack.Item>
       </Stack>
     </Section>

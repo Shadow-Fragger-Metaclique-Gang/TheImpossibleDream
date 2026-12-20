@@ -15,6 +15,8 @@ pub const NOTICE_SIGHT: i32 = 9;
 pub const QUEUE_DETOUR: f32 = 10.0 * STRAIGHT_COST;
 const BREAK_COST: f32 = 100.0 * STRAIGHT_COST;
 const WALL_BREAK_COST: f32 = 200.0 * STRAIGHT_COST;
+const SWIM_COST: f32 = STRAIGHT_COST;
+const LEAP_COST: f32 = 2.0 * STRAIGHT_COST;
 
 /// Stop rule for claimed tiles
 pub struct StopRule<'a> {
@@ -34,6 +36,9 @@ pub struct PathProfile {
     pub short_sighted: bool,
     pub breaks_in: bool,
     pub seeks_way_in: bool,
+    pub swims: bool,
+    pub swims_if_trapped: bool,
+    pub leap: i32,
 }
 
 impl PathProfile {
@@ -44,7 +49,10 @@ impl PathProfile {
             no_doors: bits & 4 != 0,
             cardinal: bits & 8 != 0,
             strength_bonus: ((bits >> 4) & 0xFF) as f32,
-            weapon_force: ((bits >> 12) & 0x3FF) as f32,
+            weapon_force: ((bits >> 12) & 0x3F) as f32,
+            leap: ((bits >> 18) & 3) as i32,
+            swims: bits & (1 << 20) != 0,
+            swims_if_trapped: bits & (1 << 21) != 0,
             short_sighted: bits & (1 << 22) != 0,
             breaks_in: bits & (1 << 22) != 0,
             seeks_way_in: bits & (1 << 23) != 0,
@@ -74,6 +82,9 @@ fn heuristic(x: i32, y: i32, z: i32, tx: i32, ty: i32, tz: i32) -> f32 {
 
 fn laterally_admissible(code: u8, profile: &PathProfile) -> bool {
     let class = code & cell::CLASS_MASK;
+    if cell::swim(code) {
+        return profile.swims;
+    }
     if class == cell::CLASS_UNSAFE || code & cell::OPENSPACE != 0 {
         return false;
     }
@@ -81,6 +92,21 @@ fn laterally_admissible(code: u8, profile: &PathProfile) -> bool {
         return true;
     }
     profile.smash && class == cell::CLASS_WINDOW || profile.breaks_in && class == cell::CLASS_BREAKABLE
+}
+
+fn leap_landing(mirror: &GridMirror, x: i32, y: i32, z: i32, dx: i32, dy: i32, reach: i32) -> Option<(u32, u8, i32)> {
+    for span in 1..=reach + 1 {
+        let (nx, ny) = (x + dx * span, y + dy * span);
+        if !mirror.in_bounds(nx, ny, z) {
+            return None;
+        }
+        let code = mirror.cell_at(nx, ny, z);
+        if cell::gap(code) {
+            continue;
+        }
+        return (span > 1 && cell::footing(code)).then(|| (key(nx, ny, z), code, span));
+    }
+    None
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -148,11 +174,14 @@ pub fn open_route(mirror: &GridMirror, path: &[f32]) -> bool {
 }
 
 pub fn usable_route(mirror: &GridMirror, path: &[f32], profile: &PathProfile) -> bool {
-    crosses_only(mirror, path, |code| cell::barrier(code) < cell::SOLID || profile.breaks_in && cell::breakable(code))
+    crosses_only(mirror, path, |code| cell::barrier(code) < cell::SOLID || profile.breaks_in && cell::breakable(code) || profile.swims && cell::swim(code))
 }
 
 #[allow(clippy::too_many_arguments)]
 fn entry_cost(mirror: &GridMirror, code: u8, fz: i32, tx: i32, ty: i32, tz: i32, profile: &PathProfile) -> f32 {
+    if cell::swim(code) {
+        return if profile.swims { STRAIGHT_COST + SWIM_COST } else { BLOCKED };
+    }
     if profile.breaks_in && cell::breakable(code) {
         return STRAIGHT_COST + if code & cell::TURF_DENSE != 0 { WALL_BREAK_COST } else { BREAK_COST };
     }
@@ -395,7 +424,7 @@ pub fn find_path_believing(
     });
 
     let mut expansions = 0usize;
-    let mut neighbors = [(0u32, 0u8); 12];
+    let mut neighbors = [(0u32, 0u8, 0.0f32); 20];
     let mut fallback: Option<(u32, f32)> = None;
     while !open.is_empty() {
         let current = open.top().key;
@@ -468,7 +497,7 @@ pub fn find_path_believing(
                 if candidate == goal && stop.is_some_and(|rule| rule.min_dist > 0) {
                     continue;
                 }
-                neighbors[neighbor_count] = (candidate, code);
+                neighbors[neighbor_count] = (candidate, code, 0.0);
                 neighbor_count += 1;
             }
         }
@@ -485,7 +514,7 @@ pub fn find_path_believing(
             if link == goal && stop.is_some_and(|rule| rule.min_dist > 0) {
                 continue;
             }
-            neighbors[neighbor_count] = (link, code);
+            neighbors[neighbor_count] = (link, code, 0.0);
             neighbor_count += 1;
         }
         if mirror.cell_at(cx, cy, cz) & cell::Z_MOVER != 0 {
@@ -493,7 +522,7 @@ pub fn find_path_believing(
             if above != 0 && mirror.in_bounds(cx, cy, above) {
                 let hatch = key(cx, cy, above);
                 if let Some(code) = believed_cell(mirror, current, hatch, &mut noticed) {
-                    neighbors[neighbor_count] = (hatch, code);
+                    neighbors[neighbor_count] = (hatch, code, 0.0);
                     neighbor_count += 1;
                 }
             }
@@ -501,23 +530,35 @@ pub fn find_path_believing(
             if below != 0 && mirror.in_bounds(cx, cy, below) {
                 let hatch = key(cx, cy, below);
                 if let Some(code) = believed_cell(mirror, current, hatch, &mut noticed) {
-                    neighbors[neighbor_count] = (hatch, code);
+                    neighbors[neighbor_count] = (hatch, code, 0.0);
                     neighbor_count += 1;
                 }
             }
         }
 
-        for &(neighbor, code) in &neighbors[..neighbor_count] {
+        for (dx, dy) in [(0, 1), (0, -1), (1, 0), (-1, 0)] {
+            let Some((landing, code, span)) = leap_landing(mirror, cx, cy, cz, dx, dy, profile.leap) else {
+                continue;
+            };
+            if landing != goal && avoid.contains(&landing) || landing == goal && stop.is_some_and(|rule| rule.min_dist > 0) {
+                continue;
+            }
+            neighbors[neighbor_count] = (landing, code, LEAP_COST + STRAIGHT_COST * (span - 1) as f32);
+            neighbor_count += 1;
+        }
+
+        for &(neighbor, code, extra) in &neighbors[..neighbor_count] {
             let known = nodes.get(&neighbor).copied();
             if known.is_some_and(|node| node.closed) {
                 continue;
             }
             let (nx, ny, nz) = (key_x(neighbor), key_y(neighbor), key_z(neighbor));
-            let step = if nz != cz && (nx != cx || ny != cy) {
-                entry_cost(mirror, code, nz, nx, ny, nz, profile) + STAIR_RISE_COST
-            } else {
-                entry_cost(mirror, code, cz, nx, ny, nz, profile)
-            };
+            let step = extra
+                + if nz != cz && (nx != cx || ny != cy) {
+                    entry_cost(mirror, code, nz, nx, ny, nz, profile) + STAIR_RISE_COST
+                } else {
+                    entry_cost(mirror, code, cz, nx, ny, nz, profile)
+                };
             let tentative = current_cost + step;
             if max_cost > 0.0 && tentative > max_cost {
                 continue;

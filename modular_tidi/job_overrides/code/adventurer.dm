@@ -1,4 +1,4 @@
-#define JOB_OVERRIDES_ADVENTURER_SLOTS 20
+#define JOB_OVERRIDES_ADVENTURER_SLOTS 100
 
 /// Adventurer slots are a flat number. Population and storyteller scaling no longer apply.
 /proc/get_adventurer_slot_cap()

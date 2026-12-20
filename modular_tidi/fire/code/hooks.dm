@@ -44,6 +44,8 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	if(SSfire.applying == loc)
 		return
 	fire_queue(FIRE_OP_IGNITE, loc, firelevel)
+	if(isliving(culprit))
+		SSfire.blame_tile(loc, culprit)
 	if(SSfire.engine_hotspot(loc) != src)
 		return INITIALIZE_HINT_QDEL
 	addtimer(CALLBACK(src, PROC_REF(expire_unadopted)), FIRE_ADOPT_TIMEOUT)

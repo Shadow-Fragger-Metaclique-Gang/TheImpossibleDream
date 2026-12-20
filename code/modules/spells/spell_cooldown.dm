@@ -890,6 +890,9 @@
 		var/mob/living/struck = target
 		struck.start_harm(owner, src, unproven = TRUE)
 	var/cast_result = cast(target)
+	if(isliving(target) && target != owner)
+		var/mob/living/struck = target
+		struck.end_harm(owner)
 
 	// If cast() returns FALSE, the spell fizzled - skip cooldown, cost, and feedback
 	if(cast_result == FALSE)

@@ -114,7 +114,29 @@ pub(super) fn search(
     min_dist: i32,
     claimer: u32,
 ) -> Vec<f32> {
-    let profile = PathProfile::unpack(profile);
+    let mut profile = PathProfile::unpack(profile);
+    if profile.swims_if_trapped && !profile.swims {
+        let dry = search_as(grid, claims, start, goal, max_cost, profile, avoid, min_dist, claimer);
+        if !dry.is_empty() {
+            return dry;
+        }
+        profile.swims = true;
+    }
+    search_as(grid, claims, start, goal, max_cost, profile, avoid, min_dist, claimer)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn search_as(
+    grid: &GridMirror,
+    claims: &HashMap<u32, u32>,
+    start: (i32, i32, i32),
+    goal: (i32, i32, i32),
+    max_cost: f32,
+    profile: PathProfile,
+    avoid: &HashSet<u32>,
+    min_dist: i32,
+    claimer: u32,
+) -> Vec<f32> {
     let rule = StopRule { min_dist, claims, claimer };
     let mut noticed = profile.short_sighted.then(|| with_noticed(|table| table.get(&claimer).cloned().unwrap_or_default()));
     let known = noticed.as_ref().map_or(0, HashSet::len);

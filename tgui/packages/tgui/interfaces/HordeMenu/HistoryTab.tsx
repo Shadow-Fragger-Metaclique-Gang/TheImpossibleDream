@@ -17,7 +17,7 @@ export const HistoryTab = () => {
             <Table.Cell>Mutator</Table.Cell>
             <Table.Cell>Players</Table.Cell>
             <Table.Cell>Waves</Table.Cell>
-            <Table.Cell>Threat spent</Table.Cell>
+            <Table.Cell>Threat budget spent</Table.Cell>
           </Table.Row>
           {history.map((night, index) => (
             <Table.Row key={index}>
@@ -34,7 +34,7 @@ export const HistoryTab = () => {
           ))}
         </Table>
       ) : (
-        <Box className="HordeMenu__empty">No night has passed yet.</Box>
+        <Box className="HordeMenu__empty">No night has yet passed.</Box>
       )}
     </Section>
   );

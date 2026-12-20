@@ -18,6 +18,7 @@
 #define LEAP_STAMINA_RESERVE	0.5	// require at least this much stamina headroom (0-1, fraction of max)
 #define LEAP_COOLDOWN			(10 SECONDS)
 #define LEAP_WALK_RANGE			2		// without run, 2 tiles
+#define LEAP_GAP				2
 
 #define THROW_WINDUP_TIME (0.7 SECONDS)
 #define THROW_MAX_DIST 7
@@ -226,6 +227,22 @@
 				if(S.density)
 					return FALSE
 
+	emote("battlecry", forced = TRUE)
+	return npc_jump_to(dest)
+
+/mob/living/carbon/human/nav_leap()
+	if(get_num_legs() < 2 || legcuffed || !check_armor_skill() || world.time < ai_bb_get(AIBLK_HUMAN_NPC_JUMP_COOLDOWN))
+		return 0
+	if(stamina > max_stamina * (1 - LEAP_STAMINA_RESERVE))
+		return 0
+	return LEAP_GAP
+
+/mob/living/carbon/human/ai_leap(turf/landing)
+	if(!(mobility_flags & MOBILITY_STAND) || IsOffBalanced() || pulledby)
+		return FALSE
+	return npc_jump_to(landing)
+
+/mob/living/carbon/human/proc/npc_jump_to(turf/dest)
 	var/datum/intent/old_mmb = mmb_intent
 	var/datum/intent/old_used = used_intent
 	var/old_m_intent = m_intent
@@ -234,7 +251,6 @@
 	// Run for full 3-tile range if the gap is wide enough
 	if(get_dist(src, dest) > LEAP_WALK_RANGE)
 		m_intent = MOVE_INTENT_RUN
-	emote("battlecry", forced = TRUE)
 	var/jumped = jump_action(dest)
 	QDEL_NULL(mmb_intent)
 	mmb_intent = old_mmb
@@ -365,6 +381,7 @@
 #undef LEAP_STAMINA_RESERVE
 #undef LEAP_COOLDOWN
 #undef LEAP_WALK_RANGE
+#undef LEAP_GAP
 #undef THROW_WINDUP_TIME
 #undef THROW_MAX_DIST
 #undef THROW_MIN_DIST

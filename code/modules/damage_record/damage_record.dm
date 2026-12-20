@@ -134,7 +134,7 @@
 	was_grabbed = !!victim.pulledby
 	was_exposed = !!victim.has_status_effect(/datum/status_effect/debuff/exposed)
 	was_vulnerable = !!victim.has_status_effect(/datum/status_effect/debuff/vulnerable)
-	SScombat_telemetry.open_victims += victim
+	SScombat_telemetry.open_victims[victim] = TRUE
 	return TRUE
 
 /datum/damage_record/proc/describe_hit(mob/living/victim, hit_zone, raw, block, penetration, reduced, was_blunted)
@@ -230,6 +230,14 @@
 		return
 	damage_record.close_hit(src)
 
+/mob/living/proc/end_harm(mob/living/attacker)
+	finish_harm(attacker)
+	pause_harm()
+
+/mob/living/proc/pass_shock_blame(mob/living/conductor)
+	if(!start_harm(conductor.damage_record?.striker, "shock", TRUE))
+		face_hazard("shock")
+
 /mob/living/proc/resume_harm(datum/harm_source/culprit, new_cause, new_means, measured = TRUE)
 	if(!culprit || stat == DEAD || QDELETED(src))
 		return FALSE
@@ -265,6 +273,7 @@
 	damage_record.measuring = FALSE
 	damage_record.dealt = 0
 	damage_record.live_at = -1
+	damage_record.live_wound = null
 
 /mob/living/proc/face_hazard(hazard)
 	return resume_harm(get_harm_source(), hazard)
@@ -276,23 +285,32 @@
 /mob/living/proc/limb_struck(obj/item/bodypart/limb, mob/living/user, damage, hit_zone, raw, block, was_blunted, obj/item/weapon_used)
 	if(damage_record?.live_at == world.time && (!user || damage_record.hit_locked || damage_record.striker == user))
 		damage_record.credit_progress(src)
+		if(user && damage_record.hit_open && !damage_record.described)
+			describe_blow(hit_zone, raw || damage, block, damage, was_blunted)
 		return
-	if(!user || !start_harm(user, weapon_used))
+	if(!user)
+		return
+	if(damage_record?.hit_open)
+		damage_record.surface_baseline += damage
+	if(!start_harm(user, weapon_used))
 		return
 	damage_record.surface_baseline -= damage
 	damage_record.damage_before -= damage
-	describe_harm(hit_zone, raw || damage, block, null, damage, was_blunted)
+	describe_blow(hit_zone, raw || damage, block, damage, was_blunted)
+
+/mob/living/proc/describe_blow(hit_zone, raw, block, damage, was_blunted)
+	describe_harm(hit_zone, raw, block, null, damage, was_blunted)
 	if(!block)
 		damage_record.armor_text = null
 
 /mob/living/proc/adopt_damage_record(mob/living/former, dying = FALSE)
 	if(!former.damage_record)
 		return
-	if(dying)
-		former.resolve_killer()
-		former.damage_record.resolved = TRUE
-	else
+	if(!dying)
 		former.damage_record.close_hit(former)
+	else if(former.stat != DEAD)
+		former.resolve_killer()
+	former.damage_record.resolved = dying
 	damage_record = former.damage_record
 	former.damage_record = null
 
@@ -305,6 +323,11 @@
 	damage_record.resolved = FALSE
 	damage_record.killer = null
 	damage_record.assists = null
+	damage_record.last_source = null
+	damage_record.self_kill = FALSE
+	damage_record.death_cause = null
+	damage_record.killed_with = null
+	damage_record.death_type = null
 
 /mob/living/proc/was_killed_by(mob/living/suspect)
 	return suspect && damage_record?.killer && damage_record.killer == suspect.get_harm_source()

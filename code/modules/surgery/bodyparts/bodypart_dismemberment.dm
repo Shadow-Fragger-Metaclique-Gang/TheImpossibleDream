@@ -272,6 +272,7 @@
 	var/atom/drop_location = owner.drop_location()
 	var/mob/living/carbon/was_owner = owner
 	update_limb(dropping_limb = TRUE)
+	remove_splint()
 
 	if(length(wounds))
 		var/list/stored_wounds = list()
@@ -303,7 +304,6 @@
 		else
 			qdel(bandage)
 		bandage = null
-	remove_splint()
 
 	if(!special)
 		for(var/obj/item/organ/organ as anything in was_owner.internal_organs) //internal organs inside the dismembered limb are dropped.

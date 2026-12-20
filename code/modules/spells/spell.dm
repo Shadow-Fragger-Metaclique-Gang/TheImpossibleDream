@@ -621,7 +621,11 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	for(var/mob/living/struck in targets)
 		if(struck != user)
 			struck.start_harm(user, src, unproven = TRUE)
-	if(cast(targets, user = user))
+	var/cast_done = cast(targets, user = user)
+	for(var/mob/living/struck in targets)
+		if(struck != user)
+			struck.end_harm(user)
+	if(cast_done)
 		// Self spells bypass the ranged_ability click pipeline, which is where
 		// releasedrain stamina cost is normally applied (via mob_helpers.dm).
 		// Apply it here so ALL spell types properly drain stamina on cast.

@@ -18,6 +18,9 @@
 			var/obj/blocker = thing
 			rank = max(rank, blocker.nav_obstacle_rank())
 	switch(rank)
+		if(0)
+			if(isopenspace(src) && swim_surface_bed())
+				code |= NAV_CLASS_SWIM
 		if(NAV_RANK_UNSAFE)
 			code |= NAV_CLASS_UNSAFE
 		if(NAV_RANK_SOLID)
@@ -116,7 +119,31 @@
 		profile |= NAV_PROFILE_SHORT_SIGHTED
 		if(ai_root.order)
 			profile |= NAV_PROFILE_SEEKS_WAY_IN
+	if(swims_well())
+		profile |= NAV_PROFILE_SWIMS
+	else if(dares_swim())
+		profile |= NAV_PROFILE_SWIMS_IF_TRAPPED
+	profile |= nav_leap() << NAV_PROFILE_LEAP_SHIFT
 	return profile
+
+/mob/living/proc/nav_leap()
+	return 0
+
+/mob/living/proc/ai_leap(turf/landing)
+	return FALSE
+
+/mob/living/proc/can_leap_gap(turf/from, turf/into)
+	if(get_dist(from, into) > nav_leap() + 1 || (from.x != into.x && from.y != into.y))
+		return FALSE
+	if(into.density || into.is_blocked_turf(TRUE) || !into.can_traverse_safely(src))
+		return FALSE
+	var/direction = get_dir(from, into)
+	var/turf/over = get_step(from, direction)
+	while(over && over != into)
+		if(over.density || over.is_blocked_turf(TRUE))
+			return FALSE
+		over = get_step(over, direction)
+	return !!over
 
 /mob/living/proc/nav_has_relaxed_passage()
 	if(pass_flags & (PASSTABLE | PASSGRILLE | PASSMOB))

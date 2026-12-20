@@ -45,7 +45,8 @@
 		top = max(top, rock.z)
 	var/levels = top - bottom + 1
 	if(levels < 1 || length(cave_mix) != levels)
-		CRASH("[type] has [levels] rock levels but [length(cave_mix)] cave mixes")
+		stack_trace("[type] has [levels] rock levels but [length(cave_mix)] cave mixes")
+		return
 	var/list/datum/cave_biome/biomes = list()
 	var/list/pools = list()
 	var/list/cover = list()
@@ -72,7 +73,8 @@
 		planes += plan_mouths(top + 1)
 	var/plan = call_ext(IMPOSSIBLE_RUST, "byond:cave_generate")(settings.Join(";"), planes.Join())
 	if(!istext(plan) || copytext(plan, 1, 5) == "ERR:")
-		CRASH("Cave generation failed: [plan]")
+		stack_trace("Cave generation failed: [plan]")
+		return
 	var/list/rows = splittext(plan, "\n")
 	var/list/areas = list()
 	var/list/roomy = list()
@@ -180,7 +182,8 @@
 	var/turf/approach = get_step(landing, direction)
 	for(var/turf/ground as anything in RANGE_TURFS(2, shaft))
 		for(var/obj/growth in ground)
-			qdel(growth)
+			if(isstructure(growth) || isitem(growth))
+				qdel(growth)
 	for(var/turf/ground as anything in RANGE_TURFS(1, shaft))
 		if(ground != shaft && ground != landing)
 			ground.ChangeTurf(host_rock, null, CHANGETURF_IGNORE_AIR)

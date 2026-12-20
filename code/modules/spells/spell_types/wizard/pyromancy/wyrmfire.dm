@@ -258,7 +258,8 @@
 		new /obj/effect/curtain_fire(T, PILLAR_OF_FLAME_CURTAIN_LIFE, caster, aim_zone)
 		T.fire_act()
 		for(var/atom/A in T)
-			A.fire_act()
+			if(!ismob(A))
+				A.fire_act()
 		for(var/mob/living/L in T)
 			if(L.stat == DEAD)
 				continue

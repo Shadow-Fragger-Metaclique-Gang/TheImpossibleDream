@@ -94,6 +94,7 @@ pub struct Engine {
     band_pending: BTreeMap<u32, u32>,
     report_queue: VecDeque<u32>,
     report_queued: HashSet<u32>,
+    report_forced: HashSet<u32>,
     mats: Vec<String>,
     mat_ids: HashMap<String, usize>,
     mat_rgb: Vec<u32>,
@@ -475,6 +476,7 @@ impl Engine {
                 }
                 OP_CLEAR => {
                     self.cell_mut(k).mix.clear_vol();
+                    self.report_forced.insert(k);
                 }
                 OP_SET_SOURCE => {
                     let c = self.cell_mut(k);
@@ -1546,7 +1548,7 @@ impl Engine {
 
         let emit: Vec<u32> = self.touched.iter().copied().collect();
         for k in emit {
-            if self.sum_changed(k) && self.report_queued.insert(k) {
+            if (self.sum_changed(k) || self.report_forced.contains(&k)) && self.report_queued.insert(k) {
                 self.report_queue.push_back(k);
             }
         }
@@ -1557,7 +1559,7 @@ impl Engine {
                 break;
             };
             self.report_queued.remove(&k);
-            if !self.sum_changed(k) {
+            if !self.report_forced.remove(&k) && !self.sum_changed(k) {
                 continue;
             }
             if budget > 0 {

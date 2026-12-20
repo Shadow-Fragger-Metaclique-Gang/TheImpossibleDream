@@ -28,7 +28,7 @@
 
 /datum/controller/subsystem/horde/proc/command(mob/living/marcher, datum/ai_order/order)
 	var/datum/horde_march/march = march_of(marcher)
-	if(!march || marcher.stat == DEAD || !marcher.ai_root)
+	if(!march || marcher.stat == DEAD || marcher.client || !marcher.ai_root)
 		return FALSE
 	marcher.pet_passive = FALSE
 	enlist(marcher)
@@ -64,6 +64,15 @@
 		marcher.ai_cancel_actions()
 		.++
 
+/datum/controller/subsystem/horde/proc/slay(list/mob/living/marchers)
+	. = 0
+	for(var/mob/living/marcher as anything in marchers)
+		if(QDELETED(marcher) || marcher.client || marcher.stat == DEAD)
+			continue
+		UnregisterSignal(marcher, COMSIG_LIVING_DEATH)
+		marcher.death()
+		.++
+
 /datum/controller/subsystem/horde/proc/formation(turf/center, amount)
 	. = list()
 	while(isopenspace(center))
@@ -71,7 +80,7 @@
 	if(!center)
 		return
 	for(var/turf/open/spot in spiral_range_turfs(6, center))
-		if(isopenspace(spot) || spot.is_blocked_turf(TRUE))
+		if(isopenspace(spot) || spot.is_flooded() || spot.is_blocked_turf(TRUE))
 			continue
 		. += spot
 		if(length(.) >= amount)
@@ -117,7 +126,7 @@
 	compose_night(tonight)
 
 /datum/controller/subsystem/horde/proc/set_warband(datum/horde_night/tonight, warband)
-	if(!tonight.theme.warbands?[warband])
+	if(!istext(warband) || !tonight.theme.warbands?[warband])
 		return
 	tonight.warband = warband
 	compose_night(tonight)
@@ -171,6 +180,7 @@
 		return "down"
 	if(exit)
 		return "retreat"
-	if(!QDELETED(brain?.blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]))
+	var/atom/target = brain?.blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	if(!QDELETED(target))
 		return "fight"
 	return prey ? "hunt" : "march"

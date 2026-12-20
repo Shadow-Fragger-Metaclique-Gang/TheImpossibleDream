@@ -117,6 +117,12 @@ GLOBAL_LIST_INIT(occlusion_side_watchers, list(EAST, WEST))
 		compute_occlusion_sides()
 		register_occlusion()
 
+/obj/structure/fluff/railing/OnCrafted(dirin, user)
+	. = ..()
+	unregister_occlusion()
+	compute_occlusion_sides()
+	register_occlusion()
+
 /obj/Destroy(force)
 	if(occlusion_turf)
 		unregister_occlusion()

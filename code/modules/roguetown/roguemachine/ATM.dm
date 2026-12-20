@@ -82,8 +82,9 @@
 			var/mob/living/carbon/human/H = user
 			if(SShorde.open_account(H))
 
-				if(SStreasury.generate_money_account(P.get_real_price(), H))
-					record_round_statistic(STATS_MAMMONS_DEPOSITED, P.get_real_price())
+				if(!SStreasury.generate_money_account(P.get_real_price(), H))
+					return
+				record_round_statistic(STATS_MAMMONS_DEPOSITED, P.get_real_price())
 				qdel(P)
 				playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
 				return

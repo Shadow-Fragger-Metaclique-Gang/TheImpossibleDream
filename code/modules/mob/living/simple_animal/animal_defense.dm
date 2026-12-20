@@ -339,6 +339,7 @@
 				return
 		return
 	var/hitlim = simple_limb_hit(user.zone_selected)
+	start_harm(user, "bite")
 	var/armor = run_armor_check(null, "stab", armor_penetration = 0, damage = damage)
 	if(armor > 0)
 		user.next_attack_msg += VISMSG_ARMOR_BLOCKED

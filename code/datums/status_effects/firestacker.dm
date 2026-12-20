@@ -118,8 +118,10 @@
 
 	if(was_on_fire && !owner.on_fire)
 		owner.clear_alert(ALERT_FIRE)
+		SEND_SIGNAL(owner, COMSIG_LIVING_EXTINGUISHED, owner)
 	else if(!was_on_fire && owner.on_fire)
 		owner.throw_alert(ALERT_FIRE, fire_alert_type)
+		SEND_SIGNAL(owner, COMSIG_LIVING_IGNITED, owner)
 	owner.update_fire()
 
 /datum/status_effect/fire_handler/fire_stacks
@@ -240,7 +242,6 @@
 		moblight = new moblight_type(owner)
 
 	cache_stacks()
-	SEND_SIGNAL(owner, COMSIG_LIVING_IGNITED, owner)
 	return TRUE
 
 /**
@@ -250,7 +251,6 @@
 /datum/status_effect/fire_handler/fire_stacks/proc/extinguish()
 	QDEL_NULL(moblight)
 	on_fire = FALSE
-	SEND_SIGNAL(owner, COMSIG_LIVING_EXTINGUISHED, owner)
 	cache_stacks()
 
 /datum/status_effect/fire_handler/fire_stacks/on_remove()

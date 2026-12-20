@@ -99,6 +99,7 @@ SUBSYSTEM_DEF(horde)
 	var/list/turf/rooms = list()
 	var/list/storeys = list()
 	var/list/floors = list()
+	var/lowest_z
 	var/min_x
 	var/min_y
 	var/width
@@ -116,8 +117,10 @@ SUBSYSTEM_DEF(horde)
 	var/low_y = objective.y
 	var/high_x = objective.x
 	var/high_y = objective.y
+	lowest_z = objective.z
 	for(var/turf/room as anything in footprint)
 		storeys |= room.z
+		lowest_z = min(lowest_z, room.z)
 		if(istype(room, /turf/open/floor))
 			rooms += room
 		low_x = min(low_x, room.x)
@@ -200,6 +203,9 @@ SUBSYSTEM_DEF(horde)
 	objective = new_objective
 	still_since = world.time
 	SShorde.RegisterSignal(marcher, COMSIG_LIVING_DEATH, TYPE_PROC_REF(/datum/controller/subsystem/horde, claim_bounty))
+
+/datum/horde_march/proc/fights()
+	return !QDELETED(marcher) && marcher.stat == CONSCIOUS && !marcher.resting
 
 /datum/horde_night
 	var/number
@@ -464,9 +470,9 @@ SUBSYSTEM_DEF(horde)
 	tonight.spawn_gap = mutator ? mutator.spawn_gap : 0
 	tonight.calm = mutator ? mutator.calm : FALSE
 	tonight.rear_units = mutator?.rear_units
-	tonight.roster = tonight.theme.roll_units(tonight)
 	if(mutator)
 		tonight.tier_cap *= mutator.tier_cap_mult
+	tonight.roster = tonight.theme.roll_units(tonight)
 	var/list/override = mutator?.roll_units(tonight, history)
 	if(length(override))
 		tonight.roster = override
@@ -507,6 +513,7 @@ SUBSYSTEM_DEF(horde)
 	return pickweight(choices)
 
 /datum/controller/subsystem/horde/proc/end_night()
+	night.stragglers = null
 	history += night
 	log_game("Horde night [night.number] ended after [night.wave] waves having spent [night.total_spent] TP")
 	night = null
@@ -531,7 +538,7 @@ SUBSYSTEM_DEF(horde)
 
 /datum/controller/subsystem/horde/proc/feed_night()
 	var/datum/horde_night/tonight = night
-	var/foes = length(marches) - count_ambushers()
+	var/foes = count_foes()
 	gauge_intensity()
 	tonight.advance_stage(foes)
 	if(tonight.stage != HORDE_BUILD || tonight.spent >= tonight.budget || world.time < tonight.next_group_at)
@@ -562,14 +569,14 @@ SUBSYSTEM_DEF(horde)
 		var/damage = player.getBruteLoss() + player.getFireLoss()
 		var/hurt = max(0, damage - (isnull(last_damage[player]) ? damage : last_damage[player]))
 		wounds[player] = damage
-		if(player.stat != CONSCIOUS)
+		if(player.stat != CONSCIOUS && !player.IsSleeping())
 			gauged[player] = 100
 			continue
 		var/foes = 0
 		var/mob/living/prowler
 		for(var/datum/horde_march/march as anything in marches)
 			var/mob/living/marcher = march.marcher
-			if(QDELETED(marcher) || marcher.stat == DEAD || marcher.z != player.z)
+			if(!march.fights() || marcher.z != player.z)
 				continue
 			var/distance = get_dist(marcher, player)
 			if(distance <= foe_range)
@@ -598,9 +605,16 @@ SUBSYSTEM_DEF(horde)
 	if(!here)
 		return TRUE
 	for(var/turf/objective as anything in objectives)
-		if(within_building(here, objective, haven_margin))
+		var/datum/horde_building/building = building_of(objective)
+		if(here.z >= building.lowest_z && building.reach_of(here) <= haven_margin)
 			return TRUE
 	return FALSE
+
+/datum/controller/subsystem/horde/proc/count_foes()
+	. = 0
+	for(var/datum/horde_march/march as anything in marches)
+		if(!march.ambusher && march.fights())
+			.++
 
 /datum/controller/subsystem/horde/proc/count_ambushers()
 	. = 0
@@ -706,12 +720,29 @@ SUBSYSTEM_DEF(horde)
 		for(var/turf/close in range(spawn_distance - 1, locate(eye.x, eye.y, center.z)))
 			.[close] = TRUE
 
-/datum/controller/subsystem/horde/proc/hidden_spots(turf/center, radius)
+/datum/controller/subsystem/horde/proc/hidden_spots(turf/center, radius, list/within)
 	. = list()
 	var/list/seen = seen_turfs(center, radius)
 	for(var/turf/open/floor/spot in range(radius, center))
-		if(!seen[spot] && !off_limits(spot) && !spot.is_flooded() && !spot.is_blocked_turf(TRUE))
+		if(!seen[spot] && (!within || !isnull(within[spot])) && !off_limits(spot) && !spot.is_flooded() && !spot.is_blocked_turf(TRUE))
 			.[spot] = TRUE
+
+/datum/controller/subsystem/horde/proc/walkable_from(turf/center, reach)
+	. = list()
+	.[center] = 0
+	var/list/frontier = list(center)
+	var/cursor = 1
+	while(cursor <= length(frontier))
+		var/turf/here = frontier[cursor++]
+		var/taken = .[here]
+		if(taken >= reach)
+			continue
+		for(var/direction in GLOB.cardinals)
+			var/turf/open/floor/next = get_step(here, direction)
+			if(!istype(next) || !isnull(.[next]) || next.is_flooded() || next.is_blocked_turf(TRUE))
+				continue
+			.[next] = taken + 1
+			frontier += next
 
 /datum/controller/subsystem/horde/proc/off_limits(turf/spot)
 	if(istype(spot.loc, /area/rogue/indoors))
@@ -749,12 +780,12 @@ SUBSYSTEM_DEF(horde)
 		if(length(spots))
 			return spots
 
-/datum/controller/subsystem/horde/proc/tunnel_spots(turf/center)
+/datum/controller/subsystem/horde/proc/tunnel_spots(turf/center, list/within)
 	. = list()
 	var/furthest = 2
 	for(var/turf/open/floor/spot in range(ambush_reach, center))
 		var/distance = get_dist(spot, center)
-		if(distance < furthest || off_limits(spot) || spot.is_flooded() || spot.is_blocked_turf(TRUE))
+		if(distance < furthest || isnull(within[spot]) || off_limits(spot) || spot.is_flooded() || spot.is_blocked_turf(TRUE))
 			continue
 		if(distance > furthest)
 			furthest = distance
@@ -776,9 +807,10 @@ SUBSYSTEM_DEF(horde)
 		if(center.z > surface.z || (!ambush && center.z < surface.z))
 			center = surface
 		if(center.z < surface.z)
-			spots = hidden_spots(center, ambush_reach)
+			var/list/reachable = walkable_from(center, ambush_reach * 2)
+			spots = hidden_spots(center, ambush_reach, reachable)
 			if(!length(spots))
-				spots = tunnel_spots(center)
+				spots = tunnel_spots(center, reachable)
 		else
 			spots = scatter_spots(center, ambush ? ambush_reach : spawn_reach)
 	if(!length(spots))
@@ -807,6 +839,16 @@ SUBSYSTEM_DEF(horde)
 	marches += march
 	enlist(recruit)
 	return march
+
+/datum/controller/subsystem/horde/proc/is_horde(mob/living/suspect)
+	return enabled && suspect && HAS_TRAIT_FROM(suspect, TRAIT_BASHDOORS, HORDE_TRAIT)
+
+/datum/controller/subsystem/horde/proc/adopt(mob/living/offspring)
+	if(QDELETED(offspring))
+		return
+	var/datum/horde_march/march = muster(offspring)
+	if(!night)
+		begin_retreat(march)
 
 /datum/controller/subsystem/horde/proc/warn_player(mob/living/player, human)
 	if(player.cmode || (player.in_combat_until && world.time < player.in_combat_until + alert_quiet))
@@ -857,6 +899,7 @@ SUBSYSTEM_DEF(horde)
 	var/mob/living/marcher = march.marcher
 	march.exit = null
 	march.waypoint = null
+	march.ambusher = FALSE
 	marcher.pet_passive = FALSE
 	marcher.ai_bb_clear(AIBLK_BASIC_MOB_FLEEING)
 	enlist(marcher)
@@ -916,6 +959,10 @@ SUBSYSTEM_DEF(horde)
 		if(QDELETED(marcher) || marcher.stat == DEAD)
 			marches -= march
 			continue
+		if(QDELETED(march.prey))
+			march.prey = null
+		if(QDELETED(march.quarry))
+			march.quarry = null
 		if(marcher.ai_root?.pause_sources)
 			continue
 		if(marcher.ai_root?.order)
@@ -933,7 +980,7 @@ SUBSYSTEM_DEF(horde)
 			march.waypoint = null
 			continue
 		var/turf/here = get_turf(marcher)
-		if(here != march.last_turf)
+		if(here != march.last_turf || world.time < marcher.next_door_bash)
 			march.last_turf = here
 			march.still_since = world.time
 		if(march.waypoint && get_dist(here, march.waypoint) > 1 && world.time - march.still_since < stuck_grace)
@@ -1038,7 +1085,7 @@ SUBSYSTEM_DEF(horde)
 /datum/controller/subsystem/horde/proc/open_turf_near(turf/center, radius = 2)
 	if(!center)
 		return null
-	for(var/turf/open/floor/spot in range(radius, center))
+	for(var/turf/open/floor/spot in spiral_range_turfs(radius, center))
 		if(!spot.is_flooded() && !spot.is_blocked_turf(TRUE))
 			return spot
 	return null

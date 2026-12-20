@@ -135,14 +135,14 @@ const WavePane = () => {
                 ? `Wave ${night.wave}, ${night.stage}${
                     night.stage_left ? ` for ${duration(night.stage_left)}` : ''
                   }`
-                : 'Rolled ahead, waiting for nightfall'}
+                : 'Waiting for nightfall'}
             </Box>
           </Stack.Item>
           <Stack.Item className="HordeMenu__headerButtons">
             <Button
               icon={director.ai_paused ? 'play' : 'snowflake'}
               selected={!!director.ai_paused}
-              tooltip="Frozen mobs do not move, think, bleed or heal"
+              tooltip="Pauses all AI processing and freezes all mobs in place"
               onClick={() => act('pause_ai')}
             >
               {director.ai_paused ? 'Resume AI' : 'Pause AI'}
@@ -150,7 +150,7 @@ const WavePane = () => {
             <Button
               icon={director.spawning_paused ? 'play' : 'ban'}
               selected={!!director.spawning_paused}
-              tooltip="Also stops the wave's timers"
+              tooltip="Pauses all mob spawning and any existing wave timers"
               onClick={() => act('pause_spawning')}
             >
               {director.spawning_paused ? 'Resume spawns' : 'Pause spawns'}

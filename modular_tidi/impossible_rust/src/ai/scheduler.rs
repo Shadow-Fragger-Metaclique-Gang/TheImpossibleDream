@@ -67,7 +67,7 @@ fn work(jobs: Receiver<Job>) {
         if job.use_blockers {
             blockers_near(job.start, job.goal, &mut job.avoid);
         }
-        let path = search(&grid, &job);
+        let path = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| search(&grid, &job))).unwrap_or_default();
         let mut guard = results();
         match guard.get_or_insert_with(HashMap::new).get_mut(&job.id) {
             Some(slot) => *slot = Some(path),

@@ -1785,6 +1785,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 			target.next_attack_msg.Cut()
 			var/nodmg = FALSE
 			damage = target.armor_reduced_damage(damage, armor_block, null)
+			target.start_harm(user)
 			if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, 0, wounds_handled = !!affecting))
 			// [/SURREALIS-EDIT]
 				nodmg = TRUE
@@ -1926,6 +1927,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 		*/
 		var/armor_block = target.run_armor_check(selzone, "blunt", armor_penetration = (HAS_TRAIT(user, TRAIT_CIVILIZEDBARBARIAN) ? max(user.STASTR + (user.STASTR - 10) * STR_PEN_FACTOR, 0) : 0), blade_dulling = BCLASS_BLUNT)
 		var/damage = target.armor_reduced_damage(user.get_punch_dmg(), armor_block, null)
+		target.start_harm(user)
 		if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, 0, wounds_handled = !!affecting))
 		// [/SURREALIS-EDIT]
 			target.next_attack_msg += VISMSG_ARMOR_BLOCKED

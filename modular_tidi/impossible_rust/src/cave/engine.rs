@@ -435,6 +435,11 @@ impl Stack {
         text
     }
 
+    pub fn linked(&self, mouths: bool) -> bool {
+        let top = self.levels.len() - 1;
+        (0..top + usize::from(mouths)).all(|lower| self.stairs.iter().any(|stair| stair.level == lower))
+    }
+
     pub fn reachable(&self) -> (usize, usize) {
         let grid = Grid { w: self.w, h: self.h };
         let top = self.levels.len() - 1;
@@ -484,13 +489,12 @@ fn join(grid: &Grid, open: &mut [bool], allowed: &[bool], pocket_min: usize) {
     }
     let mut main = vec![false; open.len()];
     pieces[0].iter().for_each(|index| main[*index] = true);
-    for piece in &pieces[1..] {
-        let path = if piece.len() < pocket_min {
-            None
-        } else {
-            grid.tunnel(piece, |index| main[index], |index| allowed[index], open.len())
-        };
-        match path {
+    let joinable = 1 + pieces[1..].iter().take_while(|piece| piece.len() >= pocket_min).count();
+    for pocket in &pieces[joinable..] {
+        pocket.iter().for_each(|index| open[*index] = false);
+    }
+    for piece in &pieces[1..joinable] {
+        match grid.tunnel(piece, |index| main[index], |index| allowed[index], open.len()) {
             None => piece.iter().for_each(|index| open[*index] = false),
             Some(path) => {
                 for index in path {

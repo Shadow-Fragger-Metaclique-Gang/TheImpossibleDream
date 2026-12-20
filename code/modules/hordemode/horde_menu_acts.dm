@@ -68,8 +68,8 @@
 				SShorde.set_next_number(clamp(round(params["number"]), 1, 100))
 				announce_act("set the next night to number [tonight.number]")
 		if("set_knob")
-			var/list/knob = horde_night_knobs()[params["key"]]
-			var/value = knob_value(knob, params["value"])
+			var/list/knob = istext(params["key"]) ? horde_night_knobs()[params["key"]] : null
+			var/value = knob && knob_value(knob, params["value"])
 			if(!isnull(value))
 				SShorde.set_override(tonight, knob["key"], value)
 				announce_act("set [knob["name"]] of [label] to [params["value"]]")
@@ -84,6 +84,8 @@
 			if(SShorde.night && (params["stage"] in list(HORDE_BUILD, HORDE_PEAK, HORDE_RELAX)))
 				tonight.enter_stage(params["stage"])
 				tonight.next_group_at = world.time
+				if(SShorde.spawning_paused_at)
+					SShorde.spawning_paused_at = world.time
 				announce_act("moved [label] to wave [tonight.wave], [tonight.stage]")
 		else
 			return FALSE
@@ -190,10 +192,7 @@
 				marcher.fully_heal(admin_revive = TRUE)
 			announce_act("healed [length(selected)] horde mobs")
 		if("slay")
-			var/list/doomed = subjects(params["scope"])
-			for(var/mob/living/marcher as anything in doomed)
-				marcher.death()
-			announce_act("slew [length(doomed)] horde mobs")
+			announce_act("slew [SShorde.slay(subjects(params["scope"]))] horde mobs")
 		if("remove")
 			var/list/doomed = subjects(params["scope"])
 			for(var/mob/living/marcher as anything in doomed)

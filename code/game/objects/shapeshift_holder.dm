@@ -193,6 +193,8 @@
 		temp.Unconscious(knockout, TRUE, TRUE)
 
 	if(death)
+		if(shape)
+			temp.adopt_damage_record(shape, TRUE)
 		temp.death()
 	else if(source?.convert_damage && shape)
 		temp.revive(full_heal = TRUE, admin_revive = FALSE)

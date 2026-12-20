@@ -135,6 +135,8 @@ SUBSYSTEM_DEF(liquid)
 /datum/controller/subsystem/liquid/fire(resumed = FALSE)
 	if(world.time >= next_wetness)
 		dry_ground()
+		if(state != SS_RUNNING)
+			return
 	if(!live)
 		return
 	if(tick_in_flight)
@@ -142,6 +144,7 @@ SUBSYSTEM_DEF(liquid)
 		if(!islist(res))
 			liquid_check(res, "liquid_tick_collect")
 			tick_in_flight = FALSE
+			live = !liquid_engine_lost(res)
 			return
 		if(!length(res))
 			return
@@ -178,6 +181,7 @@ SUBSYSTEM_DEF(liquid)
 		woken = FALSE
 	else
 		liquid_check(begun, "liquid_tick_begin")
+		live = !liquid_engine_lost(begun)
 
 /datum/controller/subsystem/liquid/proc/query_engine(func, list/arguments, datum/callback/reply)
 	if(!live)
@@ -235,6 +239,8 @@ SUBSYSTEM_DEF(liquid)
 		remove_puddle(cell)
 	if(sum > old_sum && (cell.basin_level || sum >= LIQUID_TIER_2_DEPTH))
 		wake_art_basins(T, cell, sum)
+	if((old_sum >= SUBMERSION_FLUID_THRESHOLD) != (sum >= SUBMERSION_FLUID_THRESHOLD))
+		nav_mark_dirty(GET_TURF_ABOVE(T))
 	if(istype(T, /turf/open/water))
 		var/turf/open/water/W = T
 		if(W.sync_water_tier())

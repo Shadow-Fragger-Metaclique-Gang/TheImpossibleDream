@@ -760,7 +760,7 @@
 
 ///As the name suggests, this should be called to apply electric shocks.
 /mob/living/proc/electrocute_act(shock_damage, source, siemens_coeff = 1, flags = NONE)
-	if(source != src && !start_harm(source, "shock") && !live_harm_source())
+	if(source != src && !live_harm_source() && !start_harm(source, "shock"))
 		face_hazard("shock")
 	SEND_SIGNAL(src, COMSIG_LIVING_ELECTROCUTE_ACT, shock_damage, source, siemens_coeff, flags)
 	shock_damage *= siemens_coeff

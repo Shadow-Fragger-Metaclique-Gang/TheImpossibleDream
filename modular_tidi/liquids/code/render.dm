@@ -155,14 +155,16 @@
 		return
 	var/datum/liquid_cell/cell = T.liquid_cell
 	var/live_level = LIQUID_LEVEL(T)
-	if(!T.liquid_overlay && live_level == FLUID_EMPTY && !isopenspace(T))
+	var/fluid_level = get_vis_fluid_level(T, live_level)
+	if(live_level == FLUID_EMPTY && fluid_level == FLUID_EMPTY && !isopenspace(T))
+		if(T.liquid_overlay)
+			QDEL_NULL(T.liquid_overlay)
 		return
 	var/obj/effect/liquid/overlay = T.ensure_liquid_overlay()
 	var/ncolor = cell_vis_color(cell)
 	if(!ncolor && cell?.depth)
 		var/datum/liquid/most = T.dominant_liquid()
 		ncolor = most?.color
-	var/fluid_level = get_vis_fluid_level(T, live_level)
 
 	if(isopenspace(T))
 		var/turf/below = T.liquid_bed_below()

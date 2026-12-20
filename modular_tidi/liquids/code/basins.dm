@@ -6,10 +6,14 @@
 
 /turf/open/lava
 	liquid_art = TRUE
+	var/basin_liquid = /datum/liquid/lava
+
+/turf/open/lava/acid
+	basin_liquid = /datum/liquid/acid
 
 /turf/open/lava/Initialize(mapload)
 	. = ..()
-	set_liquid_basin(/datum/liquid/lava, LIQUID_TIER_2_DEPTH)
+	set_liquid_basin(basin_liquid, LIQUID_TIER_2_DEPTH)
 
 /datum/controller/subsystem/liquid/proc/wake_art_basins(turf/T, datum/liquid_cell/cell, sum)
 	if(cell.basin_level)

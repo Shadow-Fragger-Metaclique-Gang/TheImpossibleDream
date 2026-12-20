@@ -113,6 +113,9 @@
 	former_intercept = null
 
 /datum/horde_menu/proc/InterceptClickOn(mob/user, params, atom/clicked)
+	if(!check_rights_for(user.client, HORDE_MENU_RIGHTS))
+		disarm()
+		return FALSE
 	var/list/modifiers = params2list(params)
 	if(modifiers["right"])
 		disarm()

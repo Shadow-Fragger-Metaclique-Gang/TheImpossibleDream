@@ -113,10 +113,14 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 			liquid_douse(depth)
 
 /turf/proc/douse_contents()
+	if(PLATFORM_OVER_LIQUID(src))
+		return FALSE
 	var/depth = dousing_depth()
 	if(depth < LIQUID_DOUSE_THRESHOLD)
 		return FALSE
-	for(var/atom/movable/AM as anything in contents)
+	for(var/atom/movable/AM in contents)
+		if(QDELETED(AM))
+			continue
 		if(isobj(AM))
 			var/obj/O = AM
 			O.water_douse(depth)
@@ -130,6 +134,8 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 	var/next_absorption = 0
 	var/absorption_cursor = 1
 	var/next_evaporation = 0
+	var/evaporation_cursor = 1
+	var/list/evaporation_heat
 	var/next_rain = 0
 
 /datum/controller/subsystem/liquid/proc/run_passes()
@@ -143,7 +149,6 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 	if(world.time >= next_absorption)
 		absorb_puddles()
 	if(world.time >= next_evaporation)
-		next_evaporation = world.time + LIQUID_EVAP_INTERVAL
 		evaporate_puddles()
 	if(world.time >= next_rain)
 		next_rain = world.time + RAIN_INJECT_INTERVAL
@@ -197,22 +202,30 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 	next_absorption = last < total ? world.time : world.time + LIQUID_ABSORPTION_INTERVAL
 
 /datum/controller/subsystem/liquid/proc/evaporate_puddles()
+	var/total = length(puddles)
+	if(evaporation_cursor > total)
+		evaporation_cursor = 1
+	var/last = min(evaporation_cursor + LIQUID_SWEEP_SLICE - 1, total)
 	var/is_day = GLOB.tod == "day"
-	var/list/heated
-	for(var/turf/open/T as anything in puddles)
+	for(var/i in evaporation_cursor to last)
+		var/turf/open/T = puddles[i]
 		if(!istype(T) || istype(T, /turf/open/water))
 			continue
 		var/depth = LIQUID_DEPTH(T)
 		if(depth < MIN_FLUID_VOLUME || depth >= LIQUID_EVAP_THRESHOLD)
 			continue
 		if(!is_day || !T.outdoor_effect || T.outdoor_effect.weatherproof)
-			if(isnull(heated))
-				heated = heated_turfs()
-			if(!heated[T])
+			evaporation_heat ||= heated_turfs()
+			if(!evaporation_heat[T])
 				continue
 		var/datum/liquid/fluid = T.band_liquid()
 		if(fluid)
 			T.take_liquid(fluid.key, LIQUID_EVAP_AMOUNT)
+	evaporation_cursor = last + 1
+	if(last < total)
+		return
+	evaporation_heat = null
+	next_evaporation = world.time + LIQUID_EVAP_INTERVAL
 
 /datum/controller/subsystem/liquid/proc/heated_turfs()
 	var/list/heated = list()

@@ -232,7 +232,7 @@
 	if(!istype(owner_clan))
 		return INITIALIZE_HINT_QDEL
 	src.owner_clan = owner_clan
-	. = ..()
+	. = ..(mapload, starting_volume, starting_temperature)
 
 /obj/effect/hotspot/vampiric/Destroy()
 	owner_clan = null

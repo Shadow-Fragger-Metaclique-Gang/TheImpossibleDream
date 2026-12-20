@@ -133,7 +133,7 @@
 	var/turf_used_step = feet_covered ? step_location.footstep : step_location.barefootstep
 	// [SURREALIS-ADD] - LIQUIDS
 	var/liquid_level = LIQUID_LEVEL(step_location)
-	if(liquid_level > FLUID_EMPTY && !PLATFORM_OVER_LIQUID(step_location))
+	if(liquid_level > FLUID_EMPTY && !step_location.liquid_art && !PLATFORM_OVER_LIQUID(step_location))
 		turf_used_step = liquid_level > FLUID_VERY_HIGH ? FOOTSTEP_WATER : FOOTSTEP_SHALLOW
 	// [/SURREALIS-ADD]
 	var/list/step_data = used_step_list[turf_used_step]

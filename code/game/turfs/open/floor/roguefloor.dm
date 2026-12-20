@@ -382,7 +382,7 @@
 	return ispath(ground, /turf/open/floor/rogue/snow) || ispath(ground, /turf/open/floor/rogue/snowrough) || ispath(ground, /turf/open/floor/rogue/snowpatchy)
 
 /proc/is_natural_floor(turf/T)
-	return is_dirt_floor(T) || is_grass_floor(T) || is_surface(T, /turf/open/floor/rogue/snow) || istype(T, /turf/open/water/swamp)
+	return is_dirt_floor(T) || is_grass_floor(T) || is_snow_floor(T) || istype(T, /turf/open/water/swamp)
 
 /turf/open/floor/rogue/soil
 	substrate = /turf/open/floor/rogue/soil

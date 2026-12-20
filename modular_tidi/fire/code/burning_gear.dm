@@ -11,6 +11,7 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 
 /mob/living/carbon/human
 	var/last_soaked = -INFINITY
+	var/soak_hissed
 
 /obj/effect/temp_visual/fire_flash
 	icon = 'icons/mob/OnFire.dmi'
@@ -134,6 +135,7 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	fire_act()
 	var/mob/living/holder = loc
 	if(isliving(holder) && (src in holder.held_items))
+		holder.face_hazard("fire")
 		holder.apply_damage(GEAR_HAND_SCORCH, BURN, (holder.get_held_index_of_item(src) % 2) ? BODY_ZONE_L_ARM : BODY_ZONE_R_ARM)
 		to_chat(holder, span_userdanger("The burning [name] sears my hand!"))
 
@@ -142,7 +144,7 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	if(!(resistance_flags & ON_FIRE) || !ishuman(user))
 		return
 	var/mob/living/carbon/human/wearer = user
-	if(src in wearer.held_items)
+	if(!(src in wearer.gear_layers()))
 		return
 	extinguish()
 	wearer.relight(src)
@@ -150,8 +152,12 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 /mob/living/proc/set_alight(strength = 1, zone)
 	if(strength <= 0 || QDELETED(src) || HAS_TRAIT(src, TRAIT_NOFIRE) || ("lava" in weather_immunities) || has_status_effect(/datum/status_effect/buff/emberward))
 		return FALSE
-	new /obj/effect/temp_visual/fire_flash(get_turf(src))
-	return catch_fire(strength, zone)
+	var/blamed = !live_harm_source() && face_hazard("fire")
+	. = catch_fire(strength, zone)
+	if(.)
+		new /obj/effect/temp_visual/fire_flash(get_turf(src))
+	if(blamed)
+		pause_harm()
 
 /mob/living/proc/catch_fire(strength, zone)
 	var/datum/status_effect/fire_handler/fire_stacks/afterburn/burn = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/afterburn)
@@ -163,7 +169,9 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 
 /mob/living/carbon/human/catch_fire(strength, zone)
 	if(world.time < last_soaked + SOAKED_GEAR_TIME)
-		visible_message(span_notice("The flames hiss out against [src]'s soaked clothes."))
+		if(soak_hissed != last_soaked)
+			soak_hissed = last_soaked
+			visible_message(span_notice("The flames hiss out against [src]'s soaked clothes."))
 		return FALSE
 	. = FALSE
 	var/zones_lit = clamp(CEILING(strength / 3, 1), 1, length(GLOB.gear_fire_zones))
@@ -174,9 +182,12 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 			. = TRUE
 		zone = null
 
+/mob/living/carbon/human/proc/gear_layers()
+	return list(cloak, backr, backl, head, wear_mask, wear_neck, wear_armor, wear_wrists, gloves, shoes, wear_pants, wear_shirt)
+
 /mob/living/carbon/human/proc/next_layer(zone, obj/item/clothing/above)
 	var/passed = !above
-	for(var/obj/item/clothing/layer in list(cloak, head, wear_mask, wear_armor, wear_wrists, gloves, shoes, wear_pants, wear_shirt))
+	for(var/obj/item/clothing/layer in gear_layers())
 		if(!passed)
 			passed = layer == above
 			continue
@@ -214,10 +225,9 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 /mob/living/carbon/human/proc/relight(obj/item/clothing/item)
 	if(!item.fire_material())
 		return
-	var/datum/status_effect/fire_handler/fire_stacks/gear/fire = gear_fire()
 	for(var/zone in GLOB.gear_fire_zones)
-		if(fire && zone2covered(zone, item.body_parts_covered_dynamic) && !item.burnt_out(zone))
-			fire.light_gear(item, zone, 1)
+		if(zone2covered(zone, item.body_parts_covered_dynamic) && !item.burnt_out(zone))
+			gear_fire()?.light_gear(item, zone, 1)
 
 /mob/living/proc/pat_out(mob/living/carbon/helper)
 	var/datum/status_effect/fire_handler/fire_stacks/gear/fire = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
@@ -228,6 +238,7 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	fire.pat_down()
 	var/mob/living/carbon/human/handy = helper
 	if(!ishuman(helper) || !handy.gloves)
+		helper.face_hazard("fire")
 		helper.apply_damage(GEAR_HAND_SCORCH, BURN, (helper.active_hand_index % 2) ? BODY_ZONE_L_ARM : BODY_ZONE_R_ARM)
 	return TRUE
 

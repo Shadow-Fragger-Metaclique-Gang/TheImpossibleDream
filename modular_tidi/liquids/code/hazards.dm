@@ -252,7 +252,7 @@
 		var/turf/open/neighbor = get_step(src, direction)
 		if(!istype(neighbor))
 			continue
-		if(neighbor.active_hotspot?.engine_managed || istype(neighbor, /turf/open/lava) || neighbor.liquid_cell?.band_mat == GLOB.liquid_mat_ids[/datum/liquid/lava])
+		if(neighbor.active_hotspot?.engine_managed || neighbor.liquid_cell?.basin_type == /datum/liquid/lava || neighbor.liquid_cell?.band_mat == GLOB.liquid_mat_ids[/datum/liquid/lava])
 			return TRUE
 	return FALSE
 

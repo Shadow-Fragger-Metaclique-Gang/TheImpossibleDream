@@ -29,7 +29,7 @@
 		M.adjustOrganLoss(ORGAN_SLOT_BRAIN, -5	* REAGENTS_EFFECT_MULTIPLIER)
 		M.adjustCloneLoss(-1.75	* REAGENTS_EFFECT_MULTIPLIER, 0)
 		M.adjustOrganLoss(ORGAN_SLOT_EYES, -1 * REAGENTS_EFFECT_MULTIPLIER)
-		M.heal_internal_organs(1 * REAGENTS_EFFECT_MULTIPLIER)
+		M.heal_internal_organs(1 * REAGENTS_EFFECT_MULTIPLIER, TRUE)
 	..()
 
 /datum/reagent/medicine/healthpot/zarum/bog // no changes, it's just more palatable :>
@@ -72,7 +72,7 @@
 		M.adjustOrganLoss(ORGAN_SLOT_BRAIN, -3	* REAGENTS_EFFECT_MULTIPLIER)
 		M.adjustCloneLoss(-1.5	* REAGENTS_EFFECT_MULTIPLIER, 0)
 		M.adjustOrganLoss(ORGAN_SLOT_EYES, -1 * REAGENTS_EFFECT_MULTIPLIER)
-		M.heal_internal_organs(1 * REAGENTS_EFFECT_MULTIPLIER)
+		M.heal_internal_organs(1 * REAGENTS_EFFECT_MULTIPLIER, TRUE)
 	..()
 
 /datum/reagent/medicine/stronghealth
@@ -99,7 +99,7 @@
 		M.adjustOrganLoss(ORGAN_SLOT_BRAIN, -5	* REAGENTS_EFFECT_MULTIPLIER)
 		M.adjustCloneLoss(-5	* REAGENTS_EFFECT_MULTIPLIER, 0)
 		M.adjustOrganLoss(ORGAN_SLOT_EYES, -2.5 * REAGENTS_EFFECT_MULTIPLIER)
-		M.heal_internal_organs(2.5 * REAGENTS_EFFECT_MULTIPLIER)
+		M.heal_internal_organs(2.5 * REAGENTS_EFFECT_MULTIPLIER, TRUE)
 	..()
 	. = 1
 
@@ -159,7 +159,7 @@
 		M.adjustOrganLoss(ORGAN_SLOT_BRAIN, -5	* REAGENTS_EFFECT_MULTIPLIER)
 		M.adjustCloneLoss(-3	* REAGENTS_EFFECT_MULTIPLIER, 0)
 		M.adjustOrganLoss(ORGAN_SLOT_EYES, -1.75 * REAGENTS_EFFECT_MULTIPLIER)
-		M.heal_internal_organs(1.75 * REAGENTS_EFFECT_MULTIPLIER)
+		M.heal_internal_organs(1.75 * REAGENTS_EFFECT_MULTIPLIER, TRUE)
 	if(!HAS_TRAIT(M,TRAIT_INFINITE_STAMINA))
 		M.energy_add(60)
 	..()

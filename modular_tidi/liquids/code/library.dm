@@ -30,6 +30,12 @@ GLOBAL_VAR_INIT(impossible_rust_unavailable, FALSE)
 /proc/liquid_busy(result)
 	return istext(result) && copytext(result, 1, 10) == "ERR:busy:"
 
+/proc/liquid_engine_lost(result)
+	if(!istext(result))
+		return FALSE
+	var/kind = copytext(result, 1, 11)
+	return kind == "ERR:state:" || kind == "ERR:panic:"
+
 /proc/liquid_check(result, context)
 	if(!liquid_failed(result))
 		return TRUE

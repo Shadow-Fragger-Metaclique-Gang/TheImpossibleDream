@@ -430,6 +430,11 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		to_chat(src, span_warning("The horde is abroad. No one may join the vigil until dawn."))
 		return
 	if(SSjob.forced_job)
+		if(!GLOB.enter_allowed)
+			to_chat(src, span_notice("There is a lock on entering the game!"))
+			return
+		if(!check_description_minimums())
+			return
 		AttemptLateSpawn(SSjob.forced_job.title)
 		return
 	LateChoices()

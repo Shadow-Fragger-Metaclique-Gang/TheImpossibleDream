@@ -581,6 +581,7 @@
 	damage = C.armor_reduced_damage(damage, armor_block, null)
 	if(isdoll(C) && !doll_joint_held)
 		damage = 0
+	C.start_harm(user)
 	C.apply_damage(damage, BRUTE, limb_grabbed, 0)
 	// [/SURREALIS-EDIT]
 	limb_grabbed.bodypart_attacked_by(BCLASS_TWIST, damage, user, sublimb_grabbed, crit_message = TRUE)
@@ -669,9 +670,11 @@
 	playsound(C.loc, "genblunt", 100, FALSE, -1)
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// C.apply_damage(damage*1.5, , Chead, armor_block) // SURREALIS-EDIT - ORIGINAL
+	C.start_harm(H)
 	C.apply_damage(C.armor_reduced_damage(damage*1.5, armor_block, null), , Chead, 0)
 	// [/SURREALIS-EDIT]
 	Chead.bodypart_attacked_by(BCLASS_SMASH, damage*1.5, H, crit_message=TRUE)
+	H.start_harm(H)
 	H.apply_damage(damage, BRUTE, Hhead, armor_block_user)
 	Hhead.bodypart_attacked_by(BCLASS_SMASH, damage/1.2, H, crit_message=TRUE)
 	C.stop_pulling(TRUE)

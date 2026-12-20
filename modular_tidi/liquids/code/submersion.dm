@@ -491,6 +491,8 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	if(isliving(landed))
 		var/mob/living/L = landed
 		L.submersion_exempt &= ~SUBMERSION_EXEMPT_THROWN
+		if(isopenspace(L.loc) && SINKS_IN_WATER(L))
+			L.sink_to_bed()
 	landed.refresh_own_submersion()
 
 /atom/movable/setMovetype(newval)

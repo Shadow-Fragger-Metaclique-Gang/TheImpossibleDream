@@ -290,7 +290,10 @@
 		return
 	var/was_destroyed = is_destroyed()
 	var/old_health = maxHealth
-	maxHealth = initial(maxHealth) * get_organ_health_percent(fitted_con) / 100
+	var/scale = get_organ_health_percent(fitted_con) / 100
+	maxHealth = initial(maxHealth) * scale
+	high_threshold = initial(high_threshold) * scale
+	low_threshold = initial(low_threshold) * scale
 	damage = was_destroyed ? maxHealth : damage * maxHealth / old_health
 
 /proc/get_organ_health_percent(con)
@@ -309,11 +312,11 @@
 	if(eyes?.damage && !eyes.is_destroyed())
 		eyes.applyOrganDamage(-amount)
 
-/mob/living/carbon/proc/heal_internal_organs(amount)
+/mob/living/carbon/proc/heal_internal_organs(amount, ruined = FALSE)
 	var/static/list/slots = list(ORGAN_SLOT_HEART, ORGAN_SLOT_LUNGS, ORGAN_SLOT_LIVER, ORGAN_SLOT_STOMACH)
 	for(var/slot in slots)
 		var/obj/item/organ/organ = getorganslot(slot)
-		if(organ?.damage && !(organ.organ_flags & ORGAN_FAILING))
+		if(organ?.damage && (ruined || !(organ.organ_flags & ORGAN_FAILING)))
 			organ.applyOrganDamage(-amount)
 
 ///SETS an organ's damage to the amount "d", and in doing so clears or sets the failing flag, good for when you have an effect that should fix an organ if broken

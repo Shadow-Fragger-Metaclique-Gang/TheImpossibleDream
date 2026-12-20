@@ -69,7 +69,7 @@ GLOBAL_LIST_INIT(reagents_by_drink_type, build_reagents_by_drink_type())
 	holder = null
 
 /datum/reagent/proc/blame_attacker(mob/living/sufferer)
-	if(isliving(sufferer))
+	if(harmful && isliving(sufferer))
 		var/datum/harm_source/poisoner = sufferer.proven_harm_source() || (harm_source ? null : sufferer.live_harm_source())
 		if(poisoner)
 			harm_source = poisoner

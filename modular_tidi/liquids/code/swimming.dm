@@ -74,13 +74,24 @@
 		if(istype(get_step(src, D), /turf/open/floor))
 			return 0
 
+/mob/living/proc/swims_well()
+	return !SINKS_IN_WATER(src) && (HAS_TRAIT(src, TRAIT_ABYSSOR_SWIM) || get_skill_level(/datum/skill/misc/swimming) >= SKILL_LEVEL_JOURNEYMAN)
+
+/mob/living/proc/dares_swim()
+	return swims_well() || (!SINKS_IN_WATER(src) && ai_bb_get(AIBLK_BASIC_MOB_FLEEING))
+
 /turf/open/transparent/openspace/get_heuristic_slowdown(mob/traverser, travel_dir)
 	var/const/LOW_STAM_PENALTY = 7
+	var/const/LAST_RESORT_PENALTY = 200
 	. = ..()
 	var/turf/bed = swim_surface_bed()
-	if(!bed || !isliving(traverser) || HAS_TRAIT(traverser, TRAIT_INFINITE_STAMINA))
+	if(!bed || !isliving(traverser))
 		return
 	var/mob/living/L = traverser
+	if(!L.swims_well())
+		. += LAST_RESORT_PENALTY
+	if(HAS_TRAIT(traverser, TRAIT_INFINITE_STAMINA))
+		return
 	if(L.max_stamina - L.stamina < swim_stamina_drain(L, travel_dir, bed, FALSE))
 		. += LOW_STAM_PENALTY
 
@@ -149,7 +160,7 @@
 	if(!bed || !can_zTravel(bed, DOWN))
 		return FALSE
 	forceMove(bed)
-	visible_message(span_danger("The weight drags me under!"))
+	to_chat(src, span_danger("The weight drags me under!"))
 	return TRUE
 
 /mob/living/carbon/human/update_equipment_speed_mods()

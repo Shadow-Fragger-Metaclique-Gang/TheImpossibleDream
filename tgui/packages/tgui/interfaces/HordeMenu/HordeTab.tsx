@@ -133,7 +133,7 @@ export const HordeTab = () => {
                 <Stack.Item grow>
                   <Input
                     fluid
-                    placeholder="Search names, kinds and orders"
+                    placeholder="Search..."
                     value={query}
                     onChange={setQuery}
                   />
@@ -174,8 +174,8 @@ export const HordeTab = () => {
               ) : (
                 <Box className="HordeMenu__empty">
                   {mobs.length
-                    ? 'Nobody matches that search.'
-                    : 'The wood is empty. Nothing is marching.'}
+                    ? 'Unable to find any matching mobs.'
+                    : 'The wood is empty.'}
                 </Box>
               )}
             </Stack.Item>
