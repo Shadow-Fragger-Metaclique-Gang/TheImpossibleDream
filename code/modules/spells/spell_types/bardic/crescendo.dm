@@ -228,6 +228,7 @@
 
 // Crescendo Mending - heal-over-time applied to audience
 /datum/status_effect/buff/healing/crescendo_mending
+	mends_organs = FALSE
 	id = "crescendo_song"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/healing
 	duration = CRESCENDO_MENDING_DURATION

@@ -83,6 +83,7 @@
 
 ///How many tiles standard fires glow.
 #define LIGHT_RANGE_FIRE		3
+#define LIGHT_RANGE_BURNING_ITEM	2
 
 #define LIGHTING_PLANE_ALPHA_VISIBLE 255
 #define LIGHTING_PLANE_ALPHA_LESSER_NV_TRAIT 192

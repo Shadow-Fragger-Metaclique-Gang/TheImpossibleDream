@@ -19,6 +19,7 @@
 #define ROCKSHOT_DR_DURATION 1 SECONDS
 
 /obj/projectile/magic/gravel_blast
+	light_outer_range = 0
 	name = "gravel shot"
 	icon = 'icons/obj/magic_projectiles.dmi'
 	icon_state = "stone"

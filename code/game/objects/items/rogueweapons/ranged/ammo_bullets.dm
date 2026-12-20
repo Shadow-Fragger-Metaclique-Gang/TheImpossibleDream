@@ -356,6 +356,8 @@
 	charge_time_mult = HEAVY_AMMO_CHARGE
 
 /obj/projectile/bullet/sling_bullet/fire_pot
+	light_outer_range = 2
+	light_color = LIGHT_COLOR_FIRE
 	name = "fire pot"
 	damage = 20
 	damage_type = BURN

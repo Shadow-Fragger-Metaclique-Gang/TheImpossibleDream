@@ -190,6 +190,7 @@
 	qdel(src)
 
 /obj/projectile/magic/profane
+	light_outer_range = 0
 	name = "profaned bone shard"
 	icon = 'icons/obj/projectiles.dmi'
 	icon_state = "chronobolt"

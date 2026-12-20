@@ -311,6 +311,8 @@
 	icon_state = "arrow_pyro"
 
 /obj/projectile/bullet/arrow/elemental/fire
+	light_outer_range = 2
+	light_color = LIGHT_COLOR_FIRE
 	name = "fire arrow"
 	icon_state = "arrowpyro_proj"
 	damage = 50

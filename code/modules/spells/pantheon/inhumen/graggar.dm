@@ -253,6 +253,7 @@
 // ---- Projectile ----
 
 /obj/projectile/magic/unholy_grasp
+	light_outer_range = 0
 	name = "visceral organ net"
 	icon_state = "tentacle_end"
 	nodamage = TRUE

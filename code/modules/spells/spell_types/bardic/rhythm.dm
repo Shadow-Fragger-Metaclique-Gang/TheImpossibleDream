@@ -273,6 +273,7 @@
 
 // Rhythm Regenerating - minor heal-over-time, worse than a miracle
 /datum/status_effect/buff/healing/rhythm_regen
+	mends_organs = FALSE
 	id = "rhythm_regen"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/healing
 	duration = RHYTHM_REGEN_DURATION

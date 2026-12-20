@@ -58,6 +58,7 @@
 // --- Stygian projectile ---
 
 /obj/projectile/energy/stygian
+	light_outer_range = 0
 	name = "stygian harpe"
 	guard_deflectable = TRUE
 	expose_caster_on_deflect = TRUE

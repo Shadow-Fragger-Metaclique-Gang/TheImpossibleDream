@@ -560,6 +560,7 @@
 	var/outline_colour = "#c42424"
 	var/tech_healing_modifier = 1
 	var/block_combat_mode = FALSE
+	var/mends_organs = TRUE
 
 /datum/status_effect/buff/healing/on_creation(mob/living/new_owner, new_healing_on_tick, is_inhumen = FALSE)
 	if(!isnull(new_healing_on_tick))
@@ -598,6 +599,9 @@
 	owner.adjustOxyLoss(-healing_on_tick, 0)
 	owner.adjustToxLoss(-healing_on_tick, 0)
 	owner.adjustOrganLoss(ORGAN_SLOT_BRAIN, -healing_on_tick)
+	if(mends_organs && iscarbon(owner))
+		var/mob/living/carbon/patient = owner
+		patient.mend_damaged_organs(healing_on_tick)
 	owner.adjustCloneLoss(-healing_on_tick, 0)
 // Lesser miracle effect end
 
@@ -675,6 +679,7 @@
 #undef REWIND_AURA
 
 /datum/status_effect/buff/healing/soap
+	mends_organs = FALSE
 	block_combat_mode = TRUE
 	healing_on_tick = 5 // quarter strength, sorry! it's soap, what'd you expect
 

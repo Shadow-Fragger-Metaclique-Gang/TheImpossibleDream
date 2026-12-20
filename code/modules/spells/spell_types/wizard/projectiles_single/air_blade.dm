@@ -59,6 +59,7 @@
 
 
 /obj/projectile/energy/airblade
+	light_outer_range = 0
 	name = "air blade (cut)"
 	icon_state = "air_blade_cut"
 	guard_deflectable = TRUE

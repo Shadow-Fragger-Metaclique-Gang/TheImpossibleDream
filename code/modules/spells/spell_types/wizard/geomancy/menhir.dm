@@ -175,6 +175,7 @@
 		frag.fire()
 
 /obj/projectile/magic/boulder
+	light_outer_range = 0
 	name = "boulder"
 	icon = 'icons/obj/magic_projectiles.dmi'
 	icon_state = "boulder"

@@ -50,6 +50,7 @@
 		return TRUE
 
 /datum/status_effect/buff/healing/familiar
+	mends_organs = FALSE
 	alert_type = /atom/movable/screen/alert/status_effect/buff/healing/familiar
 
 /atom/movable/screen/alert/status_effect/buff/healing/familiar

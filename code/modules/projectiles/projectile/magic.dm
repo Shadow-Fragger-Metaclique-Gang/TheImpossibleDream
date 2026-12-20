@@ -1,5 +1,6 @@
 /obj/projectile/magic
 	name = "bolt of nothing"
+	light_outer_range = 1
 	icon_state = "energy"
 	damage = 0
 	damage_type = OXY
@@ -29,6 +30,7 @@
 
 /// Energy projectiles (divine and arcane bolts) are a separate base from /magic but share the same off-screen falloff.
 /obj/projectile/energy
+	light_outer_range = 1
 	// [SURREALIS-REMOVE] - VRCOMBAT
 	/*
 	dam_falloff_factor = 0.5

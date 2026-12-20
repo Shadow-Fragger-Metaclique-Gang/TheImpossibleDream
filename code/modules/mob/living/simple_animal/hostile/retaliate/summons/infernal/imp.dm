@@ -57,6 +57,8 @@
 	spit.Grant(src)
 
 /obj/projectile/magic/firebolt
+	light_outer_range = 2
+	light_color = LIGHT_COLOR_FIRE
 	name = "ball of fire"
 	icon_state = "fireball"
 	damage = 20
