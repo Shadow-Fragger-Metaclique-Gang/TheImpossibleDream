@@ -1,0 +1,12 @@
+//Firstly, the onboarding file.
+#include "code\onboarding.dm"
+//Now for the actual role overrides.
+#include "code\jobs\adventurer.dm"
+#include "code\jobs\burghers.dm"
+#include "code\jobs\church.dm"
+#include "code\jobs\courtier.dm"
+#include "code\jobs\garrison.dm"
+#include "code\jobs\inquisition.dm"
+#include "code\jobs\nobility.dm"
+#include "code\jobs\retinue.dm"
+#include "code\jobs\sidefolk.dm"
