@@ -97,6 +97,8 @@
 	GLOB.human_list += src
 	unarmed_special = new /datum/special_intent/upper_cut()
 
+	if(mapload && isturf(loc))
+		post = loc
 	if(npc_archetype)
 		init_npc_archetype()
 

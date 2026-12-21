@@ -601,6 +601,7 @@
 	//If no angle needs to resolve it from xo/yo!
 	if(!log_override && firer && original)
 		log_combat(firer, original, "fired at", src, "from [get_area_name(src, TRUE)]")
+	alert_mark()
 	if(direct_target)
 		if(prehit(direct_target))
 			direct_target.bullet_act(src, def_zone)
@@ -634,6 +635,15 @@
 	if(!(datum_flags & PROCESSING_PROJECTILE))
 		START_PROCESSING(SSprojectiles, src)
 	pixel_move(1, FALSE)	//move it now!
+
+/obj/projectile/proc/alert_mark()
+	if(nodamage || !isliving(firer))
+		return
+	var/turf/mark = get_turf(original)
+	while(isopenspace(mark))
+		mark = GET_TURF_BELOW(mark)
+	for(var/mob/living/carbon/human/shot_at in mark)
+		shot_at.npc_shot_at(firer)
 
 /obj/projectile/proc/setAngle(new_angle)	//wrapper for overrides.
 	Angle = new_angle

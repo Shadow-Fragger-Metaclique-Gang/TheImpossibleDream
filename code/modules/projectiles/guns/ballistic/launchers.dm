@@ -71,6 +71,15 @@
 		return ARCHER_NPC_SIMULATED_CHARGETIME
 	return (get_draw_time(user, npc_force_arc) + ARCHER_NPC_MIN_AIM_TIME + ARCHER_NPC_NOCK_TIME) * ARCHER_NPC_ROF_PENALTY
 
+/obj/item/gun/ballistic/revolver/grenadelauncher/proc/get_npc_arc_delay(mob/living/user)
+	return max(0, get_draw_time(user, TRUE) - get_draw_time(user)) * ARCHER_NPC_ROF_PENALTY
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/proc/has_arc_mode()
+	for(var/intent_type in possible_item_intents)
+		if(ispath(intent_type, /datum/intent/arc))
+			return TRUE
+	return FALSE
+
 /obj/item/gun/ballistic/revolver/grenadelauncher/proc/can_quick_load(mob/user)
 	return TRUE
 

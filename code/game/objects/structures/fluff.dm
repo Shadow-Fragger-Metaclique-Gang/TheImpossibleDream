@@ -404,9 +404,12 @@
 		return 1
 	if(istype(mover) && (mover.pass_flags & PASSGRILLE))
 		return 1
-	if(mover.throwing && !ismob(mover))
-		return prob(66)
+	if(mover.throwing)
+		return !blocks_throw(mover)
 	return ..()
+
+/obj/structure/bars/blocks_throw(atom/movable/thrown)
+	return density && (opacity || ismob(thrown) || thrown.throwing?.target == src)
 
 /obj/structure/bars/shop
 	icon_state = "barsbent"

@@ -182,7 +182,7 @@ impl GridMirror {
         }
     }
 
-    /// Replaces a stair cell's links; links are kept on both ends because stair pairs are symmetric
+    /// Replaces a stair cell's links and updates the linked cells to match
     pub fn set_stair_links(&mut self, x: i32, y: i32, z: i32, targets: &[(i32, i32, i32)]) -> bool {
         if !self.in_bounds(x, y, z) || targets.len() > 2 || targets.iter().any(|&(tx, ty, tz)| !self.in_bounds(tx, ty, tz)) {
             return false;

@@ -110,21 +110,20 @@
 #define AIBLK_UTIL_TRUNK 8719158
 
 // ==============================================================================
-// STATEFUL BEHAVIOR TREE - SIGNAL SYSTEM
+// BEHAVIOR TREE SIGNALS
 // ==============================================================================
-// These signals are used by Observer nodes and Service nodes to implement
-// event-driven behavior instead of polling every tick
+// Used by observer and service nodes
 
-// Fired when the mob's target changes (acquired, lost, or switched)
+// Sent when the mob's target changes
 #define COMSIG_AI_TARGET_CHANGED "ai_target_changed"
 
-// Fired when the mob takes damage or is attacked
+// Sent when the mob is damaged or attacked
 #define COMSIG_AI_ATTACKED "ai_attacked"
 
-// Fired when the mob's health drops below a threshold
+// Sent when the mob's health is below the health_monitor threshold
 #define COMSIG_AI_LOW_HEALTH "ai_low_health"
 
-// Fired when pain is critical (for fleeing)
+// Sent when pain reaches AI_PAIN_CRIT_PERCENT
 #define COMSIG_AI_PAIN_CRIT "ai_pain_crit"
 #define AI_PAIN_CRIT_PERCENT 90
 #define AI_PAIN_FLEE_TIME (6 SECONDS)
@@ -135,16 +134,16 @@
 #define AI_PAIN_STAND_MIN 5
 #define AI_PAIN_STAND_MAX 95
 
-// Fired when hunger is high (for scavenging)
+// Sent when the mob is hungry
 #define COMSIG_AI_HUNGRY "ai_hungry"
 
-// Fired when squad state changes (role assigned, squad formed, etc.)
+// Sent when the mob's squad changes
 #define COMSIG_AI_SQUAD_CHANGED "ai_squad_changed"
 
-// Fired when movement is blocked repeatedly
+// Sent when the mob's path is blocked
 #define COMSIG_AI_PATH_BLOCKED "ai_path_blocked"
 
-// Fired when movement fails completely (repath needed)
+// Sent when the movement retry node fails
 #define COMSIG_AI_MOVEMENT_FAILED "ai_movement_failed"
 
 #define SS_PRIORITY_AI 67
@@ -174,7 +173,7 @@
 #define AIBLK_ARCHER_NPC_QUIVER 14071797
 #define AIBLK_ARCHER_NPC_REPOSITION_TURF 13490629
 #define AIBLK_ARCHER_NPC_REPOSITION_UNTIL 9919888
-#define AIBLK_ARCHER_NPC_STASHED_WEAPON 7901038
+#define AIBLK_ARCHER_NPC_MELEEING 7901038
 #define AIBLK_ARCHER_NPC_TARGET_ARROW 10146538
 #define AIBLK_ARMOR_CLASS 786843
 #define AIBLK_BASIC_FOODS 10704225
@@ -244,6 +243,11 @@
 #define AIBLK_WANDER_POINT 3529999
 #define AIBLK_WEAPON_TYPE 11653424
 #define AIBLK_RELOADING 1180954
+#define AIBLK_RELOADING_TURF 1180955
+#define AIBLK_ARCHER_NPC_LANE_SOUGHT 1180956
+#define AIBLK_ARCHER_NPC_OPENING_SEEN 1180957
+#define AIBLK_ARCHER_NPC_OPENING_CHECK_AT 1180958
+#define AIBLK_PATROL_AT 1180959
 #define AIBLK_TARGET_SCAN_READY_AT 4947576
 #define AIBLK_COMBAT_QUEUE 4423807
 #define AIBLK_MINION_MODE 12446035

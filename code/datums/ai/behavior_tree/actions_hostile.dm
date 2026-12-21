@@ -81,6 +81,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 /datum/behavior_tree/node/decorator/service/aggro_scan/proc/scan_for_new_targets(mob/living/living_mob, datum/behavior_tree/node/parallel/root/root, list/blackboard, datum/targetting_datum/targetting_datum)
 	var/aggro_range = blackboard[AIBLK_AGGRO_RANGE] || 9
 	var/list/potential_targets = viewers(aggro_range, living_mob) - living_mob
+	living_mob.npc_add_level_targets(potential_targets, aggro_range)
 	if(!length(potential_targets))
 		return NODE_FAILURE
 
@@ -143,7 +144,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	var/crowd_penalty = living_mob.contract_spawned ? AGGRO_CROWD_PENALTY_WARBAND : AGGRO_CROWD_PENALTY_BASE
 	var/list/weights = list()
 	for(var/mob/living/candidate as anything in candidates)
-		var/weight = max(AGGRO_PICK_WEIGHT_MIN, AGGRO_PICK_WEIGHT_BASE - (get_dist(living_mob, candidate) * AGGRO_PICK_DISTANCE_FALLOFF))
+		var/weight = max(AGGRO_PICK_WEIGHT_MIN, AGGRO_PICK_WEIGHT_BASE - (get_flat_dist(living_mob, candidate) * AGGRO_PICK_DISTANCE_FALLOFF))
 		var/crowd = ally_focus[candidate]
 		if(crowd)
 			weight = weight / (1 + (crowd * crowd_penalty))
@@ -464,11 +465,11 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	user.set_ai_path_to(target_destination)
 	return TRUE
 
-/bt_action/run_away/proc/get_furthest_turf(atom/source, angle, atom/flee_from)
+/bt_action/run_away/proc/get_furthest_turf(mob/living/source, angle, atom/flee_from)
 	var/turf/return_turf
 	for(var/i in 1 to run_distance)
 		var/turf/test_destination = get_ranged_target_turf_direct(source, flee_from, range = i, offset = angle)
-		if(is_blocked_turf(test_destination, exclude_mobs = !source.density))
+		if(is_blocked_turf(test_destination, exclude_mobs = !source.density) || !source.npc_in_post(test_destination))
 			break
 		return_turf = test_destination
 	return return_turf

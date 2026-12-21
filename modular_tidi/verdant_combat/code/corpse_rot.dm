@@ -5,7 +5,7 @@
 	var/bone_since = 0
 	var/infect_after = 0
 
-/// Runs every flesh limb's infection clock while dead, infecting clean limbs first. Returns TRUE if any limb changed.
+/// Updates the infection timer on every limb and adds infections to uninfected limbs once the corpse has rotted enough. Returns TRUE if any limb changed.
 /datum/component/rot/corpse/proc/rot_flesh(mob/living/carbon/corpse, advance = TRUE)
 	. = FALSE
 	flesh_rotting = FALSE
@@ -49,11 +49,11 @@
 			return 1
 	return ZOMBIE_EARLY_ROT_SPEED
 
-/// Whether the corpse has been bare bone long enough to crumble.
+/// Returns TRUE if the corpse has been fully skeletal for at least CORPSE_DUST_DELAY.
 /datum/component/rot/corpse/proc/ready_to_dust()
 	return all_bone && bone_since && world.time - bone_since >= CORPSE_DUST_DELAY
 
-/// Rots the body to at least the given infection stage, as when a corpse rises already decayed.
+/// Advances the infection on every limb to at least the given stage, adding infections to limbs that have none.
 /mob/living/carbon/proc/rot_flesh_to(stage)
 	for(var/obj/item/bodypart/part as anything in bodyparts)
 		var/datum/wound/infection/infection = part.has_wound(/datum/wound/infection)
@@ -61,7 +61,7 @@
 			infection = part.add_wound(/datum/wound/infection, silent = TRUE)
 		infection?.advance_to(stage)
 
-/// Clears rot from the limb: its infection, and the rotted and skeletal flags.
+/// Removes the limb's infection and clears its rotted and skeletonized vars.
 /obj/item/bodypart/proc/cure_rot()
 	var/datum/wound/infection/infection = has_wound(/datum/wound/infection)
 	if(infection)

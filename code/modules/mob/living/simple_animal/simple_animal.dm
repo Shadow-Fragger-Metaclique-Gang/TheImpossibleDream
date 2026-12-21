@@ -1086,7 +1086,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		delay = 3
 	if(driver?.m_intent == MOVE_INTENT_RUN)
 		delay -= 1
-	if(driver?.mind)
+	if(driver?.mind || driver?.npc_steed() == src)
 		var/amt = driver.get_skill_level(/datum/skill/misc/riding)
 		if(amt)
 			delay -= 5 + amt/6
@@ -1174,10 +1174,12 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 /mob/living/simple_animal/hostile/post_buckle_mob(mob/living/M)
 	. = ..()
 	dismount_incap()
+	rider_changed(M)
 
 /mob/living/simple_animal/hostile/post_unbuckle_mob(mob/living/M)
 	. = ..()
 	dismount_incap()
+	rider_changed(M)
 
 /mob/living/simple_animal/relaymove(mob/user, direction)
 	if (stat == DEAD)

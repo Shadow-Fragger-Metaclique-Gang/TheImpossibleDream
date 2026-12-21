@@ -203,10 +203,13 @@
 		error += (ARCHER_NPC_AIM_BASELINE - aim_stat) * ARCHER_NPC_LEAD_ERROR_PER_POOR
 	return CLAMP(error, ARCHER_NPC_LEAD_ERROR_FLOOR, ARCHER_NPC_LEAD_ERROR_CEILING)
 
+/mob/living/proc/get_arc_scatter_chance()
+	return CLAMP(ARCHER_NPC_ARC_MISS_CHANCE + (ARCHER_NPC_AIM_BASELINE - STAPER) * ARCHER_NPC_ARC_MISS_PER_POINT, ARCHER_NPC_ARC_MISS_FLOOR, 100)
+
 /mob/living/proc/scatter_aim_turf(turf/aim, atom/reference, tiles)
 	if(!isturf(aim) || tiles <= 0)
 		return aim
-	var/perp = turn(get_dir(src, reference), pick(90, -90))
+	var/perp = turn(get_dir(src, reference) & ~(UP|DOWN), pick(90, -90))
 	return get_ranged_target_turf(aim, perp, tiles) || aim
 
 /mob/living/proc/get_ranged_lead_turf(atom/movable/target, turf/locked_turf, projectile_speed = ARCHER_NPC_DEFAULT_PROJECTILE_SPEED, aim_stat)
@@ -222,7 +225,7 @@
 		var/mob/living/living_target = target
 		var/target_delay = living_target.cached_multiplicative_slowdown
 		if(target_delay > 0)
-			lead = CLAMP(round((get_dist(src, current) * projectile_speed) / target_delay, 1), 0, ARCHER_NPC_MAX_LEAD)
+			lead = CLAMP(round((get_flat_dist(src, current) * projectile_speed) / target_delay, 1), 0, ARCHER_NPC_MAX_LEAD)
 			if(lead)
 				aim = get_ranged_target_turf(current, target.last_move, lead) || current
 	var/error_chance = get_ranged_lead_error(moved, aim_stat)

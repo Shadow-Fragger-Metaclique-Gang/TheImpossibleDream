@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/raise_undead_formation
 	name = "Raise Undead Formation"
-	desc = "Invoke forbidden magicka to summon a cohort of mindless, shambling skeletons.\nMindless skeletons can be given orders to guard, patrol, and attack by their summoner.\nThese skeletons are weaker than their more complex-jointed counterparts, but are harder to incapacitate."
+	desc = "Invoke forbidden magicka to summon a cohort of mindless, shambling skeletons.\nMindless skeletons can be given orders to guard, patrol, and attack by their summoner.\nThese skeletons are weaker than their more complex-jointed counterparts."
 	background_icon = 'icons/mob/actions/zizomiracles.dmi'
 	button_icon = 'icons/mob/actions/zizomiracles.dmi'
 	button_icon_state = "skeleton_formation"
@@ -20,6 +20,11 @@
 	invocations = list("Evoca skeletos!")
 	var/to_spawn = 4
 	var/spawn_lifespan
+	var/list/formation_loadouts = list(
+		/datum/outfit/job/roguetown/undead_formation/axe = 30,
+		/datum/outfit/job/roguetown/undead_formation/spear = 10,
+		/datum/outfit/job/roguetown/undead_formation/guard = 60,
+	)
 
 /datum/action/cooldown/spell/raise_undead_formation/cast(atom/cast_on)
 	. = ..()
@@ -51,29 +56,9 @@
 
 		new /obj/effect/temp_visual/bluespace_fissure(spawn_turf)
 
-		var/skeleton_roll = rand(1,100)
-		var/skeleton_type
-
-		switch(skeleton_roll)
-			if(1 to 20)
-				skeleton_type = /mob/living/simple_animal/hostile/rogue/skeleton/axe
-			if(21 to 30)
-				skeleton_type = /mob/living/simple_animal/hostile/rogue/skeleton/spear
-			if(31 to 60)
-				skeleton_type = /mob/living/simple_animal/hostile/rogue/skeleton/guard
-			if(61 to 70)
-				skeleton_type = /mob/living/simple_animal/hostile/rogue/skeleton/axe
-			if(71 to 100)
-				skeleton_type = /mob/living/simple_animal/hostile/rogue/skeleton/guard
-
-		var/mob/living/simple_animal/hostile/rogue/skeleton/S = new skeleton_type(spawn_turf, owner)
-
-		for(var/obj/item/I as anything in S.loot)
-			if(ispath(I, /obj/item) && I::smeltresult)
-				S.loot -= I // previously, people could infinitely farm iron gear to sell/scrap off of their own skellies
-
-		if(!S)
-			continue
+		var/mob/living/carbon/human/species/skeleton/conjured/undead/formation/S = new(spawn_turf)
+		S.loadout = pickweight(formation_loadouts)
+		S.serve(owner)
 
 		var/aggro_range = 8
 

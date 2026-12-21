@@ -67,7 +67,7 @@
 	if(!the_branch)
 		return null
 	var/obj/structure/flora/newtree/the_tree = locate() in get_step_multiz(the_branch, REVERSE_DIR(the_branch.dir)|DOWN)
-	if(!the_tree || the_tree.z != my_turf.z)
+	if(!the_tree || the_tree.z != my_turf.z || npc_keeps_ground(their_turf))
 		return null
 	return the_tree
 

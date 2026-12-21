@@ -20,6 +20,7 @@
 	QDEL_NULL(order)
 	pawn.stop_all_doing()
 	pawn.ai_calm_down()
+	pawn.post = null
 	forget_errands()
 	order = new_order
 	new_order.brain = src
@@ -42,6 +43,7 @@
 	)
 	var/static/list/recollections = list(
 		AIBLK_UTIL_CHOICE,
+		AIBLK_RELOADING,
 		AIBLK_SNEAK_FAILS,
 		AIBLK_PURSUIT_SEEN_TARGET,
 		AIBLK_PURSUIT_LAST_SEEN_AT,

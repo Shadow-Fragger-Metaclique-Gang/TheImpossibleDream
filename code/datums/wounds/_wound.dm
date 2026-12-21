@@ -35,11 +35,11 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 	var/created = 0
 	/// Number of wounds merged into this one
 	var/amount = 1
-	/// Bleeds inside the body.
+	/// If TRUE, the wound bleeds internally.
 	var/internal_bleeding = FALSE
-	/// Clots above the 12 bleed cap.
+	/// If TRUE, the wound can clot when its bleed rate is 12 or higher.
 	var/clots_when_severe = FALSE
-	/// Seconds after gain that this wound knocks the owner out.
+	/// Time between gaining the wound and falling unconscious.
 	var/faint_delay = 0
 
 	// [/SURREALIS-ADD]

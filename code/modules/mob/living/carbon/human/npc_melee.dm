@@ -55,10 +55,10 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 		var/obj/item/offhand = get_inactive_held_item()
 		if(isweapon(offhand) && !istype(offhand, /obj/item/rogueweapon/shield))
 			swap_hand()
-	else if(istype(held_item, /obj/item/gun))
-		if(ai_bb_get(AIBLK_ARCHER_NPC_STASHED_WEAPON))
-			_restore_stashed_weapon(src)
-	else if(!isweapon(held_item))
+	else if(!isweapon(held_item) && npc_is_archer())
+		var/datum/component/ai_inventory_manager/inventory = GetComponent(/datum/component/ai_inventory_manager)
+		inventory?.ready_melee()
+	else if(!isweapon(held_item) && !istype(held_item, /obj/item/gun))
 		swap_hand()
 		if(belt)
 			for(var/slot in list(SLOT_BELT_R, SLOT_BELT_L))
@@ -110,7 +110,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 		return null
 
 	if(STAINT >= HUMAN_NPC_MIN_INT_FOR_TACTICS)
-		// Don't open with a special — need a few normal swings first
+		// Specials are only used from the second swing at a target
 		var/attacks_done = ai_bb_get(AIBLK_HUMAN_NPC_SWINGS_TAKEN)
 		if(attacks_done >= 2 && npc_try_weapon_special())
 			return TRUE
@@ -204,9 +204,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 	ai_bb_set(AIBLK_HUMAN_NPC_CURRENT_INTENT_ATTACKS_LEFT, rand(3, 6))
 
 /mob/living/carbon/human/proc/npc_choose_attack_zone(mob/living/target)
-	// Every path below is one swing, and the special opener doesn't care which zone we picked,
-	// so account for it once here instead of in each branch. Zeroing on a target change is what
-	// keeps "don't open with a special" meaning per fight rather than per mob lifetime.
+	// Counts swings at the current target
 	if(ai_bb_get(AIBLK_HUMAN_NPC_SWINGS_TARGET) != target)
 		ai_bb_set(AIBLK_HUMAN_NPC_SWINGS_TARGET, target)
 		ai_bb_set(AIBLK_HUMAN_NPC_SWINGS_TAKEN, 0)
@@ -222,8 +220,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 		return
 	var/list/wp = ai_bb_get(AIBLK_HUMAN_NPC_WEAKPOINT)
 	if(npc_weakpoint_lock_valid(target))
-		// Reuse the aimheight resolved at scan time. Re-deriving it per swing re-rolls the
-		// zone every attack, which is the whole reason a cached weakpoint looked like noise.
+		// Use the aimheight saved by the weakpoint scan
 		aimheight_change(wp[4])
 		AI_THINK(src, "ZONE: hitting cached weakpoint [wp[1]] (aim [wp[4]])")
 		return
@@ -297,7 +294,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 	if(!target)
 		return FALSE
 
-	// Certain special will judge its own usage conditions on the battlefield, others just guarantee a fire
+	// If the special doesn't define its own chance, use HUMAN_NPC_WEAPON_SPECIAL_CHANCE
 	var/use_chance = special.npc_use_chance(src, target)
 	if(isnull(use_chance))
 		use_chance = HUMAN_NPC_WEAPON_SPECIAL_CHANCE
@@ -321,14 +318,11 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 	SEND_SIGNAL(src, COMSIG_MOB_TRY_BARK, 100)
 	special.deploy(src, held_weapon, target)
 	ai_bb_set(AIBLK_HUMAN_NPC_TECHNIQUE_CD, world.time + 3 SECONDS)
-	// AI penalty: re-stamp the special cooldown longer than the player baseline so NPCs
-	// can't chain specials as tightly as a human player could. Override replaces the
-	// debuff applied inside deploy() with our extended version. Conjured summons keep
-	// the player-baseline cooldown via npc_technique_cd.
+	// Replaces the cooldown applied by deploy() with a longer one for NPCs. npc_technique_cd() shortens it for conjured summons.
 	var/special_cd = npc_technique_cd(src, special.cooldown * HUMAN_NPC_SPECIAL_CD_PENALTY)
 	special.apply_cooldown(special_cd, override = TRUE)
 	propagate_technique_cd(src, target, specialcd_duration = special_cd)
-	// Recovery: block the next swing for longer than a normal attack so specials don't chain
+	// Delay the next swing to 1.8 times the normal click cooldown
 	if(next_click < world.time + used_intent?.clickcd * 1.8)
 		next_click = world.time + (used_intent?.clickcd * 1.8)
 	return TRUE
@@ -390,7 +384,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 				exposed += zone
 				continue
 
-			// Basic+ fighters read armor and seek soft coverage for their damage type
+			// At novice skill or higher, zones with an armor rating below 25 count as soft
 			if(skill_level >= SKILL_LEVEL_NOVICE)
 				var/rating = worn.armor.getRating(armor_rating)
 				if(rating < 25)

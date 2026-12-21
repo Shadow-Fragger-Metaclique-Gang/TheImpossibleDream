@@ -23,9 +23,7 @@
 
 	npc_archer_clear_equipment()
 
-	// Locate the bow and quiver directly from hands/worn slots. The AI inventory manager only
-	// classifies gear it saw equipped after it was created, so items spawned onto the mob (bow,
-	// quiver) are often never registered - trust the mob's own inventory instead.
+	// The AI inventory manager doesn't register items equipped before it was created, so check the hands and worn slots directly.
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow = _find_archer_bow(src)
 	if(!bow)
 		AI_THINK(src, "BOW-VALIDATE: no bow in hands or worn")
@@ -56,13 +54,13 @@
 		return null
 	var/mob/living/threat = ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET)
 	if(isliving(threat) && threat.stat != DEAD)
-		var/threat_dist = get_dist(src, threat)
+		var/threat_dist = get_flat_dist(src, threat)
 		if(threat_dist <= ARCHER_NPC_SCAVENGE_SAFE_DIST)
 			return null
-		if(threat_dist <= ARCHER_NPC_SHOOT_RANGE && length(Q.arrows) >= ARCHER_NPC_SCAVENGE_COMBAT_FLOOR)
+		if(npc_in_shot_range(get_turf(src), get_turf(threat)) && length(Q.arrows) >= ARCHER_NPC_SCAVENGE_COMBAT_FLOOR)
 			return null
 	if(!ai_bb_get(AIBLK_ARCHER_NPC_TARGET_ARROW))
-		var/obj/item/arrow = _find_nearby_arrow(get_turf(src), Q)
+		var/obj/item/arrow = _find_nearby_arrow(src, Q, isliving(threat) && threat.stat != DEAD && length(Q.arrows))
 		if(!arrow)
 			return null
 		ai_bb_set(AIBLK_ARCHER_NPC_TARGET_ARROW, arrow)
@@ -70,9 +68,12 @@
 	AI_THINK(src, "SCAVENGE: quiver [Q.get_current_weight()]/[Q.max_storage] (cap [Q.max_storage - ARCHER_NPC_SCAVENGE_RESERVE]), [length(Q.arrows)] loose - going for [ai_bb_get(AIBLK_ARCHER_NPC_TARGET_ARROW)]")
 	return ai_bb_get(AIBLK_ARCHER_NPC_TARGET_ARROW)
 
-/proc/_find_nearby_arrow(turf/pawn_turf, obj/item/quiver/Q)
-	for(var/obj/item/ammo_casing/arrow in range(ARCHER_NPC_ARROW_SEARCH_RANGE, pawn_turf))
-		if(!isturf(arrow.loc))
+/proc/_find_nearby_arrow(mob/living/carbon/human/pawn, obj/item/quiver/Q, under_threat = FALSE)
+	var/list/shunned = pawn.ai_bb_get(AIBLK_LOOT_BLACKLIST)
+	for(var/obj/item/ammo_casing/arrow in view(ARCHER_NPC_ARROW_SEARCH_RANGE, pawn))
+		if(!isturf(arrow.loc) || !pawn.npc_in_post(arrow.loc) || (shunned && (arrow in shunned)))
+			continue
+		if(under_threat && pawn.npc_gap_between(get_turf(pawn), arrow.loc))
 			continue
 		if(istype(arrow, Q.allowed_ammo_type))
 			return arrow
@@ -87,7 +88,7 @@
 		AI_THINK(src, "SCAVENGE: can't reach [arrow], dropping it")
 		return FALSE
 
-	// Find the quiver again at perform time in case equipment changed
+	// The cached quiver may have been unequipped
 	var/obj/item/quiver/Q = null
 	for(var/obj/item/quiver/worn in get_equipped_items())
 		if(istype(arrow, worn.allowed_ammo_type))
@@ -111,23 +112,31 @@
 		return FALSE
 	var/atom/target = ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET)
 	if(!isliving(target))
-		_restore_stashed_weapon(src)
+		ai_bb_clear(AIBLK_ARCHER_NPC_MELEEING)
+		npc_put_bow_away()
 		return FALSE
 
 	var/obj/item/quiver/Q = ai_bb_get(AIBLK_ARCHER_NPC_QUIVER)
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow = ai_bb_get(AIBLK_ARCHER_NPC_BOW)
 	if(!length(Q?.arrows) && !bow?.chambered)
 		AI_THINK(src, "BOW: out of arrows - falling back to melee")
-		_restore_stashed_weapon(src)
+		npc_put_bow_away()
 		return FALSE
 
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/crossbow = bow
-	if(istype(crossbow) && !crossbow.chambered && !crossbow.cocked && get_dist(src, target) <= ARCHER_NPC_KITE_FLOOR)
-		_restore_stashed_weapon(src)
+	var/mob/living/close_foe = npc_close_foe()
+	if(close_foe)
+		ai_bb_set(AIBLK_ARCHER_NPC_MELEEING, TRUE)
+		if(close_foe != target)
+			ai_bb_set(AIBLK_HIGHEST_THREAT_MOB, close_foe)
+			ai_bb_set(AIBLK_BASIC_MOB_CURRENT_TARGET, close_foe)
+		npc_put_bow_away()
 		return FALSE
-	if(get_dist(src, target) <= ARCHER_NPC_KITE_FLOOR && !_archer_retreat_turf(src, target))
-		AI_THINK(src, "BOW: boxed in at dist [get_dist(src, target)], no retreat turf - drawing steel")
-		_restore_stashed_weapon(src)
+	ai_bb_clear(AIBLK_ARCHER_NPC_MELEEING)
+
+	if(isturf(target.loc) && target.z != z)
+		if(npc_engages_level(target))
+			return TRUE
+		npc_put_bow_away()
 		return FALSE
 	return TRUE
 
@@ -143,15 +152,12 @@
 		AI_THINK(src, "BOW-STANCE: _find_archer_bow found nothing (bow not in hands/worn)")
 		return FALSE
 
-	if(get_active_held_item() != bow)
-		_enter_bow_stance(src, bow)
-		var/obj/item/blocker = get_active_held_item()
-		if(blocker != bow)
-			AI_THINK(src, "BOW-STANCE: could not draw bow, active hand blocked by [blocker || "nothing"][blocker && HAS_TRAIT(blocker, TRAIT_NODROP) ? " (NODROP)" : ""]")
-			return FALSE
+	if(!npc_draw_bow(bow))
+		AI_THINK(src, "BOW-STANCE: could not draw [bow], holding [get_active_held_item() || "nothing"] and [get_inactive_held_item() || "nothing"]")
+		return FALSE
 
 	var/turf/retreat
-	if(get_dist(src, target) <= ARCHER_NPC_KITE_RANGE)
+	if((!isturf(target.loc) || target.z == z) && get_dist(src, target) <= ARCHER_NPC_KITE_RANGE)
 		retreat = _archer_retreat_turf(src, target)
 		if(retreat)
 			_archer_commit_burst(src, retreat)
@@ -162,14 +168,9 @@
 	else
 		if(!_chamber_from_quiver(src, bow))
 			return FALSE
-		if(ai_bb_get(AIBLK_ARCHER_NPC_NEXT_SHOT) < world.time) // a future stamp is a draw already in progress - replanning must not restart it
+		if(ai_bb_get(AIBLK_ARCHER_NPC_NEXT_SHOT) < world.time) // If this is in the future, the bow is already being drawn
 			ai_bb_set(AIBLK_ARCHER_NPC_NEXT_SHOT, world.time + bow.get_npc_chargetime(src))
 	return TRUE
-
-/// Checks if this step cocks a crossbow
-/mob/living/carbon/human/proc/npc_bow_step_sleeps()
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/bow = get_active_held_item()
-	return istype(bow) && !bow.chambered && !bow.cocked
 
 /// Runs one step of the bow fight
 /mob/living/carbon/human/proc/npc_bow_step(mob/living/target)
@@ -181,13 +182,17 @@
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow = get_active_held_item()
 	if(!istype(bow))
 		bow = _find_archer_bow(src)
-		if(!bow)
+		if(!bow || !npc_draw_bow(bow))
 			return FALSE
-		_enter_bow_stance(src, bow)
-		if(get_active_held_item() != bow)
-			return FALSE
+	if(Adjacent(target))
+		return FALSE
 
-	var/dist = get_dist(src, target)
+	var/turf/here = get_turf(src)
+	var/turf/mark = get_turf(target)
+	if(!here || !mark)
+		return FALSE
+	var/same_level = mark.z == here.z
+	var/dist = same_level ? get_dist(src, target) : INFINITY
 	var/is_crossbow = istype(bow, /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow)
 
 	if(!bow.chambered)
@@ -195,39 +200,50 @@
 			if(!_quiver_has_ammo(src))
 				return FALSE
 			var/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/crossbow = bow
-			if(!crossbow.cocked && dist <= ARCHER_NPC_KITE_FLOOR)
-				return FALSE
-			if(!crossbow.cocked && dist <= ARCHER_NPC_KITE_RANGE)
-				var/turf/room = _archer_retreat_turf(src, target)
-				if(room)
-					_archer_commit_burst(src, room)
-					ai_move_toward(room)
-					return TRUE
-			if(!_reload_crossbow(src, bow, target))
-				return TRUE
+			if(!crossbow.cocked && !npc_is_cocking(crossbow))
+				ai_bb_clear(AIBLK_RELOADING)
+				if(dist <= ARCHER_NPC_KITE_RANGE)
+					var/turf/room = _archer_retreat_turf(src, target)
+					if(room)
+						_archer_commit_burst(src, room)
+						ai_move_toward(room)
+						return TRUE
+			_reload_crossbow(src, bow, target)
+			return TRUE
 		else if(!_chamber_from_quiver(src, bow))
 			return FALSE
 
 	face_atom(target)
 
-	var/has_lane = _archer_has_firing_lane(get_turf(src), target)
-	var/has_los = can_see(src, target, ARCHER_NPC_SHOOT_RANGE)
+	var/has_shot = npc_straight_shot(target, here)
+	var/arc_level = has_shot ? 0 : npc_arc_level(bow, target, here)
+	has_shot ||= arc_level
+	var/next_shot = ai_bb_get(AIBLK_ARCHER_NPC_NEXT_SHOT)
+	var/relocating = npc_is_relocating(here)
+	if(arc_level && !relocating && ai_bb_get(AIBLK_ARCHER_NPC_LANE_SOUGHT) != next_shot)
+		ai_bb_set(AIBLK_ARCHER_NPC_LANE_SOUGHT, next_shot)
+		relocating = npc_firing_spot(bow, target, here, TRUE)
+		if(!relocating && dist > ARCHER_NPC_JUKE_MIN_DIST)
+			relocating = _archer_reposition_turf(src, target, bow)
+			if(relocating)
+				_archer_commit_burst(src, relocating)
 
-	if(has_lane && bow.chambered && world.time >= ai_bb_get(AIBLK_ARCHER_NPC_NEXT_SHOT) && has_los)
+	if(has_shot && !(arc_level && relocating) && world.time >= next_shot + (arc_level ? bow.get_npc_arc_delay(src) : 0))
 		var/release_at = ai_bb_get(AIBLK_ARCHER_NPC_AIM_RELEASE)
-		if(!release_at)
-			ai_bb_set(AIBLK_ARCHER_NPC_AIM_LOCK_TURF, get_turf(target))
+		var/turf/aimed = ai_bb_get(AIBLK_ARCHER_NPC_AIM_LOCK_TURF)
+		if(!release_at || aimed?.z != mark.z)
+			ai_bb_set(AIBLK_ARCHER_NPC_AIM_LOCK_TURF, mark)
 			ai_bb_set(AIBLK_ARCHER_NPC_AIM_RELEASE, world.time + get_ranged_aim_window())
 		else if(world.time >= release_at)
-			_loose_arrow(src, target, bow, ai_bb_get(AIBLK_ARCHER_NPC_AIM_LOCK_TURF))
+			_loose_arrow(src, target, bow, aimed, arc_level)
 			ai_bb_clear(AIBLK_ARCHER_NPC_AIM_LOCK_TURF)
 			ai_bb_clear(AIBLK_ARCHER_NPC_AIM_RELEASE)
 			if(is_crossbow)
 				ai_bb_set(AIBLK_ARCHER_NPC_NEXT_SHOT, world.time)
 			else
 				ai_bb_set(AIBLK_ARCHER_NPC_NEXT_SHOT, world.time + bow.get_npc_chargetime(src))
-			if(dist > ARCHER_NPC_JUKE_MIN_DIST)
-				var/turf/juke = _archer_reposition_turf(src, target)
+			if(!arc_level && dist > ARCHER_NPC_JUKE_MIN_DIST)
+				var/turf/juke = _archer_reposition_turf(src, target, same_level ? null : bow)
 				if(juke)
 					_archer_commit_burst(src, juke)
 
@@ -237,28 +253,31 @@
 	else
 		remove_movespeed_modifier(MOVESPEED_ID_CHARGING)
 
-	if(!has_lane)
+	if(!has_shot)
 		ai_bb_clear(AIBLK_ARCHER_NPC_AIM_LOCK_TURF)
 		ai_bb_clear(AIBLK_ARCHER_NPC_AIM_RELEASE)
-		var/turf/lane = _archer_firing_lane_turf(src, target)
-		if(lane)
-			ai_move_toward(lane)
+		var/keeps_ground = npc_keeps_ground(mark)
+		var/turf/spot
+		if(keeps_ground || !same_level || dist <= ARCHER_NPC_SHOOT_RANGE)
+			spot = npc_firing_spot(bow, target, here)
+		if(spot)
+			ai_move_toward(spot)
 			return TRUE
-
-	if(dist > ARCHER_NPC_SHOOT_RANGE)
-		ai_move_toward(target)
-		return TRUE
+		if(keeps_ground)
+			if(npc_in_post(here))
+				ai_hold_position()
+			else
+				ai_move_toward(post)
+			return TRUE
+		if(dist > ARCHER_NPC_KITE_RANGE)
+			ai_move_toward(target)
+			return TRUE
 	var/turf/juke_to = ai_bb_get(AIBLK_ARCHER_NPC_REPOSITION_TURF)
 	if(juke_to && world.time < ai_bb_get(AIBLK_ARCHER_NPC_REPOSITION_UNTIL) && get_turf(src) != juke_to && !juke_to.is_blocked_turf(exclude_mobs = TRUE))
 		ai_move_toward(juke_to)
 		return TRUE
 	if(juke_to)
 		_archer_end_burst(src, dist > ARCHER_NPC_KITE_FLOOR)
-
-	if(!has_los && dist > ARCHER_NPC_KITE_RANGE)
-		var/turf/vantage = _archer_los_turf(src, target)
-		ai_move_toward(vantage || target) // sight blocked - sidestep for an angle, or push in until one opens
-		return TRUE
 
 	var/plant_until = ai_bb_get(AIBLK_ARCHER_NPC_HOLD_UNTIL)
 	if(plant_until && dist > ARCHER_NPC_KITE_FLOOR)
@@ -268,16 +287,14 @@
 		ai_bb_clear(AIBLK_ARCHER_NPC_HOLD_UNTIL)
 
 	if(dist > ARCHER_NPC_KITE_RANGE)
-		ai_hold_position() // in the pocket (kite < dist <= shoot) - hold and loose
+		ai_hold_position() // Far enough away to stand and shoot
 		return TRUE
 	var/turf/retreat = _archer_retreat_turf(src, target)
 	if(retreat)
 		_archer_commit_burst(src, retreat)
 		ai_move_toward(retreat)
-	else if(dist <= ARCHER_NPC_KITE_FLOOR)
-		return FALSE // boxed in with the foe adjacent - draw steel
 	else
-		ai_hold_position() // boxed in but they're not adjacent - stand and shoot
+		ai_hold_position() // No turf to retreat to, so stand and shoot
 	return TRUE
 
 /// Exits the bow stance
@@ -285,8 +302,360 @@
 	ai_bb_clear(AIBLK_ARCHER_NPC_AIM_LOCK_TURF)
 	ai_bb_clear(AIBLK_ARCHER_NPC_AIM_RELEASE)
 	ai_bb_clear(AIBLK_ARCHER_NPC_HOLD_UNTIL)
+	ai_bb_clear(AIBLK_RELOADING)
 	_archer_end_burst(src, FALSE)
-	_restore_stashed_weapon(src)
+	npc_put_bow_away()
+
+/mob/living/carbon/human/proc/npc_is_cocking(obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/bow)
+	var/done_at = ai_bb_get(AIBLK_RELOADING)
+	return done_at && ai_bb_get(AIBLK_RELOADING_TURF) == loc && ai_bb_get(AIBLK_LAST_HIT_TIME) < done_at - bow.get_npc_chargetime(src)
+
+GLOBAL_DATUM_INIT(arrow_probe, /obj/projectile/bullet, new)
+
+/proc/get_open_above(turf/spot)
+	var/turf/above = GET_TURF_ABOVE(spot)
+	return isopenspace(above) ? above : null
+
+/proc/is_open_between(turf/top, turf/bottom)
+	while(top?.z > bottom.z)
+		if(!isopenspace(top))
+			return FALSE
+		top = GET_TURF_BELOW(top)
+	return top == bottom
+
+/mob/living/proc/npc_engages_level(atom/foe)
+	return FALSE
+
+/mob/living/carbon/human/npc_engages_level(atom/foe)
+	return isliving(foe) && npc_shoots_levels() && (npc_perceives(foe, ai_root.sight_range()) || ai_root.just_saw(foe))
+
+/mob/living/proc/npc_add_level_targets(list/into, range)
+	return
+
+/mob/living/carbon/human/npc_add_level_targets(list/into, range)
+	if(!npc_shoots_levels())
+		return
+	var/turf/level = GET_TURF_BELOW(get_turf(src))
+	while(level)
+		for(var/mob/living/below as anything in SSspatial_grid.living_mobs_in_square(level, range))
+			if(isturf(below.loc))
+				into |= below
+		level = GET_TURF_BELOW(level)
+	for(var/key in list(AIBLK_PURSUIT_SEEN_TARGET, AIBLK_LAST_ATTACKER))
+		var/mob/living/known = ai_root.blackboard[key]
+		if(isliving(known) && !QDELETED(known) && known.z >= z && npc_perceives(known, range))
+			into |= known
+
+/mob/living/carbon/human/proc/npc_shoots_levels()
+	if(!npc_is_archer() || !npc_archer_equipment_valid())
+		return FALSE
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow = ai_bb_get(AIBLK_ARCHER_NPC_BOW)
+	var/obj/item/quiver/quiver = ai_bb_get(AIBLK_ARCHER_NPC_QUIVER)
+	return bow.has_arc_mode() && (bow.chambered || length(quiver.arrows))
+
+/mob/living/carbon/human/proc/npc_knows(mob/living/foe)
+	var/list/board = ai_root.blackboard
+	if(ai_root.ordered_target == foe || board[AIBLK_PURSUIT_SEEN_TARGET] == foe)
+		return TRUE
+	return board[AIBLK_LAST_ATTACKER] == foe && world.time - board[AIBLK_LAST_ATTACKED_AT] <= ARCHER_NPC_GRUDGE_TIME
+
+/mob/living/carbon/human/proc/npc_shot_at(mob/living/shooter)
+	if(shooter.z <= z || faction_check_mob(shooter) || !npc_shoots_levels())
+		return
+	ai_root.blackboard[AIBLK_LAST_ATTACKER] = shooter
+	ai_root.blackboard[AIBLK_LAST_ATTACKED_AT] = world.time
+	ai_root.nudge_scan_ready()
+	ai_wake_for_combat()
+
+/mob/living/carbon/human/npc_perceives(atom/target, range)
+	. = ..()
+	if(. || QDELETED(target) || !isliving(target) || !isturf(target.loc) || !npc_shoots_levels())
+		return
+	var/turf/here = get_turf(src)
+	var/turf/there = get_turf(target)
+	if(!here || !there || get_flat_dist(here, there) > range)
+		return FALSE
+	var/known = npc_knows(target)
+	if(!known && there.z >= here.z)
+		return FALSE
+	var/level = npc_level_over(here, there, target, FALSE)
+	return level && (known || (level == here.z && npc_notices(target)))
+
+/mob/living/carbon/human/proc/npc_can_stand(turf/spot)
+	return spot && !spot.is_blocked_turf(exclude_mobs = TRUE) && spot.can_traverse_safely(src) && npc_in_post(spot)
+
+/mob/living/proc/npc_in_post(turf/spot)
+	return TRUE
+
+/mob/living/carbon/human/npc_in_post(turf/spot)
+	if(!npc_is_posted())
+		return TRUE
+	post_area ||= find_patrol_area(post, src)
+	return post_area[spot]
+
+/mob/living/carbon/human/proc/npc_is_posted()
+	return post && npc_is_archer()
+
+/mob/living/proc/npc_keeps_ground(turf/mark)
+	return FALSE
+
+/mob/living/carbon/human/npc_keeps_ground(turf/mark)
+	if(!mark || ai_root?.order)
+		return FALSE
+	if(npc_is_posted())
+		return !npc_in_post(mark)
+	var/turf/here = get_turf(src)
+	if(!here || mark.z > here.z || !npc_shoots_levels())
+		return FALSE
+	return mark.z < here.z || (npc_gap_between(here, mark) && !npc_sees_opening(here, mark))
+
+/mob/living/carbon/human/proc/npc_gap_between(turf/from, turf/mark)
+	for(var/turf/crossed as anything in getline(from, mark))
+		if(!crossed.density && !crossed.can_traverse_safely(src))
+			return TRUE
+	return FALSE
+
+/mob/living/carbon/human/proc/npc_sees_opening(turf/here, turf/mark)
+	if(world.time < ai_bb_get(AIBLK_ARCHER_NPC_OPENING_CHECK_AT))
+		return ai_bb_get(AIBLK_ARCHER_NPC_OPENING_SEEN)
+	var/seen = npc_sees_route(here, mark)
+	ai_bb_set(AIBLK_ARCHER_NPC_OPENING_CHECK_AT, world.time + ARCHER_NPC_OPENING_CHECK)
+	ai_bb_set(AIBLK_ARCHER_NPC_OPENING_SEEN, seen)
+	return seen
+
+/mob/living/carbon/human/proc/npc_sees_route(turf/here, turf/mark)
+	var/range = ai_root.sight_range()
+	var/list/route = nav_native_path(src, mark, range * 2)
+	if(!length(route))
+		return FALSE
+	var/turf/last = here
+	for(var/turf/crossed as anything in route)
+		if(crossed.z != here.z || get_dist(last, crossed) > 1 || get_dist(here, crossed) > range || los_blocked(here, crossed, TRUE))
+			return FALSE
+		last = crossed
+	return TRUE
+
+/turf/proc/is_walled()
+	return density || (locate(/obj/structure/mineral_door) in src) || (locate(/obj/structure/bars) in src) || (locate(/obj/structure/roguewindow) in src)
+
+/proc/is_wall_beside(turf/spot, direction)
+	var/turf/beside = get_step(spot, direction)
+	return !beside || beside.is_walled()
+
+/turf/proc/is_narrow_passage()
+	return (is_wall_beside(src, NORTH) && is_wall_beside(src, SOUTH)) || (is_wall_beside(src, EAST) && is_wall_beside(src, WEST))
+
+/proc/find_patrol_area(turf/post, mob/living/walker)
+	var/list/area = list()
+	area[post] = TRUE
+	var/in_passage = !!post.is_narrow_passage()
+	var/half = NPC_PATROL_SPAN / 2
+	var/index = 0
+	while(++index <= length(area))
+		var/turf/here = area[index]
+		for(var/direction in GLOB.cardinals)
+			var/turf/next = get_step(here, direction)
+			if(!next || area[next] || next.x < post.x - half || next.x >= post.x + half || next.y < post.y - half || next.y >= post.y + half)
+				continue
+			if(next.is_blocked_turf(exclude_mobs = TRUE) || !next.can_traverse_safely(walker))
+				continue
+			if((locate(/obj/structure/mineral_door) in next) || (locate(/obj/structure/stairs) in next) || !!next.is_narrow_passage() != in_passage)
+				continue
+			area[next] = TRUE
+	return area
+
+/mob/living/carbon/human/proc/npc_patrol(datum/behavior_tree/node/parallel/root/root, list/blackboard)
+	if(!npc_is_posted() || root.order)
+		return
+	var/away = !npc_in_post(get_turf(src))
+	if(world.time < blackboard[AIBLK_PATROL_AT] && !(away && blackboard[AIBLK_WANDER_POINT] != post))
+		return
+	blackboard[AIBLK_PATROL_AT] = world.time + rand(10 SECONDS, 25 SECONDS)
+	var/turf/destination = away ? post : pick(post_area)
+	if(away || npc_can_stand(destination))
+		root.set_blackboard_key(AIBLK_WANDER_POINT, destination)
+
+/mob/living/carbon/human/proc/npc_is_relocating(turf/here)
+	var/turf/spot = ai_bb_get(AIBLK_ARCHER_NPC_REPOSITION_TURF)
+	return spot && spot != here && world.time < ai_bb_get(AIBLK_ARCHER_NPC_REPOSITION_UNTIL)
+
+/mob/living/carbon/human/proc/npc_in_shot_range(turf/from, turf/mark)
+	return from && mark && get_flat_dist(from, mark) <= (mark.z < from.z ? ai_root.sight_range() : ARCHER_NPC_SHOOT_RANGE)
+
+/mob/living/carbon/human/proc/npc_has_shot(mob/living/target)
+	if(!npc_shoots_levels())
+		return FALSE
+	var/turf/here = get_turf(src)
+	return npc_straight_shot(target, here) || npc_arc_level(ai_bb_get(AIBLK_ARCHER_NPC_BOW), target, here)
+
+/mob/living/carbon/human/proc/npc_straight_shot(mob/living/target, turf/from)
+	var/turf/mark = get_turf(target)
+	if(!npc_in_shot_range(from, mark))
+		return FALSE
+	return mark.z == from.z ? npc_lane_clear(from, mark, target, TRUE) : npc_slope_clear(from, mark, target)
+
+/mob/living/carbon/human/proc/npc_slope_clear(turf/from, turf/mark, mob/living/target)
+	var/length = get_dist_euclidian(from, mark)
+	var/moves = round(length, 1)
+	if(!moves)
+		return FALSE
+	var/going_down = mark.z < from.z
+	var/levels = abs(mark.z - from.z)
+	var/turning = max(0, min(round(moves / 2), moves - levels - 1))
+	var/turf/spot = from
+	if(!going_down)
+		for(var/i in 1 to levels - moves + 1)
+			spot = get_open_above(spot)
+			if(!spot)
+				return FALSE
+	for(var/flown in 0 to ceil(length) - 1)
+		var/part = min((flown + 1) / length, 1)
+		var/exact_x = from.x + (mark.x - from.x) * part
+		var/exact_y = from.y + (mark.y - from.y) * part
+		var/turf/next = locate(round(exact_x, 1), round(exact_y, 1), spot.z)
+		if(next == mark)
+			return TRUE
+		if((next != spot && !npc_shot_crosses(next, spot, target, TRUE)) || npc_shot_grazes_ally(exact_x, exact_y, spot.z, target))
+			return FALSE
+		spot = next
+		if(flown < turning || spot.z == mark.z)
+			continue
+		for(var/i in 1 to ceil(abs(mark.z - spot.z) / max(moves - flown - 1, 1)))
+			var/turf/passage = going_down ? (isopenspace(spot) ? GET_TURF_BELOW(spot) : null) : get_open_above(spot)
+			if(!passage)
+				break
+			if(passage == mark)
+				return TRUE
+			if(passage.is_blocked_turf() || passage.opacity)
+				return FALSE
+			spot = passage
+	return FALSE
+
+/mob/living/carbon/human/proc/npc_arc_level(obj/item/gun/ballistic/revolver/grenadelauncher/bow, mob/living/target, turf/from)
+	var/turf/mark = get_turf(target)
+	if(!from || !mark || !bow.has_arc_mode() || !get_flat_dist(from, mark) || !npc_in_shot_range(from, mark))
+		return 0
+	return npc_level_over(from, mark, target, TRUE)
+
+/mob/living/carbon/human/proc/npc_level_over(turf/from, turf/mark, mob/living/target, for_arrow)
+	var/turf/overhead = from
+	while(overhead && overhead.z < mark.z)
+		overhead = get_open_above(overhead)
+	if(!overhead)
+		return 0
+	var/turf/drop = locate(mark.x, mark.y, overhead.z)
+	if(!is_open_between(drop, mark))
+		return 0
+	while(overhead && drop)
+		if(for_arrow ? npc_lane_clear(overhead, drop, target, FALSE) : !los_blocked(overhead, drop, TRUE))
+			return overhead.z
+		overhead = get_open_above(overhead)
+		drop = get_open_above(drop)
+	return 0
+
+/mob/living/carbon/human/proc/npc_lane_clear(turf/from, turf/mark, mob/living/target, allies_block)
+	var/px = from.x
+	var/py = from.y
+	var/dx = abs(mark.x - px)
+	var/dy = abs(mark.y - py)
+	var/step_x = SIGN(mark.x - px)
+	var/step_y = SIGN(mark.y - py)
+	var/length = max(dx, dy)
+	var/x_error = length >> 1
+	var/y_error = length >> 1
+	var/turf/last = from
+	for(var/i in 1 to length - 1)
+		x_error += dx
+		if(x_error >= length)
+			x_error -= length
+			px += step_x
+		y_error += dy
+		if(y_error >= length)
+			y_error -= length
+			py += step_y
+		var/turf/crossed = locate(px, py, from.z)
+		if(!npc_shot_crosses(crossed, last, target, allies_block))
+			return FALSE
+		if(allies_block && npc_shot_grazes_ally(from.x + (mark.x - from.x) * i / length, from.y + (mark.y - from.y) * i / length, from.z, target))
+			return FALSE
+		last = crossed
+	return TRUE
+
+/mob/living/carbon/human/proc/npc_shot_grazes_ally(exact_x, exact_y, level, mob/living/target)
+	var/near_x = round(exact_x, 1)
+	var/near_y = round(exact_y, 1)
+	var/off_x = exact_x - near_x
+	var/off_y = exact_y - near_y
+	if(abs(off_x) > ARCHER_NPC_LANE_MARGIN && npc_ally_stands_at(locate(near_x + SIGN(off_x), near_y, level), target))
+		return TRUE
+	return abs(off_y) > ARCHER_NPC_LANE_MARGIN && npc_ally_stands_at(locate(near_x, near_y + SIGN(off_y), level), target)
+
+/mob/living/carbon/human/proc/npc_ally_stands_at(turf/spot, mob/living/target)
+	for(var/mob/living/bystander in spot)
+		if(bystander != src && bystander != target && bystander.density && bystander.stat != DEAD && faction_check_mob(bystander))
+			return TRUE
+	return FALSE
+
+/mob/living/carbon/human/proc/npc_shot_crosses(turf/crossed, turf/last, mob/living/target, allies_block)
+	if(!crossed || crossed.opacity || !crossed.CanPass(GLOB.arrow_probe, last))
+		return FALSE
+	for(var/atom/movable/thing as anything in crossed)
+		if(thing.opacity)
+			return FALSE
+		if(!thing.density)
+			continue
+		if(!isliving(thing) && !thing.CanPass(GLOB.arrow_probe, last))
+			return FALSE
+	return !allies_block || !npc_ally_stands_at(crossed, target)
+
+/mob/living/carbon/human/proc/npc_arc_mark(turf/aim, arc_level)
+	var/turf/drop = locate(aim.x, aim.y, arc_level)
+	if(!is_open_between(drop, aim))
+		return null
+	return arc_level > max(aim.z, z) ? drop : aim
+
+/mob/living/carbon/human/proc/npc_walk_to_spot(turf/here, turf/spot)
+	var/steps = abs(spot.x - here.x) + abs(spot.y - here.y)
+	ai_bb_set(AIBLK_ARCHER_NPC_REPOSITION_TURF, spot)
+	ai_bb_set(AIBLK_ARCHER_NPC_REPOSITION_UNTIL, world.time + ARCHER_NPC_REPOSITION_TIME + steps * max(ARCHER_NPC_BURST_PER_TILE, ai_root.next_move_delay))
+
+/mob/living/carbon/human/proc/npc_wide_mark(turf/aim, atom/target, arc_level)
+	var/turf/stray = scatter_aim_turf(aim, target, rand(1, CLAMP(round(get_flat_dist(src, aim) / 2), 1, ARCHER_NPC_ARC_MISS_TILES)))
+	return npc_arc_mark(stray, arc_level) || locate(stray.x, stray.y, arc_level)
+
+/mob/living/carbon/human/proc/npc_firing_spot(obj/item/gun/ballistic/revolver/grenadelauncher/bow, mob/living/target, turf/here, straight_only = FALSE)
+	if(!straight_only && world.time < ai_bb_get(AIBLK_ARCHER_NPC_REPOSITION_UNTIL))
+		var/turf/chosen = ai_bb_get(AIBLK_ARCHER_NPC_REPOSITION_TURF)
+		if(chosen != here)
+			return chosen
+	var/turf/mark = get_turf(target)
+	var/keeps_distance = mark.z == here.z && get_flat_dist(here, mark) > ARCHER_NPC_KITE_RANGE
+	var/turf/spot
+	var/first = rand(1, 8)
+	var/closed_ways = 0
+	for(var/tiles in 1 to ARCHER_NPC_LANE_SEARCH)
+		for(var/i in 1 to 8)
+			var/way = (first + i) % 8
+			if(closed_ways & (1 << way))
+				continue
+			var/dir = GLOB.alldirs[way + 1]
+			var/turf/probe = locate(here.x + ((dir & EAST) ? tiles : 0) - ((dir & WEST) ? tiles : 0), here.y + ((dir & NORTH) ? tiles : 0) - ((dir & SOUTH) ? tiles : 0), here.z)
+			if(!npc_can_stand(probe) || (keeps_distance && get_flat_dist(probe, mark) <= ARCHER_NPC_KITE_RANGE))
+				closed_ways |= 1 << way
+				continue
+			if(npc_straight_shot(target, probe))
+				npc_walk_to_spot(here, probe)
+				return probe
+			if(!straight_only && !spot && npc_arc_level(bow, target, probe))
+				spot = probe
+	if(spot)
+		npc_walk_to_spot(here, spot)
+		return spot
+	if(straight_only)
+		return null
+	ai_bb_clear(AIBLK_ARCHER_NPC_REPOSITION_TURF)
+	ai_bb_set(AIBLK_ARCHER_NPC_REPOSITION_UNTIL, world.time + ARCHER_NPC_REPOSITION_TIME)
+	return null
 
 /proc/_archer_commit_burst(mob/living/carbon/human/pawn, turf/destination)
 	var/tiles = get_dist(get_turf(pawn), destination)
@@ -305,7 +674,7 @@
 	var/turf/probe = get_turf(pawn)
 	for(var/i in 1 to ARCHER_NPC_RETREAT_PROJECT)
 		var/turf/next = get_step(probe, away)
-		if(!next || next.is_blocked_turf(exclude_mobs = TRUE))
+		if(!pawn.npc_can_stand(next))
 			break
 		if(get_dist(next, target) > ARCHER_NPC_SHOOT_RANGE)
 			break
@@ -319,72 +688,34 @@
 	shuffle_inplace(dirs)
 	for(var/dir in dirs)
 		var/turf/step = get_step(pawn, dir)
-		if(!step || step.is_blocked_turf(exclude_mobs = TRUE))
+		if(!pawn.npc_can_stand(step))
 			continue
 		if(get_dist(step, target) >= cur_dist)
 			return step
 	return null
 
-/proc/_archer_has_firing_lane(turf/from, atom/target)
-	var/turf/tt = get_turf(target)
-	if(!isturf(from) || !tt)
-		return FALSE
-	for(var/turf/T in getline(from, tt))
-		if(T == from || T == tt)
-			continue
-		if(T.is_blocked_turf(exclude_mobs = TRUE))
-			return FALSE
-	return TRUE
-
-/proc/_archer_firing_lane_turf(mob/living/carbon/human/pawn, atom/target)
+/proc/_archer_reposition_turf(mob/living/carbon/human/pawn, atom/target, obj/item/gun/ballistic/revolver/grenadelauncher/arcing_bow)
+	var/turf/mark = get_turf(target)
+	var/cur_dist = get_flat_dist(pawn, mark)
+	var/toward = get_dir(pawn, mark) & ~(UP|DOWN)
 	var/list/dirs = GLOB.alldirs.Copy()
-	shuffle_inplace(dirs)
-	for(var/dir in dirs)
-		var/turf/probe = get_turf(pawn)
-		for(var/i in 1 to ARCHER_NPC_LANE_SEARCH)
-			var/turf/next = get_step(probe, dir)
-			if(!next || next.is_blocked_turf(exclude_mobs = TRUE))
-				break
-			probe = next
-			if(_archer_has_firing_lane(probe, target))
-				return probe
-	return null
-
-/proc/_archer_reposition_turf(mob/living/carbon/human/pawn, atom/target)
-	var/cur_dist = get_dist(pawn, target)
-	var/list/dirs = GLOB.alldirs.Copy()
-	dirs -= get_dir(pawn, target)
-	dirs -= get_dir(target, pawn)
+	dirs -= toward
+	dirs -= REVERSE_DIR(toward)
 	shuffle_inplace(dirs)
 	for(var/dir in dirs)
 		var/turf/best = null
 		var/turf/probe = get_turf(pawn)
 		for(var/i in 1 to rand(2, 3))
 			var/turf/next = get_step(probe, dir)
-			if(!next || next.is_blocked_turf(exclude_mobs = TRUE))
+			if(!pawn.npc_can_stand(next))
 				break
 			best = next
 			probe = next
-		if(best && get_dist(best, target) >= cur_dist && get_dist(best, target) <= ARCHER_NPC_SHOOT_RANGE)
-			return best
-	return null
-
-/proc/_archer_los_turf(mob/living/carbon/human/pawn, atom/target)
-	var/list/dirs = GLOB.alldirs.Copy()
-	dirs -= get_dir(pawn, target)
-	dirs -= get_dir(target, pawn)
-	shuffle_inplace(dirs)
-	for(var/dir in dirs)
-		var/turf/probe = get_turf(pawn)
-		for(var/i in 1 to 3)
-			var/turf/next = get_step(probe, dir)
-			if(!next || next.is_blocked_turf(exclude_mobs = TRUE))
-				break
-			probe = next
-			if(get_dist(probe, target) > ARCHER_NPC_SHOOT_RANGE)
-				break
-			if(can_see(probe, target, ARCHER_NPC_SHOOT_RANGE))
-				return probe
+		if(!best || get_flat_dist(best, mark) < cur_dist || !pawn.npc_in_shot_range(best, mark))
+			continue
+		if(arcing_bow && !pawn.npc_straight_shot(target, best) && !pawn.npc_arc_level(arcing_bow, target, best))
+			continue
+		return best
 	return null
 
 /proc/_bow_draw_slowdown(obj/item/gun/ballistic/revolver/grenadelauncher/bow)
@@ -424,52 +755,34 @@
 	if(!. && was_worn && it.loc == pawn)
 		pawn.dropItemToGround(it, TRUE)
 
-/proc/_enter_bow_stance(mob/living/carbon/human/pawn, obj/item/gun/ballistic/revolver/grenadelauncher/bow)
-	var/is_sling = istype(bow, /obj/item/gun/ballistic/revolver/grenadelauncher/sling)
-	var/obj/item/active = pawn.get_active_held_item()
-	if(active && active != bow && !istype(active, /obj/item/gun/ballistic/revolver/grenadelauncher))
-		_stash_melee_weapon(pawn, active, remember = TRUE)
-	if(!is_sling)
-		var/obj/item/offhand = pawn.get_inactive_held_item()
-		if(offhand && offhand != bow && !istype(offhand, /obj/item/gun/ballistic/revolver/grenadelauncher))
-			_stash_melee_weapon(pawn, offhand, remember = FALSE)
-	if(pawn.get_active_held_item() != bow)
-		_draw_into_hand(pawn, bow, active = TRUE)
+/mob/living/carbon/human/proc/npc_is_archer()
+	var/datum/behavior_tree/node/selector/human_npc_tree/tree = ai_root?.possessed_tree
+	return istype(tree) && tree.archer
 
-/proc/_stash_melee_weapon(mob/living/carbon/human/pawn, obj/item/weapon, remember = TRUE)
-	var/stashed = FALSE
-	if(pawn.belt)
-		for(var/slot in list(SLOT_BELT_R, SLOT_BELT_L))
-			if(!pawn.get_item_by_slot(slot) && pawn.equip_to_slot_if_possible(weapon, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
-				stashed = TRUE
-				break
-	if(!stashed)
-		pawn.dropItemToGround(weapon, TRUE, TRUE)
-	if(remember)
-		pawn.ai_bb_set(AIBLK_ARCHER_NPC_STASHED_WEAPON, weapon)
+/mob/living/carbon/human/proc/npc_draw_bow(obj/item/gun/ballistic/revolver/grenadelauncher/bow)
+	var/datum/component/ai_inventory_manager/inventory = GetComponent(/datum/component/ai_inventory_manager)
+	return inventory?.ready_launcher(bow)
 
-/proc/_restore_stashed_weapon(mob/living/carbon/human/pawn)
-	pawn.remove_movespeed_modifier(MOVESPEED_ID_CHARGING)
-	pawn.ai_bb_clear(AIBLK_ARCHER_NPC_REPOSITION_TURF)
-	var/obj/item/stashed = pawn.ai_bb_get(AIBLK_ARCHER_NPC_STASHED_WEAPON)
-	if(QDELETED(stashed))
-		pawn.ai_bb_clear(AIBLK_ARCHER_NPC_STASHED_WEAPON)
+/mob/living/carbon/human/proc/npc_put_bow_away()
+	remove_movespeed_modifier(MOVESPEED_ID_CHARGING)
+	ai_bb_clear(AIBLK_ARCHER_NPC_REPOSITION_TURF)
+	for(var/obj/item/gun/ballistic/revolver/grenadelauncher/held in held_items)
+		var/datum/component/ai_inventory_manager/inventory = GetComponent(/datum/component/ai_inventory_manager)
+		inventory?.ready_melee()
 		return
-	var/obj/item/held = pawn.get_active_held_item()
-	if(istype(held, /obj/item/gun/ballistic/revolver/grenadelauncher)) // never drop the bow: it must stay in inventory to re-draw
-		var/stowed = FALSE
-		if(pawn.belt)
-			for(var/slot in list(SLOT_BELT_R, SLOT_BELT_L))
-				if(!pawn.get_item_by_slot(slot) && pawn.equip_to_slot_if_possible(held, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
-					stowed = TRUE
-					break
-		if(!stowed && !pawn.get_inactive_held_item())
-			_draw_into_hand(pawn, held, active = FALSE)
-			stowed = TRUE
-		if(!stowed)
-			return
-	_draw_into_hand(pawn, stashed, active = TRUE)
-	pawn.ai_bb_clear(AIBLK_ARCHER_NPC_STASHED_WEAPON)
+
+/mob/living/carbon/human/proc/npc_close_foe()
+	var/mob/living/target = ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET)
+	if(isliving(target) && target.stat != DEAD && Adjacent(target))
+		return target
+	var/datum/targetting_datum/targetting = ai_bb_get(AIBLK_TARGETTING_DATUM)
+	for(var/mob/living/near in range(1, src))
+		if(near != src && near != target && targetting?.can_attack(src, near) && Adjacent(near) && npc_notices(near))
+			return near
+	if(!ai_bb_get(AIBLK_ARCHER_NPC_MELEEING) || !isliving(target) || target.stat == DEAD || get_dist(src, target) > ARCHER_NPC_MELEE_HOLD)
+		return null
+	var/turf/mark = get_turf(target)
+	return (mark?.z == z && !npc_keeps_ground(mark)) ? target : null
 
 /proc/_quiver_has_ammo(mob/living/carbon/human/pawn)
 	for(var/obj/item/quiver/Q in pawn.get_equipped_items())
@@ -481,15 +794,15 @@
 	pawn.ai_hold_position()
 	pawn.face_atom(target)
 	if(!bow.cocked)
-		if(pawn.doing)
+		if(!pawn.npc_is_cocking(bow))
+			if(bow.cock_sound)
+				playsound(pawn, bow.cock_sound, 100, FALSE)
+			pawn.ai_bb_set(AIBLK_RELOADING, world.time + bow.get_npc_chargetime(pawn))
+			pawn.ai_bb_set(AIBLK_RELOADING_TURF, pawn.loc)
 			return FALSE
-		if(bow.cock_sound)
-			playsound(pawn, bow.cock_sound, 100, FALSE)
-		pawn.ai_root?.blackboard[AIBLK_RELOADING] = TRUE
-		var/cocked = do_after(pawn, bow.get_npc_chargetime(pawn), pawn, progress = FALSE)
-		pawn.ai_root?.blackboard -= AIBLK_RELOADING
-		if(!cocked)
+		if(world.time < pawn.ai_bb_get(AIBLK_RELOADING))
 			return FALSE
+		pawn.ai_bb_clear(AIBLK_RELOADING)
 		bow.cocked = TRUE
 		bow.update_icon()
 	. = _chamber_from_quiver(pawn, bow)
@@ -513,28 +826,17 @@
 			return TRUE
 	return FALSE
 
-/proc/_loose_arrow(mob/living/carbon/human/pawn, atom/target, obj/item/gun/ballistic/revolver/grenadelauncher/bow, turf/locked_turf)
+/proc/_loose_arrow(mob/living/carbon/human/pawn, atom/target, obj/item/gun/ballistic/revolver/grenadelauncher/bow, turf/locked_turf, arc_level = 0)
 	var/atom/aim_at = target
 	if(locked_turf)
 		aim_at = pawn.get_ranged_lead_turf(target, locked_turf, bow.chambered?.BB?.speed) || target
-	var/should_arc = FALSE
-	var/turf/pt = get_turf(pawn)
-	var/turf/tt = get_turf(aim_at)
-	if(pt && tt)
-		for(var/turf/T in getline(pt, tt))
-			if(T == pt || T == tt)
-				continue
-			for(var/mob/living/M in T)
-				if(M == pawn || M == target || M.stat == DEAD)
-					continue
-				if(pawn.faction_check_mob(M))
-					should_arc = TRUE
-					break
-			if(should_arc)
-				break
-	bow.npc_force_arc = should_arc
-	if(should_arc)
-		aim_at = pawn.scatter_aim_turf(get_turf(aim_at), target, rand(1, ARCHER_NPC_ARC_MISS_TILES)) || aim_at
+	if(arc_level)
+		var/turf/aim = get_turf(aim_at)
+		if(prob(pawn.get_arc_scatter_chance()))
+			aim_at = pawn.npc_wide_mark(aim, target, arc_level)
+		else
+			aim_at = pawn.npc_arc_mark(aim, arc_level) || pawn.npc_arc_mark(get_turf(target), arc_level) || target
+	bow.npc_force_arc = !!arc_level
 	var/bonus_spread = 0
 	if(!HAS_TRAIT(pawn, TRAIT_CONJURED_SUMMON))
 		bonus_spread = ARCHER_NPC_BASE_SPREAD + (max(0, ARCHER_NPC_SPREAD_BASELINE - pawn.STAPER) * ARCHER_NPC_SPREAD_PER_POINT)

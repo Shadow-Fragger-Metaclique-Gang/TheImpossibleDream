@@ -49,6 +49,13 @@
 	//turfs += centerturf
 	return atoms
 
+/proc/get_flat_dist(atom/first, atom/second)
+	var/turf/start = get_turf(first)
+	var/turf/end = get_turf(second)
+	if(!start || !end)
+		return INFINITY
+	return max(abs(start.x - end.x), abs(start.y - end.y))
+
 /proc/get_dist_euclidian(atom/Loc1 as turf|mob|obj,atom/Loc2 as turf|mob|obj)
 	var/dx = Loc1.x - Loc2.x
 	var/dy = Loc1.y - Loc2.y

@@ -207,7 +207,7 @@
 			// [/SURREALIS-ADD]
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// if(blood_volume <= BLOOD_VOLUME_BAD) // SURREALIS-EDIT - ORIGINAL
-			// Health is now maxHealth - max(tox, oxy), so blood-loss oxy damage is lethal; bloodloss-immune mobs must skip it entirely.
+			// Oxygen damage from blood loss can kill, so mobs with TRAIT_BLOODLOSS_IMMUNE must not take it.
 			if(blood_volume <= BLOOD_VOLUME_BAD && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE))
 			// [/SURREALIS-EDIT]
 				if(mind && !has_status_effect(/datum/status_effect/debuff/critwounded)) //check if we have a mind and lack the status effect before we do our trait condition check. - So every NPC isn't running this.
@@ -339,7 +339,7 @@
 		return 0
 	var/inner_factor = 1
 	if(in_hypotensive_shock())
-		// Shock slows bleeding to a trickle.
+		// Bleeding is reduced during hypotensive shock.
 		external_bleed *= SHOCK_BLEED_FRACTION
 		inner_factor = SHOCK_INTERNAL_BLEED_FRACTION
 		if(critical_bleed + internal_bleed > 0)
@@ -357,7 +357,7 @@
 	internal_bleed_rate = internal_bleed * inner_factor
 	return total_bleed
 
-/// Checks for hypotensive shock.
+/// Returns TRUE if the mob is in hypotensive shock.
 /mob/living/carbon/proc/in_hypotensive_shock()
 	return (blood_volume <= BLOOD_VOLUME_SURVIVE) || HAS_TRAIT(src, TRAIT_BP_CRASH)
 

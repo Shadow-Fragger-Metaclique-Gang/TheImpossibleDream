@@ -4,7 +4,7 @@ use super::grid::{cell, Annotation, GridMirror};
 
 const STRAIGHT_COST: f32 = 10.0;
 const Z_LEVEL_COST: f32 = 15.0;
-/// Matches the DM A*'s five-fold weight on a z change
+/// Cost of changing z-level, same as the DM A*
 const STAIR_RISE_COST: f32 = 5.0 * STRAIGHT_COST;
 const BLOCKED: f32 = 10000.0;
 pub const MAX_EXPANSIONS: usize = 250_000;
@@ -18,7 +18,7 @@ const WALL_BREAK_COST: f32 = 200.0 * STRAIGHT_COST;
 const SWIM_COST: f32 = STRAIGHT_COST;
 const LEAP_COST: f32 = 2.0 * STRAIGHT_COST;
 
-/// Stop rule for claimed tiles
+/// Used to avoid ending a path on a tile claimed by another mob
 pub struct StopRule<'a> {
     pub min_dist: i32,
     pub claims: &'a HashMap<u32, u32>,

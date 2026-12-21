@@ -53,6 +53,7 @@ GLOBAL_LIST_INIT(npc_crafting_skills, list(
 	var/list/variants
 	var/bt_tree
 	var/list/traits
+	var/steed
 	var/taur_type
 	var/list/taur_colors
 	// Factional stat modifiers. These are applied on top of statpacks. They do not need to be even trade
@@ -93,6 +94,8 @@ GLOBAL_LIST_INIT(npc_crafting_skills, list(
 		npc_body.apply_appearance(H)
 		npc_body.apply_name(H)
 		npc_body.finish(H)
+	if(steed)
+		H.npc_mount(steed)
 
 /datum/npc_archetype/proc/apply_stat_modifiers(mob/living/carbon/human/H)
 	if(!H || !length(stat_modifiers))

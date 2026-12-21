@@ -384,6 +384,8 @@ Turf and target are separate in case you want to teleport some distance from a t
 	var/turf/target_turf = get_turf(target)
 	if (get_dist(source, target) > length) //If further than the length/dist then we can assume false
 		return FALSE
+	if(current?.z != target_turf?.z)
+		return FALSE
 	if(current == target_turf)
 		return TRUE
 

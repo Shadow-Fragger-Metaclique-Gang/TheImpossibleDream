@@ -36,7 +36,6 @@
 
 // ─── Monsters
 #define HAUNT_HEALTH 50
-#define SKELETON_HEALTH 100
 #define OOZE_BLOB_HEALTH 120
 #define LAMIA_HEALTH 200
 #define DRAGGER_HEALTH 215

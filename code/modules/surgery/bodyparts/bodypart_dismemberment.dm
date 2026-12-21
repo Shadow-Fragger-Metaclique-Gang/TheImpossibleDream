@@ -287,7 +287,7 @@
 				else
 					stored_wounds += wound //store for later when the limb is reattached
 					// [SURREALIS-ADD] - VRCOMBAT
-					// Keeps the bleed for reattachment.
+					// Restores the wound's bleed rate so it still bleeds if the limb is reattached.
 					wound.bleed_rate = stored_bleed
 					// [/SURREALIS-ADD]
 		wounds = stored_wounds

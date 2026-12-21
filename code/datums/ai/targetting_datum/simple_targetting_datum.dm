@@ -34,7 +34,7 @@
 	if(living_mob.see_invisible < the_target.invisibility)//Target's invisible to us, forget it
 		return FALSE
 
-	if(isturf(the_target.loc) && living_mob.z != the_target.z)
+	if(isturf(the_target.loc) && living_mob.z != the_target.z && !living_mob.npc_engages_level(the_target))
 		return FALSE
 
 	if(isliving(the_target)) //Targetting vs living mobs

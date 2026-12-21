@@ -389,9 +389,6 @@
 /datum/behavior_tree/node/action/spacing
 	my_action = /bt_action/queued/spacing
 
-/datum/behavior_tree/node/action/spacing/melee
-	my_action = /bt_action/queued/spacing/melee
-
 /datum/behavior_tree/node/action/spacing/ranged
 	my_action = /bt_action/queued/spacing/ranged
 
@@ -408,10 +405,6 @@
 	var/atom/goal
 	var/pursue_range = 0
 	var/circle_distance = 0
-
-/bt_action/queued/spacing/melee
-	minimum_distance = 2
-	maximum_distance = 2
 
 /bt_action/queued/spacing/ranged
 	minimum_distance = 3
@@ -618,17 +611,10 @@
 /datum/behavior_tree/node/action/melee/opportunistic
 	my_action = /bt_action/queued/opportunistic_melee
 
-/datum/behavior_tree/node/action/melee/opportunistic/event_loc
-	my_action = /bt_action/queued/opportunistic_melee/event_loc
-
 /bt_action/queued/opportunistic_melee
-	var/travel_key
 	var/ready_at = 0
 	var/swinging = FALSE
 	var/turf/swing_turf
-
-/bt_action/queued/opportunistic_melee/event_loc
-	travel_key = AIBLK_TRAVEL_DESTINATION
 
 /bt_action/queued/opportunistic_melee/evaluate(mob/living/user, atom/target, list/blackboard)
 	if(blackboard[AIBLK_TARGET_UNTHOUGHT])
@@ -636,8 +622,6 @@
 	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
 	if(QDELETED(current_target) || !user.Adjacent(current_target) || LAZYLEN(user.do_afters))
 		return NODE_FAILURE
-	if(travel_key && blackboard[travel_key])
-		user.ai_root.clear_blackboard_key(travel_key)
 	if(!blackboard[AIBLK_TARGETTING_DATUM])
 		CRASH("No target datum was supplied in the blackboard for [user]")
 	enqueue(user)

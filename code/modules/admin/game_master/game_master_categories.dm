@@ -22,8 +22,6 @@ GLOBAL_LIST_INIT(gm_category_rules, list(
 	/mob/living/carbon/human/species/human/northern/thief = FACTION_THIEVES,
 	/mob/living/carbon/human/species/human/northern/bum = FACTION_BUMS,
 	/mob/living/carbon/human/species/human/northern/border_reiver = FACTION_REIVER,
-	/mob/living/simple_animal/hostile/rogue/border_reiver_lance_rider = FACTION_REIVER,
-	/mob/living/simple_animal/hostile/rogue/border_reiver_crossbow = FACTION_REIVER,
 	/mob/living/carbon/human/species/human/northern/searaider = FACTION_GRONNMEN,
 	/mob/living/carbon/human/species/human/northern/militia = FACTION_STATION,
 

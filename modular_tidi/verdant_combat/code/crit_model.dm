@@ -110,7 +110,7 @@ GLOBAL_LIST_INIT(clamping_tool_behaviors, list(TOOL_HEMOSTAT, TOOL_WIRECUTTER, T
 		death_chance += user.STALUC * 2
 	return clamp(death_chance, 1, 40)
 
-/// Werewolves resist crits unless sundered or hit with silver.
+/// Returns TRUE if the owner is a werewolf that isn't sundered and the attack isn't silver or a sunder attack.
 /obj/item/bodypart/proc/crit_immune_to(obj/item/weapon, bclass)
 	if(!owner || !istype(owner.dna?.species, /datum/species/werewolf))
 		return FALSE
@@ -155,7 +155,7 @@ GLOBAL_LIST_INIT(clamping_tool_behaviors, list(TOOL_HEMOSTAT, TOOL_WIRECUTTER, T
 		return
 	bodypart_attacked_by(bclass, damage, null, body_zone, raw_damage = damage)
 
-/// Burns a limb for cauterizing without crits.
+/// Applies burn damage from cauterization, which can't cause crits.
 /obj/item/bodypart/proc/cauterize_burn(damage)
 	if(receive_damage(burn = damage, wounds_handled = TRUE))
 		owner?.update_damage_overlays()

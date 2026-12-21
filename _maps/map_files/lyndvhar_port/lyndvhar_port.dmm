@@ -470,7 +470,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town)
 "ajE" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/mountains/decap/stepbelow)
 "ajH" = (
@@ -13438,7 +13438,7 @@
 /obj/structure/fluff/railing/fence{
 	dir = 4
 	},
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /obj/structure/fluff/railing/fence,
 /obj/structure/fluff/railing/wood/west{
 	layer = 2.8
@@ -15536,7 +15536,7 @@
 	dir = 8
 	},
 /obj/structure/fluff/railing/fence,
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /obj/structure/fluff/railing/wood/east{
 	layer = 2.8
 	},
@@ -15924,7 +15924,7 @@
 /area/rogue/under/cave/dungeon1/gethsmane/inner)
 "fBA" = (
 /obj/structure/fluff/walldeco/church/line,
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/indoors/shelter/mountains/decap)
 "fBE" = (
@@ -20803,7 +20803,7 @@
 /obj/structure/fluff/railing/fence{
 	dir = 4
 	},
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /obj/structure/fluff/railing/wood/west,
 /turf/open/floor/rogue/woodturned/nosmooth,
 /area/rogue/outdoors/bog/south)
@@ -34765,7 +34765,7 @@
 /obj/structure/fluff/railing/fence{
 	dir = 8
 	},
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /obj/structure/fluff/railing/wood/east{
 	layer = 2.8
 	},
@@ -36268,7 +36268,7 @@
 /area/rogue/under/cave/his_vault)
 "moW" = (
 /obj/structure/chair/wood/rogue/chair3,
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/shelter/mountains/decap)
 "mpa" = (
@@ -40136,7 +40136,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/cell)
 "nIX" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/twig{
 	dir = 8
 	},
@@ -40710,7 +40710,7 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/beach/north)
 "nTW" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors/shelter/mountains/decap)
 "nUi" = (
@@ -45625,7 +45625,7 @@
 /turf/open/floor/rogue/tile/brownbrick,
 /area/rogue/outdoors/exposed/bath/vault)
 "pEt" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/shelter/mountains/decap)
 "pEv" = (
@@ -50030,7 +50030,7 @@
 /obj/effect/decal/edge{
 	color = "#3f3f3f"
 	},
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/blocks,
 /area/rogue/under/cave/dukecourt)
 "rgS" = (
@@ -53652,7 +53652,7 @@
 /area/rogue/outdoors/mountains/decap/gunduzirak)
 "sty" = (
 /obj/effect/decal/cleanable/dirt/dust,
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/carpet/lord/center,
 /area/rogue/under/cave/dukecourt)
 "stA" = (
@@ -54640,7 +54640,7 @@
 /area/rogue/under/cave/his_vault)
 "sNN" = (
 /obj/structure/fluff/railing/border/north,
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/blocks,
 /area/rogue/under/cave/dukecourt)
 "sOc" = (
@@ -56344,7 +56344,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/garrison)
 "tpA" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/mountains/decap)
 "tpD" = (
@@ -61586,7 +61586,7 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town)
 "veH" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/mountains/decap/stepbelow)
 "veJ" = (
@@ -62051,7 +62051,7 @@
 /area/rogue/indoors/inq)
 "vnc" = (
 /obj/effect/decal/cleanable/dirt/dust,
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/tile/masonic/single,
 /area/rogue/under/cave/dukecourt)
 "vnh" = (

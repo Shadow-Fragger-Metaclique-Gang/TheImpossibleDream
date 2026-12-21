@@ -54,13 +54,13 @@
 /datum/wound/infection/proc/get_con_modifier()
 	return owner ? owner.infection_con_modifier() : 1
 
-/// How much slower infection and rot run on this body; hardier bodies resist longer.
+/// Returns the CON multiplier for infection and rot times.
 /mob/living/proc/infection_con_modifier()
 	if(!ishuman(src))
 		return 1
 	return clamp(1 + ((STACON - 10) * 0.05), 0.5, 2)
 
-/// Rot that harms nothing: on corpses, and on the walking dead.
+/// Returns TRUE if the owner is dead or has TRAIT_DEADITE or TRAIT_ROTMAN.
 /datum/wound/infection/proc/is_harmless()
 	return owner && (owner.stat == DEAD || HAS_TRAIT(owner, TRAIT_DEADITE) || HAS_TRAIT(owner, TRAIT_ROTMAN))
 
@@ -93,7 +93,6 @@
 	tick_clock(INFECTION_CLOCK_PAUSE_GAP)
 	apply_stage_effects()
 
-/// Advances the infection on its own timer; a tick gap longer than pause_gap stops the clock for that gap. Returns TRUE on a stage change.
 /datum/wound/infection/proc/try_throb()
 	if(infection_stage >= INFECTION_STAGE_SKELETAL || world.time < throb_until || is_harmless())
 		return
@@ -102,6 +101,7 @@
 	throb_until = world.time + rand(INFECTION_THROB_MIN_TIME, INFECTION_THROB_MAX_TIME)
 	to_chat(owner, span_warning("My [bodypart_owner.name] throbs with pain!"))
 
+/// Advances the infection stage when its timer ends. If the last tick was more than pause_gap ago, the timers are extended by that time. Returns TRUE if the stage advanced.
 /datum/wound/infection/proc/tick_clock(pause_gap)
 	var/paused_for = world.time - last_alive_tick
 	last_alive_tick = world.time

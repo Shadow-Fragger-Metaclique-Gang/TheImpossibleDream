@@ -40,6 +40,7 @@
 
 /datum/behavior_tree/node/selector/human_npc_tree/archer
 	archer = TRUE
+	watches_below = TRUE
 	initial_blackboard = alist(
 		AIBLK_WEAPON_TYPE = /obj/item/rogueweapon,
 		AIBLK_ARMOR_CLASS = 2,
@@ -58,7 +59,6 @@
 		AIBLK_ARCHER_NPC_QUIVER = null,
 		AIBLK_ARCHER_NPC_EQUIPMENT_CACHE_EXPIRY = 0,
 		AIBLK_ARCHER_NPC_TARGET_ARROW = null,
-		AIBLK_ARCHER_NPC_STASHED_WEAPON = null,
 		AIBLK_ARCHER_NPC_NEXT_SHOT = 0,
 		AIBLK_ARCHER_NPC_REPOSITION_TURF = null,
 		AIBLK_ARCHER_NPC_REPOSITION_UNTIL = 0,
@@ -97,8 +97,10 @@
 
 /datum/behavior_tree/node/parallel/root/proc/update_move_delay()
 	SIGNAL_HANDLER
-	if(pawn)
-		next_move_delay = CEILING(max(pawn.cached_multiplicative_slowdown, SIMPLEMOB_MINIMUM_MOVE_DELAY), world.tick_lag)
+	if(!pawn)
+		return
+	var/mob/living/simple_animal/steed = pawn.npc_steed()
+	next_move_delay = CEILING(max(steed ? steed.adjust_speed(pawn) : pawn.cached_multiplicative_slowdown, SIMPLEMOB_MINIMUM_MOVE_DELAY), world.tick_lag)
 
 /datum/behavior_tree/node/decorator/service/pain_monitor/human_npc
 	child = /datum/behavior_tree/node/selector/human_npc_logic
@@ -307,24 +309,22 @@
 		user.clear_ai_path()
 	var/result = user.npc_loot_pick_up(item, user.GetComponent(/datum/component/ai_inventory_manager))
 	if(result == NPC_LOOT_NO_ROOM)
-		var/list/blacklist = blackboard[AIBLK_LOOT_BLACKLIST]
-		LAZYADD(blacklist, item)
-		blackboard[AIBLK_LOOT_BLACKLIST] = blacklist
-		// Unblacklist after 5 minutes
-		addtimer(CALLBACK(root, TYPE_PROC_REF(/datum/behavior_tree/node/parallel/root, remove_thing_from_blackboard_key), AIBLK_LOOT_BLACKLIST, item), 5 MINUTES)
+		root.shun_item(item, 5 MINUTES)
 	root.clear_blackboard_key(AIBLK_LOOT_TARGET)
 	blackboard -= AIBLK_UTIL_CHOICE
 	return NODE_RUNNING
+
+/datum/behavior_tree/node/parallel/root/proc/shun_item(obj/item/item, duration)
+	var/list/blacklist = blackboard[AIBLK_LOOT_BLACKLIST]
+	LAZYADD(blacklist, item)
+	blackboard[AIBLK_LOOT_BLACKLIST] = blacklist
+	addtimer(CALLBACK(src, PROC_REF(remove_thing_from_blackboard_key), AIBLK_LOOT_BLACKLIST, item), duration)
 
 /bt_action/carbon_utilities/proc/bow(mob/living/carbon/human/user, datum/behavior_tree/node/parallel/root/root, list/blackboard)
 	root.movement_upkeep(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET])
 	if(!user.doing && world.time >= (blackboard[AIBLK_UTIL_BOW_READY_AT] || 0))
 		blackboard[AIBLK_UTIL_BOW_READY_AT] = world.time + 0.2 SECONDS
-		var/mob/living/target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
-		if(user.npc_bow_step_sleeps())
-			INVOKE_ASYNC(user, TYPE_PROC_REF(/mob/living/carbon/human, npc_run_bow_step), target)
-		else
-			user.npc_run_bow_step(target)
+		user.npc_run_bow_step(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET])
 	if(blackboard[AIBLK_UTIL_CHOICE] == HUMANOID_UTIL_BOW)
 		user.npc_follow_move_goal(root, blackboard)
 	return NODE_RUNNING
@@ -336,7 +336,13 @@
 	if(!QDELETED(arrow))
 		root.movement_upkeep(arrow)
 	if(!QDELETED(arrow) && isturf(arrow.loc) && !user.CanReach(arrow))
-		root.hybrid_move(arrow)
+		if(blackboard[AIBLK_FAILED_PATH_DEST] != arrow)
+			root.hybrid_move(arrow)
+			return NODE_RUNNING
+		root.shun_item(arrow, ARCHER_NPC_ARROW_SHUN_TIME)
+		root.clear_blackboard_key(AIBLK_ARCHER_NPC_TARGET_ARROW)
+		blackboard -= AIBLK_FAILED_PATH_DEST
+		blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_HALT
 		return NODE_RUNNING
 	if(world.time < (blackboard[AIBLK_UTIL_RETRIEVE_READY_AT] || 0))
 		return NODE_RUNNING
@@ -457,7 +463,7 @@
 
 	if(current_target)
 		var/obj/structure/flora/newtree/trunk = npc_climb_trunk_for(current_target)
-		if(trunk)
+		if(trunk && !npc_has_shot(current_target))
 			blackboard[AIBLK_UTIL_TRUNK] = trunk
 			blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_CLIMB
 			npc_drop_after_stand(blackboard)
@@ -476,7 +482,7 @@
 				blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_BOW
 				npc_drop_after_stand(blackboard)
 				return
-			_restore_stashed_weapon(src)
+			npc_put_bow_away()
 
 	if(fighting)
 		if(npc_leap_wanted(current_target, root.path))
@@ -506,6 +512,8 @@
 			return
 
 	npc_think_loot(root, blackboard)
+	if(!current_target && !blackboard[AIBLK_UTIL_CHOICE] && !blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC])
+		npc_patrol(root, blackboard)
 	if(!current_target && !blackboard[AIBLK_UTIL_CHOICE] && blackboard[AIBLK_WANDER_POINT] && !blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC])
 		blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_WANDER
 
@@ -687,7 +695,7 @@ GLOBAL_DATUM_INIT(humanoid_weapon_finder, /bt_action/find/weapon, new)
 /bt_action/check_move_valid/human/evaluate(mob/living/user, atom/target, list/blackboard)
 	if(user.pulledby)
 		return NODE_FAILURE
-	if(blackboard[AIBLK_RELOADING] && !blackboard[AIBLK_BASIC_MOB_FLEEING])
+	if(blackboard[AIBLK_RELOADING] && world.time < blackboard[AIBLK_RELOADING] + 1 SECONDS && !blackboard[AIBLK_BASIC_MOB_FLEEING])
 		return NODE_FAILURE
 	return ..()
 
@@ -736,6 +744,10 @@ GLOBAL_DATUM_INIT(humanoid_weapon_finder, /bt_action/find/weapon, new)
 		if(user.doing || (blackboard[AIBLK_MELEE_READY_AT] || 0) > world.time)
 			return NODE_RUNNING
 		return begin_swing(user, root, current_target, blackboard)
+	if(user.npc_keeps_ground(get_turf(approach)))
+		if(root.path || root.move_destination)
+			user.clear_ai_path()
+		return NODE_RUNNING
 	root.hybrid_move(approach)
 	return NODE_RUNNING
 

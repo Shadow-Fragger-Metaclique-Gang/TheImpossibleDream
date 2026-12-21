@@ -193,11 +193,11 @@
 		affected.emote("painscream")
 	to_chat(affected, span_userdanger("[pick(is_construct ? construct_penetration_messages : penetration_messages)]"))
 
-/// Returns 1 for a nick and smaller values for worse heart damage.
+/// Returns a divisor from 1 down to 0.3. Higher organ_damage gives a lower value.
 /datum/wound/lethal/heart_penetration/proc/get_severity_divisor()
 	return clamp(HEART_PENETRATION_NICK_DAMAGE / max(organ_damage, 1), 0.3, 1)
 
-/// Crashes the owner's blood pressure.
+/// Applies TRAIT_BP_CRASH to the owner.
 /datum/wound/lethal/heart_penetration/proc/crash_blood_pressure()
 	if(QDELETED(src) || !owner || !bodypart_owner)
 		return
@@ -245,9 +245,9 @@
 	woundpain = 60
 	mortal = TRUE
 	organ_slot = ORGAN_SLOT_LUNGS
-	/// Bleed rate the untreated wound ramps up to.
+	/// Maximum bleed rate the wound can reach while it is unbandaged and unsewn.
 	var/max_bleed_rate = 15
-	/// Bleed added each life tick while unbandaged; ~60s from start to max.
+	/// Bleed rate added each life tick while the wound is unbandaged and unsewn. Reaches max_bleed_rate in about 60 seconds.
 	var/bleed_ramp_per_tick = 0.4
 
 /datum/wound/lethal/lung_penetration/get_crit_message(mob/living/affected, obj/item/bodypart/affected_bodypart)

@@ -49,9 +49,7 @@
 /bt_action/proc/abort(mob/living/user, list/blackboard)
 	return
 
-/// Helper to simulate carbon NPC ClickOn with less overhead for AI
-/// Note that this is only for adjacent targets
-/// At range, clicks should probably be bypassed entirely
+/// Simplified ClickOn for NPCs. Only works on adjacent targets unless the NPC is in throw mode.
 /proc/npc_click_on(mob/living/user, atom/target, params)
 	var/list/modifiers = params2list(params)
 	if(!user || !user.ai_root || !target)
@@ -97,7 +95,7 @@
 
 	var/obj/item/W = user.get_active_held_item()
 	
-	// Simulate cooldowns based on intent
+	// Set the click cooldown from the intent
 	if(W)
 		var/adf = user.used_intent.clickcd
 		if(istype(user.rmb_intent, /datum/rmb_intent/aimed))
@@ -106,7 +104,6 @@
 			adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
 		user.changeNext_move(adf)
 
-	// Attack animation
 	if(W && ismob(target))
 		if(!user.used_intent.noaa)
 			user.do_attack_animation(get_turf(target), user.used_intent.animname, W, used_intent = user.used_intent)
@@ -122,7 +119,7 @@
 		return NODE_FAILURE
 	if(user.client || user.incapacitated())
 		return NODE_FAILURE
-	if(!isturf(user.loc) || !(user.mobility_flags & MOBILITY_MOVE))
+	if(!isturf(user.loc) || !user.npc_can_move())
 		return NODE_FAILURE
 	if(user.pulledby?.grab_state > GRAB_PASSIVE)
 		return NODE_FAILURE
@@ -255,7 +252,10 @@
 	if(pawn.npc_perceives(tracked, sight_range()))
 		note_sighting(tracked)
 		return TRUE
-	return blackboard[AIBLK_PURSUIT_SEEN_TARGET] == tracked && world.time - blackboard[AIBLK_PURSUIT_LAST_SEEN_AT] <= 3 SECONDS
+	return just_saw(tracked)
+
+/datum/behavior_tree/node/parallel/root/proc/just_saw(atom/seen)
+	return blackboard[AIBLK_PURSUIT_SEEN_TARGET] == seen && world.time - blackboard[AIBLK_PURSUIT_LAST_SEEN_AT] <= 3 SECONDS
 
 /datum/behavior_tree/node/parallel/root/proc/refresh_target_memory()
 	var/atom/held = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
@@ -299,14 +299,15 @@
 	if(!blackboard[AIBLK_PURSUIT_LOST_AT])
 		blackboard[AIBLK_PURSUIT_LOST_AT] = world.time
 		root.path_request_refused = null
-	if(!blackboard[AIBLK_PURSUIT_HOLD] && (root.path_request_refused == last_known || (blackboard[AIBLK_FAILED_PATH_DEST] == last_known && blackboard[AIBLK_FAILED_PATH_TIME] >= blackboard[AIBLK_PURSUIT_LOST_AT])))
+	if(!blackboard[AIBLK_PURSUIT_HOLD] && (user.npc_keeps_ground(last_known) || root.path_request_refused == last_known || (blackboard[AIBLK_FAILED_PATH_DEST] == last_known && blackboard[AIBLK_FAILED_PATH_TIME] >= blackboard[AIBLK_PURSUIT_LOST_AT])))
 		blackboard[AIBLK_PURSUIT_HOLD] = TRUE
 	if(blackboard[AIBLK_PURSUIT_HOLD])
 		if(root.path || root.move_destination)
 			user.clear_ai_path()
 		if(world.time - blackboard[AIBLK_PURSUIT_LOST_AT] < 20 SECONDS)
-			if(!(user.dir & get_dir(user, last_known)))
-				user.setDir(get_dir(user, last_known))
+			var/facing = get_dir(user, last_known) & ~(UP|DOWN)
+			if(facing && !(user.dir & facing))
+				user.setDir(facing)
 			return NODE_RUNNING
 		forget(user, blackboard)
 		return NODE_FAILURE

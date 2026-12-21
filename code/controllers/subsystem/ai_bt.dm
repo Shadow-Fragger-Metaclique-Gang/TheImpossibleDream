@@ -124,7 +124,7 @@ PROCESSING_SUBSYSTEM_DEF(ai_idle)
 	return CEILING(earliest / interval, 1) * interval
 
 // PATHFINDING CLAIM SYSTEM
-// AI mobs claim the tile their path ends on so they spread out around a target
+// Each AI mob claims the turf its path ends on, and other mobs' paths avoid ending there
 /datum/controller/subsystem/processing/ai/proc/claim_turf(turf/T, mob/living/claimer)
 	if(!T || !claimer)
 		return

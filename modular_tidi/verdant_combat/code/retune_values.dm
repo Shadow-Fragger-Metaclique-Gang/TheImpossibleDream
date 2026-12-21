@@ -302,9 +302,6 @@
 /datum/intent/simple/claw/simplewwnpc
 	penfactor = 1.5
 
-/datum/intent/simple/claw/skeleton_unarmed
-	penfactor = 5
-
 /datum/intent/simple/direvolf
 	penfactor = 1.5
 
@@ -358,9 +355,6 @@
 
 /datum/intent/simple/slash
 	penfactor = 10
-
-/datum/intent/simple/spear/reiver_rider_lancer
-	penfactor = 1.5
 
 /datum/intent/simple/spider
 	penfactor = INTENT_PEN_STRONG_PLUS
