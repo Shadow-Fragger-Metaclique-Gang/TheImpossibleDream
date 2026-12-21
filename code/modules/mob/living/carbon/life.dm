@@ -89,6 +89,7 @@
 /mob/living/carbon/handle_random_events()//BP/WOUND BASED PAIN
 	//Being sundered will shut off no_pain trait, until the sunder flames wear off.
 	//Werewolves are exempt.
+	update_pain_slowdown()
 	if(!feels_pain())
 		return
 	if(!stat)
@@ -230,6 +231,42 @@
 	if(!feels_pain())
 		return 0
 	return 100 * get_complex_pain() / max(pain_threshold, 1)
+
+/mob/living/carbon/proc/impairing_pain_percent()
+	. = felt_pain_percent()
+	if(!.)
+		return
+	if(has_status_effect(/datum/status_effect/buff/psyhealing))
+		return 0
+	if(!HAS_TRAIT(src, TRAIT_NOPAINSTUN))
+		return
+	if(HAS_TRAIT(src, TRAIT_LYCANRESILENCE))
+		return 0
+	if(!has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && !has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+		return 0
+
+/mob/living/carbon/proc/get_pain_slowdown()
+	if(HAS_TRAIT(src, TRAIT_IGNOREDAMAGESLOWDOWN) || HAS_TRAIT(src, TRAIT_IGNORESLOWDOWN) || HAS_TRAIT(src, TRAIT_IRONMAN))
+		return 0
+	switch(impairing_pain_percent())
+		if(PAIN_EXCRUCIATING to INFINITY)
+			return PAIN_EXCRUCIATING_SLOWDOWN
+		if(PAIN_AGONIZING to PAIN_EXCRUCIATING)
+			return PAIN_AGONIZING_SLOWDOWN
+		if(PAIN_SEVERE to PAIN_AGONIZING)
+			return PAIN_SEVERE_SLOWDOWN
+		if(PAIN_SHARP to PAIN_SEVERE)
+			return PAIN_SHARP_SLOWDOWN
+	return 0
+
+/mob/living/carbon/proc/update_pain_slowdown()
+	var/slow = get_pain_slowdown()
+	if(slow == pain_slowdown)
+		return
+	if(!slow || !add_movespeed_modifier(MOVESPEED_ID_PAIN, override = TRUE, multiplicative_slowdown = slow, blacklisted_movetypes = FLOATING|FLYING))
+		remove_movespeed_modifier(MOVESPEED_ID_PAIN)
+		slow = 0
+	pain_slowdown = slow
 
 /obj/item/bodypart/proc/get_pain()
 	if(!owner || status == BODYPART_ROBOTIC || (skeletonized && !owner.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && !owner.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))

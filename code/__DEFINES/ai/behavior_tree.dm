@@ -126,6 +126,14 @@
 
 // Fired when pain is critical (for fleeing)
 #define COMSIG_AI_PAIN_CRIT "ai_pain_crit"
+#define AI_PAIN_CRIT_PERCENT 90
+#define AI_PAIN_FLEE_TIME (6 SECONDS)
+#define AI_PAIN_FLEE_COOLDOWN (60 SECONDS)
+#define AI_PAIN_STAND_BASE -20
+#define AI_PAIN_STAND_PER_STAT 5
+#define AI_PAIN_STAND_PER_SKILL 8
+#define AI_PAIN_STAND_MIN 5
+#define AI_PAIN_STAND_MAX 95
 
 // Fired when hunger is high (for scavenging)
 #define COMSIG_AI_HUNGRY "ai_hungry"

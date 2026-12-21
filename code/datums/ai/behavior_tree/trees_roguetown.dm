@@ -1,5 +1,3 @@
-/datum/behavior_tree/node/decorator/observer/pain_crit
-
 /datum/behavior_tree/node/sequence/combat_volf
 	my_nodes = list(
 		/datum/behavior_tree/node/action/has_current_target,

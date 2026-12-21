@@ -14,7 +14,7 @@
 
 /datum/behavior_tree/node/selector/human_npc_tree
 	parent_type = /datum/behavior_tree/node/decorator/service/aggro_scan
-	child = /datum/behavior_tree/node/selector/human_npc_logic
+	child = /datum/behavior_tree/node/decorator/service/pain_monitor/human_npc
 	sync_dispatch = TRUE
 	movement_tree_type = /datum/behavior_tree/node/sequence/movement_tree/human
 	interesting_dist = AI_DEFAULT_INTERESTING_DIST
@@ -100,8 +100,12 @@
 	if(pawn)
 		next_move_delay = CEILING(max(pawn.cached_multiplicative_slowdown, SIMPLEMOB_MINIMUM_MOVE_DELAY), world.tick_lag)
 
+/datum/behavior_tree/node/decorator/service/pain_monitor/human_npc
+	child = /datum/behavior_tree/node/selector/human_npc_logic
+
 /datum/behavior_tree/node/selector/human_npc_logic
 	my_nodes = list(
+		/datum/behavior_tree/node/decorator/observer/pain_crit,
 		/datum/behavior_tree/node/action/carbon_utilities,
 		/datum/behavior_tree/node/sequence/flee,
 		/datum/behavior_tree/node/sequence/combat_human,

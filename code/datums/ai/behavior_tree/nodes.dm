@@ -821,6 +821,11 @@
 // Triggered when pain levels are critical
 /datum/behavior_tree/node/decorator/observer/pain_crit
 	observed_signal = COMSIG_AI_PAIN_CRIT
+	reaction = TRUE
+	child = /datum/behavior_tree/node/action/recoil_from_pain
+
+/datum/behavior_tree/node/decorator/observer/pain_crit/on_signal(datum/source)
+	triggered = TRUE
 
 // HUNGRY OBSERVER
 // Triggered when hunger is high
@@ -887,7 +892,7 @@
 /datum/behavior_tree/node/decorator/service/pain_monitor/service_tick(mob/living/npc, list/blackboard)
 	if(!iscarbon(npc)) return
 	var/mob/living/carbon/C = npc
-	if(C.get_complex_pain() >= ((C.STAWIL * 10) * 0.9))
+	if(C.impairing_pain_percent() >= AI_PAIN_CRIT_PERCENT)
 		SEND_SIGNAL(C, COMSIG_AI_PAIN_CRIT)
 
 // HUNGER MONITOR SERVICE

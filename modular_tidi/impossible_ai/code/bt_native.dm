@@ -289,7 +289,7 @@ GLOBAL_LIST_EMPTY(bt_vm_tree_ids)
 	var/pain = 0
 	if(iscarbon(owner))
 		var/mob/living/carbon/carbon_owner = owner
-		pain = round(1000 * carbon_owner.get_complex_pain() / max(1, carbon_owner.STAWIL * 10))
+		pain = round(10 * carbon_owner.impairing_pain_percent())
 	var/food = 100
 	if(isanimal(owner))
 		var/mob/living/simple_animal/animal = owner

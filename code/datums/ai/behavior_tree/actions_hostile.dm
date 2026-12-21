@@ -477,6 +477,32 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	blackboard -= AIBLK_FLEE_TO
 	user.clear_ai_path()
 
+/bt_action/run_away/recoil_from_pain/evaluate(mob/living/user, atom/target, list/blackboard)
+	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
+	var/atom/flee_from = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
+	if(QDELETED(flee_from) || blackboard[AIBLK_BASIC_MOB_FLEEING] || world.time < (blackboard[AIBLK_BASIC_MOB_NEXT_FLEEING] || 0))
+		return NODE_FAILURE
+	if(root.order || user.pet_passive || user.pulledby || user.incapacitated() || !(user.mobility_flags & MOBILITY_MOVE))
+		return NODE_FAILURE
+	blackboard[AIBLK_BASIC_MOB_NEXT_FLEEING] = world.time + AI_PAIN_FLEE_COOLDOWN
+	if(prob(user.chance_to_fight_through_pain()) || !plot_path_away_from(user, flee_from, blackboard))
+		return NODE_FAILURE
+	root.set_blackboard_key(AIBLK_BASIC_MOB_FLEEING, TRUE)
+	blackboard -= AIBLK_TECH_THINK_AT
+	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living, recover_from_pain_flight)), AI_PAIN_FLEE_TIME, TIMER_UNIQUE|TIMER_OVERRIDE)
+	return NODE_FAILURE
+
+/mob/living/proc/chance_to_fight_through_pain()
+	var/might = (STASTR + STACON + STAWIL) / 3
+	var/skill = max(get_wskill(get_active_held_item(), /datum/skill/combat/unarmed), get_wskill(get_inactive_held_item(), /datum/skill/combat/unarmed))
+	return clamp(AI_PAIN_STAND_BASE + might * AI_PAIN_STAND_PER_STAT + skill * AI_PAIN_STAND_PER_SKILL, AI_PAIN_STAND_MIN, AI_PAIN_STAND_MAX)
+
+/mob/living/proc/recover_from_pain_flight()
+	if(!ai_root || ai_root.order || pet_passive)
+		return
+	ai_cancel_actions()
+	ai_root.clear_blackboard_key(AIBLK_BASIC_MOB_FLEEING)
+
 /bt_action/call_reinforcements
 	var/reinforcements_range = 12
 
@@ -1262,6 +1288,8 @@ GLOBAL_DATUM_INIT(find_turfs, /datum/find_turfs, new)
 	my_action = /bt_action/fleeing
 /datum/behavior_tree/node/action/run_away
 	my_action = /bt_action/run_away
+/datum/behavior_tree/node/action/recoil_from_pain
+	my_action = /bt_action/run_away/recoil_from_pain
 /datum/behavior_tree/node/action/call_reinforcements
 	my_action = /bt_action/call_reinforcements
 /datum/behavior_tree/node/action/attack_obstructions
