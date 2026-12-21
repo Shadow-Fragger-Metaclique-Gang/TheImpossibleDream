@@ -235,7 +235,7 @@
 
 	var/dry_room = !use_reverb || S.environment == SOUND_ENVIRONMENT_NONE
 	var/atom/placed = emitter || source_turf
-	if(placed == hearing_turf)
+	if(source_turf == hearing_turf)
 		placed = src
 	position_sound(S, placed, source_turf, hearing_turf, falloff, muffled, dry_room, storey_rules, storey_loss)
 

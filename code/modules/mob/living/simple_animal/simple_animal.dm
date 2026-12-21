@@ -1103,7 +1103,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(!move_after(M,time2mount, target = src))
 		M.Paralyze(50)
 		M.Stun(50)
-		playsound(src, 'sound/foley/zfall.ogg', 100, FALSE)
+		playsound(src.loc, 'sound/foley/zfall.ogg', 100, FALSE)
 		M.visible_message(span_danger("[M] falls off [src]!"))
 	..()
 	update_icon()
@@ -1201,7 +1201,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 				var/turf/open/T = loc
 				if(!do_footstep && T.footstep)
 					do_footstep = TRUE
-					playsound(src,pick('sound/foley/footsteps/hoof/horserun (1).ogg','sound/foley/footsteps/hoof/horserun (2).ogg','sound/foley/footsteps/hoof/horserun (3).ogg'), 100, TRUE)
+					playsound(loc,pick('sound/foley/footsteps/hoof/horserun (1).ogg','sound/foley/footsteps/hoof/horserun (2).ogg','sound/foley/footsteps/hoof/horserun (3).ogg'), 100, TRUE)
 				else
 					do_footstep = FALSE
 		else
@@ -1209,7 +1209,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 				var/turf/open/T = loc
 				if(!do_footstep && T.footstep)
 					do_footstep = TRUE
-					playsound(src,pick('sound/foley/footsteps/hoof/horsewalk (1).ogg','sound/foley/footsteps/hoof/horsewalk (2).ogg','sound/foley/footsteps/hoof/horsewalk (3).ogg'), 100, TRUE)
+					playsound(loc,pick('sound/foley/footsteps/hoof/horsewalk (1).ogg','sound/foley/footsteps/hoof/horsewalk (2).ogg','sound/foley/footsteps/hoof/horsewalk (3).ogg'), 100, TRUE)
 				else
 					do_footstep = FALSE
 		if(loc != oldloc)
@@ -1228,7 +1228,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	unbuckle_mob(L)
 	L.Paralyze(5 SECONDS)
 	L.Stun(5 SECONDS)
-	playsound(L, 'sound/foley/zfall.ogg', 100, FALSE)
+	playsound(L.loc, 'sound/foley/zfall.ogg', 100, FALSE)
 	L.visible_message(span_danger("[L] falls off [src]!"))
 
 	return TRUE

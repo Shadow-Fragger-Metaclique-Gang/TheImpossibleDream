@@ -78,7 +78,7 @@
 	visible_message(span_danger("[src] falls down[points]"), \
 					span_danger("I fall down[points]"))
 	if(!isgroundlessturf(T) && !T.surface_swimmable())
-		playsound(src, 'sound/foley/zfall.ogg', 100, FALSE)
+		playsound(src.loc, 'sound/foley/zfall.ogg', 100, FALSE)
 		face_hazard("fall")
 		ZImpactDamage(T, levels)
 		pause_harm()

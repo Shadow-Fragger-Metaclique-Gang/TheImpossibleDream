@@ -116,7 +116,7 @@ with light edits to work with roguecode */
 
 /datum/component/item_equipped_movement_rustle/proc/play_rustle_sound(obj/item/clothing/source)//(mob/source)
 	if(!has_light_steps)
-		playsound(source, rustle_sounds, volume, sound_vary, sound_extra_range, falloff = sound_falloff_distance)
+		playsound(get_turf(source), rustle_sounds, volume, sound_vary, sound_extra_range, falloff = sound_falloff_distance)
 
 /datum/component/item_equipped_movement_rustle/proc/set_override(state)
 	is_overridden = state

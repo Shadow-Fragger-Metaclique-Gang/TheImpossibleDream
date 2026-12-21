@@ -184,7 +184,7 @@
 	if(isopenturf(src.loc))
 		var/turf/open/T = src.loc
 		if(T.landsound)
-			playsound(src, T.landsound, 100, FALSE)
+			playsound(T, T.landsound, 100, FALSE)
 		T.Entered(src)
 
 

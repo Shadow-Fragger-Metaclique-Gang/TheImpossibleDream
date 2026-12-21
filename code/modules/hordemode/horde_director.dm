@@ -682,7 +682,8 @@ SUBSYSTEM_DEF(horde)
 		for(var/turf/open/floor/ground in forest)
 			if(ground.z != z)
 				continue
-			forest_floor += ground
+			if(!forest.cut_off[ground])
+				forest_floor += ground
 			forest_min_x = min(forest_min_x, ground.x)
 			forest_min_y = min(forest_min_y, ground.y)
 			forest_max_x = max(forest_max_x, ground.x)
