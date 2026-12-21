@@ -23,6 +23,7 @@
 
 /mob/living/Destroy()
 	QDEL_NULL(look_eye)
+	QDEL_NULL(terrain_memory)
 	cancel_disconnected_admin_alert()
 	surgeries = null
 	if(LAZYLEN(status_effects))

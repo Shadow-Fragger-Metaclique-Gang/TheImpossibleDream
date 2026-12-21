@@ -18,6 +18,7 @@
 
 	update_sight()
 	RegisterSignal(src, GLOB.sight_trait_signals, PROC_REF(on_sight_trait_change), override = TRUE)
+	watch_cartography()
 //	if (client && (stat == DEAD))
 //		client.ghostize()
 

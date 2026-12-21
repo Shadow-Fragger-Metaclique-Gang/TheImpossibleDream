@@ -255,6 +255,8 @@
 		/obj/item/flint = 1,
 		/obj/item/bait = 1,
 		/obj/item/rope = 1,
+		/obj/item/terrain_map = 1,
+		/obj/item/natural/feather = 1,
 		)
 	H.set_blindness(0)
 	if(H.mind)

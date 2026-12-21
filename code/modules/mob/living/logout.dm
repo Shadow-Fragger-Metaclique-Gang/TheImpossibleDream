@@ -1,6 +1,7 @@
 /mob/living/Logout()
 	update_z(null)
 	UnregisterSignal(src, GLOB.sight_trait_signals)
+	UnregisterSignal(src, list(SIGNAL_ADDTRAIT(TRAIT_CARTOGRAPHER), SIGNAL_REMOVETRAIT(TRAIT_CARTOGRAPHER)))
 	..()
 	stop_looking()
 	if(!key && mind)	//key and mind have become separated.
