@@ -424,6 +424,7 @@
 	force = 10
 	throwforce = 5
 	possible_item_intents = list(/datum/intent/stab, /datum/intent/pick)
+	mining_power = 0.2
 	firefuel = 1 MINUTES
 	blade_dulling = 0
 	max_integrity = 20

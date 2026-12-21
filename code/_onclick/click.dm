@@ -1178,6 +1178,9 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 //	var/turf/MT = get_turf(src)
 	if(stat)
 		return
+	if(look_levels)
+		shift_look(look_levels > 0 ? 1 : -1)
+		return
 	if(get_dist(src, A) <= 2)
 		if(A.ShiftRightClick(src))
 			return

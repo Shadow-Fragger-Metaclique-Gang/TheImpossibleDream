@@ -429,6 +429,8 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 		return ..()
 
 /obj/item/natural/rock/attacked_by(obj/item/I, mob/living/user)
+	if(!I.mining_power)
+		return
 	var/was_destroyed = obj_destroyed
 	. = ..()
 	if(.)

@@ -206,10 +206,11 @@
 /* Ranged AIM Formula, greatly simplified.
 - If you are outside the min/max range, you hit chest (0 accuracy)
 - Outside of visual reach (7 tiles), -10 penalty per tile
-- Crossing a Z = 2 tiles of penalty (20).
+- Each level the target stands above the shooter counts as 2 more tiles and costs 5. Each level below gives 5.
 */
-/obj/projectile/proc/get_aim_at(distance, crossed_z = FALSE)
-	if(min_range && distance < min_range)
+/obj/projectile/proc/get_aim_at(distance, climb = 0)
+	distance += max(climb, 0) * RANGED_CLIMB_TILES
+	if(min_range && climb >= 0 && distance < min_range)
 		return ACC_RANGED_FLOOR
 	if(max_range && distance > max_range)
 		return ACC_RANGED_FLOOR
@@ -222,8 +223,7 @@
 	*/
 	aim -= accuracy_falloff(distance) + farsight_penalty(distance)
 	// [/SURREALIS-EDIT]
-	if(crossed_z)
-		aim -= ACC_RANGED_ZCROSS_PENALTY
+	aim -= climb * (climb > 0 ? ACC_RANGED_HIGH_GROUND_DEFENSE : ACC_RANGED_HIGH_GROUND_ATTACK)
 	return max(ACC_RANGED_FLOOR, aim)
 
 //
@@ -233,7 +233,7 @@
 	var/turf/T = get_turf(target)
 	if(!istype(T))
 		return aim_peak + aim_mod
-	return get_aim_at(max(abs(T.x - starting.x), abs(T.y - starting.y)), T.z != starting.z)
+	return get_aim_at(max(abs(T.x - starting.x), abs(T.y - starting.y)), climb_to(T))
 
 /obj/projectile/proc/check_range(turf/T)
 	if(!starting)
@@ -242,9 +242,10 @@
 		T = get_turf(src)
 	if(!istype(T))
 		return FALSE
-	if(T.z != starting.z)
+	var/climb = climb_to(T)
+	if(climb < 0)
 		return FALSE
-	var/distance = get_dist(T, starting)
+	var/distance = max(abs(T.x - starting.x), abs(T.y - starting.y)) + climb * RANGED_CLIMB_TILES
 	if((min_range && distance < min_range) || (max_range && distance > max_range))
 		return TRUE
 
@@ -817,10 +818,12 @@
 
 	if(targloc && curloc)
 		if(arcshot && targloc.z > curloc.z)
-			var/turf/above = get_step_multiz(curloc, UP)
-			if(above)
+			while(curloc.z < targloc.z)
+				var/turf/above = get_step_multiz(curloc, UP)
+				if(!istransparentturf(above))
+					break
 				curloc = above
-				start_loc = above
+			start_loc = curloc
 		else if(arcshot && targloc.z < curloc.z)
 			var/turf/hole = locate(targloc.x, targloc.y, curloc.z)
 			if(istype(hole, /turf/open/transparent/openspace))

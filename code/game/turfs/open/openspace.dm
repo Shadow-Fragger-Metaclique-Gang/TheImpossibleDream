@@ -338,6 +338,8 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 		return ..()
 	if(P.original && (P.x == P.original.x && P.y == P.original.y))
 		var/turf/target = get_step_multiz(src, DOWN)
+		while(target?.z > P.aim_z && istype(target, /turf/open/transparent/openspace))
+			target = get_step_multiz(target, DOWN)
 		if(target)
 			P.forceMove(target)
 			P.original = target

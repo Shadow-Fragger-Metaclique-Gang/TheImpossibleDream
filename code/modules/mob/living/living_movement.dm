@@ -1,6 +1,9 @@
 /mob/living/Moved(atom/OldLoc, Dir)
 	. = ..()
-	stop_looking()
+	if(look_levels)
+		follow_look()
+	else
+		stop_looking()
 	update_turf_movespeed(loc)
 	update_pixel_shifting(TRUE)
 

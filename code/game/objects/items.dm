@@ -34,6 +34,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	var/no_effect = FALSE
 
+	var/mining_power = 1
+	var/mining_cooldown
+
 	max_integrity = 200
 
 	obj_flags = NONE

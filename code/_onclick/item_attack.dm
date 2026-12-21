@@ -85,8 +85,8 @@
 	else
 		return ..() || ((obj_flags & CAN_BE_HIT) && I.attack_obj(src, user))
 
-/turf/attackby(obj/item/I, mob/living/user, params)
-	return ..() || (max_integrity && I.attack_turf(src, user))
+/turf/attackby(obj/item/I, mob/living/user, params, multiplier)
+	return ..() || (max_integrity && I.attack_turf(src, user, multiplier))
 
 /mob/living/attackby(obj/item/I, mob/living/user, params)
 	if(..())
@@ -533,6 +533,8 @@
 			if(!cont)
 				return 0
 		if(DULLING_PICK) //cannot deal damage if not a pick item. aka rock walls
+			if(!I.mining_power)
+				return 0
 			if(!(user.mobility_flags & MOBILITY_STAND))
 				to_chat(user, span_warning("I need to stand up to get a proper swing."))
 				return 0
@@ -540,7 +542,7 @@
 				return 0
 			var/mob/living/miner = user
 			var/mineskill = miner.get_skill_level(/datum/skill/labor/mining)
-			newforce = newforce * (8+(mineskill*1.5))
+			newforce = newforce * (8+(mineskill*1.5)) * I.mining_power
 			if(HAS_TRAIT(user, TRAIT_WYRD_LABOURER))
 				newforce *= 1.5
 			shake_camera(user, 1, 1)

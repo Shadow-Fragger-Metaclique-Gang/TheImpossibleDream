@@ -22,6 +22,7 @@
 	init_faith()
 
 /mob/living/Destroy()
+	QDEL_NULL(look_eye)
 	cancel_disconnected_admin_alert()
 	surgeries = null
 	if(LAZYLEN(status_effects))
@@ -1176,7 +1177,8 @@
 	var/olddir = dir
 	..()
 	if(olddir != dir)
-		stop_looking()
+		if(!look_levels)
+			stop_looking()
 		if(client)
 			update_vision_cone()
 
@@ -2594,10 +2596,81 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	flick_overlay(I, list(C), 30)
 
 
+/atom/movable/look_eye
+	name = ""
+	invisibility = INVISIBILITY_ABSTRACT
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	anchored = TRUE
+
+/atom/movable/look_eye/Initialize(mapload, mob/living/looker)
+	. = ..()
+	RegisterSignal(looker, COMSIG_MOVABLE_UPDATE_GLIDE_SIZE, PROC_REF(match_glide))
+
+/atom/movable/look_eye/proc/match_glide(datum/source, new_glide_size)
+	SIGNAL_HANDLER
+	glide_size = new_glide_size
+
+/mob/living
+	var/look_levels = 0
+	var/look_dx = 0
+	var/look_dy = 0
+	var/atom/movable/look_eye/look_eye
+
+/mob/living/proc/find_look_turf(levels)
+	var/turf/here = get_turf(src)
+	if(here && levels < 0)
+		here = locate(here.x + look_dx, here.y + look_dy, here.z)
+	if(!here)
+		return null
+	for(var/i in 1 to abs(levels))
+		var/turf/next = get_step_multiz(here, levels > 0 ? UP : DOWN)
+		var/turf/opening = levels > 0 ? next : here
+		if(!next || !istransparentturf(opening))
+			return
+		here = next
+		. = here
+
+/mob/living/proc/set_look(levels)
+	var/turf/seen = find_look_turf(levels)
+	if(!seen)
+		stop_looking()
+		return
+	look_levels = levels
+	if(!look_eye)
+		look_eye = new(null, src)
+	look_eye.glide_size = glide_size
+	look_eye.loc = seen
+	if(client.eye != look_eye)
+		reset_perspective(look_eye)
+		update_cone_show()
+
+/mob/living/proc/follow_look()
+	if(!client || client.eye != look_eye || !isturf(loc))
+		stop_looking()
+		return
+	set_look(look_levels)
+
+/mob/living/proc/shift_look(direction)
+	if(incapacitated(ignore_restraints = TRUE) || eyesclosed)
+		return
+	var/shown = look_eye ? look_eye.z - z : 0
+	var/wanted = shown + direction
+	if(!wanted)
+		stop_looking()
+		return
+	var/turf/farther = find_look_turf(wanted)
+	if(!farther || farther.z == look_eye?.z)
+		to_chat(src, span_warning("I can't see any [direction > 0 ? "higher" : "lower"]."))
+		return
+	set_look(wanted)
+
 /mob/proc/look_up()
 	return
 
 /mob/living/look_up()
+	if(look_levels)
+		shift_look(1)
+		return
 	if(client.perspective != MOB_PERSPECTIVE)
 		stop_looking()
 		return
@@ -2645,8 +2718,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 
 
 
-	reset_perspective(ceiling)
-	update_cone_show()
+	set_look(1)
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking)) //We stop looking up if we move.
 
 /mob/living/proc/look_further(turf/T)
@@ -2720,6 +2792,9 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	return
 
 /mob/living/look_down(turf/T)
+	if(look_levels)
+		shift_look(-1)
+		return
 	if(client.pixel_x || client.pixel_y)
 		stop_looking()
 		return
@@ -2751,14 +2826,15 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 		return
 
 	changeNext_move(CLICK_CD_MELEE)
-	reset_perspective(OS)
-	update_cone_show()
+	look_dx = T.x - x
+	look_dy = T.y - y
+	set_look(-1)
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 
 /mob/living/proc/stop_looking()
-	if(!client)
-		return
-	if(!client.pixel_x && !client.pixel_y && client.perspective == MOB_PERSPECTIVE && client.eye == client.mob)
+	look_levels = 0
+	if(!client || (!client.pixel_x && !client.pixel_y && client.perspective == MOB_PERSPECTIVE && client.eye == client.mob))
+		QDEL_NULL(look_eye)
 		return
 	animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
 	if(client)
@@ -2772,9 +2848,11 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 			var/obj/item/bodypart/head/dullahan/head = species.my_head
 			reset_perspective(head)
 			update_cone_show()
+			QDEL_NULL(look_eye)
 			return
 	reset_perspective()
 	update_cone_show()
+	QDEL_NULL(look_eye)
 //	UnregisterSignal(src, COMSIG_MOVABLE_PRE_MOVE)
 
 /**
