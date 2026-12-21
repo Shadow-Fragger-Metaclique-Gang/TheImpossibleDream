@@ -162,20 +162,22 @@ const VoteColumn = (props: ColumnProps) => {
         locked={locked}
         onClear={() => send('theme', { id: null })}
       >
-        {data.themes.map((theme) => (
-          <Row
-            key={theme.id}
-            name={theme.name}
-            votes={theme_votes[theme.id]?.votes ?? 0}
-            on={mine.theme === theme.id}
-            barred={!!theme_votes[theme.id]?.barred}
-            forced={forced.theme === theme.id}
-            locked={locked}
-            onPick={() =>
-              send('theme', { id: mine.theme === theme.id ? null : theme.id })
-            }
-          />
-        ))}
+        {data.themes
+          .filter((theme) => theme.first)
+          .map((theme) => (
+            <Row
+              key={theme.id}
+              name={theme.name}
+              votes={theme_votes[theme.id]?.votes ?? 0}
+              on={mine.theme === theme.id}
+              barred={!!theme_votes[theme.id]?.barred}
+              forced={forced.theme === theme.id}
+              locked={locked}
+              onPick={() =>
+                send('theme', { id: mine.theme === theme.id ? null : theme.id })
+              }
+            />
+          ))}
       </Group>
       <Group
         title="Mutator"

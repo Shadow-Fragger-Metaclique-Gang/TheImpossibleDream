@@ -5,6 +5,10 @@ export type Option = {
   name: string;
 };
 
+export type ThemeOption = Option & {
+  first: BooleanLike;
+};
+
 export type MutatorOption = Option & {
   first: BooleanLike;
   needs: string[];
@@ -35,7 +39,7 @@ export type Outcome = {
 };
 
 export type HordeLobbyData = {
-  themes: Option[];
+  themes: ThemeOption[];
   mutators: MutatorOption[];
   no_mutator: string;
   max_nights: number;

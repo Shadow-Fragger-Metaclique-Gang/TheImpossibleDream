@@ -36,7 +36,6 @@ export type Night = {
   theme: string;
   warband: string | null;
   mutator: string | null;
-  replaced: BooleanLike;
   odd_pairing: BooleanLike;
   omen: string;
   mutator_omen: string | null;

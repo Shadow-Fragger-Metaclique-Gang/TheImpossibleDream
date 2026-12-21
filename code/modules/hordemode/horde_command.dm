@@ -112,14 +112,17 @@
 	var/pending_cost = source.pending_cost
 	var/list/members = source.build_group(source.cap, INFINITY)
 	source.pending_cost = pending_cost
-	return spawn_group(members, pick_target(), source.rear_units) ? length(members) : 0
+	return spawn_group(members, pick_target(), source.ranks) ? length(members) : 0
 
 /datum/controller/subsystem/horde/proc/retheme(datum/horde_night/tonight, datum/horde_theme/theme)
 	tonight.theme = theme
 	tonight.warband = null
-	if(tonight.mutator && !tonight.mutator.compatible(theme, history))
-		tonight.mutator = null
 	compose_night(tonight)
+	drop_unsuited_mutator(tonight)
+
+/datum/controller/subsystem/horde/proc/drop_unsuited_mutator(datum/horde_night/tonight)
+	if(tonight.mutator && !tonight.suits(tonight.mutator))
+		set_mutator(tonight, null)
 
 /datum/controller/subsystem/horde/proc/set_mutator(datum/horde_night/tonight, datum/horde_mutator/mutator)
 	tonight.mutator = mutator
@@ -130,6 +133,7 @@
 		return
 	tonight.warband = warband
 	compose_night(tonight)
+	drop_unsuited_mutator(tonight)
 
 /datum/controller/subsystem/horde/proc/set_next_number(number)
 	var/datum/horde_night/tonight = forecast()

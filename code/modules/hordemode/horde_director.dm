@@ -81,6 +81,22 @@ SUBSYSTEM_DEF(horde)
 		/mob/living/carbon/human/species/goblin/npc/archer = THREAT_TRASH,
 		/mob/living/simple_animal/hostile/rogue/haunt = THREAT_LOW,
 	)
+	var/list/ranged_units = list(
+		/mob/living/carbon/human/species/goblin/npc/archer = TRUE,
+		/mob/living/carbon/human/species/orc/npc/archer = TRUE,
+		/mob/living/carbon/human/species/skeleton/npc/archer = TRUE,
+		/mob/living/carbon/human/species/skeleton/npc/bogguard/archer = TRUE,
+		/mob/living/carbon/human/species/human/northern/searaider/archer/ambush = TRUE,
+		/mob/living/carbon/human/species/human/northern/highwayman/archer = TRUE,
+		/mob/living/carbon/human/species/human/northern/highwayman/crossbowman = TRUE,
+		/mob/living/carbon/human/species/human/northern/highwayman/sharpshooter = TRUE,
+		/mob/living/carbon/human/species/elf/dark/drowraider/archer/ambush = TRUE,
+		/mob/living/simple_animal/hostile/retaliate/rogue/infernal/imp = TRUE,
+		/mob/living/simple_animal/hostile/retaliate/rogue/infernal/watcher = TRUE,
+		/mob/living/simple_animal/hostile/retaliate/rogue/fae/sylph = TRUE,
+		/mob/living/simple_animal/hostile/rogue/mirespider_lurker = TRUE,
+		/mob/living/simple_animal/hostile/rogue/mirespider_lurker/mushroom = TRUE,
+	)
 	var/list/datum/horde_theme/themes = list()
 	var/list/datum/horde_mutator/mutators = list()
 	var/list/datum/horde_theme/barred_themes = list()
@@ -226,13 +242,18 @@ SUBSYSTEM_DEF(horde)
 	var/group_max
 	var/kinship
 	var/spawn_gap = 0
-	var/calm = FALSE
+	var/gap_mult = 1
+	var/relax_mult = 1
+	var/ranks = FALSE
+	var/one_front = FALSE
+	var/encircles = FALSE
+	var/front
+	var/list/turf/front_turfs
 	var/flavor
 	var/datum/horde_theme/theme
 	var/datum/horde_mutator/mutator
 	var/list/roster
 	var/list/weights
-	var/list/rear_units
 	var/warband
 	var/list/overrides = list()
 	var/list/pending
@@ -289,7 +310,7 @@ SUBSYSTEM_DEF(horde)
 		if(HORDE_PEAK)
 			stage_ends = world.time + SShorde.peak_max
 		if(HORDE_RELAX)
-			stage_ends = world.time + rand(SShorde.relax_min, SShorde.relax_max) * (calm ? 2 : 1)
+			stage_ends = world.time + rand(SShorde.relax_min, SShorde.relax_max) * relax_mult
 
 /datum/horde_night/proc/forget_pending()
 	pending = null
@@ -300,11 +321,29 @@ SUBSYSTEM_DEF(horde)
 		vars[knob] = overrides[knob]
 
 /datum/horde_night/proc/omens()
-	. = list()
-	if(!mutator?.replaces_theme)
-		. += span_danger(flavor || theme.announcement)
+	. = list(span_danger(flavor || theme.announcement))
 	if(mutator)
-		. += span_danger(mutator.announcement)
+		. += span_danger(mutator.omen(src))
+
+/datum/horde_night/proc/suits(datum/horde_mutator/option)
+	return option.compatible(roster, SShorde.tier_cap_for(number), SShorde.history)
+
+/datum/horde_night/proc/front_side()
+	if(!front)
+		var/list/sides = SShorde.edge_sides()
+		var/list/sizes = list()
+		for(var/side in sides)
+			sizes[side] = length(sides[side])
+		var/chosen = length(sizes) ? pickweight(sizes) : null
+		if(chosen)
+			front = text2num(chosen)
+			front_turfs = sides[chosen]
+	return front
+
+/datum/horde_night/proc/muster_turfs()
+	if(one_front && front_side())
+		return front_turfs
+	return SShorde.edge_turfs
 
 /datum/horde_night/proc/build_group(headroom, remaining = budget - spent)
 	var/lead = pickweight(weights)
@@ -351,9 +390,6 @@ SUBSYSTEM_DEF(horde)
 	var/list/checked = list()
 	for(var/datum/horde_theme/theme as anything in themes)
 		checked |= theme.all_units()
-	for(var/datum/horde_mutator/mutator as anything in mutators)
-		if(mutator.units)
-			checked |= mutator.units
 	for(var/unit in checked)
 		if(unit_cost(unit) <= 0)
 			stack_trace("Horde unit [unit] has no threat cost")
@@ -441,8 +477,10 @@ SUBSYSTEM_DEF(horde)
 
 /datum/controller/subsystem/horde/proc/reroll_night(datum/horde_night/tonight)
 	tonight.theme = roll_theme(tier_cap_for(tonight.number))
-	tonight.mutator = roll_mutator(tonight)
 	tonight.warband = null
+	tonight.tier_cap = tier_cap_for(tonight.number)
+	tonight.roster = tonight.theme.roll_units(tonight)
+	tonight.mutator = roll_mutator(tonight)
 	compose_night(tonight)
 
 /datum/controller/subsystem/horde/proc/tier_cap_for(number)
@@ -474,20 +512,26 @@ SUBSYSTEM_DEF(horde)
 	tonight.tier_bias = min(tier_bias_max, tier_bias_growth * (tonight.number - 1)) + (mutator ? mutator.tier_bias : 0)
 	tonight.tier_floor = mutator ? mutator.tier_floor : 0
 	tonight.cost_mult = mutator ? mutator.cost_mult : 1
-	tonight.group_min = mutator?.group_min || tonight.theme.group_min
-	tonight.group_max = mutator?.group_max || tonight.theme.group_max
+	var/group_mult = mutator ? mutator.group_mult : 1
+	tonight.group_min = max(1, round(tonight.theme.group_min * group_mult, 1))
+	tonight.group_max = max(1, round(tonight.theme.group_max * group_mult, 1))
 	tonight.kinship = isnull(mutator?.kinship) ? tonight.theme.kinship : mutator.kinship
 	tonight.spawn_gap = mutator ? mutator.spawn_gap : 0
-	tonight.calm = mutator ? mutator.calm : FALSE
-	tonight.rear_units = mutator?.rear_units
-	if(mutator)
-		tonight.tier_cap *= mutator.tier_cap_mult
+	tonight.gap_mult = mutator ? mutator.gap_mult : 1
+	tonight.relax_mult = mutator ? mutator.relax_mult : 1
+	tonight.ranks = mutator ? mutator.ranks : FALSE
+	tonight.one_front = mutator ? mutator.one_front : FALSE
+	tonight.encircles = mutator ? mutator.encircles : FALSE
 	tonight.roster = tonight.theme.roll_units(tonight)
-	var/list/override = mutator?.roll_units(tonight, history)
-	if(length(override))
-		tonight.roster = override
+	if(mutator)
+		tonight.tier_cap = max(tonight.tier_cap * mutator.tier_cap_mult, min(tonight.tier_cap, lowest_cost(tonight.roster)))
 	scale_night(tonight)
 	tonight.build_weights()
+
+/datum/controller/subsystem/horde/proc/lowest_cost(list/units)
+	. = INFINITY
+	for(var/unit in units)
+		. = min(., unit_cost(unit))
 
 /datum/controller/subsystem/horde/proc/roll_theme(tier_cap)
 	var/list/choices = list()
@@ -498,7 +542,7 @@ SUBSYSTEM_DEF(horde)
 		if(barred_themes[theme])
 			continue
 		allowed[theme] = theme.weight
-		if(!fits_tier(theme.all_units(), tier_cap))
+		if(!theme.ready(history) || !fits_tier(theme.all_units(), tier_cap))
 			continue
 		fitting[theme] = theme.weight
 		if(previous?.theme != theme)
@@ -525,7 +569,7 @@ SUBSYSTEM_DEF(horde)
 		return null
 	var/list/choices = list()
 	for(var/datum/horde_mutator/mutator as anything in mutators)
-		if(!barred_mutators[mutator] && mutator.compatible(tonight.theme, history))
+		if(!barred_mutators[mutator] && tonight.suits(mutator))
 			choices[mutator] = mutator.weight
 	if(!length(choices))
 		return null
@@ -566,18 +610,18 @@ SUBSYSTEM_DEF(horde)
 	if(headroom <= 0)
 		return
 	if(!tonight.pending)
-		tonight.pending = tonight.build_group(tonight.cap)
+		tonight.pending = tonight.build_group(max(1, round(tonight.cap * (1 - remnant_fraction))))
 		if(!length(tonight.pending))
 			tonight.pending = null
 			tonight.spent = tonight.budget
 			return
-	if(length(tonight.pending) > headroom || !spawn_group(tonight.pending, pick_target(), tonight.rear_units))
+	if(length(tonight.pending) > headroom || !spawn_group(tonight.pending, pick_target(), tonight.ranks))
 		return
 	tonight.spent += tonight.pending_cost
 	tonight.total_spent += tonight.pending_cost
 	tonight.pending = null
 	tonight.pending_cost = 0
-	tonight.next_group_at = world.time + max(tonight.spawn_gap, rand(gap_min, gap_max))
+	tonight.next_group_at = world.time + max(tonight.spawn_gap, rand(gap_min, gap_max) * tonight.gap_mult)
 
 /datum/controller/subsystem/horde/proc/gauge_intensity()
 	var/list/gauged = list()
@@ -669,7 +713,7 @@ SUBSYSTEM_DEF(horde)
 	var/list/members = list()
 	for(var/i in 1 to amount)
 		members += pickweight(night.weights)
-	return spawn_group(members, straggler, night.rear_units, TRUE) ? amount : 0
+	return spawn_group(members, straggler, night.ranks, TRUE) ? amount : 0
 
 /datum/controller/subsystem/horde/proc/find_forest(z)
 	forest_z = z
@@ -693,13 +737,28 @@ SUBSYSTEM_DEF(horde)
 		if(ground.x - forest_min_x < edge_band || ground.y - forest_min_y < edge_band || forest_max_x - ground.x < edge_band || forest_max_y - ground.y < edge_band)
 			edge_turfs += ground
 
+/datum/controller/subsystem/horde/proc/edge_sides()
+	if(!forest_z)
+		find_forest(objectives[1].z)
+	. = list()
+	for(var/turf/ground as anything in edge_turfs)
+		if(ground.x - forest_min_x < edge_band)
+			LAZYADD(.["[WEST]"], ground)
+		if(forest_max_x - ground.x < edge_band)
+			LAZYADD(.["[EAST]"], ground)
+		if(ground.y - forest_min_y < edge_band)
+			LAZYADD(.["[SOUTH]"], ground)
+		if(forest_max_y - ground.y < edge_band)
+			LAZYADD(.["[NORTH]"], ground)
+
 /datum/controller/subsystem/horde/proc/edge_spots()
 	if(!forest_z)
 		find_forest(objectives[1].z)
-	if(!length(edge_turfs))
+	var/list/turf/muster_turfs = night ? night.muster_turfs() : edge_turfs
+	if(!length(muster_turfs))
 		return null
 	for(var/attempt in 1 to 20)
-		var/turf/origin = pick(edge_turfs)
+		var/turf/origin = pick(muster_turfs)
 		if(origin.is_blocked_turf(TRUE) || origin.is_flooded() || player_near(origin, spawn_distance))
 			continue
 		. = list()
@@ -812,10 +871,10 @@ SUBSYSTEM_DEF(horde)
 			. = list()
 		.[spot] = TRUE
 
-/datum/controller/subsystem/horde/proc/spawn_group(list/members, mob/living/target, list/rear_units, ambush = FALSE)
+/datum/controller/subsystem/horde/proc/spawn_group(list/members, mob/living/target, ranks = FALSE, ambush = FALSE)
 	var/turf/center
 	var/list/spots
-	if(!l4d_spawning && !ambush)
+	if(!l4d_spawning && !night?.encircles && !ambush)
 		target = null
 		center = pick(objectives)
 		spots = edge_spots()
@@ -848,7 +907,7 @@ SUBSYSTEM_DEF(horde)
 		rear_spots = front_spots
 	var/mob/living/prey = (target && !near_haven(target)) ? target : null
 	for(var/recruit_type in members)
-		muster(new recruit_type(pick((recruit_type in rear_units) ? rear_spots : front_spots)), ambush, prey)
+		muster(new recruit_type(pick((ranks && ranged_units[recruit_type]) ? rear_spots : front_spots)), ambush, prey)
 	return TRUE
 
 /datum/controller/subsystem/horde/proc/muster(mob/living/recruit, ambush = FALSE, mob/living/prey)

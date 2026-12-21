@@ -76,7 +76,7 @@
 			homes[unit] ||= theme.name
 	var/list/units = list()
 	for(var/unit in costs)
-		units += list(list("path" = "[unit]", "name" = unit_label(unit), "cost" = costs[unit], "theme" = homes[unit] || "Mutators"))
+		units += list(list("path" = "[unit]", "name" = unit_label(unit), "cost" = costs[unit], "theme" = homes[unit]))
 	var/list/mutators = list()
 	for(var/datum/horde_mutator/mutator as anything in SShorde.mutators)
 		mutators += list(list(
@@ -191,10 +191,9 @@
 		"theme" = tonight.theme.name,
 		"warband" = tonight.warband,
 		"mutator" = tonight.mutator?.name,
-		"replaced" = !!tonight.mutator?.replaces_theme,
-		"odd_pairing" = tonight.mutator && !tonight.mutator.compatible(tonight.theme, SShorde.history),
+		"odd_pairing" = tonight.mutator && !tonight.suits(tonight.mutator),
 		"omen" = tonight.flavor || tonight.theme.announcement,
-		"mutator_omen" = tonight.mutator?.announcement,
+		"mutator_omen" = tonight.mutator?.omen(tonight),
 		"players" = tonight.players,
 		"wave" = tonight.wave,
 		"stage" = tonight.stage,

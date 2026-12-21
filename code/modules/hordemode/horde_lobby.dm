@@ -53,7 +53,7 @@
 	var/list/no_history = list()
 	for(var/datum/horde_mutator/option as anything in SShorde.mutators)
 		for(var/datum/horde_theme/candidate as anything in SShorde.themes)
-			if(option.compatible(candidate, no_history))
+			if(candidate.ready(no_history) && candidate.suits(option, SShorde.tier_cap_for(1), no_history))
 				first_mutators += option
 				break
 	return first_mutators
@@ -73,8 +73,11 @@
 		ballots -= ckey
 	SStgui.update_uis(src)
 
+/datum/horde_lobby/proc/first_night_theme(datum/horde_theme/choice)
+	return (choice in SShorde.themes) && choice.ready(SShorde.history)
+
 /datum/horde_lobby/proc/choose_theme(ckey, datum/horde_theme/choice)
-	if(choice && !(choice in SShorde.themes))
+	if(choice && !first_night_theme(choice))
 		return FALSE
 	var/datum/horde_ballot/ballot = ballot_for(ckey)
 	if(!ballot)
@@ -204,7 +207,7 @@
 		return FALSE
 	switch(field)
 		if("theme")
-			if(choice && !(choice in SShorde.themes))
+			if(choice && !first_night_theme(choice))
 				return FALSE
 			forced_theme = choice
 			if(choice)
@@ -248,12 +251,12 @@
 	SStgui.update_uis(src)
 	return TRUE
 
-/datum/horde_lobby/proc/pick_mutator(datum/horde_theme/first_theme, list/history)
+/datum/horde_lobby/proc/pick_mutator(datum/horde_night/first)
 	for(var/choice in mutator_ranking)
 		if(choice == HORDE_NO_MUTATOR)
 			return null
 		var/datum/horde_mutator/option = choice
-		if(option.compatible(first_theme, history))
+		if(first.suits(option))
 			return option
 	return null
 
@@ -277,15 +280,22 @@
 /datum/horde_lobby/ui_static_data(mob/user)
 	var/list/themes = list()
 	for(var/datum/horde_theme/option as anything in SShorde.themes)
-		themes += list(list("id" = "[option.type]", "name" = option.name))
+		themes += list(list("id" = "[option.type]", "name" = option.name, "first" = first_night_theme(option)))
 	var/list/first = first_night_mutators()
 	var/list/mutators = list()
 	for(var/datum/horde_mutator/option as anything in SShorde.mutators)
 		var/list/needs = list()
-		if(option.themes)
+		var/fits_all = TRUE
+		if(option in first)
 			for(var/datum/horde_theme/candidate as anything in SShorde.themes)
-				if(is_type_in_list(candidate, option.themes))
+				if(!first_night_theme(candidate))
+					continue
+				if(candidate.suits(option, SShorde.tier_cap_for(1), SShorde.history))
 					needs += candidate.name
+				else
+					fits_all = FALSE
+		if(fits_all)
+			needs.Cut()
 		mutators += list(list("id" = "[option.type]", "name" = option.name, "first" = (option in first), "needs" = needs))
 	return list(
 		"themes" = themes,
@@ -447,12 +457,12 @@
 	lobby?.ui_interact(user)
 
 /datum/controller/subsystem/horde/proc/suit_theme(datum/horde_night/first, datum/horde_mutator/wanted)
-	if(!istype(wanted) || wanted.compatible(first.theme, history))
+	if(!istype(wanted) || first.suits(wanted))
 		return
 	var/list/choices = list()
 	var/tier_cap = tier_cap_for(first.number)
 	for(var/datum/horde_theme/theme as anything in themes)
-		if(!barred_themes[theme] && fits_tier(theme.all_units(), tier_cap) && wanted.compatible(theme, history))
+		if(!barred_themes[theme] && theme.ready(history) && fits_tier(theme.all_units(), tier_cap) && theme.suits(wanted, tier_cap, history))
 			choices[theme] = theme.weight
 	if(length(choices))
 		retheme(first, pickweight(choices))
@@ -473,7 +483,7 @@
 	if(length(lobby.mutator_ranking))
 		if(!lobby.theme)
 			suit_theme(first, lobby.mutator_ranking[1])
-		lobby.mutator = istype(lobby.forced_mutator, /datum/horde_mutator) ? lobby.forced_mutator : lobby.pick_mutator(first.theme, history)
+		lobby.mutator = istype(lobby.forced_mutator, /datum/horde_mutator) ? lobby.forced_mutator : lobby.pick_mutator(first)
 		set_mutator(first, lobby.mutator)
 	ration_lodge(lobby.provisions)
 	log_game("Horde lobby: [length(lobby.ballots)] ballots, night [first.number] [first.theme.name][first.mutator ? " / [first.mutator.name]" : ""], [quiet_nights] quiet nights, [lobby.provisions] provisions, barred [jointext(lobby.names_of(barred_themes) + lobby.names_of(barred_mutators), ", ") || "nothing"]")

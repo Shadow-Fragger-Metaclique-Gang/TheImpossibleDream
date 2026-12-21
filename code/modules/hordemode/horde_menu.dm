@@ -259,7 +259,7 @@
 	var/list/members = list()
 	for(var/i in 1 to spawn_amount)
 		members += spawn_path
-	if(!SShorde.spawn_group(members, target, null, ambush))
+	if(!SShorde.spawn_group(members, target, FALSE, ambush))
 		warn("No hidden spawn ground was free. Try again.")
 		return
 	announce_act("spawned [spawn_amount] [spawn_path] [ambush ? "around [key_name(target)]" : "for the march"]")
@@ -274,9 +274,6 @@
 	costs = list()
 	for(var/datum/horde_theme/theme as anything in SShorde.themes)
 		for(var/unit in theme.all_units())
-			costs[unit] = SShorde.unit_cost(unit)
-	for(var/datum/horde_mutator/mutator as anything in SShorde.mutators)
-		for(var/unit in mutator.units)
 			costs[unit] = SShorde.unit_cost(unit)
 	return costs
 

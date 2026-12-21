@@ -5,6 +5,8 @@
 	var/list/units = list()
 	var/list/warbands
 	var/list/warband_announcements
+	var/list/mutator_omens
+	var/min_history = 0
 	var/group_min = 2
 	var/group_max = 4
 	var/kinship = 60
@@ -25,9 +27,26 @@
 	for(var/warband in warbands)
 		. += warbands[warband]
 
+/datum/horde_theme/proc/rosters()
+	if(!warbands)
+		return list(all_units())
+	. = list()
+	for(var/warband in warbands)
+		. += list(warbands[warband])
+
+/datum/horde_theme/proc/ready(list/history)
+	return length(history) >= min_history
+
+/datum/horde_theme/proc/suits(datum/horde_mutator/mutator, tier_cap, list/history)
+	for(var/list/roster as anything in rosters())
+		if(mutator.compatible(roster, tier_cap, history))
+			return TRUE
+	return FALSE
+
 /datum/horde_theme/deadites
 	name = "Deadites"
 	announcement = "The stench of rot rolls out of the trees. The dead are walking."
+	mutator_omens = list(/datum/horde_mutator/swarm = "So many of them. The dead are coming in droves.")
 	group_min = 2
 	group_max = 5
 	units = list(
@@ -49,6 +68,7 @@
 /datum/horde_theme/skeletons
 	name = "Skeletons"
 	announcement = "Bones rattle somewhere past the treeline."
+	mutator_omens = list(/datum/horde_mutator/battle_line = "Shields lock and bowstrings creak. Someone is commanding the dead.")
 	units = list(
 		/mob/living/carbon/human/species/skeleton/npc/supereasy = 10,
 		/mob/living/carbon/human/species/skeleton/npc/easy = 10,
@@ -64,6 +84,7 @@
 /datum/horde_theme/undead
 	name = "Undead"
 	announcement = "Graves split open across the wood. Every kind of dead thing is coming."
+	mutator_omens = list(/datum/horde_mutator/swarm = "So many of them. The dead are coming in droves.")
 	units = list(
 		/mob/living/carbon/human/species/npc/deadite = 15,
 		/mob/living/carbon/human/species/skeleton/npc/supereasy = 8,
@@ -132,10 +153,12 @@
 /datum/horde_theme/wildlife
 	name = "Wildlife"
 	announcement = "The forest itself has turned hungry. Every beast in the wood is on the move."
+	mutator_omens = list(/datum/horde_mutator/great_waves = "Howls answer howls in every direction. The packs are hunting together.")
 	kinship = 80
 	units = list(
 		/mob/living/simple_animal/hostile/retaliate/rogue/bigrat = 12,
 		/mob/living/simple_animal/hostile/retaliate/rogue/wolf = 12,
+		/mob/living/simple_animal/hostile/retaliate/rogue/wolf/dire = 2,
 		/mob/living/simple_animal/hostile/retaliate/rogue/mole = 6,
 		/mob/living/simple_animal/hostile/retaliate/rogue/mossback = 6,
 		/mob/living/simple_animal/hostile/retaliate/rogue/direbear = 3,
@@ -176,11 +199,31 @@
 		"infernals" = "The air reeks of brimstone. Something has torn the veil open.",
 	)
 
+/datum/horde_theme/reckoning
+	name = "The Reckoning"
+	announcement = "Everything you have faced before is coming back at once."
+	weight = 6
+	min_history = 2
+	group_max = 5
+
+/datum/horde_theme/reckoning/all_units()
+	. = list()
+	for(var/datum/horde_night/past as anything in SShorde.history)
+		for(var/unit in past.roster)
+			.[unit] = max(.[unit], past.roster[unit])
+	if(length(.))
+		return
+	for(var/datum/horde_theme/theme as anything in SShorde.themes)
+		if(theme != src)
+			. |= theme.all_units()
+
+/datum/horde_theme/reckoning/roll_units(datum/horde_night/night)
+	return all_units()
+
 /datum/horde_mutator
 	var/name = "mutator"
 	var/announcement
 	var/weight = 10
-	var/list/themes
 	var/min_history = 0
 	var/budget_mult = 1
 	var/cap_mult = 1
@@ -188,55 +231,57 @@
 	var/tier_cap_mult = 1
 	var/tier_bias = 0
 	var/tier_floor = 0
-	var/group_min
-	var/group_max
+	var/group_mult = 1
 	var/kinship
 	var/spawn_gap = 0
-	var/calm = FALSE
-	var/replaces_theme = FALSE
-	var/list/units
-	var/list/rear_units
+	var/gap_mult = 1
+	var/relax_mult = 1
+	var/ranks = FALSE
+	var/one_front = FALSE
+	var/encircles = FALSE
 
-/datum/horde_mutator/proc/compatible(datum/horde_theme/theme, list/history)
-	if(length(history) < min_history)
-		return FALSE
-	return !themes || is_type_in_list(theme, themes)
+/datum/horde_mutator/proc/compatible(list/units, tier_cap, list/history)
+	return length(history) >= min_history
 
-/datum/horde_mutator/proc/roll_units(datum/horde_night/night, list/history)
-	if(units)
-		return units.Copy()
-	return null
+/datum/horde_mutator/proc/omen(datum/horde_night/night)
+	return night.theme.mutator_omens?[type] || announcement
 
-/datum/horde_mutator/restless_dead
-	name = "Restless Dead"
-	announcement = "So many of them. The dead are coming in droves."
-	weight = 20
-	themes = list(/datum/horde_theme/deadites, /datum/horde_theme/undead)
+/datum/horde_mutator/swarm
+	name = "Swarm"
+	announcement = "The weakest of them are coming tonight, in far greater numbers."
 	cap_mult = 1.75
 	cost_mult = 0.6
+	tier_cap_mult = 0.6
 	tier_bias = -1
-	group_min = 4
-	group_max = 7
-	units = list(
-		/mob/living/carbon/human/species/npc/deadite = 20,
-		/mob/living/simple_animal/hostile/retaliate/rogue/mudcrab/cabbit/undead = 5,
-		/mob/living/simple_animal/hostile/retaliate/rogue/bigrat/undead = 5,
-	)
+	group_mult = 1.5
 
-/datum/horde_mutator/pack_attack
-	name = "Pack Attack"
-	announcement = "Howls answer howls in every direction. The packs are hunting together."
-	weight = 20
-	themes = list(/datum/horde_theme/wildlife)
-	tier_cap_mult = 1.4
-	group_min = 3
-	group_max = 6
+/datum/horde_mutator/great_waves
+	name = "Great Waves"
+	announcement = "They are gathering in great masses before they come."
+	group_mult = 3
 	kinship = 100
-	units = list(
-		/mob/living/simple_animal/hostile/retaliate/rogue/wolf = 10,
-		/mob/living/simple_animal/hostile/retaliate/rogue/wolf/dire = 3,
-		/mob/living/simple_animal/hostile/retaliate/rogue/direbear = 3,
-	)
+	spawn_gap = 60 SECONDS
+
+/datum/horde_mutator/battle_line
+	name = "Battle Line"
+	announcement = "They are forming ranks, with the strong in front and the shooters behind."
+	group_mult = 2
+	kinship = 0
+	ranks = TRUE
+
+/datum/horde_mutator/battle_line/compatible(list/units, tier_cap, list/history)
+	if(!..())
+		return FALSE
+	var/front = FALSE
+	var/rear = FALSE
+	for(var/unit in units)
+		if(SShorde.unit_cost(unit) > tier_cap * tier_cap_mult)
+			continue
+		if(SShorde.ranged_units[unit])
+			rear = TRUE
+		else
+			front = TRUE
+	return front && rear
 
 /datum/horde_mutator/heavy_assault
 	name = "Heavy Assault"
@@ -247,52 +292,33 @@
 	tier_cap_mult = 1.8
 	tier_bias = 2
 	tier_floor = 0.4
-	group_min = 1
-	group_max = 2
-
-/datum/horde_mutator/lich_hunt
-	name = "Lich Hunt"
-	announcement = "Shields lock and bowstrings creak. Someone is commanding the dead."
-	weight = 20
-	themes = list(/datum/horde_theme/skeletons)
-	group_min = 5
-	group_max = 8
-	kinship = 0
-	units = list(
-		/mob/living/carbon/human/species/skeleton/npc/easy = 10,
-		/mob/living/carbon/human/species/skeleton/npc/medium = 8,
-		/mob/living/carbon/human/species/skeleton/npc/pirate = 5,
-		/mob/living/carbon/human/species/skeleton/npc/hard = 4,
-		/mob/living/carbon/human/species/skeleton/npc/archer = 8,
-		/mob/living/carbon/human/species/skeleton/npc/bogguard/archer = 4,
-	)
-	rear_units = list(
-		/mob/living/carbon/human/species/skeleton/npc/archer,
-		/mob/living/carbon/human/species/skeleton/npc/bogguard/archer,
-	)
-
-/datum/horde_mutator/reckoning
-	name = "The Reckoning"
-	announcement = "Everything you have faced before is coming back at once, and it has brought its best."
-	weight = 6
-	min_history = 2
-	replaces_theme = TRUE
-	tier_cap_mult = 1.5
-	tier_bias = 1
-	tier_floor = 0.35
-
-/datum/horde_mutator/reckoning/roll_units(datum/horde_night/night, list/history)
-	. = list()
-	for(var/datum/horde_night/past as anything in history)
-		for(var/unit in past.roster)
-			.[unit] = max(.[unit], past.roster[unit])
+	group_mult = 0.4
 
 /datum/horde_mutator/eerie_evening
 	name = "Eerie Evening"
 	announcement = "The wood is quiet. Too quiet."
 	budget_mult = 0.35
 	cap_mult = 0.5
-	group_min = 1
-	group_max = 2
+	group_mult = 0.4
 	spawn_gap = 90 SECONDS
-	calm = TRUE
+	relax_mult = 2
+
+/datum/horde_mutator/relentless
+	name = "Relentless"
+	announcement = "They will not let you rest tonight."
+	gap_mult = 0.5
+	relax_mult = 0.4
+
+/datum/horde_mutator/one_front
+	name = "One Front"
+	announcement = "They are all coming from the same side of the wood."
+	one_front = TRUE
+
+/datum/horde_mutator/one_front/omen(datum/horde_night/night)
+	var/side = night.front_side()
+	return side ? "They are all coming from the [dir2text(side)]." : announcement
+
+/datum/horde_mutator/encircled
+	name = "Encircled"
+	announcement = "They are already in the wood, on every side of you."
+	encircles = TRUE

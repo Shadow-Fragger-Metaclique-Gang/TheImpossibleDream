@@ -122,7 +122,7 @@ const WavePane = () => {
                 ? `Night ${night.number}`
                 : `Next: night ${night?.number}`}
               {' · '}
-              {night?.replaced ? night.mutator : night?.theme}
+              {night?.theme}
             </Box>
             <Box className="HordeMenu__timeNote">
               {night?.live

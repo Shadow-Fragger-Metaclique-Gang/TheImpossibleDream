@@ -76,7 +76,7 @@ const ThemePane = (props: { night: Night }) => {
           key={mutator.name}
           fluid
           selected={mutator.name === night.mutator}
-          tooltip={`Budget ${percent(mutator.budget_mult)}, cap ${percent(
+          tooltip={`${mutator.omen} Budget ${percent(mutator.budget_mult)}, cap ${percent(
             mutator.cap_mult,
           )}, tier cap ${percent(mutator.tier_cap_mult)}`}
           onClick={() => act('set_mutator', { mutator: mutator.name })}
@@ -90,7 +90,7 @@ const ThemePane = (props: { night: Night }) => {
         </Box>
       )}
       <Box className="HordeMenu__omen">
-        {!night.replaced && <div>{night.omen}</div>}
+        <div>{night.omen}</div>
         {night.mutator_omen && <div>{night.mutator_omen}</div>}
       </Box>
     </Section>
