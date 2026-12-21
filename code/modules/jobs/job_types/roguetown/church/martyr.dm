@@ -505,12 +505,14 @@
 			switch(status_flag)
 				if(STATE_MARTYR)
 					SEND_SOUND(H, sound(null))
+					H.client?.restart_positional_sounds()
 					H.cmode_music = 'sound/music/combat_martyr.ogg'
 					to_chat(H, span_warning("I can feel my muscles nearly burst from power! I can jump great heights!"))
 					ADD_TRAIT(H, TRAIT_ZJUMP, TRAIT_GENERIC)
 					ADD_TRAIT(H, TRAIT_NOFALLDAMAGE2, TRAIT_GENERIC)
 				if(STATE_MARTYRULT)
 					SEND_SOUND(H, sound(null))
+					H.client?.restart_positional_sounds()
 					H.cmode_music = 'sound/music/combat_martyrult.ogg'
 					to_chat(H, span_warning("I can jump great heights!"))
 					ADD_TRAIT(H, TRAIT_ZJUMP, TRAIT_GENERIC)
@@ -527,6 +529,7 @@
 	else
 		is_activating = FALSE
 		SEND_SOUND(current_holder, sound(null))
+		current_holder.client?.restart_positional_sounds()
 
 /datum/job/roguetown/martyr
 	title = "Martyr"

@@ -37,6 +37,8 @@
 // Interfaces
 @include meta.load-css('./interfaces/AlertModal.scss');
 @include meta.load-css('./interfaces/AspectPicker.scss');
+@include meta.load-css('./interfaces/AudioSettings.scss');
+@include meta.load-css('./components/DragSlider.scss');
 @include meta.load-css('./interfaces/Changelog.scss');
 @include meta.load-css('./interfaces/ColorPicker.scss');
 @include meta.load-css('./interfaces/ContestResponse.scss');
@@ -49,6 +51,7 @@
 @include meta.load-css('./interfaces/Fishing.scss');
 @include meta.load-css('./interfaces/GameMaster.scss');
 @include meta.load-css('./interfaces/HellishRunes.scss');
+@include meta.load-css('./interfaces/HordeLobby.scss');
 @include meta.load-css('./interfaces/HordeMenu.scss');
 @include meta.load-css('./interfaces/HotKeysHelp.scss');
 @include meta.load-css('./interfaces/Hypertorus.scss');

@@ -45,7 +45,7 @@
 		if(target?.client?.prefs?.sexable && (target?.sexcon?.arousal > AROUSAL_HARD_ON_THRESHOLD) && target?.sexcon?.can_ejaculate()) // force climax if aroused
 			target?.sexcon?.ejaculate()
 		else
-			target.emote("sexmoanhvy", forced = TRUE)
+			target.emote_erp("sexmoanhvy")
 	else
 		target.emote(prob(50) ? "painscream" : "scream", forced = TRUE)
 		target.Knockdown(1 SECONDS)

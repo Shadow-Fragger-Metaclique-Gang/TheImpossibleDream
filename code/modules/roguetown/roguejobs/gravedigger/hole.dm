@@ -19,6 +19,8 @@
 	buckle_lying = 90
 	plane = FLOOR_PLANE
 	layer = 2.8
+	smoothing_flags = SMOOTH_EDGE
+	var/list/rim
 
 /obj/structure/closet/dirthole/grave
 	desc = "A hole big enough for a coffin."
@@ -500,6 +502,27 @@
 			name = "grave"
 			icon_state = "gravecovered"
 			can_buckle = FALSE
+	QUEUE_SMOOTH(src)
+
+/obj/structure/closet/dirthole/smooth()
+	if(rim)
+		cut_overlay(rim)
+		rim = null
+	var/turf/here = loc
+	if(stage > 3 || !isturf(here))
+		return
+	var/tile = world.icon_size
+	for(var/turf/near in orange(1, here))
+		if((near.smoothing_flags & SMOOTH_QUEUED) && (near.flags_1 & INITIALIZED_1))
+			near.smooth_icon()
+		for(var/image/edge as anything in near.neighborlay_list)
+			if(edge.pixel_x != (here.x - near.x) * tile || edge.pixel_y != (here.y - near.y) * tile)
+				continue
+			var/image/cover = image(edge.icon, null, edge.icon_state, layer + 0.001 + edge.layer - TURF_DECAL_LAYER)
+			cover.color = near.color
+			LAZYADD(rim, cover)
+	if(rim)
+		add_overlay(rim)
 
 /obj/structure/closet/dirthole/Initialize(mapload)
 	update_icon()

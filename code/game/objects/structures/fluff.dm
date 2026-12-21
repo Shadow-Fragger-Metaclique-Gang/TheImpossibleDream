@@ -488,6 +488,8 @@
 	icon_state = "shutter0"
 	density = TRUE
 	opacity = TRUE
+	sound_door = TRUE
+	sound_opening = TRUE
 	redstone_structure = TRUE
 
 /obj/structure/bars/passage/shutter/redstone_triggered()
@@ -634,27 +636,28 @@
 	break_sound = "glassbreak"
 	destroy_sound = 'sound/combat/hits/onwood/destroyfurniture.ogg'
 	attacked_sound = 'sound/combat/hits/onglass/glasshit.ogg'
-	var/datum/looping_sound/clockloop/soundloop
 	drag_slowdown = 3
 
 /obj/structure/fluff/clock/Initialize(mapload)
-	soundloop = new(src, FALSE)
-	soundloop.start()
 	. = ..()
+	SSpoint_ambience.register_source(src, /datum/point_ambience_category/clock)
 	var/static/list/loc_connections = list(COMSIG_ATOM_EXIT = PROC_REF(on_exit))
 	AddElement(/datum/element/connect_loc, loc_connections)
 
 /obj/structure/fluff/clock/Destroy()
-	if(soundloop)
-		soundloop.stop()
-	..()
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/clock)
+	return ..()
 
 /obj/structure/fluff/clock/obj_break(damage_flag)
 	icon_state = "b[initial(icon_state)]"
-	if(soundloop)
-		soundloop.stop()
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/clock)
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
 	..()
+
+/// Updates the clock's indexed position after movement, keeping broken clocks silent
+/obj/structure/fluff/clock/Moved(atom/OldLoc, Dir, Forced = FALSE)
+	. = ..()
+	update_point_ambience_source(/datum/point_ambience_category/clock, !obj_broken)
 
 /obj/structure/fluff/clock/attack_right(mob/user)
 	handle_special_items_retrieval(user, src)
@@ -697,7 +700,6 @@
 	blade_dulling = DULLING_BASHCHOP
 	max_integrity = 100
 	integrity_failure = 0.5
-	var/datum/looping_sound/clockloop/soundloop
 	break_sound = "glassbreak"
 	destroy_sound = 'sound/combat/hits/onwood/destroyfurniture.ogg'
 	attacked_sound = 'sound/combat/hits/onglass/glasshit.ogg'
@@ -708,9 +710,8 @@
 	return
 
 /obj/structure/fluff/wallclock/Destroy()
-	if(soundloop)
-		soundloop.stop()
-	..()
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/clock)
+	return ..()
 
 /obj/structure/fluff/wallclock/examine(mob/user)
 	. = ..()
@@ -720,14 +721,12 @@
 	. += "Oh no, it's [station_time_timestamp("hh:mm")] on a [day]"
 
 /obj/structure/fluff/wallclock/Initialize(mapload)
-	soundloop = new(src, FALSE)
-	soundloop.start()
 	. = ..()
+	SSpoint_ambience.register_source(src, /datum/point_ambience_category/clock)
 
 /obj/structure/fluff/wallclock/obj_break(damage_flag)
 	icon_state = "b[initial(icon_state)]"
-	if(soundloop)
-		soundloop.stop()
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/clock)
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
 	..()
 

@@ -158,7 +158,7 @@
 		var/area_name = A ? A.name : "an unknown location"
 		to_chat(owner, span_warning("One of my alarm runes has been triggered at [area_name]!"))
 		if(owner.client)
-			SEND_SOUND(owner, sound('sound/magic/charging.ogg', volume = 40))
+			SEND_SOUND(owner, sound('sound/magic/charging.ogg', volume = overall_volume(owner, 40)))
 
 #undef RUNE_WARD_IMMUNITY_DURATION
 #undef RUNE_WARD_IMMUNITY_KEY

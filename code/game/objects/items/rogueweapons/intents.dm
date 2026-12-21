@@ -445,41 +445,54 @@
 	noaa = TRUE
 	pointer = 'icons/effects/mousemice/human_give.dmi'
 
+/**
+ * Positional spell-charge loops, active from on_charge_start() until on_mouse_up().
+ *
+ * Tokens track movement during a charge. Native repeat keeps playback active when the charge
+ * outlasts its clip.
+ */
+
 /datum/looping_sound/invokegen
 	mid_sounds = list('sound/magic/charging.ogg')
 	mid_length = 130
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokefire
 	mid_sounds = list('sound/magic/charging_fire.ogg')
 	mid_length = 130
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokelightning
 	mid_sounds = list('sound/magic/charging_lightning.ogg')
 	mid_length = 130
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokeholy
 	mid_sounds = list('sound/magic/holycharging.ogg')
 	mid_length = 320
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokeascendant
 	mid_sounds = list('sound/magic/chargingold.ogg')
 	mid_length = 320
 	volume = 100
 	extra_range = 5
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokeevil // extra ancient sound loop we have
 	mid_sounds = list('sound/magic/chargingold2.ogg')
 	mid_length = 320
 	volume = 100
 	extra_range = 5
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/flailswing
 	mid_sounds = list('sound/combat/wooshes/flail_swing.ogg')
@@ -687,6 +700,25 @@
 /datum/intent/unarmed
 	unarmed = TRUE
 
+/datum/intent/proc/strike_like(strike_type)
+	var/datum/intent/model = new strike_type
+	name = model.name
+	desc = model.desc
+	icon_state = model.icon_state
+	attack_verb = model.attack_verb
+	animname = model.animname
+	hitsound = model.hitsound
+	miss_text = model.miss_text
+	miss_sound = model.miss_sound
+	blade_class = model.blade_class
+	item_d_type = model.item_d_type
+	penfactor = model.penfactor
+	damfactor = model.damfactor
+	intent_intdamage_factor = model.intent_intdamage_factor
+	demolition_mod = model.demolition_mod
+	accuracy_modifier = model.accuracy_modifier
+	qdel(model)
+
 /datum/intent/unarmed/punch
 	name = "punch"
 	icon_state = "inpunch"
@@ -806,6 +838,7 @@
 /datum/intent/unarmed/claw
 	name = "claw"
 	//icon_state
+	icon_state = "inclaw"
 	attack_verb = list("mauls", "scratches", "claws")
 	chargetime = 0
 	animname = "cut"

@@ -362,9 +362,7 @@ export const MapTab = () => {
           )}
         </Stack.Item>
         <Stack.Item className="HordeMenu__mapKey">
-          Scroll to zoom and drag to pan. Circles are horde mobs and triangles
-          are players; hollow ones are on another level. Map orders go to the
-          level shown.
+          Scroll to zoom and drag to pan.
         </Stack.Item>
       </Stack>
     </Section>

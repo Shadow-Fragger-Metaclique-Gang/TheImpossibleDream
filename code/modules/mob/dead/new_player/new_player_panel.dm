@@ -24,6 +24,7 @@
 	data["time_remaining"] = SSticker.GetTimeLeft()
 	data["ready_count"] = SSticker.totalPlayersReady
 	data["ready_jobs"] = SSlobbymenu.get_lobby_player_display()
+	data["horde_vote"] = !!SShorde.lobby
 
 	return data
 
@@ -64,6 +65,9 @@
 			return TRUE
 		if("show_keybinds")
 			client.prefs.ShowChoices(src, PREFERENCE_TAB_KEYBINDINGS)
+			return TRUE
+		if("horde_vote")
+			SShorde.show_lobby(src)
 			return TRUE
 		if("late_join")
 			// Determine relevant population cap.

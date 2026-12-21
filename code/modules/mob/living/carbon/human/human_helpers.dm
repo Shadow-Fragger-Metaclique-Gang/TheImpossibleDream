@@ -213,6 +213,11 @@
 	// [/SURREALIS-ADD]
 	return damage
 
+/mob/living/carbon/human/proc/glove_strike_type()
+	var/obj/item/clothing/gloves/roguetown/worn = gloves
+	if(istype(worn))
+		return worn.unarmed_strike_type(src)
+
 /mob/living/carbon/human/is_floor_hazard_immune()
 	. = ..()
 	if(dna?.species?.is_floor_hazard_immune(src))

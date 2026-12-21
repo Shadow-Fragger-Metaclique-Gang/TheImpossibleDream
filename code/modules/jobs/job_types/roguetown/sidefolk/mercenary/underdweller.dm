@@ -1,6 +1,7 @@
 // Meant for cave-races, less boons than other mercs but unique weapon + mining skill and helmet-torch combo. ALSO gets alchemy now for bomb-making.
 /datum/advclass/mercenary/underdweller
 	name = "Underdweller"
+	allowed_origins = list(/datum/virtue/origin/racial/underdark)
 	tutorial = "A member of the Underdwellers, you've taken many of the deadliest contracts known to man in literal underground circles. Drow or Dwarf, you've put your differences aside for coin and adventure."
 	allowed_sexes = list(MALE, FEMALE)
 	forbidden_races = list(RACES_UNDERDARK)

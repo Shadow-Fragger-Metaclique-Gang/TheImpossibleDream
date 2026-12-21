@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/steppesman
 	name = "Steppesman"
+	allowed_origins = list(/datum/virtue/origin/avar)
 	tutorial = "Once serving a Hetmen from the frontiers, you have been rented out as a mercenary in the distant realm of Azuria to bring coin home. There are three things you value most; saigas, freedom, and money."
 	allowed_sexes = list(MALE, FEMALE)
 

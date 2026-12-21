@@ -43,7 +43,7 @@
 /datum/sex_action/miscellaneous/grind_crossbow/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	var/datum/sex_session/sex_session = get_sex_session(user, target)
 	var/do_subtle = sex_session.doing_subtly
-	playsound(target, 'sound/misc/mat/segso.ogg', 50, TRUE, (do_subtle ? -6 : -2), ignore_walls = FALSE)
+	playsound_erp(target, 'sound/misc/mat/segso.ogg', 50, TRUE, (do_subtle ? -6 : -2))
 	if(!do_subtle)
 		do_thrust_animate(user, target, sex_session)
 

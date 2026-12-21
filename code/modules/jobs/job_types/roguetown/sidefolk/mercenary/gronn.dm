@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/gronn
 	name = "Gronnic Privateer"
+	allowed_origins = list(/datum/virtue/origin/gronn)
 	tutorial = "You are one of many upstarts from Gronn, who sailed from the coastal capital of Danheim to the southern beaches of Azuria in search of a more... honest means of profit than the Sea Raiders of infamy."
 	allowed_sexes = list(MALE, FEMALE)
 
@@ -128,6 +129,7 @@
 
 /datum/advclass/mercenary/gronn_heavy
 	name = "Fjall Járnklæddur"
+	allowed_origins = list(/datum/virtue/origin/gronn)
 	tutorial = "Even within Fjall, few bear witness to the Horned Visages of the Járnklæddur; Ironclad warriors who stand against the undead armies that rise out of the 'Red Blizzard'. Those who do not have the blessing of the Iskarn Shamans within the Northern Empty oft-seek the protection of the Járnklæddur, despite their steep costs."
 	allowed_sexes = list(MALE, FEMALE)
 

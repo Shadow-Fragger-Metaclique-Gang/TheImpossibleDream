@@ -9,6 +9,7 @@
 	var/subclass_tutorial
 	var/list/allowed_sexes
 	var/list/forbidden_races
+	var/list/allowed_origins
 	var/list/allowed_patrons
 	var/list/allowed_ages
 	var/pickprob = 100
@@ -88,6 +89,10 @@
 		var/datum/class_age_mod/newmod = new age_mod()
 		age_mod = newmod
 	. = ..()
+
+/mob/living/carbon/human/proc/origin_virtue()
+	RETURN_TYPE(/datum/virtue/origin)
+	return client?.prefs?.virtue_origin
 
 /mob/living/carbon/human/proc/get_advclass_datum()
 	RETURN_TYPE(/datum/advclass)
@@ -270,6 +275,9 @@
 	if(length(forbidden_races) && (H.dna.species.type in forbidden_races))
 		return FALSE
 
+	if(!from_allowed_origin(H.origin_virtue()))
+		return FALSE
+
 	if(length(allowed_ages) && !(H.age in allowed_ages))
 		return FALSE
 
@@ -298,6 +306,11 @@
 	if(prob(pickprob))
 		return TRUE
 
+/datum/advclass/proc/from_allowed_origin(datum/virtue/origin/origin)
+	if(!length(allowed_origins))
+		return TRUE
+	return origin && (origin.type in allowed_origins)
+
 /datum/advclass/proc/has_open_slot()
 	return maximum_possible_slots <= -1 || total_slots_occupied < maximum_possible_slots
 
@@ -320,6 +333,9 @@
 
 	if(length(forbidden_races) && (pref_species?.type in forbidden_races))
 		return "species"
+
+	if(!from_allowed_origin(prefs.virtue_origin))
+		return "origin"
 
 	if(length(allowed_ages) && !(prefs.age in allowed_ages))
 		return "age"

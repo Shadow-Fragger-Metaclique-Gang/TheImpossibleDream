@@ -1,0 +1,396 @@
+import { type ReactNode, useState } from 'react';
+import { Button, Icon, Stack } from 'tgui-core/components';
+import { classes } from 'tgui-core/react';
+
+import { useBackend } from '../../backend';
+import { Window } from '../../layouts';
+import {
+  fieldLabelStyle,
+  fieldRowStyle,
+  fieldValueStyle,
+} from '../common/parchment';
+import type { HordeLobbyData } from './types';
+
+const label = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+const plural = (count: number, one: string, many: string) =>
+  `${count} ${count === 1 ? one : many}`;
+
+type RowProps = {
+  check?: boolean;
+  name: string;
+  note?: string;
+  votes: number;
+  on: boolean;
+  barred?: boolean;
+  forced?: boolean;
+  locked: boolean;
+  onPick: () => void;
+};
+
+const Row = (props: RowProps) => {
+  const { check, name, note, votes, on, barred, forced, locked, onPick } =
+    props;
+  const mark = check
+    ? on
+      ? 'square-check'
+      : 'square-o'
+    : on
+      ? 'circle-dot'
+      : 'circle-o';
+
+  return (
+    <div
+      className={classes([
+        'HordeLobby__row',
+        on && 'HordeLobby__row--on',
+        barred && 'HordeLobby__row--barred',
+        locked && 'HordeLobby__row--locked',
+      ])}
+      onClick={locked ? undefined : onPick}
+    >
+      <Icon className="HordeLobby__mark" name={mark} />
+      <div className="HordeLobby__name">
+        {name}
+        {note && <span className="HordeLobby__note">{note}</span>}
+      </div>
+      {forced ? (
+        <span className="HordeLobby__barred">Forced</span>
+      ) : (
+        barred && <span className="HordeLobby__barred">Barred</span>
+      )}
+      <span className="HordeLobby__votes">{votes}</span>
+    </div>
+  );
+};
+
+type SegmentProps = {
+  name: string;
+  votes: number;
+  on: boolean;
+  forced: boolean;
+  locked: boolean;
+  onPick: () => void;
+};
+
+const Segment = (props: SegmentProps) => {
+  const { name, votes, on, forced, locked, onPick } = props;
+
+  return (
+    <div
+      className={classes([
+        'HordeLobby__segment',
+        on && 'HordeLobby__segment--on',
+        locked && 'HordeLobby__segment--locked',
+      ])}
+      onClick={locked ? undefined : onPick}
+    >
+      <div>{name}</div>
+      <div className="HordeLobby__segmentVotes">
+        {forced ? `${votes} · Forced` : votes}
+      </div>
+    </div>
+  );
+};
+
+type GroupProps = {
+  title: string;
+  chosen?: boolean;
+  locked: boolean;
+  onClear?: () => void;
+  children: ReactNode;
+};
+
+const Group = (props: GroupProps) => {
+  const { title, chosen, locked, onClear, children } = props;
+
+  return (
+    <div className="HordeLobby__group">
+      <div className="HordeLobby__subtitle">
+        <span>{title}</span>
+        {onClear && chosen && !locked && (
+          <Button
+            icon="rotate-left"
+            color="transparent"
+            compact
+            tooltip="No preference"
+            onClick={onClear}
+          />
+        )}
+      </div>
+      {children}
+    </div>
+  );
+};
+
+type ColumnProps = {
+  forcing: boolean;
+  onForcing: (forcing: boolean) => void;
+};
+
+const VoteColumn = (props: ColumnProps) => {
+  const { act, data } = useBackend<HordeLobbyData>();
+  const { forced, theme_votes, mutator_votes, no_mutator } = data;
+  const { forcing, onForcing } = props;
+  const mine = forcing ? forced : data.mine;
+  const locked = forcing ? !data.can_force : !data.can_vote;
+  const send = (field: string, payload: Record<string, unknown>) =>
+    forcing ? act('force', { field, ...payload }) : act(field, payload);
+  const nights = Array.from({ length: data.max_nights + 1 }, (_, i) => i);
+
+  return (
+    <>
+      <div className="HordeLobby__heading">
+        <span className="HordeLobby__headingText">Vote</span>
+        {!!data.can_force && (
+          <Button.Checkbox
+            compact
+            checked={forcing}
+            selected={forcing}
+            onClick={() => onForcing(!forcing)}
+          >
+            Force
+          </Button.Checkbox>
+        )}
+        <span className="HordeLobby__ballots">
+          {plural(data.ballots, 'ballot', 'ballots')}
+        </span>
+      </div>
+      <Group
+        title="Theme"
+        chosen={!!mine.theme}
+        locked={locked}
+        onClear={() => send('theme', { id: null })}
+      >
+        {data.themes.map((theme) => (
+          <Row
+            key={theme.id}
+            name={theme.name}
+            votes={theme_votes[theme.id]?.votes ?? 0}
+            on={mine.theme === theme.id}
+            barred={!!theme_votes[theme.id]?.barred}
+            forced={forced.theme === theme.id}
+            locked={locked}
+            onPick={() =>
+              send('theme', { id: mine.theme === theme.id ? null : theme.id })
+            }
+          />
+        ))}
+      </Group>
+      <Group
+        title="Mutator"
+        chosen={!!mine.mutator}
+        locked={locked}
+        onClear={() => send('mutator', { id: null })}
+      >
+        <Row
+          name="None"
+          votes={data.no_mutator_votes}
+          on={mine.mutator === no_mutator}
+          forced={forced.mutator === no_mutator}
+          locked={locked}
+          onPick={() =>
+            send('mutator', {
+              id: mine.mutator === no_mutator ? null : no_mutator,
+            })
+          }
+        />
+        {data.mutators
+          .filter((mutator) => mutator.first)
+          .map((mutator) => (
+            <Row
+              key={mutator.id}
+              name={mutator.name}
+              note={mutator.needs.join(', ')}
+              votes={mutator_votes[mutator.id]?.votes ?? 0}
+              on={mine.mutator === mutator.id}
+              barred={!!mutator_votes[mutator.id]?.barred}
+              forced={forced.mutator === mutator.id}
+              locked={locked}
+              onPick={() =>
+                send('mutator', {
+                  id: mine.mutator === mutator.id ? null : mutator.id,
+                })
+              }
+            />
+          ))}
+      </Group>
+      <Group
+        title="Nights before the horde"
+        chosen={mine.nights !== null}
+        locked={locked}
+        onClear={() => send('nights', { count: null })}
+      >
+        <div className="HordeLobby__segments">
+          {nights.map((count) => (
+            <Segment
+              key={count}
+              name={`${count}`}
+              votes={data.night_votes[count] ?? 0}
+              on={mine.nights === count}
+              forced={forced.nights === count}
+              locked={locked}
+              onPick={() =>
+                send('nights', { count: mine.nights === count ? null : count })
+              }
+            />
+          ))}
+        </div>
+      </Group>
+      <Group
+        title="Provisions"
+        chosen={!!mine.provisions}
+        locked={locked}
+        onClear={() => send('provisions', { level: null })}
+      >
+        <div className="HordeLobby__segments">
+          {data.levels.map((level) => (
+            <Segment
+              key={level}
+              name={label(level)}
+              votes={data.provision_votes[level] ?? 0}
+              on={mine.provisions === level}
+              forced={forced.provisions === level}
+              locked={locked}
+              onPick={() =>
+                send('provisions', {
+                  level: mine.provisions === level ? null : level,
+                })
+              }
+            />
+          ))}
+        </div>
+      </Group>
+    </>
+  );
+};
+
+const clock = (data: HordeLobbyData) => {
+  if (data.waiting) {
+    return 'Waiting for a ready player';
+  }
+  if (data.starts_in < 0) {
+    return 'Start delayed';
+  }
+  const minutes = Math.floor(data.starts_in / 60);
+  const seconds = `${data.starts_in % 60}`.padStart(2, '0');
+  return `Starts in ${minutes}:${seconds}`;
+};
+
+const RestrictColumn = (props: { forcing: boolean }) => {
+  const { act, data } = useBackend<HordeLobbyData>();
+  const { theme_votes, mutator_votes } = data;
+  const { forcing } = props;
+  const locked = forcing ? !data.can_force : !data.can_vote;
+  const send = (field: string, id: string) =>
+    forcing ? act('force', { field, id }) : act(field, { id });
+
+  return (
+    <>
+      <div className="HordeLobby__heading">
+        <span className="HordeLobby__headingText">Restrict</span>
+        {!data.closed && (
+          <span className="HordeLobby__ballots">{clock(data)}</span>
+        )}
+      </div>
+      <Group title="Themes" locked={locked}>
+        {data.themes.map((theme) => (
+          <Row
+            key={theme.id}
+            check
+            name={theme.name}
+            votes={theme_votes[theme.id]?.bars ?? 0}
+            on={
+              forcing
+                ? !!theme_votes[theme.id]?.bar_forced
+                : !!theme_votes[theme.id]?.bar_mine
+            }
+            barred={!!theme_votes[theme.id]?.barred}
+            forced={!!theme_votes[theme.id]?.bar_forced}
+            locked={locked}
+            onPick={() => send('bar_theme', theme.id)}
+          />
+        ))}
+      </Group>
+      <Group title="Mutators" locked={locked}>
+        {data.mutators.map((mutator) => (
+          <Row
+            key={mutator.id}
+            check
+            name={mutator.name}
+            votes={mutator_votes[mutator.id]?.bars ?? 0}
+            on={
+              forcing
+                ? !!mutator_votes[mutator.id]?.bar_forced
+                : !!mutator_votes[mutator.id]?.bar_mine
+            }
+            barred={!!mutator_votes[mutator.id]?.barred}
+            forced={!!mutator_votes[mutator.id]?.bar_forced}
+            locked={locked}
+            onPick={() => send('bar_mutator', mutator.id)}
+          />
+        ))}
+      </Group>
+    </>
+  );
+};
+
+const Field = (props: { name: string; value: string }) => (
+  <div style={fieldRowStyle}>
+    <div style={{ ...fieldLabelStyle, flexBasis: '12rem' }}>{props.name}</div>
+    <div style={fieldValueStyle}>{props.value}</div>
+  </div>
+);
+
+const Result = () => {
+  const { data } = useBackend<HordeLobbyData>();
+  const { outcome } = data;
+  if (!outcome) {
+    return null;
+  }
+  const barred = [...outcome.barred_themes, ...outcome.barred_mutators];
+
+  return (
+    <div className="HordeLobby__result">
+      <div className="HordeLobby__heading">
+        <span className="HordeLobby__headingText">Result</span>
+      </div>
+      <Field name="Theme" value={outcome.theme ?? 'Random'} />
+      <Field name="Mutator" value={outcome.mutator ?? 'Random'} />
+      <Field name="Nights before the horde" value={`${outcome.nights}`} />
+      <Field name="Provisions" value={label(outcome.provisions)} />
+      <Field name="Barred" value={barred.length ? barred.join(', ') : 'None'} />
+    </div>
+  );
+};
+
+export const HordeLobby = () => {
+  const { data } = useBackend<HordeLobbyData>();
+  const [wanted, setForcing] = useState(false);
+  const forcing = wanted && !!data.can_force;
+
+  return (
+    <Window title="Horde Vote" width={660} height={640} theme="parchment">
+      <Window.Content className="HordeLobby">
+        <Stack fill vertical>
+          {!!data.closed && (
+            <Stack.Item>
+              <Result />
+            </Stack.Item>
+          )}
+          <Stack.Item grow style={{ minHeight: 0 }}>
+            <Stack fill>
+              <Stack.Item grow basis={0} className="HordeLobby__column">
+                <VoteColumn forcing={forcing} onForcing={setForcing} />
+              </Stack.Item>
+              <Stack.Item className="HordeLobby__rule" />
+              <Stack.Item grow basis={0} className="HordeLobby__column">
+                <RestrictColumn forcing={forcing} />
+              </Stack.Item>
+            </Stack>
+          </Stack.Item>
+        </Stack>
+      </Window.Content>
+    </Window>
+  );
+};

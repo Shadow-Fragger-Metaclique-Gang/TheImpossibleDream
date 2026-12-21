@@ -56,7 +56,7 @@
 			. += "<b><span class='warning'>There's something CUT on this HEART.</span>\n\"[inscryption]. Add it to the other keys to exit INRL.\"</b>"
 			if(!(inscryption in dreamer.hearts_seen))
 				dreamer.hearts_seen += inscryption
-				SEND_SOUND(dreamer, 'sound/villain/newheart.ogg')
+				SEND_SOUND(user, sound('sound/villain/newheart.ogg', volume = overall_volume(user)))
 
 /obj/item/organ/heart/update_icon()
 	if(beating)

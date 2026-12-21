@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/desert_rider_zeybek
 	name = "Desert Rider Zeybek"
+	allowed_origins = list(/datum/virtue/origin/raneshen)
 	tutorial = "The Desert Riders are a band of mercenaries known for their loose morals and high effectiveness. From an evil, ignoble beginning as an infamous company meant to track down runaway slaves, they grew into a considerable force. Their skill with long and short blades are famed and feared the world over."
 	allowed_sexes = list(MALE, FEMALE)
 	

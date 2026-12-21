@@ -7,6 +7,8 @@
 	density = TRUE
 	anchored = TRUE
 	opacity = TRUE
+	sound_door = TRUE
+	sound_opening = TRUE
 	layer = CLOSED_DOOR_LAYER
 
 	icon = 'icons/roguetown/misc/doors.dmi'
@@ -485,7 +487,8 @@
 						playsound(user, 'sound/misc/wood_saw.ogg', 100, TRUE)
 						icon_state = "[base_state]"
 						density = TRUE
-						set_opacity(TRUE)
+						// Repair must preserve the transparency of barred and windowed doors
+						set_opacity(!windowed)
 						brokenstate = FALSE
 						obj_broken = FALSE
 						obj_integrity = max_integrity

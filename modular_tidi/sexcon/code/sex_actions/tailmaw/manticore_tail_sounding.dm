@@ -8,7 +8,7 @@
 
 /datum/sex_action/manticore_tail_sounding/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user]'s tail maw blooms open against [target]'s cock, the feelers prodding curiously at the tip before a thin tendril traces circles around [target]'s slit, then pushes its way inside."))
-	playsound(target, 'sound/misc/mat/insert (1).ogg', 15, TRUE, ignore_walls = FALSE)
+	playsound_erp(target, 'sound/misc/mat/insert (1).ogg', 15, TRUE, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_action/manticore_tail_sounding/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	..()

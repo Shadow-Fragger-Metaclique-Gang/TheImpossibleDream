@@ -3,6 +3,7 @@
 	name = "cave"
 	warden_area = TRUE
 	icon_state = "cave"
+	river_ambience = TRUE
 	loot_budget = LOOT_BUDGET_CAVE_DEFAULT
 	ambientsounds = AMB_GENCAVE
 	ambientnight = AMB_GENCAVE

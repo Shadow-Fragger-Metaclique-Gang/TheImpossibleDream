@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/freelancer
 	name = "Freifechter Fencer"
+	allowed_origins = list(/datum/virtue/origin/avar)
 	tutorial = "You are a graduate of the Aavnic Freifechters - \"Freelancers\" - part of a prestigious fighting guild localized in the independent City-state of Szöréndnížina. It has formed an odd thirty yils ago, but its visitors come from all over Western Psydonia. You have swung one weapon ten-thousand times, and not the other way around. Your faith is stalwart in the teachings of the Psydonic Reformation, and you've become a warrior poet of sorts - educating the peasantry in the ways of the New Word and angering the Orthodoxy in turn. You've left your cradle in search of riches to fund your people's armies."
 	extra_context = "This class is for experienced players who have a solid grasp on footwork and stamina management, skill alone won't save your lyfe. You make up for your inherent weaknesses and limitations with \"master strike\" mechanics."
 	allowed_sexes = list(MALE, FEMALE)
@@ -64,6 +65,7 @@
 
 /datum/advclass/mercenary/freelancer_lancer
 	name = "Freifechter Lancer"
+	allowed_origins = list(/datum/virtue/origin/avar)
 	tutorial = "You are a graduate of the Aavnic Freifechters - \"Freelancers\" - part of a prestigious fighting guild localized in the independent City-state of Szöréndnížina. It has formed an odd thirty yils ago, but its visitors come from all over Western Psydonia. You have swung one weapon ten-thousand times, and not the other way around. A Lancer and his pike are inseparable, and the first line of offense. You can choose to display the banners of the Reformist Order or your own State."
 	extra_context = "This class is for experienced players who have a solid grasp on footwork and stamina management, skill alone won't save your lyfe."
 	allowed_sexes = list(MALE, FEMALE)
@@ -123,6 +125,7 @@
 
 /datum/advclass/mercenary/freelancer_sabrist
 	name = "Freifechter Sabrist"
+	allowed_origins = list(/datum/virtue/origin/avar)
 	tutorial = "You are a graduate of the Aavnic Freifechters - \"Freelancers\" - part of a prestigious fighting guild localized in the independent City-state of Szöréndnížina. It has formed an odd thirty yils ago, but its visitors come from all over Western Psydonia. You have swung one weapon ten-thousand times, and not the other way around. Your faith is stalwart in the teachings of the Psydonic Reformation, and you've become a warrior poet of sorts - educating the peasantry in the ways of the New Word and angering the Orthodoxy in turn. You've left your cradle in search of riches to fund your people's armies. Sabrists are renowned for their dexterity and speed, but lack the adaptability of longswordmen."
 	extra_context = "This class is for experienced players who have a solid grasp on footwork and stamina management, skill alone won't save your lyfe. You make up for your inherent weaknesses and limitations with \"master strike\" mechanics."
 	allowed_sexes = list(MALE, FEMALE)

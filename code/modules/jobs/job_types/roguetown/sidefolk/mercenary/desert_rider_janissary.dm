@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/desert_rider
 	name = "Desert Rider Janissary"
+	allowed_origins = list(/datum/virtue/origin/raneshen)
 	tutorial = "Janissaries are often ex-soldiers, recruited from one of the many city-states of Raneshen. Defection or a completed tour?; it hardly matters. With a shield, stout armor, and disciplined stance, they stand tall. Their Momentum gives them Strength."
 	allowed_sexes = list(MALE, FEMALE)
 

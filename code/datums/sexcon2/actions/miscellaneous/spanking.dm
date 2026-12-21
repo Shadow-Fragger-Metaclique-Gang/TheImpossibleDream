@@ -49,7 +49,7 @@
 	if(force >= SEX_FORCE_HIGH)
 		do_subtle = FALSE
 	var/sound = pick('sound/foley/slap.ogg', 'sound/foley/smackspecial.ogg')
-	playsound(target, sound, 50, TRUE, (do_subtle ? -6 : -2), ignore_walls = FALSE)
+	playsound_erp(target, sound, 50, TRUE, (do_subtle ? -6 : -2))
 
 	// Arousal and pain logic
 	var/arousal_amt = 1.2 + (force * 0.5)

@@ -5,7 +5,7 @@
 	fueluse = 60 MINUTES
 	bulb_colour = "#f9ad80"
 	bulb_power = 1
-	var/datum/looping_sound/soundloop = null // = /datum/looping_sound/fireloop
+	var/datum/looping_sound/soundloop = null
 	pass_flags = LETPASSTHROW
 	flags_1 = NODECONSTRUCT_1
 	var/no_refuel = FALSE // For special holder that don't actually refuel
@@ -18,6 +18,22 @@
 	// obj_flags = IGNORE_SINK // SURREALIS-EDIT - ORIGINAL
 	obj_flags = CAN_BE_HIT | IGNORE_SINK
 	// [/SURREALIS-EDIT]
+	/// Point ambience category type path used while lit, or null for silence
+	var/point_ambience_category
+	/// Category-volume multiplier for this light. null or one leaves volume unchanged.
+	/// Relative scaling preserves its level and proportional volume floor when the category is retuned
+	var/point_ambience_volume_scale
+
+/// Registers lit, categorized lights directly on a turf. Unregisters all others. Safe to call
+/// repeatedly
+/obj/machinery/light/rogue/proc/update_point_ambience()
+	if(point_ambience_category)
+		update_point_ambience_source(point_ambience_category, on, point_ambience_volume_scale)
+
+/obj/machinery/light/rogue/Moved(atom/OldLoc, Dir, Forced = FALSE)
+	. = ..()
+	update_point_ambience()
+
 /obj/machinery/light/rogue/Initialize(mapload)
 	if(soundloop)
 		soundloop = new soundloop(src, FALSE)
@@ -28,6 +44,7 @@
 	update_icon()
 	if(!roundstart_forbid)
 		seton(TRUE)
+	update_point_ambience()
 	. = ..()
 
 /obj/machinery/light/rogue/weather_trigger(W)
@@ -68,6 +85,9 @@
 		playsound(src.loc, 'sound/items/firesnuff.ogg', 100)
 	..()
 	update_icon()
+	// burn_out() changes the light state without calling update(), so refresh index membership
+	// here
+	update_point_ambience()
 
 // [SURREALIS-ADD] - PLASMA_OPTS
 /obj/machinery/light/rogue
@@ -98,9 +118,12 @@
 		GLOB.fires_list |= src
 	else
 		GLOB.fires_list -= src
+	update_point_ambience()
 
 /obj/machinery/light/rogue/Destroy()
 	QDEL_NULL(soundloop)
+	if(point_ambience_category)
+		SSpoint_ambience.unregister_source(src, point_ambience_category)
 	GLOB.fires_list -= src
 	. = ..()
 
@@ -262,6 +285,10 @@
 				on = FALSE
 				set_light(0)
 				update_icon()
+				// This extinguishing path bypasses update(). Refresh index membership explicitly
+				update_point_ambience()
+				if(soundloop)
+					soundloop.stop()
 				qdel(W)
 				src.visible_message("<span class='warning'>[user] snuffs the fire.</span>")
 				return

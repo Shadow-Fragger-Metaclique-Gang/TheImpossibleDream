@@ -129,7 +129,11 @@ const WavePane = () => {
                 ? `Wave ${night.wave}, ${night.stage}${
                     night.stage_left ? ` for ${duration(night.stage_left)}` : ''
                   }`
-                : 'Waiting for nightfall'}
+                : director.quiet_nights
+                  ? `Waiting for nightfall · ${director.quiet_nights} quiet ${
+                      director.quiet_nights === 1 ? 'night' : 'nights'
+                    } first`
+                  : 'Waiting for nightfall'}
             </Box>
           </Stack.Item>
           <Stack.Item className="HordeMenu__headerButtons">

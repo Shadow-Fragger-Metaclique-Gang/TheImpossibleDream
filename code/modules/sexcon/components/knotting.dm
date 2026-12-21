@@ -320,12 +320,12 @@
 
 	if(!btm.IsStun())
 		if(prob(5))
-			btm.emote("groan", forced = TRUE)
+			btm.emote_erp("groan")
 			var/datum/component/arousal/btm_arousal = btm.GetComponent(/datum/component/arousal)
 			btm_arousal?.try_do_pain_effect(PAIN_MED_EFFECT, FALSE)
 			btm.Stun(15)
 		else if(prob(3))
-			btm.emote("painmoan")
+			btm.emote("painmoan", travel = SOUND_TRAVEL_CONTAINED, erp = TRUE)
 
 /datum/component/knotting/proc/handle_bottom_movement(mob/living/carbon/human/top, mob/living/carbon/human/btm)
 	// Bottom-specific checks
@@ -354,19 +354,19 @@
 	if(btm.mobility_flags & MOBILITY_STAND && btm.m_intent == MOVE_INTENT_RUN)
 		btm.Knockdown(10)
 		btm.Stun(30)
-		btm.emote("groan", forced = TRUE)
+		btm.emote_erp("groan")
 		return
 
 	// Regular movement penalties
 	if(!btm.IsStun())
 		if(prob(10))
-			btm.emote("groan", forced = TRUE)
+			btm.emote_erp("groan")
 			//! TODO: replace this with a sginal I'mtired boss
 			var/datum/component/arousal/btm_arousal = btm.GetComponent(/datum/component/arousal)
 			btm_arousal?.try_do_pain_effect(PAIN_MED_EFFECT, FALSE)
 			btm.Stun(15)
 		else if(prob(4))
-			btm.emote("painmoan")
+			btm.emote("painmoan", travel = SOUND_TRAVEL_CONTAINED, erp = TRUE)
 
 	addtimer(CALLBACK(src, PROC_REF(knot_movement_btm_after)), 0.1 SECONDS)
 
@@ -400,9 +400,9 @@
 
 		btm.apply_damage(damage, BRUTE, BODY_ZONE_CHEST)
 		btm.Stun(80)
-		playsound(btm, 'sound/misc/mat/pop.ogg', 100, TRUE, -2, ignore_walls = FALSE)
-		playsound(top, 'sound/misc/mat/segso.ogg', 50, TRUE, -2, ignore_walls = FALSE)
-		btm.emote("paincrit", forced = TRUE)
+		playsound_erp(btm, 'sound/misc/mat/pop.ogg', 100, TRUE, -2)
+		playsound_erp(top, 'sound/misc/mat/segso.ogg', 50, TRUE, -2)
+		btm.emote_erp("paincrit", travel = SOUND_TRAVEL_LEAKING)
 
 		if(notify)
 			top.visible_message(span_notice("[top] yanks their knot out of [btm]!"),
@@ -410,10 +410,10 @@
 			var/datum/component/arousal/btm_arousal = btm.GetComponent(/datum/component/arousal)
 			btm_arousal?.try_do_pain_effect(PAIN_HIGH_EFFECT, FALSE)
 	else if(notify)
-		playsound(btm, 'sound/misc/mat/insert (1).ogg', 50, TRUE, -2, ignore_walls = FALSE)
+		playsound_erp(btm, 'sound/misc/mat/insert (1).ogg', 50, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		top.visible_message(span_notice("[top] slips their knot out of [btm]!"),
 			span_notice("I slip my knot out from [btm]."))
-		btm.emote("painmoan", forced = TRUE)
+		btm.emote_erp("painmoan")
 		var/datum/component/arousal/btm_arousal = btm.GetComponent(/datum/component/arousal)
 		btm_arousal?.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
 

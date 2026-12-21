@@ -3,6 +3,16 @@
 /client/proc/add_horde_verbs()
 	if(SShorde?.enabled && check_rights_for(src, HORDE_MENU_RIGHTS))
 		add_verb(src, /client/proc/horde_menu)
+		add_verb(src, /client/proc/horde_vote)
+
+/client/proc/horde_vote()
+	set name = "Horde Vote"
+	set category = "Debug"
+	set desc = "Open the horde lobby vote."
+
+	if(!check_rights(HORDE_MENU_RIGHTS))
+		return
+	SShorde.show_lobby(mob)
 
 /client/proc/horde_menu()
 	set name = "Horde Menu"

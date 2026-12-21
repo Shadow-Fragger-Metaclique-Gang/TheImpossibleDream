@@ -83,6 +83,11 @@ SUBSYSTEM_DEF(horde)
 	)
 	var/list/datum/horde_theme/themes = list()
 	var/list/datum/horde_mutator/mutators = list()
+	var/list/datum/horde_theme/barred_themes = list()
+	var/list/datum/horde_mutator/barred_mutators = list()
+	var/quiet_nights = 0
+	var/datum/horde_lobby/lobby
+	var/lobby_wait = 180 SECONDS
 
 /datum/horde_march
 	var/mob/living/marcher
@@ -339,6 +344,7 @@ SUBSYSTEM_DEF(horde)
 		building_of(objective)
 	for(var/client/admin as anything in GLOB.admins)
 		admin.add_horde_verbs()
+	lobby = new
 	return ..()
 
 /datum/controller/subsystem/horde/proc/validate_costs()
@@ -360,7 +366,7 @@ SUBSYSTEM_DEF(horde)
 		if(night)
 			msg += "Night [night.number] [night.theme.name][night.mutator ? " / [night.mutator.name]" : ""] | [night.spent]/[night.budget] TP | [length(marches)]/[night.cap] | Wave [night.wave] [night.stage], intensity [round(mean_intensity())]"
 		else
-			msg += "[GLOB.tod] | Nights [nights] | Marching [length(marches)]"
+			msg += "[GLOB.tod] | Nights [nights][quiet_nights ? " | Quiet nights [quiet_nights]" : ""] | Marching [length(marches)]"
 		if(ai_paused)
 			msg += " | AI PAUSED"
 		if(spawning_paused_at)
@@ -385,11 +391,15 @@ SUBSYSTEM_DEF(horde)
 	var/previous = last_tod
 	last_tod = tod
 	if(tod == "night")
+		if(quiet_nights > 0)
+			quiet_nights--
+			log_game("Horde quiet night passed, [quiet_nights] left")
+			return
 		begin_night()
 		return
 	if(night)
 		end_night()
-	if(tod == "dusk" && previous)
+	if(tod == "dusk" && previous && !quiet_nights)
 		tell_living(span_userdanger("Dusk settles over the wood. Return to the lodge before nightfall or be claimed by the dark."))
 
 /datum/controller/subsystem/horde/proc/count_living_players()
@@ -481,12 +491,21 @@ SUBSYSTEM_DEF(horde)
 
 /datum/controller/subsystem/horde/proc/roll_theme(tier_cap)
 	var/list/choices = list()
+	var/list/fitting = list()
+	var/list/allowed = list()
 	var/datum/horde_night/previous = length(history) ? history[length(history)] : null
 	for(var/datum/horde_theme/theme as anything in themes)
-		if((previous && previous.theme == theme) || !fits_tier(theme.all_units(), tier_cap))
+		if(barred_themes[theme])
 			continue
-		choices[theme] = theme.weight
-	return pickweight(choices)
+		allowed[theme] = theme.weight
+		if(!fits_tier(theme.all_units(), tier_cap))
+			continue
+		fitting[theme] = theme.weight
+		if(previous?.theme != theme)
+			choices[theme] = theme.weight
+	if(length(choices))
+		return pickweight(choices)
+	return pickweight(length(fitting) ? fitting : allowed)
 
 /datum/controller/subsystem/horde/proc/fits_tier(list/units, tier_cap)
 	for(var/unit in units)
@@ -506,7 +525,7 @@ SUBSYSTEM_DEF(horde)
 		return null
 	var/list/choices = list()
 	for(var/datum/horde_mutator/mutator as anything in mutators)
-		if(mutator.compatible(tonight.theme, history))
+		if(!barred_mutators[mutator] && mutator.compatible(tonight.theme, history))
 			choices[mutator] = mutator.weight
 	if(!length(choices))
 		return null

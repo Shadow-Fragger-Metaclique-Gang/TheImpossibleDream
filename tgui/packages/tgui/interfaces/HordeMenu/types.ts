@@ -62,6 +62,7 @@ export type Director = {
   spawning_paused: BooleanLike;
   near_spawns: BooleanLike;
   pressure: number;
+  quiet_nights: number;
 };
 
 export type Marcher = {

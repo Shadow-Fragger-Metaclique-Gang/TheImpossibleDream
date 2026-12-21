@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/lirvanmerc
 	name = "Lirvan Tithebound"
+	allowed_origins = list(/datum/virtue/origin/lirvas)
 	tutorial = "Contrary to the name, you're not indebted. Far from it. Lirvas is well-known for its economically aggressive brand of Matthiosianism, and the Tithebound are no exception to this opportunistic mammon-making. With tough scales reinforced by Matthiosian rituo, and solid armor, stand 'gainst the tide, and turn thyne WEALTH to POWER. A few rare Tithebound are more aligned towards Astrata."
 	allowed_sexes = list(MALE, FEMALE)
 	forbidden_races = list(RACES_LIRVAS) //no wildkin; i'd like to allow snek/liznerd wildkin, but i don't have a way of mechanically enforcing that

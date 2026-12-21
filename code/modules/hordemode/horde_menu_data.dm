@@ -129,6 +129,7 @@
 		"spawning_paused" = !!SShorde.spawning_paused_at,
 		"near_spawns" = SShorde.l4d_spawning,
 		"pressure" = round(SShorde.mean_intensity()),
+		"quiet_nights" = SShorde.quiet_nights,
 	)
 	data["tuned"] = tuned_data()
 	data["mobs"] = mobs_data()

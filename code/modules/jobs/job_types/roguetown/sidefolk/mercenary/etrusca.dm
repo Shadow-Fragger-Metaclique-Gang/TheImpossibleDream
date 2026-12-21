@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/etrusca_condottiero
 	name = "Condottiero Ringleader"
+	allowed_origins = list(/datum/virtue/origin/etrusca)
 	tutorial = "Hailing from the Kingdom of Etrusca, you are a Condotierro - an upstart mercenary, dedicated to leading a group of trained soldiers of fortune oft found in the employ of powerful merchants and lords for your efficiency and grace. Without a war to fight back home, the Grand Duchy has become a much-needed source of contracts. Afterall, this land is rich in coin yet poor in manpower..."
 	allowed_sexes = list(MALE, FEMALE)
 	
@@ -79,6 +80,7 @@
 
 /datum/advclass/mercenary/etrusca_balestrieri
 	name = "Balestriero Guildsman"
+	allowed_origins = list(/datum/virtue/origin/etrusca)
 	tutorial = "You are a Balestriero - one of many loyal crossbowmen who work under the Condotierro. Armed with your trusty arbalest and navaja, a single volley from the balestrieri are said to be more lethal than a thousand cuts of a blade."
 	allowed_sexes = list(MALE, FEMALE)
 	

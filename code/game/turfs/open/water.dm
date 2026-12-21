@@ -803,6 +803,8 @@
 	swimdir = TRUE
 	freeze_type = null // moving water; freezing it would also stall the SSrivers conveyor
 	fishing_datum = /datum/fish_source/river
+	/// Whether this turf is registered as a river ambience seed
+	var/river_fill_source = FALSE
 	// [SURREALIS-REMOVE] - LIQUIDS
 	/*
 	water_params = list( 2, -8, 100) //_y_offset = 0, _mask_y_offset = 0, _effect_alpha = 0
@@ -930,7 +932,12 @@
 
 /turf/open/water/river/Initialize(mapload)
 	icon_state = "rock"
-	.	= ..()
+	. = ..()
+	// Scenery water can opt out by area. Other water types do not seed this fill
+	var/area/our_area = loc
+	if(our_area?.river_ambience)
+		river_fill_source = TRUE
+		SSpoint_ambience.river_fill.tile_added(src)
 
 /turf/open/water/river/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()

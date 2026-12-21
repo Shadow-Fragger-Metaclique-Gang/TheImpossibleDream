@@ -1532,7 +1532,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 			log_combat(user, target, "got a stun punch with their previous punch")*/
 		if(!(target.mobility_flags & MOBILITY_STAND))
 			target.forcesay(GLOB.hit_appends)
-		if(user.cosmetic_claw_intent)
+		if(user.cosmetic_claw_intent && !user.glove_strike_type())
 			// The selected claw sound describes the motion, not the impact. Armor supplies its own material hit sound;
 			// an attack which reaches flesh still needs the ordinary unarmed flesh impact beneath the cosmetic woosh.
 			playsound(target.loc, user.used_intent.hitsound, 100, FALSE)

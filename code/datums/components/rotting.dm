@@ -13,7 +13,8 @@
 /datum/component/rot
 	var/amount = 0
 	var/last_process = 0
-	var/datum/looping_sound/fliesloop/soundloop
+	/// Whether this corpse has flies. Heard only while it lies on a turf, see place_flies()
+	var/flies_playing = FALSE
 
 /datum/component/rot/Initialize(new_amount)
 	..()
@@ -23,17 +24,56 @@
 	if(new_amount)
 		amount = new_amount
 
-	soundloop = new(parent, FALSE)
-
 	START_PROCESSING(SSroguerot, src)
 
 /datum/component/rot/Destroy()
-	if(soundloop)
-		soundloop.stop()
+	set_flies(FALSE)
 	var/mob/living/body = parent
 	if(isliving(body) && !QDELETED(body))
 		body.set_stench(STENCH_NONE)
 	. = ..()
+
+/**
+ * Enables or removes this corpse's point ambience source.
+ *
+ * Mobs at or below MOB_SIZE_TINY cannot produce flies. Source placement is handled by place_flies()
+ * so corpses inside containers remain silent.
+ *
+ * Arguments:
+ * * state - TRUE enables flies for an eligible parent. FALSE removes them.
+ */
+/datum/component/rot/proc/set_flies(state)
+	if(state)
+		var/mob/living/rotting_mob = parent
+		if(istype(rotting_mob) && rotting_mob.mob_size <= MOB_SIZE_TINY)
+			state = FALSE
+	// The rot process polls this state repeatedly. Only transitions need registration work
+	if(!state == !flies_playing)
+		return
+	flies_playing = state
+	if(!state)
+		UnregisterSignal(parent, COMSIG_MOVABLE_MOVED)
+		SSpoint_ambience.unregister_source(parent, /datum/point_ambience_category/rot)
+		return
+	RegisterSignal(parent, COMSIG_MOVABLE_MOVED, PROC_REF(on_body_moved))
+	place_flies()
+
+/datum/component/rot/proc/on_body_moved(datum/source)
+	SIGNAL_HANDLER
+	place_flies()
+
+/**
+ * Updates fly ambience when the corpse moves.
+ *
+ * Only corpses directly on a turf produce sound. Container movement does not move the corpse
+ * itself, so contained corpses are unregistered until placed back on a turf.
+ */
+/datum/component/rot/proc/place_flies()
+	var/atom/movable/body = parent
+	if(isturf(body.loc))
+		SSpoint_ambience.register_source(parent, /datum/point_ambience_category/rot)
+	else
+		SSpoint_ambience.unregister_source(parent, /datum/point_ambience_category/rot)
 
 /datum/component/rot/process()
 
@@ -157,19 +197,21 @@
 		C.set_stench(STENCH_NONE)
 	else
 		C.set_stench(necrotic ? STENCH_PUTRID : STENCH_ROTTING)
+	var/buried = FALSE
+	// Sanity check: if we're a human and we've been buried, we kill the sound.
+	if(ishuman(C))
+		var/mob/living/carbon/human/H = C
+		buried = H.buried
 	if(findonerotten)
 		var/turf/open/T = C.loc
 		if(istype(T))
 			if(!C.stench)
 				T.pollute_turf(/datum/pollutant/rot, 5)
-			if(soundloop && soundloop.stopped && !is_zombie)
-				soundloop.start()
+			set_flies(!is_zombie && !buried)
 		else
-			if(soundloop && !soundloop.stopped)
-				soundloop.stop()
+			set_flies(FALSE)
 	else
-		if(soundloop && !soundloop.stopped)
-			soundloop.stop()
+		set_flies(FALSE)
 	if(shouldupdate)
 		if(findonerotten)
 			if(ishuman(C))
@@ -177,15 +219,8 @@
 				if(!H.original_skin_tone) // let's have this here just in case
 					H.original_skin_tone = H.skin_tone
 				H.skin_tone = "878f79" // dont fix what's not broken
-			if(soundloop && soundloop.stopped && !is_zombie)
-				soundloop.start()
+			set_flies(!is_zombie && !buried)
 		C.update_body()
-
-	// Sanity check: if we're a human and we've been buried, we kill the sound.
-	if(ishuman(C))
-		var/mob/living/carbon/human/H = C
-		if(H.buried)
-			soundloop.stop()
 
 /datum/component/rot/simple
 	var/rot_start = SIMPLE_CORPSE_ROT_START
@@ -201,8 +236,9 @@
 	if(L.mind || L.ckey)
 		return
 	if(amount > rot_start)
-		if(soundloop && soundloop.stopped)
-			soundloop.start()
+		var/turf/open/T = get_turf(L)
+		// Gated on an open turf like /rot/corpse, since nothing else in this branch turns the flies off
+		set_flies(istype(T))
 		L.set_stench(amount > (rot_start + dust_time) / 2 ? STENCH_PUTRID : STENCH_ROTTING)
 	if(amount > dust_time)
 		qdel(src)
@@ -214,12 +250,6 @@
 
 /datum/component/rot/gibs
 	amount = MIASMA_GIBS_MOLES
-
-/datum/looping_sound/fliesloop
-	mid_sounds = list('sound/misc/fliesloop.ogg')
-	mid_length = 60
-	volume = 50
-	extra_range = 0
 
 #undef CORPSE_ROT_START_TIME
 #undef CORPSE_SKELETONIZE_TIME

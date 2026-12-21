@@ -183,7 +183,7 @@
 		climaxer = mob
 		partner = highest_priority.target
 
-	playsound(parent, 'sound/misc/mat/endout.ogg', 50, TRUE, extrarange = (highest_priority.doing_subtly ? -6 : 0), ignore_walls = FALSE)
+	playsound_erp(parent, 'sound/misc/mat/endout.ogg', 50, TRUE, extrarange = (highest_priority.doing_subtly ? -6 : 0))
 	// Special case for when the climaxer has a penis but no testicles
 	if(!mob.getorganslot(ORGAN_SLOT_TESTICLES) && mob.getorganslot(ORGAN_SLOT_PENIS))
 		mob.visible_message(span_love("[mob] climaxes, yet nothing is released!"), vision_distance = (highest_priority.doing_subtly ? 1 : DEFAULT_MESSAGE_RANGE))
@@ -215,23 +215,23 @@
 /datum/component/arousal/proc/after_ejaculation_special(mob/living/parent)
 	parent.add_stress(/datum/stressevent/thrill)
 	if(prob(1))
-		parent.emote("groan", forced = TRUE)
+		parent.emote_erp("groan")
 
 /datum/component/arousal/proc/handle_climax(climax_type, mob/living/carbon/human/climaxer, mob/living/carbon/human/partner, action)
 
 	switch(climax_type)
 		if("onto")
 			log_combat(climaxer, partner, "Came onto [partner]")
-			playsound(partner, 'sound/misc/mat/endout.ogg', 50, TRUE, ignore_walls = FALSE)
+			playsound_erp(partner, 'sound/misc/mat/endout.ogg', 50, TRUE)
 			var/turf/turf = get_turf(partner)
 			new /obj/effect/decal/cleanable/coom(turf)
 		if("into")
 			log_combat(climaxer, partner, "Came inside [partner]")
-			playsound(partner, 'sound/misc/mat/endin.ogg', 50, TRUE, ignore_walls = FALSE)
+			playsound_erp(partner, 'sound/misc/mat/endin.ogg', 50, TRUE)
 		if("self")
 			log_combat(climaxer, climaxer, "Ejaculated")
 			climaxer.visible_message(span_love("[climaxer] makes a mess!"))
-			playsound(climaxer, 'sound/misc/mat/endout.ogg', 50, TRUE, ignore_walls = FALSE)
+			playsound_erp(climaxer, 'sound/misc/mat/endout.ogg', 50, TRUE)
 			var/turf/turf = get_turf(partner)
 			new /obj/effect/decal/cleanable/coom(turf)
 
@@ -258,13 +258,13 @@
 		if(!thrill.sated)
 			climaxer.add_stress(/datum/stressevent/thrillsex)
 		if(prob(10))
-			climaxer.emote("groan", forced = TRUE)
+			climaxer.emote_erp("groan")
 		if(!HAS_TRAIT(climaxer, TRAIT_UNSATISFIED))
 			climaxer.sate_addiction(/datum/charflaw/addiction/lovefiend)
 			partner.sate_addiction(/datum/charflaw/addiction/lovefiend)
 		return
 
-	climaxer.emote("moan", forced = TRUE)
+	climaxer.emote_erp("moan")
 	climaxer.playsound_local(climaxer, 'sound/misc/mat/end.ogg', 100)
 	last_ejaculation_time = world.time
 
@@ -396,7 +396,7 @@
 	if(pain_amt < PAIN_MILD_EFFECT && highest_priority?.doing_subtly)
 		be_quiet = TRUE
 	last_moan = world.time
-	user.emote(chosen_emote, quiet = be_quiet)
+	user.emote(chosen_emote, quiet = be_quiet, travel = SOUND_TRAVEL_CONTAINED, erp = TRUE)
 
 /datum/component/arousal/proc/try_do_pain_effect(pain_amt, giving)
 	var/mob/user = parent

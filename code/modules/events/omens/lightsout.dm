@@ -17,9 +17,12 @@
 	return
 
 /datum/round_event/lightsout/start()
+	// Point ambience clears its rankings and stops what went quiet once for the whole omen, not per fire
+	SSpoint_ambience.begin_bulk_source_update("lights out")
 	if(LAZYLEN(GLOB.fires_list))
 		for(var/obj/fire in GLOB.fires_list)
 			INVOKE_ASYNC(fire, TYPE_PROC_REF(/obj, extinguish))
+	SSpoint_ambience.end_bulk_source_update()
 	if(LAZYLEN(GLOB.streetlamp_list))
 		for(var/obj/machinery/light/roguestreet/light in GLOB.streetlamp_list)
 			INVOKE_ASYNC(light, TYPE_PROC_REF(/obj/machinery/light/roguestreet, lights_out))

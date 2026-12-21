@@ -1,0 +1,202 @@
+$ink: var(--p-ink);
+$ink-soft: var(--p-ink-soft);
+$ink-faint: var(--p-ink-faint);
+$crease: var(--p-bg-shadow);
+$title: var(--p-title);
+$red: var(--p-seal-red);
+
+@function wash($color, $share) {
+  @return color-mix(in srgb, #{$color} #{$share}, transparent);
+}
+
+$picked: wash($ink, 14%);
+$hover: wash($ink, 7%);
+
+.HordeLobby {
+  > .Window__contentPadding {
+    box-sizing: border-box;
+    padding: 0.5rem 0.75rem 0.75rem;
+  }
+}
+
+.HordeLobby__column {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.HordeLobby__rule {
+  width: 0;
+  margin: 0 0.75rem;
+  border-left: 1px dashed $ink-faint;
+}
+
+.HordeLobby__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.15rem;
+  padding-bottom: 2px;
+  border-bottom: 1px solid $ink-faint;
+}
+
+.HordeLobby__headingText {
+  font-family: var(--p-title-font);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $title;
+}
+
+.HordeLobby__ballots {
+  color: $ink-soft;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+}
+
+.HordeLobby__group {
+  margin-bottom: 0.35rem;
+}
+
+.HordeLobby__subtitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 1.6em;
+  margin: 0.45rem 0 0.15rem;
+  font-weight: bold;
+  color: $title;
+  border-bottom: 1px solid $ink-faint;
+
+  .Button {
+    margin: 0;
+  }
+}
+
+.HordeLobby__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.4rem;
+  line-height: 1.3;
+  border-left: 3px solid transparent;
+  border-bottom: 1px dashed $crease;
+  cursor: pointer;
+
+  &:hover {
+    background: $hover;
+  }
+}
+
+.HordeLobby__row--on,
+.HordeLobby__row--on:hover {
+  font-weight: bold;
+  background: $picked;
+  border-left-color: $red;
+}
+
+.HordeLobby__row--locked {
+  cursor: default;
+
+  &:not(.HordeLobby__row--on):hover {
+    background: transparent;
+  }
+}
+
+.HordeLobby__mark {
+  width: 1rem;
+  flex-shrink: 0;
+  text-align: center;
+  color: $ink-soft;
+}
+
+.HordeLobby__row--on .HordeLobby__mark {
+  color: $red;
+}
+
+.HordeLobby__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.HordeLobby__row--barred .HordeLobby__name {
+  color: $ink-soft;
+  text-decoration: line-through;
+}
+
+.HordeLobby__note {
+  margin-left: 0.4rem;
+  font-size: 0.85em;
+  font-weight: normal;
+  color: $ink-soft;
+}
+
+.HordeLobby__barred {
+  font-size: 0.85em;
+  font-weight: bold;
+  color: $red;
+}
+
+.HordeLobby__votes {
+  min-width: 1.5rem;
+  text-align: right;
+  font-weight: normal;
+  color: $ink-soft;
+  font-variant-numeric: tabular-nums;
+}
+
+.HordeLobby__segments {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+.HordeLobby__segment {
+  flex: 1 1 0;
+  padding: 0.2rem 0.3rem;
+  text-align: center;
+  white-space: nowrap;
+  background: var(--p-button-bg);
+  border: 1px solid $ink-faint;
+  border-radius: 2px;
+  cursor: pointer;
+
+  &:hover {
+    background: $hover;
+  }
+}
+
+.HordeLobby__segment--on,
+.HordeLobby__segment--on:hover {
+  font-weight: bold;
+  background: $picked;
+  border-color: $red;
+  box-shadow: inset 0 -2px 0 $red;
+}
+
+.HordeLobby__segment--locked {
+  cursor: default;
+
+  &:not(.HordeLobby__segment--on):hover {
+    background: var(--p-button-bg);
+  }
+}
+
+.HordeLobby__segmentVotes {
+  font-size: 0.85em;
+  font-weight: normal;
+  color: $ink-soft;
+  font-variant-numeric: tabular-nums;
+}
+
+.HordeLobby__result {
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.75rem 0.25rem;
+  background: var(--p-card-bg);
+  border: 1px solid $ink-faint;
+  border-radius: 2px;
+  box-shadow: 1px 1px 4px var(--p-card-shadow);
+}

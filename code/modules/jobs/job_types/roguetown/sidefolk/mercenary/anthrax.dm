@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/anthrax
 	name = "\"Black Venom\" Pursuer"
+	allowed_origins = list(/datum/virtue/origin/racial/underdark)
 	tutorial = "The Dark Elves, who usually live underground, are an extremely violent \
 	race. They are known for their insidious ability to use spider poisons and razor-sharp \
 	blades.	The matriarch has set you a task: to get to the surface and find out what is going \
@@ -80,6 +81,7 @@
 
 /datum/advclass/mercenary/anthrax_assassin
 	name = "\"Anthraxi\" Assassin"
+	allowed_origins = list(/datum/virtue/origin/racial/underdark)
 	tutorial = "Black Venom's infamous killers for hire. It is said a single cut \
 	from their poison tipped blades is enough to send their victim to an early grave. You are one \
 	of those assassins, use your trusty bow and arrow to bring your targets' demise \

@@ -149,6 +149,8 @@
 #define INIT_ORDER_SHUTTLE			-22
 #define INIT_ORDER_MERCHANT_TRADE	-23
 #define INIT_ORDER_MINOR_MAPPING	-40
+/// Initializes after map and template placement so river fill sees the completed terrain
+#define INIT_ORDER_POINT_AMBIENCE	-45
 #define INIT_ORDER_PATH				-50
 #define INIT_ORDER_DISCORD			-60
 #define INIT_ORDER_PERSISTENCE		-95
@@ -212,6 +214,7 @@
 #define FIRE_PRIORITY_ACID			40
 #define FIRE_PRIORITY_BURNING		40
 #define FIRE_PRIORITY_DEFAULT		50
+#define FIRE_PRIORITY_SOUND_LOOPS	55 // TG: 800
 #define FIRE_PRIORITY_MOBS_DEAD		50
 #define FIRE_PRIORITY_MOBS			100
 #define FIRE_PRIORITY_TGUI			110

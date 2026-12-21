@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/grenzelhoft
 	name = "Doppelsoldner"
+	allowed_origins = list(/datum/virtue/origin/grenzelhoft)
 	tutorial = "You are a Doppelsoldner - \"Double-pay Mercenary\" - an experienced frontline swordsman trained by the Zenitstadt fencing guild."
 	allowed_sexes = list(MALE, FEMALE)
 
@@ -68,6 +69,7 @@
 
 /datum/advclass/mercenary/grenzelhoft_halberdier
 	name = "Halberdier"
+	allowed_origins = list(/datum/virtue/origin/grenzelhoft)
 	tutorial = "You're an experienced soldier skilled in the use of polearms and axes. Your equals make up the bulk of the mercenary guild's forces."
 	allowed_sexes = list(MALE, FEMALE)
 
@@ -133,6 +135,7 @@
 //crossbow and axe class. Rearguard. Utility skills, no medium armor, no dodge expert. This is NOT a go-face-first-into-war class.
 /datum/advclass/mercenary/grenzelhoft_crossbowman
 	name = "Armbrustschutze"
+	allowed_origins = list(/datum/virtue/origin/grenzelhoft)
 	tutorial = "You're a proved marksman with a crossbow, and learned how to set up camp and defenses in the wild. The guild needs you."
 	allowed_sexes = list(MALE, FEMALE)
 
@@ -215,6 +218,7 @@
 
 /datum/advclass/mercenary/grenzelhoft_mage
 	name = "Gefechtsgelehrter"
+	allowed_origins = list(/datum/virtue/origin/grenzelhoft)
 	tutorial = "You are a Gefechtsgelehrter - \"Combat Scholar\" - A proud magos from the Celestial Academy of Magos, whose skills in Siege Magic and Arcyne Physics are unmatched."
 	allowed_sexes = list(MALE, FEMALE)
 

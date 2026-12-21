@@ -76,6 +76,19 @@
 	desc = "The rocky bed of a flowing river."
 	flows = TRUE
 
+/turf/open/floor/rogue/water_bed/river/Initialize(mapload)
+	. = ..()
+	var/turf/surface = GET_TURF_ABOVE(src)
+	var/area/surface_area = surface?.loc
+	if(surface_area?.river_ambience)
+		SSpoint_ambience.river_fill.tile_added(surface)
+
+/turf/open/floor/rogue/water_bed/river/Destroy()
+	var/turf/surface = GET_TURF_ABOVE(src)
+	if(surface)
+		SSpoint_ambience.river_fill.tile_removed(surface)
+	return ..()
+
 /turf/open/carved_water
 	name = "carved water"
 	icon = 'icons/turf/roguefloor.dmi'

@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/desert_rider_almah
 	name = "Desert Rider Almah"
+	allowed_origins = list(/datum/virtue/origin/raneshen)
 	tutorial = "You're an Almah - a blade dancer, trained in the arts of spellbladery, an art originating from Azurea in ancient time. Your people have refined spellbladery into an artform. They call you a bladedancer - for the beautiful, bloody tapestry of magycks and blade you weave out of your foes in battle."
 	allowed_sexes = list(MALE, FEMALE)
 

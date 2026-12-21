@@ -1,10 +1,16 @@
-/client
-	var/list/played_loops = list() //uses dlink to link to the sound
+/proc/get_topmost_atom(atom/A)
+	// Recursively traverse containment hierarchy to find the atom that sits directly on a turf
+	if(!A)
+		return null
+	if(isturf(A.loc))
+		return A
+	return get_topmost_atom(A.loc)
 
-
-/proc/playsound(atom/source, soundin, vol as num, vary, extrarange as num, falloff, frequency = null, channel, pressure_affected = FALSE, ignore_walls = TRUE, soundping = FALSE, repeat, animal_pref = FALSE, quiet = FALSE, pref_toggle)
+/proc/playsound(atom/source, soundin, vol as num, vary, extrarange as num, falloff, frequency = null, channel, pressure_affected = FALSE, ignore_walls = TRUE, soundping = FALSE, animal_pref = FALSE, quiet = FALSE, pref_toggle, travel = SOUND_TRAVEL_UNRESTRICTED, floor_volume = null, erp = FALSE, use_reverb = TRUE, awake_only = FALSE)
 	if(isarea(source))
 		CRASH("playsound(): source is an area")
+	if(travel >= SOUND_TRAVEL_LEAKING)
+		floor_volume = SOUND_FLOOR_NEVER
 
 	var/soundfile = soundin
 	if(istype(soundin, /sound))
@@ -19,8 +25,6 @@
 			source = head
 
 	var/turf/turf_source = get_turf(source)
-	if(isturf(source))
-		turf_source = source
 
 	if(!turf_source)
 		return
@@ -32,45 +36,38 @@
 	var/sound/S = soundin
 	if(!istype(S))
 		S = sound(get_sfx(soundin))
-	if(!extrarange)
+	if(isnull(extrarange))
 		extrarange = 1
-	var/maxdistance = (world.view + extrarange)
+	var/maxdistance = SOUND_RANGE + extrarange
 	var/source_z = turf_source.z
-	var/list/muffled_listeners = list()
 	var/list/listeners
 
-	var/turf/above_turf = GET_TURF_ABOVE(turf_source)
-	var/turf/below_turf = GET_TURF_BELOW(turf_source)
+	if(vary && !frequency)
+		frequency = get_rand_frequency() // skips us having to do it per-sound later
 
 	if(soundping)
 		ping_sound(source)
+
+	var/cross_floor = ignore_walls && floor_volume != SOUND_FLOOR_NEVER
+	var/turf/above_turf = cross_floor ? GET_TURF_ABOVE(turf_source) : null
+	var/turf/below_turf = cross_floor ? GET_TURF_BELOW(turf_source) : null
 
 	if(!ignore_walls) //these sounds don't carry through walls or vertically
 		listeners = get_hearers_in_view(maxdistance, turf_source, RECURSIVE_CONTENTS_CLIENT_MOBS)
 	else
 		listeners = get_hearers_in_range(maxdistance, turf_source, RECURSIVE_CONTENTS_CLIENT_MOBS)
-		if(above_turf)
-			var/list/above_hearers = get_hearers_in_range(maxdistance, above_turf, RECURSIVE_CONTENTS_CLIENT_MOBS)
-			listeners += above_hearers
-			muffled_listeners += above_hearers
-		if(below_turf)
-			var/list/below_hearers = get_hearers_in_range(maxdistance, below_turf, RECURSIVE_CONTENTS_CLIENT_MOBS)
-			listeners += below_hearers
-			muffled_listeners += below_hearers
+		if(above_turf && SSspatial_grid.any_client_in_range(above_turf, maxdistance))
+			listeners += get_hearers_in_range(maxdistance, above_turf, RECURSIVE_CONTENTS_CLIENT_MOBS)
+		if(below_turf && SSspatial_grid.any_client_in_range(below_turf, maxdistance))
+			listeners += get_hearers_in_range(maxdistance, below_turf, RECURSIVE_CONTENTS_CLIENT_MOBS)
 
 	listeners += SSmobs.dead_players_by_zlevel[source_z]
-	if(ignore_walls)
-		if(above_turf)
-			var/list/above_dead = SSmobs.dead_players_by_zlevel[above_turf.z]
-			listeners += above_dead
-			muffled_listeners += above_dead
-		if(below_turf)
-			var/list/below_dead = SSmobs.dead_players_by_zlevel[below_turf.z]
-			listeners += below_dead
-			muffled_listeners += below_dead
+	if(above_turf)
+		listeners += SSmobs.dead_players_by_zlevel[above_turf.z]
+	if(below_turf)
+		listeners += SSmobs.dead_players_by_zlevel[below_turf.z]
 
-	. = list()
-
+	var/occlude = ignore_walls ? travel : SOUND_TRAVEL_UNRESTRICTED
 	for(var/mob/M as anything in listeners)
 		var/turf/turf_check = get_turf(M)
 		// Check relay instead.
@@ -79,6 +76,8 @@
 			var/datum/species/dullahan/dullahan = human.dna.species
 			if(dullahan.headless)
 				turf_check = get_turf(dullahan.my_head)
+		if(!turf_check)
+			continue
 
 		if(quiet)
 			if(turf_check.z != turf_source.z)
@@ -86,18 +85,44 @@
 			if(get_dist(turf_check, turf_source) > 3)
 				continue
 
-		if(get_dist(turf_check, turf_source) <= maxdistance)
-			if(animal_pref)
-				if(M.client?.prefs?.mute_animal_emotes)
-					continue
+		if(get_dist(turf_check, turf_source) > maxdistance)
+			continue
 
-			if(pref_toggle)	//We check for its absence, mostly because the default state of relevant prefs here is "ON" rather than off.
-				if(!(M.client?.prefs?.toggles & pref_toggle))
-					continue
+		if(awake_only && M.IsSleeping())
+			continue
 
-			var/is_muffled = (M in muffled_listeners)
-			if(M.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, channel, pressure_affected, S, repeat, is_muffled))
-				. += M
+		if(animal_pref)
+			if(M.client?.prefs?.mute_animal_emotes)
+				continue
+
+		if(pref_toggle)	//We check for its absence, mostly because the default state of relevant prefs here is "ON" rather than off.
+			if(!(M.client?.prefs?.toggles & pref_toggle))
+				continue
+
+		var/muffled = SOUND_MUFFLE_NONE
+		// Manhattan: nothing fits between a source and a listener on it or orthogonally beside it.
+		// A different floor is handled by the storey rule in playsound_local, and this walk is 2D
+		if(occlude && turf_check.z == turf_source.z && (abs(turf_check.x - turf_source.x) + abs(turf_check.y - turf_source.y) > 1))
+			muffled = occlusion_muffle_for(turf_check, turf_source, occlude, maxdistance)
+			if(isnull(muffled))
+				continue
+
+		if(M.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, channel, pressure_affected, S, muffled, use_reverb, travel, floor_volume, erp, emitter = source, max_distance = maxdistance))
+			LAZYADD(., M)
+
+	S.atom = null
+
+
+/**
+ * Plays ERP audio with explicit barrier and floor rules.
+ *
+ * CONTAINED stops at walls and closed openings. LEAKING permits muffled sound one tile beyond a
+ * single closed opening on the direct line. Neither class crosses floors.
+ *
+ * Omitting extrarange uses SOUND_RANGE, unlike playsound()'s additional tile.
+ */
+/proc/playsound_erp(atom/source, soundin, vol, vary, extrarange = 0, frequency = null, channel = 0, travel = SOUND_TRAVEL_CONTAINED)
+	return playsound(source, soundin, vol, vary, extrarange, frequency = frequency, channel = channel, travel = travel, floor_volume = SOUND_TRAVEL_FLOOR(travel), erp = TRUE)
 
 
 /proc/ping_sound(atom/A)
@@ -122,45 +147,71 @@
 	pixel_x = -224
 	pixel_y = -218
 
-/mob/proc/playsound_local(atom/turf_source, soundin, vol as num, vary, frequency, falloff, channel, pressure_affected = TRUE, sound/S, repeat, muffled)
+/mob/proc/playsound_local(atom/turf_source, soundin, vol as num, vary, frequency, falloff, channel, pressure_affected = TRUE, sound/S, muffled = SOUND_MUFFLE_NONE, use_reverb = TRUE, travel = SOUND_TRAVEL_UNRESTRICTED, floor_volume = null, erp = FALSE, volume_pref = null, atom/emitter = null, max_distance = null, storey_loss = ZSOUND_DRYLOSS_PER_Z)
 	if(!client || !can_hear())
 		return FALSE
 
 	if(!S)
 		S = sound(get_sfx(soundin))
 
-	S.wait = 0 //No queue
-	S.channel = channel
-	if(!S.channel)
-		S.channel = SSsounds.random_available_channel()
+	if(!build_local_sound(S, turf_source, vol, vary, frequency, falloff, channel, muffled, use_reverb, travel, floor_volume, erp, emitter, max_distance, storey_loss))
+		return FALSE
 
+	// Apply preferences after attenuation so they scale the entire volume curve
+	if(client.prefs)
+		S.volume *= (isnull(volume_pref) ? client.prefs.at_overall(client.prefs.mastervol) : volume_pref) * 0.01
+	S.volume = min(S.volume, 100)
+
+	if(S.volume <= 0)
+		return FALSE //No sound
+
+	SEND_SOUND(src, S)
+
+	return S.volume
+
+/mob/proc/build_local_sound(sound/S, atom/turf_source, vol, vary, frequency, falloff, channel, muffled = SOUND_MUFFLE_NONE, use_reverb = TRUE, travel = SOUND_TRAVEL_UNRESTRICTED, floor_volume = null, erp = FALSE, atom/emitter = null, max_distance = null, storey_loss = ZSOUND_DRYLOSS_PER_Z)
+	S.wait = 0 //No queue
+	S.channel = channel || SSsounds.random_available_channel()
+
+	// A headless dullahan listens from the head. A head shut in a container is muffled
 	var/obj/item/bodypart/head/dullahan/user_head
 	if(isdullahan(src))
 		var/mob/living/carbon/human = src
 		var/datum/species/dullahan/dullahan = human.dna.species
 		if(dullahan.headless)
 			user_head = dullahan.my_head
-			muffled = istype(user_head.loc, /obj/structure/closet) || istype(user_head.loc, /obj/item/storage/)
+			// Preserve any wall muffling already selected by playsound()
+			if(istype(user_head.loc, /obj/structure/closet) || istype(user_head.loc, /obj/item/storage/))
+				muffled ||= SOUND_MUFFLE_SOFT
 
+	// Check distance to relay instead.
+	var/atom/movable/tocheck = user_head ? user_head : src
+	var/turf/hearing_turf = get_turf(tocheck)
+	var/turf/source_turf = isturf(turf_source) ? turf_source : null
+	var/positional = source_turf && hearing_turf
+	var/storeys = positional ? abs(source_turf.z - hearing_turf.z) : 0
+	// Enforce ERP floor containment for direct playsound_local() callers too
+	if(storeys && (travel >= SOUND_TRAVEL_LEAKING || floor_volume == SOUND_FLOOR_NEVER))
+		return FALSE
+	var/storey_rules = !!(storeys && max_distance && max_distance < SOUND_RANGE_LONG)
+
+	if(!falloff)
+		falloff = FALLOFF_SOUNDS
 	if(muffled)
-		S.environment = 11
-		if(falloff)
-			falloff *= 1.5
-		else
-			falloff = FALLOFF_SOUNDS * 1.5
-		vol *= 0.75
+		falloff /= SOUND_MUFFLE_FALLOFF_MULT
+		vol *= (muffled == SOUND_MUFFLE_WALL) ? SOUND_MUFFLE_WALL_VOLUME_MULT : SOUND_MUFFLE_VOLUME_MULT
 
-	var/vol2use = vol
-	if(client.prefs)
-		vol2use = vol * (client.prefs.mastervol * 0.01)
-	vol2use = min(vol2use, 100)
-
-	S.volume = vol2use
+	S.volume = vol
 
 	var/area/A = get_area(get_turf(src))
-	if(A)
-		if(A.soundenv != -1)
-			S.environment = A.soundenv
+	if(A && A.soundenv && A.soundenv != SOUND_ENVIRONMENT_NONE)
+		// Truthy, not just "not NONE": soundenv defaults to 0, BYOND's generic preset
+		S.environment = A.soundenv
+	else if(positional)
+		// Unpositioned sounds have no area acoustics
+		S.environment = SOUND_DEFAULT_ENVIRONMENT
+	else
+		S.environment = SOUND_ENVIRONMENT_NONE
 	// [SURREALIS-ADD] - LIQUIDS
 	if(isliving(src))
 		var/mob/living/listener = src
@@ -173,85 +224,157 @@
 	if(frequency)
 		S.frequency = frequency
 
-	if(isturf(turf_source))
-		// Check distance to relay instead.
-		var/atom/movable/tocheck = user_head ? user_head : src
+	if(!positional)
+		S.atom = null
+		S.transform = null
+		S.x = 0
+		S.y = 0
+		S.z = 0
+		S.echo = null
+		return TRUE
 
-		var/turf/T = get_turf(tocheck)
+	var/dry_room = !use_reverb || S.environment == SOUND_ENVIRONMENT_NONE
+	position_sound(S, emitter || source_turf, source_turf, hearing_turf, falloff, muffled, dry_room, storey_rules, storey_loss)
 
-		//sound volume falloff with distance
-		var/distance = get_dist(T, turf_source)
-		S.volume -= (distance * (0.10 * S.volume)) //10% each step
-/*
-		if(pressure_affected)
-			//Atmosphere affects sound
-			var/pressure_factor = 1
-			var/datum/gas_mixture/hearer_env = T.return_air()
-			var/datum/gas_mixture/source_env = turf_source.return_air()
-
-			if(hearer_env && source_env)
-				var/pressure = min(hearer_env.return_pressure(), source_env.return_pressure())
-				if(pressure < ONE_ATMOSPHERE)
-					pressure_factor = max((pressure - SOUND_MINIMUM_PRESSURE)/(ONE_ATMOSPHERE - SOUND_MINIMUM_PRESSURE), 0)
-			else //space
-				pressure_factor = 0
-
-			if(distance <= 1)
-				pressure_factor = max(pressure_factor, 0.15) //touching the source of the sound
-
-			S.volume *= pressure_factor
-			//End Atmosphere affecting sound
-*/
-
-		if(S.volume <= 0)
-			return FALSE //No sound
-		var/atom/our_turf = get_turf(src)
-		var/dx = turf_source.x - our_turf.x
-		if(dx <= 1 && dx >= -1)
-			S.x = 0
-		else
-			S.x = dx
-		var/dz = turf_source.y - our_turf.y
-		if(dz <= 1 && dz >= -1)
-			S.z = 0
-		else
-			S.z = dz
-
-		var/dy = turf_source.z - our_turf.z
-		S.y = dy
-
-		S.falloff = (falloff ? falloff : FALLOFF_SOUNDS)
-
-	if(repeat && istype(repeat, /datum/looping_sound))
-		var/datum/looping_sound/D = repeat
-		var/datum/weakref/our_ref = WEAKREF(src)
-		if(our_ref in D.thingshearing) //we are already hearing this loop
-			if(client.played_loops[D])
-				var/sound/DS = client.played_loops[D]["SOUND"]
-				if(DS)
-					var/volly = client.played_loops[D]["VOL"]
-					if(volly != S.volume)
-						DS.x = S.x
-						DS.y = S.y
-						DS.z = S.z
-						DS.falloff = S.falloff
-						client.played_loops[D]["VOL"] = S.volume
-						update_sound_volume(DS, S.volume)
-						if(client.played_loops[D]["MUTESTATUS"]) //we have sound so turn this off
-							client.played_loops[D]["MUTESTATUS"] = null
-			return TRUE
-		else
-			D.thingshearing += our_ref
-			client.played_loops[D] = list()
-			client.played_loops[D]["SOUND"] = S
-			client.played_loops[D]["VOL"] = S.volume
-			client.played_loops[D]["MUTESTATUS"] = null
-			S.repeat = 1
-
-	SEND_SOUND(src, S)
-
+	var/cap
+	if(muffled == SOUND_MUFFLE_ENCLOSED && !storeys)
+		cap = SOUND_TRAVEL_LEAK_VOLUME
+	if(storeys && !isnull(floor_volume))
+		cap = isnull(cap) ? floor_volume : min(cap, floor_volume)
+	if(!isnull(cap))
+		var/gain = sound_engine_gain(S.falloff, source_turf.x - hearing_turf.x, source_turf.y - hearing_turf.y, storey_rules ? source_turf.z - hearing_turf.z : 0)
+		S.volume = min(S.volume, cap / gain)
 	return TRUE
 
+/mob/proc/position_sound(sound/S, atom/source, turf/source_turf, turf/hearing_turf, falloff, muffled, dry_room, storey_rules = TRUE, storey_loss = ZSOUND_DRYLOSS_PER_Z)
+	var/turf/eye_turf = hearing_turf
+	if(client?.eye && client.eye != src)
+		eye_turf = get_turf(client.eye) || hearing_turf
+	place_sound(S, source, source_turf, hearing_turf, eye_turf, client?.pixel_x, client?.pixel_y, falloff, muffled, dry_room, src, storey_rules, storey_loss)
+
+/proc/sound_engine_gain(falloff, dx, dy, dz)
+	var/distance = sqrt((dx * STEREO_PANNING_STRENGTH) ** 2 + dy * dy + (dz * ZSOUND_DISTANCE_PER_Z) ** 2)
+	if(distance <= falloff)
+		return 1
+	return falloff / distance
+
+/proc/sound_link_atom(atom/source, turf/source_turf, turf/eye_turf, atom/listener)
+	if(source && !isturf(source) && !isturf(source.loc))
+		// Get topmost atom if source is nested in containers
+		source = get_topmost_atom(source)
+	if(!source)
+		source = source_turf
+	else if(ismovable(source) && source.invisibility)
+		var/mob/seeing = listener
+		if(!istype(seeing) || source.invisibility > seeing.see_invisible)
+			source = source_turf
+	if(source == listener || (source in listener?.contents))
+		return null
+	if(source_turf.z != eye_turf.z)
+		return locate(source_turf.x, source_turf.y, eye_turf.z)
+	return source
+
+/proc/place_sound(sound/S, atom/source, turf/source_turf, turf/hearing_turf, turf/eye_turf, pixel_x, pixel_y, falloff, muffled, dry_room, atom/listener, storey_rules = TRUE, storey_loss = ZSOUND_DRYLOSS_PER_Z)
+	S.falloff = falloff
+	S.x = 0
+	S.y = 0
+	S.z = 0
+
+	var/dz = storey_rules ? source_turf.z - hearing_turf.z : 0
+	S.echo = sound_echo_for(abs(dz), muffled, dry_room, storey_loss)
+
+	var/atom/sound_atom = sound_link_atom(source, source_turf, eye_turf, listener)
+	if(!sound_atom)
+		S.atom = null
+		S.transform = null
+		return
+
+	var/distance = max(abs(source_turf.x - eye_turf.x), abs(source_turf.y - eye_turf.y))
+
+	// Spatial offsets for the sound source
+	// This is only necessary for sounds that play from
+	// outside the viewport, since sound.atom won't properly
+	// track their position relative to the client.
+
+	// Note: world.view + 2 is not a magic number here - BYOND tracks atoms
+	// up to 2 turfs outside the viewport. Offsetting manually like this
+	// is unlikely to be necessary for most sounds, but sounds with a massive range
+	// require it or they will always be played with infinite falloff (volume = 0)
+
+	if(distance > SOUND_TRACKED_RANGE)
+		S.atom = null
+		S.transform = null
+		S.x = (source_turf.x - hearing_turf.x) * STEREO_PANNING_STRENGTH
+		S.y = source_turf.y - hearing_turf.y
+		S.z = dz * ZSOUND_DISTANCE_PER_Z
+		return
+
+	// Use sound.atom for positional audio and let the engine handle volume falloff
+	S.atom = sound_atom
+
+	// OFFSET COMPENSATION using projection matrices
+	var/ex = pixel_x ? (pixel_x / world.icon_size) : 0
+	var/ey = pixel_y ? (pixel_y / world.icon_size) : 0
+	if(!ex && !ey)
+		S.transform = sound_transform_for(dz)
+		return
+
+	var/xx = STEREO_PANNING_STRENGTH // Reduce left-right panning strength
+	var/xy = 0
+	var/xz = 0
+	var/yx = 0
+	var/yy = 1
+	var/yz = 0
+
+	// Combine camera compensation with spatial offsets
+	var/cx = xx*ex + yx*ey
+	var/cy = xy*ex + yy*ey
+	var/cz = xz*ex + yz*ey + dz * ZSOUND_DISTANCE_PER_Z
+	S.transform = list(xx,xy,xz,  yx,yy,yz,  cx,cy,cz)
+
+/proc/sound_transform_for(dz)
+	var/static/list/transforms = list()
+	var/key = dz + 6
+	if(key < 1 || key > 11)
+		return list(STEREO_PANNING_STRENGTH, 0, 0,  0, 1, 0,  0, 0, dz * ZSOUND_DISTANCE_PER_Z)
+	if(length(transforms) < key)
+		transforms.len = key
+	var/list/transform = transforms[key]
+	if(!transform)
+		transform = list(STEREO_PANNING_STRENGTH, 0, 0,  0, 1, 0,  0, 0, dz * ZSOUND_DISTANCE_PER_Z)
+		transforms[key] = transform
+	return transform
+
+/proc/sound_echo_for(storeys, muffled, dry_room, storey_loss = ZSOUND_DRYLOSS_PER_Z)
+	muffled = !!muffled
+	if(!storeys && !muffled && !dry_room)
+		return null
+	var/static/list/echo_sets = list()
+	var/set_index = round(-storey_loss) + 1
+	if(length(echo_sets) < set_index)
+		echo_sets.len = set_index
+	var/list/echoes = echo_sets[set_index]
+	if(!echoes)
+		echoes = list()
+		echo_sets[set_index] = echoes
+	storeys = min(storeys, 5)
+	var/key = SOUND_ECHO_KEY(storeys, muffled, dry_room)
+	if(length(echoes) < key)
+		echoes.len = key
+	var/list/echo_list = echoes[key]
+	if(echo_list)
+		return echo_list
+	echo_list = new(18) // EAX has 18(!) echo channels, but only channels 1 & 2 actually work without a soundblaster.
+	echo_list[ECHO_DIRECT] = max(storeys * storey_loss + (muffled ? SOUND_MUFFLE_DIRECT : 0), -10000)
+	if(storeys)
+		echo_list[ECHO_ROOM] = 0
+	if(dry_room)
+		echo_list[ECHO_ROOM] = -10000
+		echo_list[ECHO_ROOMHF] = -10000
+	echoes[key] = echo_list
+	return echo_list
+
+/// Plays a sound to every player in the round, unpositioned
 /proc/sound_to_playing_players(soundin, volume = 100, vary = FALSE, frequency = 0, falloff = FALSE, channel = 0, pressure_affected = FALSE, sound/S)
 	if(!S)
 		S = sound(get_sfx(soundin))
@@ -261,6 +384,7 @@
 			M.playsound_local(M, null, volume, vary, frequency, falloff, channel, pressure_affected, S)
 
 /mob/proc/stop_sound_channel(chan)
+	SHOULD_NOT_SLEEP(TRUE)
 	SEND_SOUND(src, sound(null, repeat = 0, wait = 0, channel = chan))
 
 /mob/proc/set_sound_channel_volume(channel, volume)
@@ -269,6 +393,8 @@
 	SEND_SOUND(src, S)
 
 /mob/proc/mute_sound_channel(chan)
+	if(!client)
+		return
 	for(var/sound/S in client.SoundQuery())
 		if(S.channel == chan)
 			S.status |= SOUND_MUTE | SOUND_UPDATE
@@ -285,42 +411,35 @@
 			SEND_SOUND(src, S)
 			S.status &= ~SOUND_UPDATE
 
-/mob/proc/mute_sound(sound/S)
-	if(!client)
-		return
-	if(!S)
-		return
-	S.status |= SOUND_MUTE | SOUND_UPDATE
-	SEND_SOUND(src, S)
-	S.status &= ~SOUND_UPDATE
+/// Scales a channel's slider volume by the Master preference
+/datum/preferences/proc/at_overall(slider_volume)
+	return slider_volume * overallvol * 0.01
 
-/mob/proc/unmute_sound(sound/S)
-	if(!client)
-		return
-	if(!S)
-		return
-	S.status |= SOUND_UPDATE
-	S.status &= ~SOUND_MUTE
-	SEND_SOUND(src, S)
-	S.status &= ~SOUND_UPDATE
+/// Returns effective Point Ambience volume, optionally scaled by Master
+/datum/preferences/proc/point_ambience_volume()
+	return POINT_AMBIENCE_VOLUME(src)
 
-/mob/proc/update_sound_volume(sound/S, vol)
-	if(!client)
-		return
-	if(!S)
-		return
-	if(vol)
-		S.volume = vol
-		S.status |= SOUND_UPDATE
-		S.status &= ~SOUND_MUTE
-		SEND_SOUND(src, S)
-		S.status &= ~SOUND_UPDATE
+/**
+ * Scales a direct sound by the target's Master preference.
+ *
+ * Used for sounds without a dedicated slider. Targets without preferences retain the supplied
+ * volume.
+ */
+/proc/overall_volume(target, volume = 100)
+	var/client/listener = target
+	if(ismob(target))
+		var/mob/target_mob = target
+		listener = target_mob.client
+	if(!istype(listener) || !listener.prefs)
+		return volume
+	return listener.prefs.at_overall(volume)
 
 /mob/proc/update_music_volume(chan, vol)
-	if(client)
-		if(client.musicfading)
-			if(vol > client.musicfading)
-				return
+	if(!client)
+		return
+	if(client.musicfading)
+		if(vol > client.musicfading)
+			return
 	if(vol)
 		for(var/sound/S in client.SoundQuery())
 			if(S.channel == chan)
@@ -333,6 +452,8 @@
 		mute_sound_channel(chan)
 
 /mob/proc/update_channel_volume(chan, vol)
+	if(!client)
+		return
 	if(vol)
 		for(var/sound/S in client.SoundQuery())
 			if(S.channel == chan)
@@ -341,13 +462,80 @@
 				S.status |= SOUND_UPDATE
 				SEND_SOUND(src, S)
 				S.status &= ~SOUND_UPDATE
+	else
+		mute_sound_channel(chan)
+
+/**
+ * Updates listed active channels using one SoundQuery(), which waits for the client.
+ *
+ * channel_volumes maps text channel IDs to volumes. Numeric keys would index the list instead. Zero
+ * mutes a channel. Nonzero values unmute and set its volume.
+ */
+/mob/proc/set_channel_volumes(list/channel_volumes)
+	if(!client || !length(channel_volumes))
+		return
+	for(var/sound/playing as anything in client.SoundQuery())
+		var/volume = channel_volumes["[playing.channel]"]
+		if(isnull(volume))
+			continue
+		if(volume)
+			playing.volume = volume
+			playing.status &= ~SOUND_MUTE
+		else
+			playing.status |= SOUND_MUTE
+		playing.status |= SOUND_UPDATE
+		SEND_SOUND(src, playing)
 
 /client/proc/playtitlemusic()
 	set waitfor = FALSE
 	UNTIL(SSticker.login_music) //wait for SSticker init to set the login music
 
 	if(prefs && (prefs.toggles & SOUND_LOBBY))
-		SEND_SOUND(src, sound(SSticker.login_music, repeat = 1, wait = 0, volume = prefs.lobbymusicvol, channel = CHANNEL_LOBBYMUSIC)) // MAD JAMS
+		SEND_SOUND(src, sound(SSticker.login_music, repeat = 1, wait = 0, volume = prefs.at_overall(prefs.lobbymusicvol), channel = CHANNEL_LOBBYMUSIC)) // MAD JAMS
+
+/// Refreshes instrument tokens for this listener after the Instruments volume changes
+/client/proc/sync_instrument_volume()
+	if(!prefs || !mob)
+		return
+
+	for(var/datum/sound_token/token as anything in mob.sound_tokens)
+		if(token.respect_instrument_pref)
+			token.update_listener(mob, force = TRUE)
+
+/// Refreshes playing uploads or their substitutes after the uploaded-song preference changes
+/client/proc/sync_uploaded_songs()
+	if(!prefs || !mob)
+		return
+
+	for(var/datum/sound_token/token as anything in mob.sound_tokens)
+		if(token.uploaded)
+			token.update_listener(mob, force = TRUE)
+
+/**
+ * Refreshes this listener's sound tokens and active weather loop after a Master or Sound Effects change.
+ *
+ * These sounds apply volume preferences when sent, so a stationary listener can otherwise keep
+ * hearing the old volume until another update or replay. Instrument tokens retain their separate
+ * Instruments setting under Master. The weather loop retains its current severity-adjusted volume.
+ */
+/client/proc/resend_effect_sounds()
+	set waitfor = FALSE
+	if(!prefs || !mob)
+		return
+	for(var/datum/sound_token/token as anything in mob.sound_tokens)
+		token.update_listener(mob, force = TRUE)
+	var/datum/particle_weather/weather = SSParticleWeather.runningWeather
+	if(!weather)
+		return
+	var/datum/looping_sound/weather_loop = weather.currentSounds[mob]
+	weather_loop?.set_volume(weather_loop.volume)
+
+/client/proc/restart_positional_sounds()
+	if(!mob)
+		return
+	SSpoint_ambience.listener_prefs_changed(src, TRUE)
+	for(var/datum/sound_token/token as anything in mob.sound_tokens)
+		token.restart_listener(mob)
 
 /proc/get_rand_frequency()
 	return rand(43100, 45100) //Frequency stuff only works with 45kbps oggs.

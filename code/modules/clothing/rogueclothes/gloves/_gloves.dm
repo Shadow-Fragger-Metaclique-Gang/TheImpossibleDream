@@ -19,6 +19,9 @@
 	if(unarmed_bonus > 0)
 		. += span_notice("Unarmed damage bonus: +[unarmed_bonus] (flat, applied after strength scaling).")
 
+/obj/item/clothing/gloves/roguetown/proc/unarmed_strike_type(mob/living/carbon/human/wearer)
+	return null
+
 /**
  * Lets a worn glove act as the "weapon" for on-hit item effects (silver ignition, magic_item enchantments)
  * when it lands an unarmed strike, instead of only when wielded as a dedicated melee weapon.

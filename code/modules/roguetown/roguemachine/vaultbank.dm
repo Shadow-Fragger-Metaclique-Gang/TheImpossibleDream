@@ -248,7 +248,7 @@
 	if(drilltime >= drillgoal) // Our timer's cap. Drillgoal is the number we're aiming for.
 		new /obj/item/coveter(loc)
 		loc.visible_message(span_warning("The [src] hisses open, <b>finally broken.</b>"))
-		playsound(src, 'sound/misc/DrillDone.ogg', 70, TRUE)
+		playsoundtoken(src, 'sound/misc/DrillDone.ogg', 70, SOUND_RANGE + 1, vary = TRUE, sample_rate = 48000)
 		icon_state = "[initial(icon_state)]_empty"
 		var/turf/T = get_turf(src)
 		var/full_drain = F.balance
@@ -286,7 +286,7 @@
 			send_ooc_note("A parasite of the Freefolk is breaking [src]! Location: [alert_location]", job = alert_jobs)
 			has_reported = TRUE
 
-	playsound(src, 'sound/misc/TheDrill.ogg', 50, TRUE)
+	playsoundtoken(src, 'sound/misc/TheDrill.ogg', 50, SOUND_RANGE + 1, vary = TRUE)
 	spawn(100) // The time it takes to complete an interval. If you adjust this, please adjust the sound too. It's 'about' perfect at 100. Anything less It'll start overlapping.
 		var/datum/fund/F2 = get_linked_fund()
 		if(!F2)

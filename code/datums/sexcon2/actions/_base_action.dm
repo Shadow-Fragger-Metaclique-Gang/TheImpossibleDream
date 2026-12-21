@@ -185,7 +185,7 @@
 
 	var/sound = get_start_sound(user, target)
 	if(sound)
-		playsound(target, sound, 20, TRUE, extrarange = (do_subtle ? -6 : 0), ignore_walls = FALSE)
+		playsound_erp(target, sound, 20, TRUE, extrarange = (do_subtle ? -6 : 0))
 
 	return TRUE
 

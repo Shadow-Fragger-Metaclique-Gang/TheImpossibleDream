@@ -25,6 +25,7 @@ type Data = {
   time_remaining: number;
   ready_count: number;
   ready_jobs: Job[];
+  horde_vote: BooleanLike;
 };
 
 enum TickerState {
@@ -120,6 +121,13 @@ const NewPlayerButtons = () => {
           Keybindings
         </Button>
       </Stack.Item>
+      {data.horde_vote ? (
+        <Stack.Item>
+          <Button onClick={() => act('horde_vote')} fluid icon="check-to-slot">
+            Horde Vote
+          </Button>
+        </Stack.Item>
+      ) : null}
     </>
   );
 };

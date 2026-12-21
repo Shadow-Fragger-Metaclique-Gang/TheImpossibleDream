@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/rumaclan
 	name = "Ruma Clan Gun-in"
+	allowed_origins = list(/datum/virtue/origin/kazengun, /datum/virtue/origin/lingyue)
 	tutorial = "A warrior from a band of Kazengite foreigners. The Ruma Clan were outcasts from the Xinyi Dynasty, believed to be associated with the rebels at the time. The clan departed to avoid repercussion. It is no organized group of soldiers, but rather a loose collection of experienced fighters."
 	allowed_sexes = list(MALE, FEMALE)
 	forbidden_races = list(RACES_SMALL) //no dwarf sprites
@@ -115,6 +116,7 @@
 
 /datum/advclass/mercenary/rumaclan_sasu
 	name = "Ruma Clan Sasu"
+	allowed_origins = list(/datum/virtue/origin/kazengun, /datum/virtue/origin/lingyue)
 	tutorial = "A skirmisher from a band of Kazengite foreigners. The Ruma Clan were outcasts from the Xinyi Dynasty, believed to be associated with the rebels at the time. The clan departed to avoid repercussion. It is no organized group of soldiers, but rather a loose collection of experienced fighters."
 	allowed_sexes = list(MALE, FEMALE)
 	forbidden_races = list(RACES_SMALL) //no dwarf sprites

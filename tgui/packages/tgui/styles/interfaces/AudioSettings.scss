@@ -1,0 +1,32 @@
+.AudioSettings {
+  display: flow-root;
+
+  .DragSlider .ProgressBar {
+    --progress-bar-color: var(--p-ink-soft);
+    --progress-bar-background: var(--p-button-bg);
+
+    border-color: var(--p-ink-faint);
+    border-radius: 2px;
+  }
+
+  .DragSlider .Slider__cursor {
+    border-left: 2px solid var(--p-ink);
+    border-radius: 0;
+
+    &:before {
+      display: none;
+    }
+  }
+
+  .DragSlider:focus-visible {
+    outline-color: var(--p-ink);
+  }
+
+  .Input {
+    font-family: inherit;
+    color: var(--p-ink);
+    background: var(--p-button-bg);
+    border: 1px solid var(--p-ink-faint);
+    border-radius: 2px;
+  }
+}

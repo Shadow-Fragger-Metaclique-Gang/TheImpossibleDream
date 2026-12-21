@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/atgervi
 	name = "Atgervi Varangian"
+	allowed_origins = list(/datum/virtue/origin/gronn)
 	tutorial = "You are a Varangian of the Gronn Highlands. Warrior-Traders most known for their exploits into the Raneshen Empire, which will be forever remembered by historians."
 	allowed_sexes = list(MALE, FEMALE)
 
@@ -80,6 +81,7 @@
 
 /datum/advclass/mercenary/atgervi_shaman
 	name = "Atgervi Shaman"
+	allowed_origins = list(/datum/virtue/origin/gronn)
 	tutorial = "You are a Shaman of the Fjall, The Northern Empty. Shamans are savage combatants who commune with the Ecclesial Beast Gods through ritualistic violence, rather than idle prayer."
 	allowed_sexes = list(MALE, FEMALE)
 
@@ -122,7 +124,7 @@
 	H.dna.species.soundpack_m = GLOB.voice_packs[/datum/voicepack/male/warrior]
 
 	head = /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood
-	gloves = /obj/item/clothing/gloves/roguetown/angle/gronnfur
+	gloves = /obj/item/clothing/gloves/roguetown/plate/atgervi
 	armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/atgervi
 	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 	pants = /obj/item/clothing/under/roguetown/trou/leather/atgervi
@@ -188,9 +190,45 @@
 
 /obj/item/clothing/gloves/roguetown/plate/atgervi
 	name = "beast claws"
-	desc = "A menacing pair of plated claws, whose forging methods are a closely protected tradition of the Shamans. The four claws embodying the Four Great Beasts, decorated with symbols of the Gods they praise and the Gods they reject."
+	desc = "A menacing pair of plated claws, whose forging methods are a closely protected tradition of the Shamans. The four claws embodying the Four Great Beasts, decorated with symbols of the Gods they praise and the Gods they reject. Right-click to toggle between claws and fists."
 	icon_state = "atgervi_shaman_gloves"
 	item_state = "atergvi_shaman_gloves"
+	var/claw_mode = FALSE
+
+/obj/item/clothing/gloves/roguetown/plate/atgervi/attack_right(mob/user)
+	. = ..()
+	if(!ishuman(user) || !HAS_TRAIT(user, TRAIT_CIVILIZEDBARBARIAN))
+		return
+	var/mob/living/carbon/human/wearer = user
+	if(wearer.gloves != src)
+		to_chat(user, span_warning("I need to be wearing the claws to switch modes!"))
+		return
+	if(claw_mode)
+		stop_clawing(wearer)
+		to_chat(user, span_notice("I will now punch with the beast claws."))
+	else
+		claw_mode = TRUE
+		RegisterSignal(wearer, SIGNAL_REMOVETRAIT(TRAIT_CIVILIZEDBARBARIAN), PROC_REF(lost_pugilism))
+		to_chat(user, span_notice("I will now rake with the beast claws."))
+	wearer.update_a_intents()
+
+/obj/item/clothing/gloves/roguetown/plate/atgervi/dropped(mob/user, silent = FALSE)
+	. = ..()
+	if(claw_mode)
+		stop_clawing(user)
+
+/obj/item/clothing/gloves/roguetown/plate/atgervi/unarmed_strike_type(mob/living/carbon/human/wearer)
+	if(claw_mode && wearer.gloves == src && HAS_TRAIT(wearer, TRAIT_CIVILIZEDBARBARIAN))
+		return /datum/intent/unarmed/claw
+
+/obj/item/clothing/gloves/roguetown/plate/atgervi/proc/stop_clawing(mob/wearer)
+	claw_mode = FALSE
+	UnregisterSignal(wearer, SIGNAL_REMOVETRAIT(TRAIT_CIVILIZEDBARBARIAN))
+
+/obj/item/clothing/gloves/roguetown/plate/atgervi/proc/lost_pugilism(mob/living/carbon/human/wearer)
+	SIGNAL_HANDLER
+	stop_clawing(wearer)
+	INVOKE_ASYNC(wearer, TYPE_PROC_REF(/mob, update_a_intents))
 
 /obj/item/clothing/head/roguetown/helmet/bascinet/atgervi
 	name = "owl helmet"

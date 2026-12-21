@@ -337,14 +337,28 @@ SUBSYSTEM_DEF(timer)
 	// Find the current timer sub-subsystem in global and recover its buckets etc
 	var/datum/controller/subsystem/timer/timerSS = null
 	for(var/global_var in global.vars)
-		if (istype(global.vars[global_var],src.type))
-			timerSS = global.vars[global_var]
+		var/datum/controller/subsystem/timer/candidate = global.vars[global_var]
+		if (istype(candidate, src.type) && candidate.type == src.type)
+			timerSS = candidate
 
 	hashes = timerSS.hashes
 	timer_id_dict = timerSS.timer_id_dict
 
 	bucket_list = timerSS.bucket_list
 	second_queue = timerSS.second_queue
+
+	// TG drops client-time timers on recovery, and reset_buckets() only reparents the bucket
+	// and second_queue timers, so these must be adopted and reparented explicitly or they
+	// keep pointing at the qdeleted old subsystem. Verified live in a forced recovery test poke:
+	// with this, an adopted client-time timer survived the rebuild and fired on schedule
+	// Anyways, probably not needed, but redundancy never hurts. I'm still trying to get
+	// familiar with all this.
+	if (timerSS.next_clienttime_timer_index)
+		timerSS.clienttime_timers.Cut(1, timerSS.next_clienttime_timer_index + 1)
+		timerSS.next_clienttime_timer_index = 0
+	clienttime_timers = timerSS.clienttime_timers
+	for (var/datum/timedevent/ctime_timer as anything in clienttime_timers)
+		ctime_timer.timer_subsystem = src
 
 	// The buckets are FUBAR
 	reset_buckets()

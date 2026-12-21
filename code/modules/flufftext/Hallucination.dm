@@ -725,32 +725,32 @@ GLOBAL_LIST_INIT(hallucination_list, list(
 			// to_chat(target, "<br><br><span class='alert'>The church has put Xylix's curse of woe on [target.first_name()] for offending the church!</span><br><br>") // SURREALIS-EDIT - ORIGINAL
 			to_chat(target, "<br><br><span class='alert'>The temple has put Xylix's curse of woe on [target.first_name()] for offending the righteous!</span><br><br>")
 			// [/SURREALIS-EDIT]
-			SEND_SOUND(target, 'sound/misc/excomm.ogg')
+			SEND_SOUND(target, sound('sound/misc/excomm.ogg', volume = overall_volume(target)))
 		if("outlaw")
 			to_chat(target, "<h1 class='alert'>The [SSticker.rulertype] Decrees</h1>")
 			to_chat(target, "<br><br><span class='alert'>[target.first_name()] has been declared an outlaw and must be captured or slain.</span><br><br>")
-			SEND_SOUND(target, 'sound/misc/royal_decree.ogg')
+			SEND_SOUND(target, sound('sound/misc/royal_decree.ogg', volume = overall_volume(target)))
 		if("duke dead")
 			to_chat(target, "<h1 class='alert'>Bad Omen</h1>")
 			to_chat(target, "<br><br><span class='alert'>The [SSticker.rulertype] is dead! We need a new ruler.</span><br><br>")
-			SEND_SOUND(target, 'sound/misc/evilevent.ogg')
+			SEND_SOUND(target, sound('sound/misc/evilevent.ogg', volume = overall_volume(target)))
 		if("priest dead")
 			to_chat(target, "<h1 class='alert'>Bad Omen</h1>")
 			// [SURREALIS-EDIT] - LORE
 			// to_chat(target, "<br><br><span class='alert'>The High Priest is dead!</span><br><br>") // SURREALIS-EDIT - ORIGINAL
 			to_chat(target, "<br><br><span class='alert'>The Pontifex is dead!</span><br><br>")
 			// [/SURREALIS-EDIT]
-			SEND_SOUND(target, 'sound/misc/evilevent.ogg')
+			SEND_SOUND(target, sound('sound/misc/evilevent.ogg', volume = overall_volume(target)))
 		if("lich")
 			to_chat(target, "<h1 class='alert'>The Lich Decrees</h1>")
 			to_chat(target, "<br><br><span class='alert'>The throne is mine! Bring me [target.first_name()]...by force, if necessary</span><br><br>")
-			SEND_SOUND(target, 'sound/misc/royal_decree.ogg')
-			SEND_SOUND(target, 'sound/misc/zizo.ogg')
+			SEND_SOUND(target, sound('sound/misc/royal_decree.ogg', volume = overall_volume(target)))
+			SEND_SOUND(target, sound('sound/misc/zizo.ogg', volume = overall_volume(target)))
 		if("ww")
 			to_chat(target, "<h1 class='alert'>The Werewolf Decrees</h1>")
 			to_chat(target, "<br><br><span class='alert'>AWOOOOOOOOOO!!! RRrrrRRrRRRRRrrrRRR RRrrrRRRrrrRRRRRrr [target.first_name()] RRrrRRRRRRRRRrrrRRR</span><br><br>")
-			SEND_SOUND(target, 'sound/misc/royal_decree.ogg')
-			SEND_SOUND(target, 'sound/vo/mobs/wwolf/howldist (1).ogg')
+			SEND_SOUND(target, sound('sound/misc/royal_decree.ogg', volume = overall_volume(target)))
+			SEND_SOUND(target, sound('sound/vo/mobs/wwolf/howldist (1).ogg', volume = overall_volume(target)))
 
 /*/datum/hallucination/hudscrew
 
