@@ -494,7 +494,7 @@
 	W.issuer_year = CALENDAR_EPOCH_YEAR
 	QDEL_IN(W, 2 MINUTES)
 	COOLDOWN_START(src, patronage_writ_cooldown, PATRONAGE_WRIT_COOLDOWN)
-	playsound(get_turf(user), 'sound/misc/coindispense.ogg', 60, FALSE, -1)
+	playsound(user, 'sound/misc/coindispense.ogg', 60, FALSE, -1)
 	if(user.put_in_hands(W))
 		to_chat(user, span_notice("A [W.name], signed in my name, slips into my hand."))
 	else
@@ -597,7 +597,7 @@
 	contract.total_due = FLOOR(amount * (1 + (rate * term)), 1)
 	contract.source_fund_id = get_fund_id()
 	QDEL_IN(contract, 2 MINUTES)
-	playsound(get_turf(user), 'sound/misc/coindispense.ogg', 60, FALSE, -1)
+	playsound(user, 'sound/misc/coindispense.ogg', 60, FALSE, -1)
 	if(user.put_in_hands(contract))
 		to_chat(user, span_notice("A loan writ for [amount]m, signed in my name, slips into my hand."))
 	else
@@ -658,7 +658,7 @@
 	contract.source_fund_id = get_fund_id()
 	contract.target_fund_id = target_id
 	QDEL_IN(contract, 2 MINUTES)
-	playsound(get_turf(user), 'sound/misc/coindispense.ogg', 60, FALSE, -1)
+	playsound(user, 'sound/misc/coindispense.ogg', 60, FALSE, -1)
 	if(user.put_in_hands(contract))
 		to_chat(user, span_notice("An indenture for [amount]m to [target_fund.name], signed in my name, slips into my hand."))
 	else

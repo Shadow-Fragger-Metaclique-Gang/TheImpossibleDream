@@ -455,7 +455,7 @@
 	if(!(mobility_flags & MOBILITY_STAND))
 		vol2use = null
 	if(vol2use)
-		playsound(get_turf(src), vol2use, 100, FALSE)
+		playsound(src, vol2use, 100, FALSE)
 
 	return TRUE
 
@@ -797,4 +797,4 @@
 		gaspnoise = pick('sound/vo/female/gen/femchoke1.ogg', 'sound/vo/female/gen/femchoke2.ogg', 'sound/vo/female/gen/femchoke3.ogg', 'sound/vo/female/gen/femchoke4.ogg')
 
 	if(gaspnoise && !(HAS_TRAIT(src, TRAIT_NOBREATH)))
-		playsound(get_turf(src), gaspnoise, vol = 50, ignore_walls = FALSE, quiet = TRUE) //Only if you can SEE said-dying person.
+		playsound(src, gaspnoise, vol = 50, ignore_walls = FALSE, quiet = TRUE) //Only if you can SEE said-dying person.

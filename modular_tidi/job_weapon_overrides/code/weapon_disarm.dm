@@ -49,7 +49,7 @@
 		H.visible_message(span_danger("[user] takes [I] from [H]'s hand!"), \
 			span_userdanger("[user] takes [I] from my hand!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
 		user.changeNext_move(12)//avoids instantly attacking with the new weapon
-		playsound(weapon.loc, 'sound/combat/weaponr1.ogg', 100, FALSE, -1)
+		playsound(weapon, 'sound/combat/weaponr1.ogg', 100, FALSE, -1)
 		if(!H.mind)
 			H.Stun(10)
 	else
@@ -67,4 +67,4 @@
 			user.Immobilize(10)
 			H.Immobilize(10)
 			H.visible_message(span_notice("[user.name] struggles to disarm [H.name]!"))
-			playsound(weapon.loc, 'sound/foley/struggle.ogg', 100, FALSE, -1)
+			playsound(weapon, 'sound/foley/struggle.ogg', 100, FALSE, -1)

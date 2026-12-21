@@ -366,7 +366,7 @@ It will also call down lightning strikes from the sky, and fling people with it'
 		GiveTarget(manual_target)
 	if(!target)
 		return
-	playsound(loc, 'sound/vo/mobs/vdragon/drgnroar.ogg', 50, TRUE, -1)
+	playsound(src, 'sound/vo/mobs/vdragon/drgnroar.ogg', 50, TRUE, -1)
 	stop_automated_movement = TRUE
 	swooping |= SWOOP_DAMAGEABLE
 	setMovetype(FLYING)

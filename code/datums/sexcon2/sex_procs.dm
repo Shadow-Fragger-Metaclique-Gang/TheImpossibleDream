@@ -28,7 +28,7 @@
 		if(EAST)
 			target_x += pixels
 
-	animate(user, pixel_x = target_x, pixel_y = target_y, time = time)
+	animate(user, pixel_x = target_x, pixel_y = target_y, time = time, tag = "thrust")
 	animate(pixel_x = oldx, pixel_y = oldy, time = time)
 
 	// and wretch after wretch....i fought....

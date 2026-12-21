@@ -69,7 +69,7 @@
 		var/mob/living/M = target
 		if(M.anti_magic_check())
 			visible_message(span_warning("[src] fizzles on contact with [target]!"))
-			playsound(get_turf(target), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(target, 'sound/magic/magic_nulled.ogg', 100)
 			qdel(src)
 			return BULLET_ACT_BLOCK
 		if(out_of_effective_range())
@@ -79,7 +79,7 @@
 		if(has_frost_stacks(M))
 			remove_frost_stack(M)
 			visible_message(span_warning("The fire thaws the frost on [target]!"))
-			playsound(get_turf(target), 'sound/items/firesnuff.ogg', 100)
+			playsound(target, 'sound/items/firesnuff.ogg', 100)
 			new /obj/effect/temp_visual/snap_freeze(get_turf(M))
 		M.set_alight(1, def_zone)
 	else if(isatom(target))

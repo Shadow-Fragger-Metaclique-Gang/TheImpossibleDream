@@ -283,7 +283,7 @@
 	if(check_contents(R, contents))
 		if(check_tools(user, R, contents))
 			if(R.craftsound)
-				playsound(T, R.craftsound, 100, TRUE)
+				playsound(user, R.craftsound, 100, TRUE)
 			var/time2use = 10
 			for(var/i = 1 to 100)
 				if(do_after(user, time2use, target = user))

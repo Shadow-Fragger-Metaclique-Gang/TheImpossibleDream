@@ -230,7 +230,7 @@
 		var/mob/living/M = A
 		if(M.anti_magic_check())
 			visible_message(span_warning("[src] shatters harmlessly against [M]!"))
-			playsound(get_turf(M), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(M, 'sound/magic/magic_nulled.ogg', 100)
 			qdel(src)
 			return
 		if(M == firer)

@@ -469,7 +469,7 @@
 			if(used_weapon)
 				var/disarm_msg = "<b>[src]</b> parries [user] with [used_weapon]! The [used_weapon.name] flies free from [src]'s grasp!"
 				dropItemToGround(used_weapon, TRUE)
-				playsound(get_turf(src), 'sound/combat/clash_disarm_us.ogg', 100, FALSE)
+				playsound(src, 'sound/combat/clash_disarm_us.ogg', 100, FALSE)
 				visible_message(span_combatsecondary(disarm_msg), span_boldwarning(disarm_msg), vision_distance = COMBAT_MESSAGE_RANGE, ignored_mobs = list(user))
 				to_chat(user, span_boldwarning(disarm_msg))
 			return TRUE
@@ -618,7 +618,7 @@
 		if(stamina_held)
 // [/SURREALIS-EDIT]
 			if(parry_weapon)
-				playsound(get_turf(src), pick(parry_weapon.parrysound), 100, FALSE)
+				playsound(src, pick(parry_weapon.parrysound), 100, FALSE)
 			if(src.client)
 				record_round_statistic(STATS_PARRIES)
 				log_combat(src, user, "parried")
@@ -653,7 +653,7 @@
 			return FALSE //crush through
 	else
 		if(parry_weapon)
-			playsound(get_turf(src), pick(parry_weapon.parrysound), 100, FALSE)
+			playsound(src, pick(parry_weapon.parrysound), 100, FALSE)
 		return TRUE
 
 /mob/proc/do_unarmed_parry(parrydrain as num, mob/living/user, untrained_armor = FALSE, block_arm, obj/item/bracers)
@@ -669,7 +669,7 @@
 		// if(defender_human.stamina_add(parrydrain)) // SURREALIS-EDIT - ORIGINAL
 		if(defender_human.stamina_add(parrydrain, skill_used = /datum/skill/combat/unarmed))
 		// [/SURREALIS-EDIT]
-			playsound(get_turf(src), pick(parry_sound), 100, FALSE)
+			playsound(src, pick(parry_sound), 100, FALSE)
 			var/parry_msg = "<b>[src]</b> parries [user]!"
 			if(block_arm)
 				parry_msg = "<b>[src]</b> blocks [user] with [bracers ? "[p_their()] [bracers.name]" : "[p_their()] [parse_zone(block_arm)]"]!"
@@ -687,7 +687,7 @@
 		if(src.client)
 			record_round_statistic(STATS_PARRIES)
 			log_combat(src, user, "parried")
-		playsound(get_turf(src), pick(parry_sound), 100, FALSE)
+		playsound(src, pick(parry_sound), 100, FALSE)
 		return TRUE
 
 /mob/living/proc/pick_bind_sfx(wbalance)

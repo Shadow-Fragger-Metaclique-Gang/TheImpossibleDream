@@ -78,7 +78,7 @@
 	visible_message(span_danger("[src] falls down[points]"), \
 					span_danger("I fall down[points]"))
 	if(!isgroundlessturf(T) && !T.surface_swimmable())
-		playsound(src.loc, 'sound/foley/zfall.ogg', 100, FALSE)
+		playsound(src, 'sound/foley/zfall.ogg', 100, FALSE)
 		face_hazard("fall")
 		ZImpactDamage(T, levels)
 		pause_harm()
@@ -531,7 +531,7 @@
 			return
 
 		log_combat(src, target, "grabbed", addition="passive grab")
-		playsound(src.loc, 'sound/combat/shove.ogg', 50, TRUE, -1)
+		playsound(src, 'sound/combat/shove.ogg', 50, TRUE, -1)
 		if(iscarbon(target))
 			var/mob/living/carbon/C = target
 			var/obj/item/grabbing/O = new()
@@ -592,7 +592,7 @@
 	else
 		if(!supress_message)
 			var/sound_to_play = 'sound/combat/shove.ogg'
-			playsound(src.loc, sound_to_play, 50, TRUE, -1)
+			playsound(src, sound_to_play, 50, TRUE, -1)
 		var/obj/item/grabbing/O = new(src)
 		O.name = "[AM.name]"
 		O.grabbed = AM
@@ -1396,7 +1396,7 @@
 			visible_message(span_warning("[src] roughly breaks free, slamming [L] down!"), \
 				span_warning("I roughly break free, slamming [L] down!"), null, null, L)
 			log_combat(src, L, "broke pacifist grab & combat punished")
-			playsound(src.loc, 'sound/combat/tf2crit.ogg', 50, TRUE, -1) // free dopamine shot for ruining a grappler pacifist's day
+			playsound(src, 'sound/combat/tf2crit.ogg', 50, TRUE, -1) // free dopamine shot for ruining a grappler pacifist's day
 			L.Knockdown(20)
 		else
 			visible_message(span_warning("[src] easily slips free from [L]'s careful grip!"), \
@@ -1404,7 +1404,7 @@
 			log_combat(src, L, "broke pacifist grab")
 
 		L.changeNext_move(CLICK_CD_GRABBING)
-		playsound(src.loc, 'sound/combat/grabbreak.ogg', 50, TRUE, -1)
+		playsound(src, 'sound/combat/grabbreak.ogg', 50, TRUE, -1)
 		L.stop_pulling()
 		return TRUE
 
@@ -1488,7 +1488,7 @@
 				gcord = L.get_inactive_held_item()
 			visible_message(span_warning("[src] struggles to break free from [L]'s [gcord]!"), \
 						span_warning("I struggle against [L]'s [gcord]![rchance]"), null, null, L)
-		playsound(src.loc, 'sound/combat/grabstruggle.ogg', 50, TRUE, -1)
+		playsound(src, 'sound/combat/grabstruggle.ogg', 50, TRUE, -1)
 		if(!HAS_TRAIT(src, TRAIT_GARROTED))
 			to_chat(pulledby, span_warning("[src] struggles against my grip!"))
 		return FALSE
@@ -1511,7 +1511,7 @@
 		gcord.wipeslate(src)
 	log_combat(L, src, "broke grab")
 	L.changeNext_move(agg_grab ? CLICK_CD_GRABBING : CLICK_CD_GRABBING + 1 SECONDS)
-	playsound(src.loc, 'sound/combat/grabbreak.ogg', 50, TRUE, -1)
+	playsound(src, 'sound/combat/grabbreak.ogg', 50, TRUE, -1)
 	L.stop_pulling()
 	return TRUE
 
@@ -1743,7 +1743,7 @@
 	var/pixel_y_diff = rand(-amplitude/3, amplitude/3)
 	var/final_pixel_x = get_standard_pixel_x_offset(lying)
 	var/final_pixel_y = get_standard_pixel_y_offset(lying)
-	animate(src, pixel_x = pixel_x + pixel_x_diff, pixel_y = pixel_y + pixel_y_diff , time = 2, loop = 6)
+	animate(src, pixel_x = pixel_x + pixel_x_diff, pixel_y = pixel_y + pixel_y_diff , time = 2, loop = 6, tag = "jitter")
 	animate(pixel_x = final_pixel_x , pixel_y = final_pixel_y , time = 2)
 	setMovetype(movement_type & ~FLOATING) // If we were without gravity, the bouncing animation got stopped, so we make sure to restart it in next life().
 

@@ -408,7 +408,7 @@
 
 	H.visible_message(span_danger("[H]'s weapon gleams with a greedy golden light!"), span_notice("I invest [mammon_used] mammon into my next strike. [source_text]"))
 
-	playsound(get_turf(H), 'sound/magic/antimagic.ogg', 60, TRUE)
+	playsound(H, 'sound/magic/antimagic.ogg', 60, TRUE)
 
 	return TRUE
 

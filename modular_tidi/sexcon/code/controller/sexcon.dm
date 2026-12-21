@@ -187,10 +187,10 @@
 			t_target_x -= t_pixels
 		if(EAST)
 			t_target_x += t_pixels
-	animate(target, pixel_x = t_target_x, pixel_y = t_target_y, time = time)
+	animate(target, pixel_x = t_target_x, pixel_y = t_target_y, time = time, tag = "thrust")
 	animate(pixel_x = t_oldx, pixel_y = t_oldy, time = time)
 
-	animate(user, pixel_x = target_x, pixel_y = target_y, time = time)
+	animate(user, pixel_x = target_x, pixel_y = target_y, time = time, tag = "thrust")
 	animate(pixel_x = oldx, pixel_y = oldy, time = time)
 	SEND_SIGNAL(user, COMSIG_SEX_JOSTLE, target)
 	SEND_SIGNAL(target, COMSIG_SEX_JOSTLE, user)
@@ -207,7 +207,7 @@
 		if(target_on_bed && target)
 			oldy = target.pixel_y
 			target_y = oldy-1
-			animate(target, pixel_y = target_y, time = time)
+			animate(target, pixel_y = target_y, time = time, tag = "thrust")
 			animate(pixel_y = oldy, time = time)
 		bed.damage_bed(force > SEX_FORCE_HIGH ? 1.0 : 0.5)
 	else if(table_or_pillory && target && force > SEX_FORCE_MID)
@@ -221,7 +221,7 @@
 		animate(pixel_y = oldy, time = time)
 		oldy = target.pixel_y
 		target_y = oldy-1
-		animate(target, pixel_y = target_y, time = time)
+		animate(target, pixel_y = target_y, time = time, tag = "thrust")
 		animate(pixel_y = oldy, time = time)
 		playsound_erp(table_or_pillory, pick(list('modular_tidi/sexcon/sounds/furniture/table (1).ogg','modular_tidi/sexcon/sounds/furniture/table (2).ogg','modular_tidi/sexcon/sounds/furniture/table (3).ogg','modular_tidi/sexcon/sounds/furniture/table (4).ogg')), 30, TRUE, travel = SOUND_TRAVEL_LEAKING)
 	else if(grassy_knoll)

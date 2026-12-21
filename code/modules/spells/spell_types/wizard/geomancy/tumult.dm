@@ -138,7 +138,7 @@
 			continue
 		if(victim.anti_magic_check())
 			victim.visible_message(span_warning("The erupting stone crumbles around [victim]!"))
-			playsound(get_turf(victim), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(victim, 'sound/magic/magic_nulled.ogg', 100)
 			continue
 		if(spell_guard_check(victim, TRUE))
 			victim.visible_message(span_warning("[victim] braces against the eruption!"))

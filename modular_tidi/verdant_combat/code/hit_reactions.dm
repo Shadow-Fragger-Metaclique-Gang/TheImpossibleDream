@@ -131,7 +131,7 @@
 		if(parry_result == PARRY_DISARM)
 			var/disarm_msg = "<b>[src]</b> bats away [shooter]'s [P.fired_from.name]! The [parry_weapon.name] flies free from [src]'s grasp!"
 			dropItemToGround(parry_weapon, TRUE)
-			playsound(get_turf(src), 'sound/combat/clash_disarm_us.ogg', 100, FALSE)
+			playsound(src, 'sound/combat/clash_disarm_us.ogg', 100, FALSE)
 			visible_message(span_boldwarning(disarm_msg), span_boldwarning(disarm_msg))
 			P.setAngle(rand(0, 359))
 			return TRUE

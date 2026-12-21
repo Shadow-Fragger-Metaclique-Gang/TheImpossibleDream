@@ -217,7 +217,7 @@
 
 	if(L.anti_magic_check())
 		visible_message(span_warning("[src] shatters harmlessly against [target]!"))
-		playsound(get_turf(target), 'sound/magic/magic_nulled.ogg', 100)
+		playsound(target, 'sound/magic/magic_nulled.ogg', 100)
 		qdel(src)
 		return BULLET_ACT_BLOCK
 
@@ -247,7 +247,7 @@
 
 	var/obj/item/bone/profane_splinter/S = new
 	limb.add_embedded_object(S, FALSE, TRUE, TRUE)
-	playsound(get_turf(L),pick('sound/combat/fracture/fracturedry (1).ogg','sound/combat/fracture/fracturedry (2).ogg','sound/combat/fracture/fracturedry (3).ogg'),80,TRUE)
+	playsound(L,pick('sound/combat/fracture/fracturedry (1).ogg','sound/combat/fracture/fracturedry (2).ogg','sound/combat/fracture/fracturedry (3).ogg'),80,TRUE)
 
 // RAISE LESSER SKELETON SWARM (T2)
 /datum/action/cooldown/spell/conjure_summon/zizo/skeleton_swarm

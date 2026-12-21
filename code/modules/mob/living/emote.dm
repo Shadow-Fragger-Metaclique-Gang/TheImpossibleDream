@@ -580,7 +580,7 @@
 			if(target.show_redflash())
 				target.flash_fullscreen("redflash1")
 			to_chat(target, span_smallred("Ouch...")) // note that this doesn't deal real pain to prevent people from. like. spamming kisses to paincrit? as funny as that would be
-	playsound(target.loc, pick('sound/vo/kiss (1).ogg','sound/vo/kiss (2).ogg'), 100, FALSE, -1)
+	playsound(target, pick('sound/vo/kiss (1).ogg','sound/vo/kiss (2).ogg'), 100, FALSE, -1)
 	if(user.mind)
 		record_round_statistic(STATS_KISSES_MADE)
 
@@ -636,7 +636,7 @@
 			if(target.show_redflash())
 				target.flash_fullscreen("redflash1")
 			to_chat(target, span_smallred("Ouch..."))
-	playsound(target.loc, pick("sound/vo/lick.ogg"), 100, FALSE, -1)
+	playsound(target, pick("sound/vo/lick.ogg"), 100, FALSE, -1)
 
 /datum/emote/living/spit
 	key = "spit"
@@ -668,9 +668,9 @@
 	if(!user || !target)
 		return
 	if(user.gender == MALE)
-		playsound(target.loc, pick('sound/vo/male/gen/spit.ogg'), 100, FALSE, -1)
+		playsound(target, pick('sound/vo/male/gen/spit.ogg'), 100, FALSE, -1)
 	else
-		playsound(target.loc, pick('sound/vo/female/gen/spit.ogg'), 100, FALSE, -1)
+		playsound(target, pick('sound/vo/female/gen/spit.ogg'), 100, FALSE, -1)
 
 
 /datum/emote/living/hug
@@ -692,7 +692,7 @@
 	if(!user || !target)
 		return
 	if(ishuman(target))
-		playsound(target.loc, pick('sound/vo/hug.ogg'), 100, FALSE, -1)
+		playsound(target, pick('sound/vo/hug.ogg'), 100, FALSE, -1)
 		if(HAS_TRAIT(target, TRAIT_CAUSTIC) && (get_location_accessible(user, BODY_ZONE_CHEST) || get_location_accessible(user, BODY_ZONE_L_ARM) || get_location_accessible(user, BODY_ZONE_R_ARM)) && (get_location_accessible(target, BODY_ZONE_CHEST) || get_location_accessible(target, BODY_ZONE_L_ARM) || get_location_accessible(target, BODY_ZONE_R_ARM))) // basically if you both leave chest/arms uncovered. owie
 			if(user.show_redflash())
 				user.flash_fullscreen("redflash1")
@@ -769,7 +769,7 @@
 			if(user.show_redflash())
 				user.flash_fullscreen("redflash1")
 			to_chat(user, span_smallred("Ouch..."))
-		playsound(target.loc, 'sound/foley/slap.ogg', 100, TRUE, -1)
+		playsound(target, 'sound/foley/slap.ogg', 100, TRUE, -1)
 
 /datum/emote/living/pinch
 	key = "pinch"

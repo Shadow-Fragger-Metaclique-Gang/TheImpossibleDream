@@ -85,7 +85,7 @@
 	if(QDELETED(src) || QDELETED(circle))
 		return FALSE
 	H.visible_message(span_warning("Cracks spiderweb through the air around [H]!"))
-	playsound(get_turf(H), 'sound/magic/shadowstep.ogg', 50, TRUE)
+	playsound(H, 'sound/magic/shadowstep.ogg', 50, TRUE)
 	addtimer(CALLBACK(src, PROC_REF(step_through), H), teleport_delay)
 	return TRUE
 

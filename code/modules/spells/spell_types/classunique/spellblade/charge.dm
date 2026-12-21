@@ -49,7 +49,7 @@
 	H.visible_message(
 		span_warning("[H] barrels forward!"),
 		span_notice("I charge!"))
-	playsound(start, pick('sound/combat/wooshes/bladed/wooshsmall (1).ogg', 'sound/combat/wooshes/bladed/wooshsmall (2).ogg'), 60, TRUE)
+	playsound(H, pick('sound/combat/wooshes/bladed/wooshsmall (1).ogg', 'sound/combat/wooshes/bladed/wooshsmall (2).ogg'), 60, TRUE)
 
 	// Compute perpendicular directions for side-shoving
 	var/list/perp_dirs = get_perpendicular_dirs(facing)

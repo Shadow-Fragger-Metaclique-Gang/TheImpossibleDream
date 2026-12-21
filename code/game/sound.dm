@@ -234,7 +234,10 @@
 		return TRUE
 
 	var/dry_room = !use_reverb || S.environment == SOUND_ENVIRONMENT_NONE
-	position_sound(S, emitter || source_turf, source_turf, hearing_turf, falloff, muffled, dry_room, storey_rules, storey_loss)
+	var/atom/placed = emitter || source_turf
+	if(placed == hearing_turf)
+		placed = src
+	position_sound(S, placed, source_turf, hearing_turf, falloff, muffled, dry_room, storey_rules, storey_loss)
 
 	var/cap
 	if(muffled == SOUND_MUFFLE_ENCLOSED && !storeys)
@@ -262,14 +265,14 @@
 	if(source && !isturf(source) && !isturf(source.loc))
 		// Get topmost atom if source is nested in containers
 		source = get_topmost_atom(source)
+	if(source && (source == listener || (source in listener?.contents)))
+		return null
 	if(!source)
 		source = source_turf
 	else if(ismovable(source) && source.invisibility)
 		var/mob/seeing = listener
 		if(!istype(seeing) || source.invisibility > seeing.see_invisible)
 			source = source_turf
-	if(source == listener || (source in listener?.contents))
-		return null
 	if(source_turf.z != eye_turf.z)
 		return locate(source_turf.x, source_turf.y, eye_turf.z)
 	return source

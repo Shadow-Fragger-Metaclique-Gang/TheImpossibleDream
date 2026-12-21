@@ -55,7 +55,7 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			usr.put_in_hands(I)
 			if (hort)
 				emote("pain", TRUE)
-			playsound(loc, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
+			playsound(src, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
 			if(usr == src)
 				usr.visible_message("<span class='notice'>[usr] rips [I] out of [usr.p_their()] [L.name]!</span>", "<span class='notice'>I successfully remove [I] from my [L.name].</span>")
 			else

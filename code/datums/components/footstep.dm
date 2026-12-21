@@ -58,7 +58,7 @@
 	var/mob/living/LM = parent
 	if(!T.footstep || LM.buckled || LM.lying || !CHECK_MULTIPLE_BITFIELDS(LM.mobility_flags, MOBILITY_STAND | MOBILITY_MOVE) || LM.throwing || LM.movement_type & (VENTCRAWLING | FLYING))
 		if (LM.lying && !LM.buckled && !(!T.footstep || LM.movement_type & (VENTCRAWLING | FLYING))) //play crawling sound if we're lying
-			playsound(T, 'sound/blank.ogg', 15 * volume)
+			playsound(parent, 'sound/blank.ogg', 15 * volume)
 		return
 
 	if(iscarbon(LM))
@@ -94,7 +94,7 @@
 	if(!T)
 		return
 	if(isfile(footstep_sounds) || istext(footstep_sounds))
-		playsound(T, footstep_sounds, volume)
+		playsound(parent, footstep_sounds, volume)
 		return
 	var/turf_footstep
 	switch(footstep_type)
@@ -111,7 +111,7 @@
 	//SANITY CHECK, WILL NOT PLAY A SOUND IF THE LIST IS INVALID
 	if(!footstep_sounds[turf_footstep] || (LAZYLEN(footstep_sounds) < 3))
 		return
-	playsound(T, pick(footstep_sounds[turf_footstep][1]), footstep_sounds[turf_footstep][2], FALSE, footstep_sounds[turf_footstep][3] + e_range)
+	playsound(parent, pick(footstep_sounds[turf_footstep][1]), footstep_sounds[turf_footstep][2], FALSE, footstep_sounds[turf_footstep][3] + e_range)
 
 /datum/component/footstep/proc/play_humanstep()
 	var/turf/open/step_location = prepare_step()
@@ -170,7 +170,7 @@
 		if(RSTL && (humshoes.stepnoise_flag & STEPNOISE_HEELS))
 			RSTL.set_override(override_sound ? FALSE : TRUE)
 
-	var/list/heard = playsound(step_location, used_sound,
+	var/list/heard = playsound(parent, used_sound,
 		volume * used_volume,
 		do_vary,
 		used_extra_range + e_range)

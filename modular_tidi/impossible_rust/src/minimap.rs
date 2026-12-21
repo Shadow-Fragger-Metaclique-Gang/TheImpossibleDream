@@ -9,11 +9,13 @@ use crate::liquid::service::wet_cells;
 pub mod tint {
     pub const NONE: u8 = 0;
     pub const LAST_FLOOR: u8 = 10;
+    pub const WATER: u8 = 11;
     pub const DOOR: u8 = 21;
     pub const DOOR_OPEN: u8 = 22;
     pub const CLUTTER: u8 = 23;
     pub const SHALLOWS: u8 = 24;
     pub const DEEP: u8 = 25;
+    pub const METAL: u8 = 30;
     pub const MASK: u8 = 0x1F;
 }
 
@@ -23,21 +25,21 @@ pub const MAX_DEPTH: u8 = 3;
 const WADE: i32 = 10;
 const SWIM: i32 = 50;
 const DRY: u8 = 0;
-const SHALLOW: u8 = 1;
-const FLOODED: u8 = 2;
+const FULL: u8 = 0x80;
 
 const SWEEPING: usize = 2048;
 const REMEMBERED: usize = 8192;
 
 const BASE64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-fn band(total: i32) -> u8 {
-    if total > SWIM {
-        FLOODED
-    } else if total > WADE {
-        SHALLOW
-    } else {
-        DRY
+fn surface(total: i32, liquid: u8) -> u8 {
+    let liquid = liquid & tint::MASK;
+    match total {
+        ..=WADE => DRY,
+        ..=SWIM if liquid == tint::WATER => tint::SHALLOWS,
+        ..=SWIM => liquid,
+        _ if liquid == tint::WATER => tint::DEEP | FULL,
+        _ => liquid | FULL,
     }
 }
 
@@ -46,7 +48,8 @@ fn shade(tint: u8, code: u8) -> u8 {
         return tint::DOOR_OPEN;
     }
     let cluttered = matches!(code & cell::CLASS_MASK, cell::CLASS_CLIMB | cell::CLASS_DENSE_OBJECT | cell::CLASS_BREAKABLE);
-    if tint <= tint::LAST_FLOOR && cluttered && code & (cell::TURF_DENSE | cell::OPENSPACE) == 0 {
+    let floor = tint <= tint::LAST_FLOOR || tint == tint::METAL;
+    if floor && cluttered && code & (cell::TURF_DENSE | cell::OPENSPACE) == 0 {
         return tint::CLUTTER;
     }
     tint
@@ -167,11 +170,11 @@ impl Atlas {
         true
     }
 
-    pub fn soak(&mut self, x: i32, y: i32, z: i32, total: i32) {
+    pub fn soak(&mut self, x: i32, y: i32, z: i32, total: i32, liquid: u8) {
         let Some(index) = self.index(x, y, z) else {
             return;
         };
-        let wet = band(total);
+        let wet = surface(total, liquid);
         if std::mem::replace(&mut self.levels[(z - 1) as usize].wet[index], wet) != wet {
             self.touch(z);
         }
@@ -217,10 +220,12 @@ impl Atlas {
         let mut level = z;
         for depth in 0..=MAX_DEPTH {
             let plane = &self.levels[(level - 1) as usize];
-            match plane.wet[index] {
-                FLOODED => return tint::DEEP,
-                SHALLOW => return tint::SHALLOWS | depth << DEPTH_SHIFT,
-                _ => {}
+            let wet = plane.wet[index];
+            if wet & FULL != 0 {
+                return wet & tint::MASK;
+            }
+            if wet != DRY {
+                return wet | depth << DEPTH_SHIFT;
             }
             let code = grid.cell_at(x, y, level);
             let tint = plane.tints[index];
@@ -327,17 +332,17 @@ pub fn reset(width: i32, height: i32, levels: i32, links: &[f32]) {
     let mut guard = atlas();
     let mut fresh = Atlas::new(width, height, levels, links);
     if let Some(atlas) = fresh.as_mut() {
-        for (cell, total) in wet_cells() {
-            atlas.soak(key_x(cell), key_y(cell), key_z(cell), total);
+        for (cell, total, liquid) in wet_cells() {
+            atlas.soak(key_x(cell), key_y(cell), key_z(cell), total, liquid);
         }
     }
     *guard = fresh;
 }
 
-pub fn soak(cells: impl Iterator<Item = (u32, i32)>) {
+pub fn soak(cells: &[(u32, i32, u8)]) {
     if let Some(atlas) = atlas().as_mut() {
-        for (cell, total) in cells {
-            atlas.soak(key_x(cell), key_y(cell), key_z(cell), total);
+        for &(cell, total, liquid) in cells {
+            atlas.soak(key_x(cell), key_y(cell), key_z(cell), total, liquid);
         }
     }
 }

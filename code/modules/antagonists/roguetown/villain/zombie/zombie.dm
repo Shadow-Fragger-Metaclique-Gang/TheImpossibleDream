@@ -280,7 +280,7 @@
 	sleep(2 SECONDS) //Second message, another small gap to notice something is very fucking wrong if the previous que wasn't enough.
 	zombie.visible_message(span_warning("[zombie]'s lyfeless eyes begin to light up with an eerie glow."))
 	zombie.vomit(1, blood = TRUE, stun = FALSE)
-	playsound(get_turf(zombie), 'sound/magic/woundheal_crunch.ogg', 80, FALSE, -1) //Horrible noises
+	playsound(zombie, 'sound/magic/woundheal_crunch.ogg', 80, FALSE, -1) //Horrible noises
 	// [SURREALIS-EDIT]
 	// to_chat(zombie, span_narsie("Death is not the end...")) // SURREALIS-EDIT - ORIGINAL
 	to_chat(zombie, span_cult("Death is not the end..."))
@@ -290,7 +290,7 @@
 		zombie.set_resting(FALSE, FALSE) //GET UP, KILL, CONSUME.
 	zombie.visible_message(span_danger("[zombie] stands back up.")) //On par with deadite animals reanimating.
 	zombie.emote("rage") // This is where the fun begins
-	playsound(get_turf(zombie), 'sound/magic/woundheal_crunch.ogg', 80, FALSE, -1) //More horrible noises
+	playsound(zombie, 'sound/magic/woundheal_crunch.ogg', 80, FALSE, -1) //More horrible noises
 	// [SURREALIS-EDIT]
 	// to_chat(zombie, span_narsie(pick("SO... HUNGRY... CRAVE FLESH!", "FLESH... MUST HAVE FLESH!", "HUNGER... KILL... FLESH!"))) // SURREALIS-EDIT - ORIGINAL
 	to_chat(zombie, span_cult(pick("SO... HUNGRY... CRAVE FLESH!", "FLESH... MUST HAVE FLESH!", "HUNGER... KILL... FLESH!")))

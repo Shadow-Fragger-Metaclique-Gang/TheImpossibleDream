@@ -405,16 +405,16 @@
 		if(isarcyne(defender))
 			defender.visible_message(span_danger("[defender] [verb_text] [src] with a reactive ward!"))
 			to_chat(defender, span_notice("My ward [verb_text] the incoming spell!"))
-			playsound(get_turf(defender), pick('sound/combat/parry/shield/magicshield (1).ogg', 'sound/combat/parry/shield/magicshield (2).ogg', 'sound/combat/parry/shield/magicshield (3).ogg'), 100)
+			playsound(defender, pick('sound/combat/parry/shield/magicshield (1).ogg', 'sound/combat/parry/shield/magicshield (2).ogg', 'sound/combat/parry/shield/magicshield (3).ogg'), 100)
 		else
 			var/martial_msg = hitscan ? "[defender] [verb_text] [src]!" : "[defender] [verb_text] [src] back at its caster!"
 			defender.visible_message(span_danger("[martial_msg]"))
 			to_chat(defender, span_notice("My guard [verb_text] the incoming spell!"))
 			var/obj/item/held = defender.get_active_held_item()
 			if(held?.parrysound)
-				playsound(get_turf(defender), pick(held.parrysound), 100)
+				playsound(defender, pick(held.parrysound), 100)
 			else
-				playsound(get_turf(defender), pick(defender.parry_sound), 100)
+				playsound(defender, pick(defender.parry_sound), 100)
 	if(hitscan || !reflect_back(defender))
 		qdel(src) // Hitscan can't visually reflect; also fallback if reflect_back fails
 	else

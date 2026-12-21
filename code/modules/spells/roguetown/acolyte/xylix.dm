@@ -57,7 +57,7 @@
 	double.summoner = user.name
 	double.set_summoned_by(user)
 	user.alpha = saved_alpha
-	animate(user, alpha = 0, time = 0 SECONDS, easing = EASE_IN)
+	animate(user, alpha = 0, time = 0 SECONDS, easing = EASE_IN, tag = "sneak_fade")
 	user.mob_timers[MT_INVISIBILITY] = world.time + 7 SECONDS
 	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living/carbon/human, update_sneak_invis), TRUE), 7 SECONDS)
 	addtimer(CALLBACK(user, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[user] fades back into view."), span_notice("You become visible again.")), 7 SECONDS)
@@ -508,7 +508,7 @@
 		revert_cast()
 		return FALSE
 	var/mob/living/vendettatarget = A
-	playsound(get_turf(vendettatarget), 'sound/combat/clash_struck.ogg', 80, TRUE, soundping = TRUE)
+	playsound(vendettatarget, 'sound/combat/clash_struck.ogg', 80, TRUE, soundping = TRUE)
 	if(vendettatarget != user)
 		user.visible_message("[user] locks eyes with [vendettatarget].")
 		to_chat(user, span_notice("I have formed a Vendetta against [vendettatarget], our battle shall be dramatic!"))

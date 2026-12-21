@@ -6,9 +6,9 @@
 	if(islist(sound_to_play))
 		if(!length(sound_to_play))
 			return FALSE
-		playsound_erp(get_turf(target), pick(sound_to_play), volume, vary, extrarange, travel = SOUND_TRAVEL_CONTAINED)
+		playsound_erp(target, pick(sound_to_play), volume, vary, extrarange, travel = SOUND_TRAVEL_CONTAINED)
 		return TRUE
-	playsound_erp(get_turf(target), sound_to_play, volume, vary, extrarange, travel = SOUND_TRAVEL_CONTAINED)
+	playsound_erp(target, sound_to_play, volume, vary, extrarange, travel = SOUND_TRAVEL_CONTAINED)
 	return TRUE
 
 /mob/living/carbon/human/proc/modular_handle_werewolf_transform_chastity()

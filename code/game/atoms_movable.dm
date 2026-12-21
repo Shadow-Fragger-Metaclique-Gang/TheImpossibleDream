@@ -1110,10 +1110,10 @@ GLOBAL_VAR_INIT(pixel_diff_time, 1)
 		float_bob()
 	else if(!on && (movement_type & FLOATING))
 		setMovetype(movement_type & ~FLOATING)
-		animate(src, pixel_y = base_pixel_y, time = 5)
+		animate(src, pixel_y = base_pixel_y, time = 5, tag = "float")
 
 /atom/movable/proc/float_bob()
-	animate(src, pixel_y = base_pixel_y + 2, time = 10, easing = SINE_EASING, loop = -1)
+	animate(src, pixel_y = base_pixel_y + 2, time = 10, easing = SINE_EASING, loop = -1, tag = "float")
 	animate(pixel_y = base_pixel_y - 2, time = 10, easing = SINE_EASING)
 
 /* Language procs */

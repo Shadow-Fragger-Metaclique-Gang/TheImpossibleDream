@@ -432,6 +432,8 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	if(!can_see(user, flee_from, run_distance))
 		abort(user, blackboard)
 		return NODE_SUCCESS
+	if(isliving(flee_from))
+		user.ai_root.note_sighting(flee_from)
 	var/turf/flee_to = blackboard[AIBLK_FLEE_TO]
 	user.ai_root.movement_upkeep(flee_to)
 	if(!in_range(user, flee_to))
@@ -489,7 +491,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 		return NODE_FAILURE
 	root.set_blackboard_key(AIBLK_BASIC_MOB_FLEEING, TRUE)
 	blackboard -= AIBLK_TECH_THINK_AT
-	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living, recover_from_pain_flight)), AI_PAIN_FLEE_TIME, TIMER_UNIQUE|TIMER_OVERRIDE)
+	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living, recover_from_pain_flight), WEAKREF(flee_from), get_turf(flee_from)), AI_PAIN_FLEE_TIME)
 	return NODE_FAILURE
 
 /mob/living/proc/chance_to_fight_through_pain()
@@ -497,11 +499,18 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	var/skill = max(get_wskill(get_active_held_item(), /datum/skill/combat/unarmed), get_wskill(get_inactive_held_item(), /datum/skill/combat/unarmed))
 	return clamp(AI_PAIN_STAND_BASE + might * AI_PAIN_STAND_PER_STAT + skill * AI_PAIN_STAND_PER_SKILL, AI_PAIN_STAND_MIN, AI_PAIN_STAND_MAX)
 
-/mob/living/proc/recover_from_pain_flight()
+/mob/living/proc/recover_from_pain_flight(datum/weakref/foe_ref, turf/left_at)
 	if(!ai_root || ai_root.order || pet_passive)
 		return
 	ai_cancel_actions()
 	ai_root.clear_blackboard_key(AIBLK_BASIC_MOB_FLEEING)
+	var/list/blackboard = ai_root.blackboard
+	var/mob/living/foe = foe_ref?.resolve()
+	if(!isliving(foe) || foe.stat == DEAD || blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET] || blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC])
+		return
+	blackboard[AIBLK_PURSUIT_SEEN_TARGET] = foe
+	blackboard[AIBLK_PURSUIT_LAST_SEEN_AT] = world.time
+	blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC] = left_at
 
 /bt_action/call_reinforcements
 	var/reinforcements_range = 12

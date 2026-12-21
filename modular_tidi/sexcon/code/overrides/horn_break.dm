@@ -27,7 +27,7 @@
 	var/hurting_thyself = user == target
 	for(var/i in 1 to soundfiles_max)
 		if(i < soundfiles_max) // in the case two mobs target the same horned mob, double check that we're within array range
-			playsound(target.loc, soundfiles[i], 50, TRUE)
+			playsound(target, soundfiles[i], 50, TRUE)
 		sleep(1.5 SECONDS)
 		if(QDELETED(user) || QDELETED(target) || !user.doing || i >= soundfiles_max)
 			break

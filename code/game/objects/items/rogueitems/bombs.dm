@@ -89,7 +89,7 @@
 	return TRUE
 
 /obj/item/explosive/proc/crit(mob/living/target, damtype, armor)
-	playsound(get_turf(target), 'sound/combat/tf2crit.ogg', 100, FALSE)
+	playsound(target, 'sound/combat/tf2crit.ogg', 100, FALSE)
 	if(target.can_be_gibbed())
 		target.visible_message(span_crit("<b>Critical hit!</b> The explosive blasts them to [BOMB_CRIT_LEFTOVERS]!"))
 		target.gib(TRUE, TRUE, FALSE, TRUE)

@@ -6,6 +6,11 @@
 #define FOREST_CELL_RIVER 5
 #define FOREST_CELL_BRIDGE 6
 #define FOREST_IS_WATER(cell) ((cell) == FOREST_CELL_LAKE || (cell) == FOREST_CELL_RIVER)
+#define FOREST_IS_LAND(cell) ((cell) == FOREST_CELL_OPEN || (cell) == FOREST_CELL_TRAIL)
+#define SPAN_ALONG 1
+#define SPAN_FROM 2
+#define SPAN_UNTIL 3
+#define SPAN_OVERHANG 4
 
 /area/rogue/outdoors/woods/procedural
 	name = "The Wild Wood"
@@ -26,8 +31,10 @@
 	var/river_width = 2
 	var/river_clearance = 12
 	var/river_meander = 6
-	var/bridge_spacing_min = 16
-	var/bridge_spacing_max = 26
+	var/bridge_spacing = 190
+	var/bridge_width = 3
+	var/bridge_margin = 12
+	var/bridges_made = 0
 	var/bridge_type = /turf/open/floor/rogue/ruinedwood
 	var/bridge_cross_type = /turf/open/floor/rogue/ruinedwood/turned
 	var/list/trail_axes
@@ -191,6 +198,7 @@
 	if(!water_seed)
 		water_seed = rand(1, 999999)
 	water_rng = new(water_seed)
+	bridges_made = 0
 	var/rivers = water_rng.between(rivers_min, rivers_max)
 	if(rivers)
 		rivers = plan_rivers(cells, flows, width, height, rivers)
@@ -199,7 +207,7 @@
 	for(var/i in 1 to lakes)
 		lakes_made += plan_lake(cells, width, height)
 	connect_land(cells, flows, width, height)
-	log_world("Forest waters [name] level [z] seed [water_seed]: [rivers] rivers, [lakes_made] lakes")
+	log_world("Forest waters [name] level [z] seed [water_seed]: [rivers] rivers, [bridges_made] bridges, [lakes_made] lakes")
 	water_rng = null
 
 /area/rogue/outdoors/woods/procedural/proc/river_index(along, across, width, height, southward)
@@ -213,12 +221,19 @@
 	var/southward = water_rng.chance(50)
 	var/list/keep_out = built_span(cells, width, height, southward)
 	var/side = water_rng.chance(50) ? 1 : -1
-	. = 0
+	var/list/courses = list()
+	var/list/roads = list()
 	for(var/i in 1 to rivers)
-		if(plan_river(cells, flows, width, height, southward, keep_out, side))
-			.++
+		fords = list()
+		var/list/course = plan_river(cells, flows, width, height, southward, keep_out, side)
+		if(course)
+			courses += list(course)
+			roads += list(fords)
 		side = -side
+	fords = null
 	resolve_flows(flows, width, height, southward)
+	plan_bridges(cells, width, height, southward, courses, roads)
+	return length(courses)
 
 /area/rogue/outdoors/woods/procedural/proc/built_span(list/cells, width, height, southward)
 	var/length = southward ? height : width
@@ -279,7 +294,7 @@
 	var/drift = 0
 	var/last = round(across, 1)
 	var/list/course = list()
-	fords = list()
+	var/carved = FALSE
 	for(var/along in 0 to length - 1)
 		var/passing = along <= pass_until
 		var/left = max(1, passing ? pass_from - along : length - along)
@@ -292,16 +307,9 @@
 		course += center
 		for(var/cut in min(last, center) to max(last, center))
 			if(carve_river_cell(cells, flows, width, height, southward, along, cut))
-				. = TRUE
+				carved = TRUE
 		last = center
-	for(var/ford in fords)
-		bridge_row(cells, width, height, southward, text2num(ford), fords[ford])
-	fords = null
-	var/span_at = water_rng.between(round(bridge_spacing_min / 2), bridge_spacing_max)
-	while(span_at < length - 2)
-		bridge_row(cells, width, height, southward, span_at, course[span_at + 1])
-		bridge_row(cells, width, height, southward, span_at + 1, course[span_at + 1])
-		span_at += water_rng.between(bridge_spacing_min, bridge_spacing_max)
+	return carved ? course : null
 
 /area/rogue/outdoors/woods/procedural/proc/carve_river_cell(list/cells, list/flows, width, height, southward, along, across)
 	for(var/offset_along in -river_width to river_width)
@@ -316,22 +324,124 @@
 				if(FOREST_CELL_TRAIL)
 					cells[index] = FOREST_CELL_RIVER
 					if(trail_axes[index] == (southward ? EAST : NORTH))
-						fords["[along + offset_along]"] = across + offset_across
+						fords += along + offset_along
 				else
 					continue
 			flows[index] = 0
 			. = TRUE
 
-/area/rogue/outdoors/woods/procedural/proc/bridge_row(list/cells, width, height, southward, along, across)
-	for(var/heading in list(-1, 1))
-		var/at = across
-		while(TRUE)
-			var/index = river_index(along, at, width, height, southward)
-			if(!index || (cells[index] != FOREST_CELL_RIVER && cells[index] != FOREST_CELL_BRIDGE))
-				break
+/area/rogue/outdoors/woods/procedural/proc/plan_bridges(list/cells, width, height, southward, list/courses, list/roads)
+	for(var/river in 1 to length(courses))
+		var/list/course = courses[river]
+		var/list/crossing = road_span(cells, width, height, southward, course, roads[river])
+		var/on_road = !!crossing
+		if(!crossing)
+			crossing = wild_span(cells, width, height, southward, course)
+		if(!crossing)
+			continue
+		lay_span(cells, width, height, southward, crossing)
+		if(on_road)
+			join_road(cells, width, height, southward, crossing)
+		for(var/heading in list(-1, 1))
+			var/list/span = crossing
+			while(span)
+				span = next_span(cells, width, height, southward, course, span[SPAN_ALONG], heading)
+				if(span)
+					lay_span(cells, width, height, southward, span)
+
+/area/rogue/outdoors/woods/procedural/proc/river_cell(list/cells, along, across, width, height, southward)
+	var/index = river_index(along, across, width, height, southward)
+	return index ? cells[index] : FOREST_CELL_OUTSIDE
+
+/area/rogue/outdoors/woods/procedural/proc/survey_span(list/cells, width, height, southward, list/course, along)
+	if(along < 0 || along + bridge_width > length(course))
+		return null
+	var/from = INFINITY
+	var/until = -INFINITY
+	var/water = 0
+	for(var/lane in along to along + bridge_width - 1)
+		var/low = course[lane + 1]
+		if(river_cell(cells, lane, low, width, height, southward) != FOREST_CELL_RIVER)
+			return null
+		var/high = low
+		while(river_cell(cells, lane, low - 1, width, height, southward) == FOREST_CELL_RIVER)
+			low--
+		while(river_cell(cells, lane, high + 1, width, height, southward) == FOREST_CELL_RIVER)
+			high++
+		from = min(from, low)
+		until = max(until, high)
+		water += high - low + 1
+	for(var/lane in along to along + bridge_width - 1)
+		for(var/across in from - 1 to until + 1)
+			var/cell = river_cell(cells, lane, across, width, height, southward)
+			if(FOREST_IS_LAND(cell))
+				continue
+			if(cell != FOREST_CELL_RIVER || across < from || across > until)
+				return null
+	return list(along, from, until, (until - from + 1) * bridge_width - water)
+
+/area/rogue/outdoors/woods/procedural/proc/road_span(list/cells, width, height, southward, list/course, list/road)
+	if(!length(road))
+		return null
+	var/total = 0
+	for(var/along in road)
+		total += along
+	var/ideal = round(total / length(road) - (bridge_width - 1) / 2, 1)
+	var/cheapest = INFINITY
+	for(var/along in ideal - bridge_margin to ideal + bridge_margin)
+		var/list/span = survey_span(cells, width, height, southward, course, along)
+		if(!span)
+			continue
+		var/cost = span[SPAN_OVERHANG] + abs(along - ideal) * 2
+		if(cost < cheapest)
+			cheapest = cost
+			. = span
+
+/area/rogue/outdoors/woods/procedural/proc/wild_span(list/cells, width, height, southward, list/course)
+	var/start = water_rng.between(0, length(course) - bridge_width)
+	for(var/reach in 0 to length(course))
+		for(var/along in list(start + reach, start - reach))
+			var/list/span = survey_span(cells, width, height, southward, course, along)
+			if(span)
+				return span
+
+/area/rogue/outdoors/woods/procedural/proc/next_span(list/cells, width, height, southward, list/course, from, heading)
+	var/room = heading > 0 ? length(course) - bridge_width - bridge_margin - from : from - bridge_margin
+	for(var/distance in bridge_spacing to room)
+		if(. && distance > bridge_spacing + bridge_margin * 2)
+			return
+		var/list/span = survey_span(cells, width, height, southward, course, from + distance * heading)
+		if(span && (!. || span[SPAN_OVERHANG] < .[SPAN_OVERHANG]))
+			. = span
+
+/area/rogue/outdoors/woods/procedural/proc/lay_span(list/cells, width, height, southward, list/span)
+	for(var/lane in span[SPAN_ALONG] to span[SPAN_ALONG] + bridge_width - 1)
+		for(var/across in span[SPAN_FROM] to span[SPAN_UNTIL])
+			var/index = river_index(lane, across, width, height, southward)
 			cells[index] = FOREST_CELL_BRIDGE
 			bridge_axes[index] = southward ? EAST : NORTH
-			at += heading
+	bridges_made++
+
+/area/rogue/outdoors/woods/procedural/proc/join_road(list/cells, width, height, southward, list/span)
+	var/first = span[SPAN_ALONG]
+	var/last = first + bridge_width - 1
+	for(var/outward in list(-1, 1))
+		var/end = outward < 0 ? span[SPAN_FROM] : span[SPAN_UNTIL]
+		var/road
+		for(var/reach in 0 to bridge_margin * 2)
+			if(river_cell(cells, last + reach, end + outward, width, height, southward) == FOREST_CELL_TRAIL)
+				road = last + reach
+				break
+			if(river_cell(cells, first - reach, end + outward, width, height, southward) == FOREST_CELL_TRAIL)
+				road = first - reach
+				break
+		if(isnull(road))
+			continue
+		for(var/lane in min(road, first) to max(road, last))
+			for(var/step in 1 to trail_width)
+				var/index = river_index(lane, end + outward * step, width, height, southward)
+				if(index && cells[index] == FOREST_CELL_OPEN)
+					cells[index] = FOREST_CELL_TRAIL
 
 /area/rogue/outdoors/woods/procedural/proc/beside(index, direction, width, height)
 	switch(direction)
@@ -463,12 +573,12 @@
 				for(var/index in land)
 					if(cells[index] != FOREST_CELL_OUTSIDE)
 						cells[index] = isnull(flows[index]) ? FOREST_CELL_LAKE : FOREST_CELL_RIVER
-			else if(!span_to(cells, labels, joined, land, width, height))
+			else if(!span_to(cells, flows, labels, joined, land, width, height))
 				continue
 			joined[label] = TRUE
 			progress = TRUE
 
-/area/rogue/outdoors/woods/procedural/proc/span_to(list/cells, list/labels, list/joined, list/land, width, height)
+/area/rogue/outdoors/woods/procedural/proc/span_to(list/cells, list/flows, list/labels, list/joined, list/land, width, height)
 	var/label = labels[land[1]]
 	var/shortest = INFINITY
 	var/span_start
@@ -494,7 +604,10 @@
 		cells[plank] = FOREST_CELL_BRIDGE
 		bridge_axes[plank] = (span_direction & (EAST|WEST)) ? EAST : NORTH
 		labels[plank] = label
+		if(isnull(flows[plank]))
+			flows[plank] = 0
 		plank = beside(plank, span_direction, width, height)
+	bridges_made++
 	return TRUE
 
 /area/rogue/outdoors/woods/procedural/proc/lay_bridge(list/cells, width, height, index, turf/ground)
@@ -505,7 +618,7 @@
 		if(!(side & (EAST|WEST)) != !upright)
 			continue
 		var/beyond = beside(index, side, width, height)
-		if(beyond && FOREST_IS_WATER(cells[beyond]))
+		if(beyond && cells[beyond] != FOREST_CELL_BRIDGE)
 			var/rail_type = rails["[side]"]
 			new rail_type(ground)
 
@@ -524,7 +637,8 @@
 		var/bed_type = flow ? /turf/open/floor/rogue/water_bed/river : /turf/open/floor/rogue/water_bed
 		var/surface_type = flow ? /turf/open/water/river/flow/deep : /turf/open/water/cleanshallow/deep
 		if(cell == FOREST_CELL_BRIDGE)
-			ground.carve_water_bed(bed_type, flow || SOUTH)
+			if(!isnull(flow))
+				ground.carve_water_bed(bed_type, flow || SOUTH)
 			lay_bridge(cells, width, height, index, ground)
 		else
 			ground.carve_water(bed_type, surface_type, flow || SOUTH)
@@ -537,3 +651,8 @@
 #undef FOREST_CELL_RIVER
 #undef FOREST_CELL_BRIDGE
 #undef FOREST_IS_WATER
+#undef FOREST_IS_LAND
+#undef SPAN_ALONG
+#undef SPAN_FROM
+#undef SPAN_UNTIL
+#undef SPAN_OVERHANG

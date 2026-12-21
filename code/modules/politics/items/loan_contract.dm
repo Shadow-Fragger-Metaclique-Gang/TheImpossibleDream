@@ -99,7 +99,7 @@
 	var/lender_label = SStreasury.indenture_faction_label(issuing_fund)
 	user.visible_message(span_notice("[user] signs the loan contract and pockets [lender_label]'s coin."), \
 		span_notice("I accept the loan of [principal]m from [lender_label], repayable in [term_days] day\s at [pct]%/day. Total due: [total_due]m."))
-	playsound(get_turf(user), 'sound/misc/gold_license.ogg', 60, FALSE, -1)
+	playsound(user, 'sound/misc/gold_license.ogg', 60, FALSE, -1)
 	send_ooc_note("<b>MEISTER:</b> Loan of [principal]m received from [lender_label]. [total_due]m will be collected on day [L.due_on_day].", name = user.real_name)
 	qdel(src)
 
@@ -150,7 +150,7 @@
 	var/datum/loan/L = new(null, principal, term_days, interest_rate, issuer_name, issuing_fund, target_fund)
 	SStreasury.loans += L
 	record_round_statistic(STATS_LOANS_ISSUED, 1)
-	playsound(get_turf(user), 'sound/misc/gold_license.ogg', 60, FALSE, -1)
+	playsound(user, 'sound/misc/gold_license.ogg', 60, FALSE, -1)
 	SStreasury.announce_indenture_acceptance(L, user)
 	log_admin("INDENTURE SEALED: [key_name(user)] accepted [principal]m from [issuing_fund.name] on behalf of [target_fund.name] over [term_days]d at [pct]%/day.")
 	qdel(src)

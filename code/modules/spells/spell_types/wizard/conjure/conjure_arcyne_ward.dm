@@ -409,7 +409,7 @@
 	if(ward_owner && damage_amount > 0)
 		var/turf/T = get_turf(ward_owner)
 		new /obj/effect/temp_visual/spell_impact(T, GLOW_COLOR_ARCANE, SPELL_IMPACT_LOW)
-		playsound(T, 'sound/magic/clang.ogg', 50, TRUE)
+		playsound(ward_owner, 'sound/magic/clang.ogg', 50, TRUE)
 		flash_ward()
 		if(prob(50))
 			do_sparks(2, FALSE, T)

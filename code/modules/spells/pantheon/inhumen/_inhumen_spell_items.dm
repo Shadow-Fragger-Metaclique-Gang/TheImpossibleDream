@@ -523,7 +523,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 	stored_value += value
 	to_chat(user, span_warning("The contents compress into entropic dust... <br>(Current Value: [stored_value])"))
 
-	playsound(user.loc, 'sound/misc/smelter_sound.ogg', 50, FALSE)
+	playsound(user, 'sound/misc/smelter_sound.ogg', 50, FALSE)
 	qdel(I)
 	return TRUE
 
@@ -566,7 +566,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 			qdel(I)
 			processed++
 
-		playsound(user.loc, 'sound/misc/smelter_sound.ogg', 25, FALSE)
+		playsound(user, 'sound/misc/smelter_sound.ogg', 25, FALSE)
 
 	// Final feedback
 	if(processed > 0)
@@ -599,7 +599,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		qdel(I)
 
 		to_chat(user, span_warning("The contents compress into entropic dust... <br>(Current Value: [stored_value])"))
-		playsound(user.loc, 'sound/misc/smelter_sound.ogg', 25, FALSE)
+		playsound(user, 'sound/misc/smelter_sound.ogg', 25, FALSE)
 		return
 
 	if(isturf(target))
@@ -652,7 +652,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 			new /obj/item/natural/stone(T)
 
 		stored_value -= count
-		playsound(user.loc, 'sound/misc/smelter_sound.ogg', 20, FALSE)
+		playsound(user, 'sound/misc/smelter_sound.ogg', 20, FALSE)
 
 	to_chat(user, span_notice("The First Law loosens its grip... <br>(Remaining Value: [stored_value])"))
 	update_icon()
@@ -969,7 +969,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		to_chat(T, span_notice("For a fleeting moment, the principles of transmutation become clear... But you soon realize those are just the basics!"))
 
 	qdel(src)
-	playsound(T.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+	playsound(T,'sound/misc/smelter_sound.ogg', 50, FALSE)
 	sleep(30)
 	to_chat(T, span_artery("<i>...Huh?</i>"))
 	sleep(30)
@@ -1029,7 +1029,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 			sleep(50)
 
 	to_chat(user, span_notice("The vial dulls and crumbles away."))
-	playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+	playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 	qdel(src)
 
 /obj/item/matthios_canister/warsmith
@@ -1078,7 +1078,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 				return TRUE
 
 			current_scrap = min(current_scrap + 1, needed_scrap)
-			playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+			playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 			qdel(I)
 
 			var/color_to_use = ingredient_colors[/obj/item/scrap]
@@ -1100,7 +1100,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 				return TRUE
 
 			has_needle = TRUE
-			playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+			playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 			qdel(I)
 
 			var/color_to_use = ingredient_colors[/obj/item/needle]
@@ -1144,7 +1144,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 				current_color = color_to_use
 
 			to_chat(user, span_notice("You feed [to_transfer] measure\s of fiber into the mixture. ([current_fibers]/[needed_fibers])"))
-			playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+			playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 			update_icon()
 			check_completion(user)
 
@@ -1167,7 +1167,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 				current_color = color_to_use
 
 			to_chat(user, span_notice("The fiber is reduced and drawn into the mixture. ([current_fibers]/[needed_fibers])"))
-			playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+			playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 			update_icon()
 			check_completion(user)
 
@@ -1230,7 +1230,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		to_chat(user, span_notice("The mixture settles, awkwardly. You estimate [uses] uses remain."))
 	else
 		to_chat(user, span_warning("The vial burns out, its contents fully spent."))
-		playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+		playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 		qdel(src)
 
 /obj/item/matthios_canister/kingswine
@@ -1292,7 +1292,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 
 			qdel(I)
 			current_color = "#5c0a0a"
-			playsound(user.loc,'sound/misc/lava_death.ogg', 50, FALSE)
+			playsound(user,'sound/misc/lava_death.ogg', 50, FALSE)
 			to_chat(user, span_warning("The meaty component dissolves into a thick slurry. ([current_liquid]/[needed_liquid])"))
 			update_icon()
 			check_completion(user)
@@ -1555,7 +1555,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		to_chat(user, span_notice("The tincture settles uneasily. You estimate [uses] uses remain."))
 	else
 		to_chat(user, span_warning("The vial empties, its contents spent."))
-		playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+		playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 		qdel(src)
 
 	return TRUE
@@ -1597,7 +1597,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		return
 	if(!do_after(user, 1 SECONDS))
 		return
-	playsound(user.loc, 'sound/magic/swap.ogg', 25, TRUE, -2)
+	playsound(user, 'sound/magic/swap.ogg', 25, TRUE, -2)
 	if(findtext(LOWER_TEXT(name), "ruined"))
 		to_chat(user, span_warning("[src] crumbles into ash in your hands."))
 		new /obj/item/natural/ash(get_turf(src))

@@ -103,11 +103,6 @@
 	dir = turn(dirin, 180)
 	lockdir = dir
 
-/obj/structure/roguewindow/openclose/Initialize(mapload)
-	..()
-	lockdir = dir
-	icon_state = base_state
-
 /obj/structure/roguewindow/openclose/reinforced
 	desc = "A glass window. This one looks reinforced with a metal mesh; you would have to \
 	open it to see very much outside."
@@ -120,25 +115,15 @@
 	dir = turn(dirin, 180)
 	lockdir = dir
 
-/obj/structure/roguewindow/openclose/reinforced/Initialize(mapload)
-	..()
-	lockdir = dir
-	icon_state = base_state
-
 /obj/structure/roguewindow/openclose/reinforced/brick
 	desc = "A glass window. This one looks reinforced with a metal frame."
-	icon_state = "brickwindowdir"
+	icon_state = "brickwindow"
 	base_state = "brickwindow"
 	max_integrity = 1000	//Better than reinforced by a bit; metal frame.
 
 /obj/structure/roguewindow/openclose/reinforced/brick/OnCrafted(dirin)
 	dir = turn(dirin, 180)
 	lockdir = dir
-
-/obj/structure/roguewindow/openclose/reinforced/brick/Initialize(mapload)
-	..()
-	lockdir = dir
-	icon_state = base_state
 
 /obj/structure/roguewindow/harem1
 	name = "shrafa window"
@@ -161,7 +146,6 @@
 
 /obj/structure/roguewindow/openclose/Initialize(mapload)
 	lockdir = dir
-	icon_state = base_state
 	GLOB.TodUpdate += src
 	..()
 
@@ -225,6 +209,15 @@
 	set_opacity(TRUE)
 	update_icon()
 
+
+/obj/structure/roguewindow/proc/mend()
+	if(brokenstate)
+		brokenstate = FALSE
+		set_climbable(FALSE)
+		set_opacity(initial(opacity))
+	obj_broken = FALSE
+	density = TRUE
+	update_icon()
 
 /obj/structure/roguewindow/CanAStarPass(ID, to_dir, caller)
 	. = ..()

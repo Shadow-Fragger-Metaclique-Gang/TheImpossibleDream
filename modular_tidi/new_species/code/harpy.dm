@@ -460,7 +460,7 @@
 /datum/status_effect/debuff/harpy_flight/on_apply()
 	. = ..()
 	harpy = owner
-	animate(harpy, pixel_y = harpy.pixel_y + 3, time = 6, loop = -1) // thank you shadowdeath6
+	animate(harpy, pixel_y = harpy.pixel_y + 3, time = 6, loop = -1, tag = "harpy_flight") // thank you shadowdeath6
 	animate(pixel_y = harpy.pixel_y - 3, time = 6) // thank you oog
 	harpy.drop_all_held_items()
 	if(istype(harpy_wings))
@@ -521,7 +521,7 @@
 	harpy.remove_movespeed_modifier(MOVESPEED_ID_HARPY_FLIGHT)
 	harpy.flying = FALSE
 	remove_signals()
-	animate(harpy)
+	animate(harpy, tag = "harpy_flight")
 	REMOVE_TRAIT(harpy, TRAIT_SPELLCOCKBLOCK, TRAIT_STATUS_EFFECT)
 	for(var/obj/item/rogueweapon/huntingknife/idagger/harpy_talons/talons in harpy.held_items)
 		harpy.dropItemToGround(talons, TRUE)
@@ -616,7 +616,7 @@
 /datum/status_effect/debuff/harpy_passenger/on_apply()
 	. = ..()
 	passenger = owner
-	animate(passenger, pixel_y = passenger.pixel_y + 3, time = 6, loop = -1) // thank you shadowdeath6
+	animate(passenger, pixel_y = passenger.pixel_y + 3, time = 6, loop = -1, tag = "harpy_flight") // thank you shadowdeath6
 	animate(pixel_y = passenger.pixel_y - 3, time = 6) // thank you oog
 	passenger.setMovetype(passenger.movement_type | FLYING)
 	passenger.drop_all_held_items() // think fast chucklenuts
@@ -631,7 +631,7 @@
 /datum/status_effect/debuff/harpy_passenger/on_remove()
 	. = ..()
 	passenger = owner
-	animate(passenger)
+	animate(passenger, tag = "harpy_flight")
 	for(var/obj/item/harpy_leg/I in passenger.held_items)
 		qdel(I)
 	if(passenger.pulledby)

@@ -61,7 +61,7 @@
 	for(var/mob/living/L in range(area_of_effect, T))
 		if(L.anti_magic_check())
 			L.visible_message(span_warning("The binding can't seem to latch onto [L]!"))
-			playsound(get_turf(L), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(L, 'sound/magic/magic_nulled.ogg', 100)
 			continue
 		if(spell_guard_check(L, TRUE, caster))
 			L.visible_message(span_warning("[L] breaks free of the binding!"))

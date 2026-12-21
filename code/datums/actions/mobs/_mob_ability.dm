@@ -29,10 +29,10 @@
 		span_userdanger("I brace against [charger], the impact drives through my armor!"))
 	var/obj/item/held = victim.get_active_held_item()
 	if(held?.parrysound)
-		playsound(get_turf(victim), pick(held.parrysound), 100, TRUE)
+		playsound(victim, pick(held.parrysound), 100, TRUE)
 	else
-		playsound(get_turf(victim), pick(victim.parry_sound), 100, TRUE)
-	playsound(get_turf(charger), 'sound/combat/ground_smash_start.ogg', 80, TRUE)
+		playsound(victim, pick(victim.parry_sound), 100, TRUE)
+	playsound(charger, 'sound/combat/ground_smash_start.ogg', 80, TRUE)
 	victim.remove_status_effect(/datum/status_effect/buff/clash)
 	victim.apply_status_effect(/datum/status_effect/buff/parry_buffer)
 	victim.start_harm(charger, src)

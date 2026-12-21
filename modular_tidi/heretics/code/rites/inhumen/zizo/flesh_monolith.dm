@@ -135,7 +135,7 @@
 		return FALSE
 	user.say(",w --et pars Magni Operis Eius eris!")
 	user.playsound_local(user, 'sound/magic/swap.ogg', 50, FALSE)
-	playsound(get_turf(target), 'sound/combat/brutal_impalement.ogg', 100, TRUE)
+	playsound(target, 'sound/combat/brutal_impalement.ogg', 100, TRUE)
 
 	if(target.stat != DEAD)
 		target.emote("superagony")

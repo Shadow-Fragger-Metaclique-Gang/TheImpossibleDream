@@ -168,7 +168,7 @@
 	if(force)
 		if(user.used_intent)
 			if(!user.used_intent.noaa)
-				playsound(get_turf(src), pick(swingsound), 100, FALSE, -1)
+				playsound(src, pick(swingsound), 100, FALSE, -1)
 			if(user.used_intent.no_attack) //BYE!!!
 				return
 	else
@@ -291,9 +291,9 @@
 		if(!M.armor_sounded_blunted_hit())
 			var/tempsound = cached_intent?.hitsound
 			if(tempsound)
-				playsound(M.loc, tempsound, 100, FALSE, -1)
+				playsound(M, tempsound, 100, FALSE, -1)
 			else
-				playsound(M.loc, "nodmg", 100, FALSE, -1)
+				playsound(M, "nodmg", 100, FALSE, -1)
 		// [/SURREALIS-EDIT]
 
 		// [SURREALIS-EDIT] - SEXCON - (New proc in modular_tidi/sexcon/code/overrides/addictions.dm)
@@ -381,7 +381,7 @@
 			cleave_targets_hit++
 			var/tempsound = user.used_intent?.hitsound
 			if(tempsound)
-				playsound(L.loc, tempsound, 100, FALSE, -1)
+				playsound(L, tempsound, 100, FALSE, -1)
 			log_combat(user, L, "cleaved", src.name, zone=user.zone_selected, intent=user.used_intent.name)
 	cleave_sharpness_mult = 1
 
@@ -683,7 +683,7 @@
 		var/current_turf = get_turf(src)
 		var/throwdir = get_dir(get_turf(user), current_turf)
 		var/target_turf = get_ranged_target_turf(current_turf, throwdir, dist)
-		playsound(current_turf, sfx, 100, TRUE)
+		playsound(src, sfx, 100, TRUE)
 		throw_at(target_turf, dist, 12, user, FALSE)
 
 /turf/proc/attacked_by(obj/item/I, mob/living/user, multiplier)
@@ -869,7 +869,7 @@
 			if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 				adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
 			user.changeNext_move(adf)
-			playsound(get_turf(src), pick(swingsound), 100, FALSE, -1)
+			playsound(src, pick(swingsound), 100, FALSE, -1)
 			user.aftermiss()
 		if(!proximity_flag && ismob(target) && !user.used_intent?.noaa) //this block invokes miss cost clicking on seomone who isn't adjacent to you
 			var/adf = user.used_intent.clickcd
@@ -878,7 +878,7 @@
 			if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 				adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
 			user.changeNext_move(adf)
-			playsound(get_turf(src), pick(swingsound), 100, FALSE, -1)
+			playsound(src, pick(swingsound), 100, FALSE, -1)
 			user.aftermiss()
 
 // Called if the target gets deleted by our attack

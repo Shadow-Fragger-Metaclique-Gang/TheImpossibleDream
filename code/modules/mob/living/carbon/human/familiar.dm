@@ -46,7 +46,7 @@
 			visible_message(span_notice("[user] pets [src]."), \
 							span_notice("[user] pets you."), null, null, user)
 			to_chat(user, span_notice("I pet [src]."))
-			playsound(loc, 'sound/blank.ogg', 50, TRUE, -1)
+			playsound(src, 'sound/blank.ogg', 50, TRUE, -1)
 		return TRUE
 
 /datum/status_effect/buff/healing/familiar
@@ -177,7 +177,7 @@
 /datum/species/familiar/send_voice(mob/living/carbon/human/species/familiar/H)
 	if(!length(H.voiceclips))
 		return
-	playsound(get_turf(H), pick(H.voiceclips), 80, TRUE, -1)
+	playsound(H, pick(H.voiceclips), 80, TRUE, -1)
 
 /datum/species/familiar/regenerate_icons(mob/living/carbon/human/H)
 	H.base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB)

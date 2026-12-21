@@ -119,7 +119,7 @@
 
 /obj/bullet_act(obj/projectile/P)
 	. = ..()
-	playsound(src.loc, P.hitsound, 50, TRUE)
+	playsound(src, P.hitsound, 50, TRUE)
 	visible_message(span_danger("[src] is hit by \a [P]!"), null, null, COMBAT_MESSAGE_RANGE)
 	if(!QDELETED(src)) //Bullet on_hit effect might have already destroyed this object
 		take_damage(P.damage, P.damage_type, P.flag, 0, turn(P.dir, 180), P.armor_penetration, P.object_damage_multiplier)
@@ -261,7 +261,7 @@ GLOBAL_DATUM_INIT(acid_overlay, /mutable_appearance, mutable_appearance('icons/e
 		return
 	obj_broken = TRUE
 	if(break_sound)
-		playsound(get_turf(src), break_sound, 80, TRUE)
+		playsound(src, break_sound, 80, TRUE)
 	if(break_message)
 		visible_message(break_message)
 	SEND_SIGNAL(src, COMSIG_ITEM_BROKEN)

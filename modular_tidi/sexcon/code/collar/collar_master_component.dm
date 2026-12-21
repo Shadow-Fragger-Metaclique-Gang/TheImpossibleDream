@@ -351,7 +351,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	var/turf/T = get_turf(pet)
 	if(T)
 		new /obj/effect/temp_visual/cult/sparks(T)
-		playsound(T, list('sound/items/stunmace_hit (1).ogg','sound/items/stunmace_hit (2).ogg'), 50, TRUE)
+		playsound(pet, list('sound/items/stunmace_hit (1).ogg','sound/items/stunmace_hit (2).ogg'), 50, TRUE)
 		do_sparks(2, FALSE, pet)
 
 	// Add a temporary overlay effect

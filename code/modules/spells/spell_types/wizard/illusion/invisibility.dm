@@ -47,7 +47,7 @@
 	target.visible_message(span_warning("[target] starts to fade into thin air!"), span_notice("You start to become invisible!"))
 	var/dur = 15 + min(max(user.STAINT - 10, 0) * 2.5, 12.5)
 	var/total_dur = fade_time + (dur SECONDS)
-	animate(target, alpha = 0, time = fade_time, easing = EASE_IN)
+	animate(target, alpha = 0, time = fade_time, easing = EASE_IN, tag = "sneak_fade")
 	target.mob_timers[MT_INVISIBILITY] = world.time + total_dur
 	addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living, update_sneak_invis), TRUE), total_dur)
 	addtimer(CALLBACK(target, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[target] fades back into view."), span_notice("You become visible again.")), total_dur)

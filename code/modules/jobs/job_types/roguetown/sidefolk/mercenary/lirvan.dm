@@ -393,7 +393,7 @@ third; SUNSET, little neat ability. it may be buggy. don't quote me on that. it 
 	var/old_pass = H.pass_flags
 	var/prev_pixel_z = H.pixel_z
 	H.pass_flags |= PASSMOB
-	animate(H, pixel_z = prev_pixel_z + 24, time = 2, easing = EASE_OUT) //i literally copy/pasted this i rly hope it works tee hee :3
+	animate(H, pixel_z = prev_pixel_z + 24, time = 2, easing = EASE_OUT, tag = "special_intent") //i literally copy/pasted this i rly hope it works tee hee :3
 
 	sleep(delay)
 
@@ -416,7 +416,7 @@ third; SUNSET, little neat ability. it may be buggy. don't quote me on that. it 
 			break
 		H.forceMove(next)
 
-	animate(H, pixel_z = prev_pixel_z, time = 1, easing = EASE_IN)
+	animate(H, pixel_z = prev_pixel_z, time = 1, easing = EASE_IN, tag = "special_intent")
 	H.pass_flags = old_pass
 	if(dragon_afterimage)
 		dragon_afterimage.fade_out()

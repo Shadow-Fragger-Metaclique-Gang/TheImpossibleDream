@@ -6,7 +6,7 @@
 
 /mob/living/simple_animal/attacked_by(obj/item/I, mob/living/user)
 	if(I.force_dynamic < force_threshold || I.damtype == STAMINA)
-		playsound(loc, 'sound/blank.ogg', I.get_clamped_volume(), TRUE, -1)
+		playsound(src, 'sound/blank.ogg', I.get_clamped_volume(), TRUE, -1)
 	else
 		var/selzone = resolve_melee_zone(user, I)
 		var/hitlim = simple_limb_hit(selzone)
@@ -134,7 +134,7 @@
 				visible_message(span_notice("[M] [response_help_continuous] [src]."), \
 								span_notice("[M] [response_help_continuous] you."), null, null, M)
 				to_chat(M, span_notice("I [response_help_simple] [src]."))
-				playsound(loc, 'sound/blank.ogg', 50, TRUE, -1)
+				playsound(src, 'sound/blank.ogg', 50, TRUE, -1)
 			return TRUE
 
 		if(INTENT_GRAB)
@@ -150,7 +150,7 @@
 				to_chat(M, span_warning("I don't want to hurt [src]!"))
 				return
 			M.do_attack_animation(src, M.used_intent.animname)
-			playsound(loc, attacked_sound, 25, TRUE, -1)
+			playsound(src, attacked_sound, 25, TRUE, -1)
 			var/damage = M.get_punch_dmg()
 			next_attack_msg.Cut()
 			var/selzone = resolve_melee_zone(M)
@@ -254,7 +254,7 @@
 			to_chat(M, span_warning("I don't want to hurt [src]!"))
 			return
 		M.do_attack_animation(src, M.used_intent.animname)
-		playsound(loc, attacked_sound, 25, TRUE, -1)
+		playsound(src, attacked_sound, 25, TRUE, -1)
 		var/damage = M.get_punch_dmg()
 		next_attack_msg.Cut()
 		var/selzone = resolve_melee_zone(M)
@@ -303,7 +303,7 @@
 	var/damage = 10*(user.STASTR/20)
 	if(HAS_TRAIT(user, TRAIT_STRONGBITE))
 		damage = damage*2
-	playsound(user.loc, "smallslash", vol = 50, vary = FALSE, extrarange = -1, ignore_walls = FALSE, quiet = TRUE)
+	playsound(user, "smallslash", vol = 50, vary = FALSE, extrarange = -1, ignore_walls = FALSE, quiet = TRUE)
 	user.next_attack_msg.Cut()
 	if(stat == DEAD)
 		if(user.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder))
@@ -330,7 +330,7 @@
 				else
 					user.visible_message(span_warning("[user] drinks from [vampire_victim]!"),\
 					span_warning("I drink from [vampire_victim]!"))
-					playsound(user.loc, 'sound/misc/drink_blood.ogg', vol = 50, vary = FALSE, extrarange = -4, ignore_walls = FALSE, quiet = TRUE)
+					playsound(user, 'sound/misc/drink_blood.ogg', vol = 50, vary = FALSE, extrarange = -4, ignore_walls = FALSE, quiet = TRUE)
 					vampire_victim.blood_volume -= 100
 					if(bloodleft < 100)
 						vampire_victim.blood_volume = 0

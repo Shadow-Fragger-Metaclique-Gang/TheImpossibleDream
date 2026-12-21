@@ -398,7 +398,7 @@
 	// if(C.apply_damage(damage, BRUTE, limb_grabbed, armor_block)) // SURREALIS-EDIT - ORIGINAL
 	if(C.apply_damage(C.armor_reduced_damage(damage, armor_block, null), BRUTE, limb_grabbed, 0))
 	// [/SURREALIS-EDIT]
-		playsound(C.loc, "smallslash", vol = 50, vary = FALSE, extrarange = -1, ignore_walls = FALSE, quiet = TRUE)
+		playsound(C, "smallslash", vol = 50, vary = FALSE, extrarange = -1, ignore_walls = FALSE, quiet = TRUE)
 		var/datum/wound/caused_wound = limb_grabbed.bodypart_attacked_by(BCLASS_BITE, damage, user, sublimb_grabbed, crit_message = TRUE)
 		if(user.mind && caused_wound)
 			/*

@@ -164,7 +164,7 @@
 	H.apply_status_effect(/datum/status_effect/debuff/hamstring)
 	H.visible_message(span_warning("The strike from [user]'s weapon causes [H] to go stiff!"), vision_distance = COMBAT_MESSAGE_RANGE)
 	H.emote("pain")
-	playsound(get_turf(H), 'sound/combat/brutal_impalement.ogg', 100, TRUE)
+	playsound(H, 'sound/combat/brutal_impalement.ogg', 100, TRUE)
 	qdel(src)
 
 /datum/status_effect/hamstring/proc/hand_attack(datum/source, mob/living/carbon/human/M, mob/living/carbon/human/H, datum/martial_art/attacker_style)
@@ -177,7 +177,7 @@
 	H.apply_status_effect(/datum/status_effect/debuff/hamstring)
 	H.visible_message(span_warning("The strike from [M]'s fist causes [H] to go stiff!"), vision_distance = COMBAT_MESSAGE_RANGE)
 	H.emote("pain")
-	playsound(get_turf(H), 'sound/combat/brutal_impalement.ogg', 100, TRUE)
+	playsound(H, 'sound/combat/brutal_impalement.ogg', 100, TRUE)
 	qdel(src)
 
 /atom/movable/screen/alert/status_effect/debuff/hamstring
@@ -400,7 +400,7 @@
 		return FALSE
 	else
 		spelltarget.emote("painscream")
-		playsound(get_turf(spelltarget), 'sound/combat/brutal_impalement.ogg', 100, TRUE)
+		playsound(spelltarget, 'sound/combat/brutal_impalement.ogg', 100, TRUE)
 		playsound(spelltarget, 'sound/misc/adrenaline_rush.ogg', 100, TRUE)
 		to_chat(span_bloody("My heart races, as my lyfeblood begins to liquefy and bleed faster!"))
 		if(spelltarget.anti_magic_check(TRUE, TRUE))

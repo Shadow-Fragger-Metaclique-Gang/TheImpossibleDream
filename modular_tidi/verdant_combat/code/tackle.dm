@@ -68,8 +68,8 @@
 	if(target.client?.prefs.showrolls)
 		to_chat(target, span_info("Tackle resistance chance: [resist_chance]%!"))
 
-	playsound(get_turf(src), "punch_hard", 100, TRUE)
-	playsound(get_turf(src), "bodyfall", 100, TRUE)
+	playsound(src, "punch_hard", 100, TRUE)
+	playsound(src, "bodyfall", 100, TRUE)
 	if(prob(resist_chance))
 		visible_message(span_boldwarning("[src] tackles [target] to the ground, but [target] resists the grapple!"), span_boldwarning("I tackle [target] to the ground, but they resist my grapple!"))
 		return TRUE
@@ -87,7 +87,7 @@
 	Immobilize(2 SECONDS)
 	drop_all_held_items()
 	stamina_add(20)
-	playsound(get_turf(src), "bodyfall", 100, TRUE)
+	playsound(src, "bodyfall", 100, TRUE)
 
 /mob/living/carbon/human/proc/tackle_grapple_check(mob/living/carbon/human/target)
 	if(!target || QDELETED(target))

@@ -31,13 +31,13 @@
 
 	if(absorbed_any)
 		to_chat(user, span_notice("The mosses dissolve into your spirit."))
-		playsound(T, 'sound/magic/magnet.ogg', 50, TRUE)
+		playsound(target, 'sound/magic/magnet.ogg', 50, TRUE)
 		return TRUE
 
 	// If nothing was absorbed, try to dump
 	if(H.dump_materials(T))
 		to_chat(user, span_notice("You manifest a handful of stored components."))
-		playsound(T, 'sound/magic/slimesquish.ogg', 50, TRUE)
+		playsound(target, 'sound/magic/slimesquish.ogg', 50, TRUE)
 		return TRUE
 	else
 		to_chat(user, span_warning("You have nothing stored to manifest."))

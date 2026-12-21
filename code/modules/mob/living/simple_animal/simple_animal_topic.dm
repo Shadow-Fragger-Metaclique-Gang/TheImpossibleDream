@@ -20,7 +20,7 @@
 		if(QDELETED(I) || !simple_remove_embedded_object(I))
 			return
 		usr.put_in_hands(I)
-		playsound(loc, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
+		playsound(src, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
 		if(usr == src)
 			usr.visible_message(span_notice("[usr] rips [I] out of [usr.p_them()]self!"), span_notice("I remove [I] from myself."))
 		else

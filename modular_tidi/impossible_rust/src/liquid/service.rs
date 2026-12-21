@@ -5,6 +5,7 @@ use std::sync::{LazyLock, Mutex, MutexGuard, TryLockError};
 
 use super::engine::{self, key, Engine, MAX, OP_PUT, OP_TAKE};
 use super::grid::Grid;
+use crate::minimap::{self, tint};
 
 pub const BUSY: &str = "busy:liquid tick running";
 const POISONED: &str = "state:engine failed during a tick, call liquid_init again";
@@ -24,6 +25,7 @@ struct Snapshot {
     size: (i32, i32, i32),
     mats: usize,
     non_dousing: HashSet<u16>,
+    tints: HashMap<u16, u8>,
 }
 
 impl Snapshot {
@@ -38,6 +40,15 @@ impl Snapshot {
 
     fn has_mat(&self, mat: i32) -> bool {
         mat >= 1 && mat as usize <= self.mats
+    }
+
+    fn tint_of(&self, types: &[(u16, i16)]) -> u8 {
+        types
+            .iter()
+            .max_by_key(|(_, amount)| *amount)
+            .and_then(|(mat, _)| self.tints.get(mat))
+            .copied()
+            .unwrap_or(tint::WATER)
     }
 
     fn accepts(&self, chunk: &[f32; 6]) -> bool {
@@ -74,9 +85,9 @@ fn publish(engine: &mut Engine) {
         .into_iter()
         .map(|k| (k, engine.cell_snapshot(k)))
         .collect();
-    let depths: Vec<(u32, i32)> = updates.iter().map(|(k, entry)| (*k, entry.0)).collect();
     let mut snapshot = relock(&SHARED.snapshot);
     snapshot.shape(engine);
+    let soaked: Vec<(u32, i32, u8)> = updates.iter().map(|(k, entry)| (*k, entry.0, snapshot.tint_of(&entry.1))).collect();
     for (k, entry) in updates {
         if entry.0 == 0 && entry.1.is_empty() {
             snapshot.cells.remove(&k);
@@ -85,13 +96,14 @@ fn publish(engine: &mut Engine) {
         }
     }
     drop(snapshot);
-    if !depths.is_empty() {
-        crate::minimap::soak(depths.into_iter());
+    if !soaked.is_empty() {
+        minimap::soak(&soaked);
     }
 }
 
-pub fn wet_cells() -> Vec<(u32, i32)> {
-    relock(&SHARED.snapshot).cells.iter().map(|(k, entry)| (*k, entry.0)).collect()
+pub fn wet_cells() -> Vec<(u32, i32, u8)> {
+    let snapshot = relock(&SHARED.snapshot);
+    snapshot.cells.iter().map(|(k, entry)| (*k, entry.0, snapshot.tint_of(&entry.1))).collect()
 }
 
 fn drain_staged(engine: &mut Engine) {
@@ -271,6 +283,15 @@ pub fn set_mat_douses(mat: i32, douses: bool) -> bool {
     } else {
         snapshot.non_dousing.insert(mat as u16);
     }
+    true
+}
+
+pub fn set_mat_tint(mat: i32, tint: u8) -> bool {
+    let mut snapshot = relock(&SHARED.snapshot);
+    if !snapshot.has_mat(mat) {
+        return false;
+    }
+    snapshot.tints.insert(mat as u16, tint);
     true
 }
 

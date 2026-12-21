@@ -32,7 +32,7 @@
 				if (length == 0)
 					// "verbalise" long spaces
 					sleep(1)
-				chatter_speak_word(A.loc, phomeme, length)
+				chatter_speak_word(A, phomeme, length)
 
 /proc/chatter_speak_word(loc, phomeme, length)
 	var/path = "sound/chatter/[phomeme]_[length].ogg"

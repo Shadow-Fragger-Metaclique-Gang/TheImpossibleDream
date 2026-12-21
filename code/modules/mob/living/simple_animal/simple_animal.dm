@@ -300,7 +300,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	else
 		if(!stat)
 			user.visible_message(span_info("[user] hand-feeds [O] to [src]."), span_notice("I hand-feed [O] to [src]."))
-			playsound(loc,'sound/misc/eat.ogg', rand(30,60), TRUE)
+			playsound(src,'sound/misc/eat.ogg', rand(30,60), TRUE)
 			qdel(O)
 			food = min(food + 30, 100)
 			adjustHealth(-rand(10,20))
@@ -319,7 +319,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		user.visible_message(span_notice("[user] is removing the caparison from [src]..."), span_notice("I start removing the caparison from [src]..."))
 		if(!do_after(user, 10 SECONDS, TRUE, src))
 			return
-		playsound(loc, 'sound/foley/saddledismount.ogg', 100, FALSE)
+		playsound(src, 'sound/foley/saddledismount.ogg', 100, FALSE)
 		user.visible_message(span_notice("[user] removes the caparison from [src]."), span_notice("I remove the caparison from [src]."))
 		var/obj/item/caparison/C = ccaparison
 		ccaparison = null
@@ -334,7 +334,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		user.visible_message(span_notice("[user] is removing the bard from [src]..."), span_notice("I start removing the bard from [src]..."))
 		if(!do_after(user, 10 SECONDS, TRUE, src))
 			return
-		playsound(loc, 'sound/foley/saddledismount.ogg', 100, FALSE)
+		playsound(src, 'sound/foley/saddledismount.ogg', 100, FALSE)
 		user.visible_message(span_notice("[user] removes the bard from [src]."), span_notice("I remove the bard from [src]."))
 		var/obj/item/clothing/barding/B = bbarding
 		bbarding = null
@@ -346,7 +346,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		user.visible_message(span_notice("[user] is removing the saddle from [src]..."), span_notice("I start removing the saddle from [src]..."))
 		if(!do_after(user, 5 SECONDS, TRUE, src))
 			return
-		playsound(loc, 'sound/foley/saddledismount.ogg', 100, FALSE)
+		playsound(src, 'sound/foley/saddledismount.ogg', 100, FALSE)
 		user.visible_message(span_notice("[user] removes the saddle from [src]."), span_notice("I remove the saddle from [src]."))
 		var/obj/item/natural/saddle/S = ssaddle
 		ssaddle = null
@@ -948,7 +948,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		resize = RESIZE_DEFAULT_SIZE
 
 	if(changed)
-		animate(src, transform = ntransform, time = 2, easing = EASE_IN|EASE_OUT)
+		animate(src, transform = ntransform, time = 2, easing = EASE_IN|EASE_OUT, tag = "resize")
+		underwater_float_restart()
 
 /mob/living/simple_animal/proc/sentience_act() //Called when a simple animal gains sentience via gold slime potion
 	toggle_ai(AI_OFF) // To prevent any weirdness.
@@ -1102,7 +1103,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(!move_after(M,time2mount, target = src))
 		M.Paralyze(50)
 		M.Stun(50)
-		playsound(src.loc, 'sound/foley/zfall.ogg', 100, FALSE)
+		playsound(src, 'sound/foley/zfall.ogg', 100, FALSE)
 		M.visible_message(span_danger("[M] falls off [src]!"))
 	..()
 	update_icon()
@@ -1200,7 +1201,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 				var/turf/open/T = loc
 				if(!do_footstep && T.footstep)
 					do_footstep = TRUE
-					playsound(loc,pick('sound/foley/footsteps/hoof/horserun (1).ogg','sound/foley/footsteps/hoof/horserun (2).ogg','sound/foley/footsteps/hoof/horserun (3).ogg'), 100, TRUE)
+					playsound(src,pick('sound/foley/footsteps/hoof/horserun (1).ogg','sound/foley/footsteps/hoof/horserun (2).ogg','sound/foley/footsteps/hoof/horserun (3).ogg'), 100, TRUE)
 				else
 					do_footstep = FALSE
 		else
@@ -1208,7 +1209,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 				var/turf/open/T = loc
 				if(!do_footstep && T.footstep)
 					do_footstep = TRUE
-					playsound(loc,pick('sound/foley/footsteps/hoof/horsewalk (1).ogg','sound/foley/footsteps/hoof/horsewalk (2).ogg','sound/foley/footsteps/hoof/horsewalk (3).ogg'), 100, TRUE)
+					playsound(src,pick('sound/foley/footsteps/hoof/horsewalk (1).ogg','sound/foley/footsteps/hoof/horsewalk (2).ogg','sound/foley/footsteps/hoof/horsewalk (3).ogg'), 100, TRUE)
 				else
 					do_footstep = FALSE
 		if(loc != oldloc)
@@ -1227,7 +1228,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	unbuckle_mob(L)
 	L.Paralyze(5 SECONDS)
 	L.Stun(5 SECONDS)
-	playsound(L.loc, 'sound/foley/zfall.ogg', 100, FALSE)
+	playsound(L, 'sound/foley/zfall.ogg', 100, FALSE)
 	L.visible_message(span_danger("[L] falls off [src]!"))
 
 	return TRUE

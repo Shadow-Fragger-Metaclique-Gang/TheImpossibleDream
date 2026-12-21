@@ -116,6 +116,7 @@ SUBSYSTEM_DEF(liquid)
 		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_color")(id, hex2num(copytext(fluid.color, 2, 8))), "liquid_mat_color")
 	liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_flow")(id, fluid.flow_permille), "liquid_mat_flow")
 	liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_douses")(id, fluid.douses), "liquid_mat_douses")
+	liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_mat_tint")(id, fluid.map_tint), "liquid_mat_tint")
 	return TRUE
 
 /datum/controller/subsystem/liquid/proc/register_pending_mats()

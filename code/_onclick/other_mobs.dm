@@ -34,7 +34,7 @@
 	if(isliving(A))
 		var/mob/living/L = A
 		if(!used_intent.noaa)
-			playsound(get_turf(src), pick(GLOB.unarmed_swingmiss), 100, FALSE)
+			playsound(src, pick(GLOB.unarmed_swingmiss), 100, FALSE)
 //			src.emote("attackgrunt")
 		if(used_intent.releasedrain)
 			// [SURREALIS-EDIT] - VRCOMBAT
@@ -120,7 +120,7 @@
 				log_combat(src, I, "attacked with fists", zone=zone_selected, intent=used_intent.name)
 				visible_message(span_danger("[src] [verbu] [I]!"))
 				var/tempsound = used_intent.hitsound
-				playsound(loc,	tempsound, 100, FALSE, -1)
+				playsound(src,	tempsound, 100, FALSE, -1)
 		else
 			A.attack_hand(src, params)
 		if(pulling)
@@ -284,7 +284,7 @@
 		do_attack_animation(A, visual_effect_icon = used_intent.animname)
 		changeNext_move(used_intent.clickcd)
 //		src.emote("attackgrunt")
-		playsound(get_turf(src), used_intent.miss_sound, 100, FALSE)
+		playsound(src, used_intent.miss_sound, 100, FALSE)
 		if(used_intent.miss_text)
 			visible_message(span_warning("[src] [used_intent.miss_text]!"), \
 							span_warning("I [used_intent.miss_text]!"))

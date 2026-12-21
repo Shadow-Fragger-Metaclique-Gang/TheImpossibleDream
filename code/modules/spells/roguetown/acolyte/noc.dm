@@ -265,7 +265,7 @@
 		var/mob/living/M = target
 		if(M.anti_magic_check(TRUE, TRUE))
 			visible_message(span_warning("[src] fizzles on contact with [target]!"))
-			playsound(get_turf(target), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(target, 'sound/magic/magic_nulled.ogg', 100)
 			qdel(src)
 			return BULLET_ACT_BLOCK
 		if(!M.mind)
@@ -278,7 +278,7 @@
 			return BULLET_ACT_BLOCK
 		M.apply_status_effect(STATUS_EFFECT_BLINDED)
 		M.flash_act()
-		playsound(get_turf(target), hitsound, 60, TRUE)
+		playsound(target, hitsound, 60, TRUE)
 	return ..()
 
 /atom/movable/screen/alert/status_effect/debuff/blindness

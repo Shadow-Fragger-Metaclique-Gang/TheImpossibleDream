@@ -72,6 +72,6 @@
 	weapon.AddComponent(/datum/component/skill_bind, bind_skill, H)
 	bound = weapon
 	to_chat(H, span_notice("I lay an arcyne bond on [weapon]; it answers to my conjurer's training now."))
-	playsound(get_turf(H), 'sound/magic/charged.ogg', 50, TRUE)
+	playsound(H, 'sound/magic/charged.ogg', 50, TRUE)
 	H.visible_message(span_notice("[H] passes a hand over [weapon], which glows faintly."))
 	return TRUE

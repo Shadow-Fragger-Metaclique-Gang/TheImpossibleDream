@@ -1498,7 +1498,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 				if(HAS_TRAIT(target, TRAIT_HARDDISMEMBER) && !easy_dismember)
 					probability = min(probability, 5)
 				if(prob(probability) && affecting.dismember())
-					playsound(get_turf(target), "desecration", 80, TRUE)
+					playsound(target, "desecration", 80, TRUE)
 
 /*		if(user == target)
 			target.visible_message(span_danger("[user] [atk_verb]ed themself![target.next_attack_msg.Join()]"), COMBAT_MESSAGE_RANGE, user)
@@ -1535,15 +1535,15 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 		if(user.cosmetic_claw_intent && !user.glove_strike_type())
 			// The selected claw sound describes the motion, not the impact. Armor supplies its own material hit sound;
 			// an attack which reaches flesh still needs the ordinary unarmed flesh impact beneath the cosmetic woosh.
-			playsound(target.loc, user.used_intent.hitsound, 100, FALSE)
+			playsound(target, user.used_intent.hitsound, 100, FALSE)
 			if(!nodmg)
-				playsound(target.loc, pick(
+				playsound(target, pick(
 					'sound/combat/hits/punch/punch_hard (1).ogg',
 					'sound/combat/hits/punch/punch_hard (2).ogg',
 					'sound/combat/hits/punch/punch_hard (3).ogg',
 				), 100, FALSE)
 		else if(!nodmg)
-			playsound(target.loc, user.used_intent.hitsound, 100, FALSE)
+			playsound(target, user.used_intent.hitsound, 100, FALSE)
 		if(!nodmg)
 			if(user.mind)
 				user.dodgetime = (clamp(user.dodgetime - 2, 0, CLICK_CD_DODGE))
@@ -1723,7 +1723,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 						null,
 						COMBAT_MESSAGE_RANGE
 					)
-					playsound(target.loc, 'sound/combat/grabstruggle.ogg', 50, TRUE, -1)
+					playsound(target, 'sound/combat/grabstruggle.ogg', 50, TRUE, -1)
 
 				else if(target.grab_state <= GRAB_PASSIVE && painchance)
 					target.visible_message(
@@ -1734,7 +1734,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 					)
 					append_message = "causing them to let go of [target.pulling]"
 					target.stop_pulling(TRUE)
-					playsound(target.loc, 'sound/combat/grabbreak.ogg', 50, TRUE, -1)
+					playsound(target, 'sound/combat/grabbreak.ogg', 50, TRUE, -1)
 
 			log_combat(user, target, "shoved", append_message)
 
@@ -2167,7 +2167,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 					//affecting.add_embedded_object(I, silent = FALSE, crit_message = TRUE)
 					H.emote("embed")
 					H.Stun(10)
-					playsound(H.loc, "genblunt", 100, FALSE, -1)
+					playsound(H, "genblunt", 100, FALSE, -1)
 					user.visible_message(span_notice("[user] embeds [I] within [H]'s [affecting.name]!"), span_notice("I embed my [I.name] in [H]'s [affecting.name]."))
 					var/list/targets = list(H)
 					if(do_after_mob(user,targets, 10, progress = 0, uninterruptible = 1, required_mobility_flags = null))
@@ -2226,7 +2226,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 			I.add_mob_blood(H)
 			user.update_inv_hands()
 		// [/SURREALIS-EDIT]
-		playsound(get_turf(H), I.get_dismember_sound(), 80, TRUE)
+		playsound(H, I.get_dismember_sound(), 80, TRUE)
 
 	if(((I.damtype == BRUTE) && I.force && prob(25 + (I.force * 2))))
 		// [SURREALIS-EDIT] - VRCOMBAT
@@ -2661,7 +2661,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 
 	to_chat(H, span_notice("My wings spasm wildly and launch me!"))
 
-	playsound(H.loc, 'sound/blank.ogg', 100, TRUE, -3)
+	playsound(H, 'sound/blank.ogg', 100, TRUE, -3)
 
 	for(var/obj/item/I in H.held_items)
 		H.accident(I)

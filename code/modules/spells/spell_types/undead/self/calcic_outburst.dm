@@ -47,7 +47,7 @@
 		exp_light -= 2
 		exp_flash -= 2
 
-	playsound(get_turf(target), 'sound/magic/antimagic.ogg', 100)
+	playsound(target, 'sound/magic/antimagic.ogg', 100)
 	target.visible_message(
 		span_danger("[target] begins to shake violently, a blindingly bright light beginning to emanate from them!")
 	)
@@ -99,7 +99,7 @@
 	user.Jitter(7 SECONDS) //Makes you shake + Telegraphs a bit more with a scream
 	user.emote("scream")
 
-	playsound(get_turf(user), 'sound/magic/charging_lightning.ogg', 100) //Unique que a sapper has popped off
+	playsound(user, 'sound/magic/charging_lightning.ogg', 100) //Unique que a sapper has popped off
 	user.apply_status_effect(/datum/status_effect/buff/sapper_exploding) //We want this fucker to glow because holy shit this is strong now, it also does -2 con, so from 5 -> 3. Hit them or BOLT IT.
 	user.visible_message(
 		span_danger("[user] begins to shake and convulse violently, slowly beginning to glow in a violently blinding light that emanates from them!")

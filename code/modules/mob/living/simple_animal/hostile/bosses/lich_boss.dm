@@ -118,7 +118,7 @@
 			return .
 	if(target && next_cast < world.time && health < maxHealth * 0.33 && next_blaststrong < world.time) //Fires a wave of greater fireballs after blinking
 		INVOKE_ASYNC(src, TYPE_PROC_REF(/atom/movable, say), "I am immortal, you are NOTHING!", null, list("colossus", "yell"))
-		playsound(get_turf(src), 'sound/magic/antimagic.ogg', 70, TRUE)
+		playsound(src, 'sound/magic/antimagic.ogg', 70, TRUE)
 		blaststrong()
 		next_cast = world.time + 100
 		next_blaststrong = world.time + 300
@@ -196,7 +196,7 @@
 		var/mob/M = target
 		if(M.anti_magic_check())
 			visible_message(span_warning("[src] fizzles on contact with [target]!"))
-			playsound(get_turf(target), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(target, 'sound/magic/magic_nulled.ogg', 100)
 			qdel(src)
 			return BULLET_ACT_BLOCK
 		if(isliving(target))

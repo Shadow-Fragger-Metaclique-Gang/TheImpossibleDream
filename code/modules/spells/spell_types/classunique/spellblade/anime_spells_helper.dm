@@ -176,7 +176,7 @@ without going through the click pipeline, so spells can deliver weapon-style str
 			hit_sound = 'sound/misc/lava_death.ogg'
 		// [/SURREALIS-ADD]
 
-	playsound(get_turf(target), hit_sound, 100, TRUE)
+	playsound(target, hit_sound, 100, TRUE)
 	if(!skip_message)
 		var/weapon_name = weapon ? weapon.name : LOWER_TEXT(spell_name)
 		var/armor_msg = ""

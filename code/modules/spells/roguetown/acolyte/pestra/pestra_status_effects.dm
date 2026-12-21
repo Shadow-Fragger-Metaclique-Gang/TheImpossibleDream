@@ -105,14 +105,16 @@
 				pixel_y = rand_y, \
 				pixel_x = rand_x, \
 				time = speed, \
-				easing = LINEAR_EASING)
+				easing = LINEAR_EASING, \
+				tag = "tremble")
 			sleep(speed)
 
 		animate(target, \
 			pixel_y = 0, \
 			pixel_x = 0, \
 			time = speed, \
-			easing = LINEAR_EASING)
+			easing = LINEAR_EASING, \
+			tag = "tremble")
 
 #undef MIRACLE_HEALING_FILTER
 

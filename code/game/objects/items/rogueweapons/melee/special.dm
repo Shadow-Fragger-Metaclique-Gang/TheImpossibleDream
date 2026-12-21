@@ -697,7 +697,7 @@
 	var/obj/I = parent
 	if(use_light)
 		I.set_light_on(TRUE)
-	playsound(I.loc, 'sound/items/firelight.ogg', 100)
+	playsound(I, 'sound/items/firelight.ogg', 100)
 	is_active = TRUE
 	is_ignitable = FALSE
 	update_icon()
@@ -705,7 +705,7 @@
 /datum/component/ignitable/proc/light_off()
 	var/obj/I = parent
 	I.set_light_on(FALSE)
-	playsound(get_turf(I), 'sound/items/firesnuff.ogg', 100)
+	playsound(I, 'sound/items/firesnuff.ogg', 100)
 
 /datum/component/ignitable/proc/update_icon()
 	var/obj/item/I = parent

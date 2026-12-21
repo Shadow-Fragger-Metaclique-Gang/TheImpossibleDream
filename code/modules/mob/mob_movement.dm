@@ -600,7 +600,7 @@
 
 	if (stat == DEAD) // we're dead, so be visible if sneaking, and end it there. needed because DeadLife calls this constantly on every dead mob that exists
 		if (rogue_sneaking)
-			animate(src, alpha = initial(alpha), time = 25)
+			animate(src, alpha = initial(alpha), time = 25, tag = "sneak_fade")
 			spawn(25) regenerate_icons()
 			rogue_sneaking = FALSE
 		return
@@ -624,10 +624,10 @@
 
 	if(!reset && m_intent != MOVE_INTENT_SNEAK && alpha != initial(alpha)) // prevents funny bugs with getting stuck transparent
 		if(!wallpressed)
-			animate(src, alpha = initial(alpha), time = 10)
+			animate(src, alpha = initial(alpha), time = 10, tag = "sneak_fade")
 			spawn(10) regenerate_icons()
 		else
-			animate(src, alpha = 255, time = 10)
+			animate(src, alpha = 255, time = 10, tag = "sneak_fade")
 
 		rogue_sneaking = FALSE
 		return
@@ -647,11 +647,11 @@
 		if (should_reveal)
 			used_time = round(clamp((50 - (used_time*1.75)), 5, 50),1)
 			if(!wallpressed) // so we can stay partially invisible if wallpressed
-				animate(src, alpha = initial(alpha), time =	used_time) //sneak skill makes you reveal slower but not as drastic as disappearing speed
+				animate(src, alpha = initial(alpha), time =	used_time, tag = "sneak_fade") //sneak skill makes you reveal slower but not as drastic as disappearing speed
 				spawn(used_time) regenerate_icons()
 			else
 				if(src.alpha != 255)
-					animate(src, alpha = 255, time = used_time)
+					animate(src, alpha = 255, time = used_time, tag = "sneak_fade")
 			rogue_sneaking = FALSE
 			SEND_SIGNAL(src, COMSIG_MOB_BREAK_SNEAK)
 			return
@@ -665,13 +665,13 @@
 				target_alpha = get_lying_alpha()
 			if(target_alpha != alpha)
 				if(!wallpressed)
-					animate(src, alpha = target_alpha, time = used_time)
+					animate(src, alpha = target_alpha, time = used_time, tag = "sneak_fade")
 					spawn(used_time + 5) regenerate_icons()
 			if(world.time < mob_timers[MT_FOUNDSNEAK] + 10 SECONDS) // recently discovered or broke stealth, can't re-sneak yet
 				return
 			light_amount = T.get_lumcount()	// as above, this is moderately expensive, so only check it if we need to.
 			if(light_amount < light_threshold)
-				animate(src, alpha = 0, time = used_time)
+				animate(src, alpha = 0, time = used_time, tag = "sneak_fade")
 				spawn(used_time + 5) regenerate_icons()
 				rogue_sneaking = TRUE
 	return

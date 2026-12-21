@@ -32,7 +32,7 @@
 	purse.owed += amount
 	var/paid = settle_purse(purse, reason)
 	if(paid && body)
-		to_chat(body, span_smallnotice("[paid]m paid into my Meister account. ([reason])"))
+		to_chat(body, span_smallnotice("[paid]m earned ([reason])"))
 
 /datum/controller/subsystem/horde/proc/settle_purse(datum/horde_purse/purse, reason)
 	var/due = floor(purse.owed)

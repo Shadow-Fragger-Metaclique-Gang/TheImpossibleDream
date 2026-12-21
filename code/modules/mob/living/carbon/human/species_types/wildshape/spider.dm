@@ -72,7 +72,7 @@
 	)
 
 /datum/species/shapespider/send_voice(mob/living/carbon/human/H)
-	playsound(get_turf(H), pick('sound/vo/mobs/spider/speak (1).ogg','sound/vo/mobs/spider/speak (2).ogg','sound/vo/mobs/spider/speak (3).ogg','sound/vo/mobs/spider/speak (4).ogg'), 80, TRUE, -1)
+	playsound(H, pick('sound/vo/mobs/spider/speak (1).ogg','sound/vo/mobs/spider/speak (2).ogg','sound/vo/mobs/spider/speak (3).ogg','sound/vo/mobs/spider/speak (4).ogg'), 80, TRUE, -1)
 
 /datum/species/shapespider/regenerate_icons(mob/living/carbon/human/H)
 	H.icon = 'icons/roguetown/mob/monster/spider.dmi'
@@ -197,7 +197,7 @@
 /obj/effect/proc_holder/spell/self/createhoney/cast(mob/user = usr)
 	visible_message(span_alertalien("[user] creates some honey."))
 	var/turf/T = get_turf(user)
-	playsound(T, pick('sound/vo/mobs/spider/speak (1).ogg','sound/vo/mobs/spider/speak (2).ogg','sound/vo/mobs/spider/speak (3).ogg','sound/vo/mobs/spider/speak (4).ogg'), 100, TRUE, -1)
+	playsound(user, pick('sound/vo/mobs/spider/speak (1).ogg','sound/vo/mobs/spider/speak (2).ogg','sound/vo/mobs/spider/speak (3).ogg','sound/vo/mobs/spider/speak (4).ogg'), 100, TRUE, -1)
 	new /obj/item/reagent_containers/food/snacks/rogue/honey/spider(T)
 	return TRUE
 
@@ -211,6 +211,6 @@
 /obj/effect/proc_holder/spell/self/weaveweb/cast(mob/user = usr)
 	visible_message(span_alertalien("[user] weaves a spider web."))
 	var/turf/T = get_turf(user)
-	playsound(T, pick('sound/vo/mobs/spider/speak (1).ogg','sound/vo/mobs/spider/speak (2).ogg','sound/vo/mobs/spider/speak (3).ogg','sound/vo/mobs/spider/speak (4).ogg'), 100, TRUE, -1)
+	playsound(user, pick('sound/vo/mobs/spider/speak (1).ogg','sound/vo/mobs/spider/speak (2).ogg','sound/vo/mobs/spider/speak (3).ogg','sound/vo/mobs/spider/speak (4).ogg'), 100, TRUE, -1)
 	new /obj/structure/spider/stickyweb(T)
 	return TRUE

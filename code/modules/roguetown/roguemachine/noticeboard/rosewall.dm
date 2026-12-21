@@ -269,7 +269,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 		pending_offer_responses[response_id] = list("responder" = worker, "sender" = sender, "expires" = world.time + response_timeout)
 	to_chat(worker, span_boldnotice("A perfumed slip finds its way to me from the Rosewall: <i>[html_encode(message)]</i> - [sender.real_name]<br><a href='?src=[REF(src)];offer_response=yae;response_id=[response_id]'>\[YAE\]</a> | <a href='?src=[REF(src)];offer_response=nae;response_id=[response_id]'>\[NAE\]</a>"))
 	to_chat(sender, span_notice("My offer has been sent to [worker.real_name]."))
-	playsound(worker.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
+	playsound(worker, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
 	sender.log_talk(message, LOG_SAY, tag="rosewall offer (to [key_name(worker)])")
 	worker.log_talk(message, LOG_SAY, tag="rosewall offer (from [key_name(sender)])", log_globally=FALSE)
 
@@ -320,8 +320,8 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 					else
 						to_chat(responder, span_warning("I could not change my Rosewall status."))
 
-		playsound(sender.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
-		playsound(responder.loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
+		playsound(sender, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
+		playsound(responder, 'sound/misc/beep.ogg', 100, FALSE, -1)
 
 		responder.log_talk("offer response: [response_type]", LOG_SAY, tag="rosewall offer response (to [key_name(sender)])")
 		return

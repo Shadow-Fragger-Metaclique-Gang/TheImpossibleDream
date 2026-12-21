@@ -34,6 +34,12 @@ export const LEGEND: { name: string; color: string | null }[] = [
   { name: 'Furniture', color: '#8b6f4a' },
   { name: 'Shallow water', color: '#86b3cc' },
   { name: 'Deep water', color: '#4f7ea3' },
+  { name: 'Acid', color: '#a9d42f' },
+  { name: 'Murky water', color: '#6f6a1f' },
+  { name: 'Blood', color: '#7c1f1f' },
+  { name: 'Void', color: '#2a2338' },
+  { name: 'Metal floor', color: '#7f8c96' },
+  { name: 'Metal wall', color: '#3d5266' },
 ];
 
 const KIND_MASK = 31;

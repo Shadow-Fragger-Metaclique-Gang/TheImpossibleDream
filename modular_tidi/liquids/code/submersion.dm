@@ -57,7 +57,9 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 
 /turf/proc/submersion_line()
 	var/depth = visual_fluid_depth()
-	return depth > SUBMERSION_PRONE_FLUID_THRESHOLD ? SUBMERSION_WATERLINE(depth) : 0
+	if(depth <= SUBMERSION_PRONE_FLUID_THRESHOLD)
+		return 0
+	return isopenspace(src) ? SUBMERSION_LINE_SURFACE : SUBMERSION_WATERLINE(depth)
 
 /mob/living/proc/compute_submersion_level(turf/T = loc)
 	if(!isturf(T) || submersion_exempt || PLATFORM_OVER_LIQUID(T))
@@ -141,18 +143,26 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	if(underwater_bobbing || (movement_type & (FLOATING|FLYING)))
 		return
 	underwater_bobbing = TRUE
-	submersion_bob_start = world.time
 	underwater_float_animate()
 
 /mob/living/proc/underwater_float_animate()
-	animate(src, pixel_z = SUBMERSION_BOB_HEIGHT, time = SUBMERSION_BOB_HALF, loop = -1, flags = ANIMATION_RELATIVE|ANIMATION_PARALLEL)
+	submersion_bob_start = world.time
+	animate(src, pixel_z = SUBMERSION_BOB_HEIGHT, time = SUBMERSION_BOB_HALF, loop = -1, flags = ANIMATION_RELATIVE|ANIMATION_END_NOW, tag = SUBMERSION_BOB_TAG)
 	animate(pixel_z = -SUBMERSION_BOB_HEIGHT, time = SUBMERSION_BOB_HALF, flags = ANIMATION_RELATIVE)
+
+/mob/living/proc/underwater_float_restart()
+	if(!underwater_bobbing)
+		return
+	underwater_float_animate()
+	if(submersion_mask?.shown)
+		submersion_mask.bobbing = FALSE
+		update_submersion_filter()
 
 /mob/living/proc/underwater_float_stop()
 	if(!underwater_bobbing)
 		return
 	underwater_bobbing = FALSE
-	animate(src, pixel_z = 0, time = 0.5 SECONDS)
+	animate(src, pixel_z = 0, time = 0.5 SECONDS, tag = SUBMERSION_BOB_TAG)
 
 /proc/submersion_mask_offset(depth)
 	return clamp(SUBMERSION_MASK_OFFSET_WADE + (depth - SUBMERSION_PRONE_FLUID_THRESHOLD) * (SUBMERSION_MASK_OFFSET_FULL - SUBMERSION_MASK_OFFSET_WADE) / (MAX_FLUID_VOLUME - SUBMERSION_PRONE_FLUID_THRESHOLD), SUBMERSION_MASK_OFFSET_WADE, SUBMERSION_MASK_OFFSET_FULL)

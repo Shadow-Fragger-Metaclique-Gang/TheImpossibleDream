@@ -283,7 +283,7 @@
 	return
 
 /datum/status_effect/buff/oil_spill/proc/consume_empower(mob/living/hit_target)
-	playsound(get_turf(owner), 'sound/misc/fire_place.ogg', 40, TRUE)
+	playsound(owner, 'sound/misc/fire_place.ogg', 40, TRUE)
 	owner.visible_message(
 		span_danger("[owner]'s splashes oil forward with their strike!"),
 		span_notice("I coat [hit_target] in oil!"))

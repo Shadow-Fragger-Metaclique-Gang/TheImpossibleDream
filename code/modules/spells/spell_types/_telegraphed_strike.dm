@@ -146,7 +146,7 @@
 		clear_indicators(indicator)
 		return
 	if(strike_sound)
-		playsound(get_turf(H), strike_sound, 75, TRUE)
+		playsound(H, strike_sound, 75, TRUE)
 	var/atom/movable/visual = do_blade_animation(H, facing)
 	INVOKE_ASYNC(src, PROC_REF(execute_hits), H, facing, indicator, visual)
 
@@ -262,7 +262,7 @@
 		if(arcyne_strike(H, L, weapon, dmg, target_zone, blade_class, armor_penetration = strike_armor_pen, spell_name = name, damage_type = strike_damage_type, skip_animation = TRUE, intdamage_mult = strike_intdamage_mult) == ARCYNE_STRIKE_WARDED)
 			continue
 		if(length(hit_sound))
-			playsound(get_turf(L), hit_sound, 100, TRUE)
+			playsound(L, hit_sound, 100, TRUE)
 		if(vuln_on_hit)
 			L.apply_status_effect(/datum/status_effect/debuff/vulnerable, vuln_on_hit)
 		if(immobilize_on_hit)
@@ -329,7 +329,7 @@
 
 /datum/action/cooldown/spell/telegraphed_strike/proc/on_antimagic_block(mob/living/L)
 	L.visible_message(span_warning("The arcyne blades dispel as they near [L]!"))
-	playsound(get_turf(L), 'sound/magic/magic_nulled.ogg', 100)
+	playsound(L, 'sound/magic/magic_nulled.ogg', 100)
 
 /datum/action/cooldown/spell/telegraphed_strike/proc/do_blade_animation(mob/living/H, facing)
 	return

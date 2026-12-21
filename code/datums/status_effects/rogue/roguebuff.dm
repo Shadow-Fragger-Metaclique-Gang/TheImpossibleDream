@@ -2483,13 +2483,13 @@
 	owner.pass_flags |= PASSMOB
 	ADD_TRAIT(owner, TRAIT_GRABIMMUNE, TRAIT_STATUS_EFFECT)
 	original_alpha = owner.alpha
-	animate(owner, alpha = 180, time = 2)
+	animate(owner, alpha = 180, time = 2, tag = "phase_fade")
 	. = ..()
 
 /datum/status_effect/buff/phase/on_remove()
 	owner.pass_flags &= ~PASSMOB
 	REMOVE_TRAIT(owner, TRAIT_GRABIMMUNE, TRAIT_STATUS_EFFECT)
-	animate(owner, alpha = original_alpha, time = 2)
+	animate(owner, alpha = original_alpha, time = 2, tag = "phase_fade")
 	. = ..()
 
 /datum/status_effect/buff/dagger_boost

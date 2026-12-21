@@ -83,7 +83,7 @@
 
 	if(M?.anti_magic_check())
 		visible_message(span_warning("[src] fizzles on contact with [target]!"))
-		playsound(get_turf(target), 'sound/magic/magic_nulled.ogg', 100)
+		playsound(target, 'sound/magic/magic_nulled.ogg', 100)
 		qdel(src)
 		return BULLET_ACT_BLOCK
 
@@ -395,7 +395,7 @@
 	var/list/warnings = list()
 	for(var/turf/T in blast_turfs(epicenter))
 		warnings += new /obj/effect/temp_visual/telegraph/pillar/fadein(T, chant_time)
-	playsound(get_turf(caster), 'sound/magic/charging_fire.ogg', 80, TRUE)
+	playsound(caster, 'sound/magic/charging_fire.ogg', 80, TRUE)
 	INVOKE_ASYNC(src, PROC_REF(perform_chant), caster, epicenter, warnings)
 	return TRUE
 

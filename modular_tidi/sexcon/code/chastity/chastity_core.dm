@@ -137,7 +137,7 @@ GLOBAL_LIST_INIT(chastity_standard_traits, list(
 	new_toy.is_attached_to_belt = TRUE
 	attached_toy = new_toy
 	vis_contents += attached_toy
-	playsound(get_turf(user ? user : src), 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
+	playsound(user || src, 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
 	update_icon()
 	refresh_wearer_overlays()
 	return TRUE

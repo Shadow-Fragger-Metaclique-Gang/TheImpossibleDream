@@ -43,13 +43,13 @@
 		if(ratio > SHARPNESS_TIER1_THRESHOLD && newratio <= SHARPNESS_TIER1_THRESHOLD) //We are above the first threshold but are about to hit it.
 			if(L.STAINT > 9)
 				to_chat(L, span_info("<i><font color = '#ececec'>The edge chips! \The [src]'s damage will start to slowly wane, now.</font></i>"))
-			playsound(L, 'sound/combat/sharpness_loss1.ogg', 75, TRUE)
+			playsound(src, 'sound/combat/sharpness_loss1.ogg', 75, TRUE)
 
 		//We are above the second threshold but are about to hit it.
 		if(ratio > SHARPNESS_TIER2_THRESHOLD && newratio <= SHARPNESS_TIER2_THRESHOLD)
 			if(L.STAINT > 9)
 				to_chat(L, span_userdanger("A chunk snapped off! \The [src]'s damage will decay much quicker now."))
-			playsound(L, 'sound/combat/sharpness_loss2.ogg', 100, TRUE)
+			playsound(src, 'sound/combat/sharpness_loss2.ogg', 100, TRUE)
 
 	blade_int = blade_int - amt
 	if(blade_int <= 0)

@@ -68,7 +68,7 @@
 		new /obj/effect/temp_visual/telegraph/wall/fire(T)
 
 	H.visible_message(span_danger("[H] conjures a wall of flame!"))
-	playsound(get_turf(H), 'sound/magic/charging_fire.ogg', 60, TRUE)
+	playsound(H, 'sound/magic/charging_fire.ogg', 60, TRUE)
 
 	addtimer(CALLBACK(src, PROC_REF(spawn_curtain), affected_turfs, H, H.zone_selected), telegraph_time)
 	return TRUE

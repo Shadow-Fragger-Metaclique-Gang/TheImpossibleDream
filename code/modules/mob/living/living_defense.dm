@@ -219,16 +219,16 @@
 			if(!no_message)
 				visible_message(span_warning("[src] deflects [spell_name] with a reactive ward!"))
 				to_chat(src, span_notice("My ward deflects the incoming spell!"))
-			playsound(get_turf(src), pick('sound/combat/parry/shield/magicshield (1).ogg', 'sound/combat/parry/shield/magicshield (2).ogg', 'sound/combat/parry/shield/magicshield (3).ogg'), 100)
+			playsound(src, pick('sound/combat/parry/shield/magicshield (1).ogg', 'sound/combat/parry/shield/magicshield (2).ogg', 'sound/combat/parry/shield/magicshield (3).ogg'), 100)
 		else
 			if(!no_message)
 				visible_message(span_warning("[src] deflects [spell_name]!"))
 				to_chat(src, span_notice("My guard deflects the incoming spell!"))
 			var/obj/item/held = get_active_held_item()
 			if(held?.parrysound)
-				playsound(get_turf(src), pick(held.parrysound), 100)
+				playsound(src, pick(held.parrysound), 100)
 			else
-				playsound(get_turf(src), pick(parry_sound), 100)
+				playsound(src, pick(parry_sound), 100)
 		apply_status_effect(/datum/status_effect/buff/parry_buffer)
 		apply_status_effect(/datum/status_effect/buff/emberward)
 		if(attacker != src)
@@ -252,9 +252,9 @@
 	attacker.last_deflect_recoil = world.time
 	var/obj/item/attacker_weapon = arcyne_get_weapon(attacker)
 	if(attacker_weapon?.parrysound)
-		playsound(get_turf(attacker), pick(attacker_weapon.parrysound), 100)
+		playsound(attacker, pick(attacker_weapon.parrysound), 100)
 	else
-		playsound(get_turf(attacker), pick(attacker.parry_sound), 100)
+		playsound(attacker, pick(attacker.parry_sound), 100)
 	if(attacker_weapon)
 		if(attacker_weapon.max_blade_int)
 			attacker_weapon.remove_bintegrity((attacker_weapon.blade_int * RIPOSTE_SHARPNESS_FACTOR), attacker)
@@ -380,7 +380,7 @@
 		organ_hit_text = " in \the [limb_hit]"
 	if(P.hitsound && !nodmg)
 		var/volume = P.vol_by_damage()
-		playsound(loc, pick(P.hitsound), volume, TRUE, -1)
+		playsound(src, pick(P.hitsound), volume, TRUE, -1)
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// SURREALIS-EDIT - ORIGINAL
 	/*
@@ -601,7 +601,7 @@
 			to_chat(user, span_warning("I struggle with [src]! [probby]%"))
 		else
 			to_chat(user, span_warning("I struggle with [src]!"))
-		playsound(src.loc, 'sound/foley/struggle.ogg', 100, FALSE, -1)
+		playsound(src, 'sound/foley/struggle.ogg', 100, FALSE, -1)
 		user.Immobilize(2 SECONDS)
 		user.changeNext_move((mind ? CLICK_CD_WRESTLING : CLICK_CD_MELEE))
 		src.Immobilize(1 SECONDS)
@@ -613,7 +613,7 @@
 
 	if(!instant)
 		var/sound_to_play = 'sound/foley/grab.ogg'
-		playsound(src.loc, sound_to_play, 100, FALSE, -1)
+		playsound(src, sound_to_play, 100, FALSE, -1)
 
 
 	user.setGrabState(GRAB_AGGRESSIVE)
@@ -706,7 +706,7 @@
 		M.remove_status_effect(/datum/status_effect/debuff/deadite_grace)
 
 	M.do_attack_animation(src, visual_effect_icon = M.a_intent.animname)
-	playsound(get_turf(M), pick(M.attack_sound), 100, FALSE)
+	playsound(M, pick(M.attack_sound), 100, FALSE)
 
 	var/cached_intent = M.used_intent
 	if(cached_intent)
@@ -731,7 +731,7 @@
 			return FALSE
 
 		if(M.attack_sound)
-			playsound(loc, M.a_intent.hitsound, 100, FALSE)
+			playsound(src, M.a_intent.hitsound, 100, FALSE)
 
 		log_combat(M, src, "attacked", zone=M.zone_selected)
 
@@ -795,7 +795,7 @@
 			span_danger("I feel a powerful shock coursing through my body!"), \
 			span_hear("I hear a heavy electrical crack.")
 		)
-	playsound(get_turf(src), pick('sound/misc/elec (1).ogg', 'sound/misc/elec (2).ogg', 'sound/misc/elec (3).ogg'), 100, FALSE)
+	playsound(src, pick('sound/misc/elec (1).ogg', 'sound/misc/elec (2).ogg', 'sound/misc/elec (3).ogg'), 100, FALSE)
 	return shock_damage
 
 /mob/living/emp_act(severity)

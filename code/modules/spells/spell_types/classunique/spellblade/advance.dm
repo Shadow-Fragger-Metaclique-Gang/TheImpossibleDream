@@ -75,7 +75,7 @@
 	H.visible_message(
 		span_warning("[H] lowers [H.p_their()] [held_weapon.name] and leaps forward!"),
 		span_notice("I advance!"))
-	playsound(start, pick('sound/combat/wooshes/bladed/wooshsmall (1).ogg', 'sound/combat/wooshes/bladed/wooshsmall (2).ogg'), 60, TRUE)
+	playsound(H, pick('sound/combat/wooshes/bladed/wooshsmall (1).ogg', 'sound/combat/wooshes/bladed/wooshsmall (2).ogg'), 60, TRUE)
 
 	// Leap phase - pass through mobs with jump arc animation
 	var/old_pass = H.pass_flags
@@ -84,7 +84,7 @@
 	H.throwing = TRUE
 	var/prev_pixel_z = H.pixel_z
 
-	animate(H, pixel_z = prev_pixel_z + 18, time = 1, easing = EASE_OUT)
+	animate(H, pixel_z = prev_pixel_z + 18, time = 1, easing = EASE_OUT, tag = "special_intent")
 
 	var/max_steps = leap_range
 	if(facing & (facing - 1))
@@ -107,7 +107,7 @@
 	// Slam down - fast drop with impact tilt
 	var/land_angle = pick(-20, -15, 15, 20)
 	var/matrix/prev_transform = matrix(H.transform)
-	animate(H, pixel_z = prev_pixel_z, transform = turn(prev_transform, land_angle), time = 1, easing = EASE_IN)
+	animate(H, pixel_z = prev_pixel_z, transform = turn(prev_transform, land_angle), time = 1, easing = EASE_IN, tag = "special_intent")
 	animate(transform = prev_transform, time = 2)
 
 	H.pass_flags = old_pass

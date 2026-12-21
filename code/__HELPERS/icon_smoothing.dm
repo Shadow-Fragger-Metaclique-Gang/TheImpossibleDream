@@ -261,6 +261,10 @@ DEFINE_BITFIELD(smoothing_junction, list(
 		return
 
 	var/edge_layer = TURF_DECAL_LAYER
+	if(offset)
+		var/turf/covered = get_step(src, REVERSE_DIR(dir))
+		if(covered?.liquid_bed_below())
+			edge_layer = WATER_BANK_LAYER
 
 	if(ispath(SURFACE_OF(src), /turf/open/floor/rogue/grass) || istype(src, /turf/open/water))
 		edge_layer += 0.0005

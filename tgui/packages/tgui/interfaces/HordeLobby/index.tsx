@@ -267,7 +267,7 @@ const VoteColumn = (props: ColumnProps) => {
 
 const clock = (data: HordeLobbyData) => {
   if (data.waiting) {
-    return 'Waiting for a ready player';
+    return 'Waiting for players';
   }
   if (data.starts_in < 0) {
     return 'Start delayed';

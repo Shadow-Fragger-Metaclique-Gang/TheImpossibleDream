@@ -183,7 +183,7 @@
 		H.adjustFireLoss(10)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
 		return COMPONENT_ITEM_NO_ATTACK
 	else
 		H.set_alight(1)
@@ -191,7 +191,7 @@
 		H.apply_status_effect(/datum/status_effect/debuff/oil_stack)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
 		return COMPONENT_ITEM_NO_ATTACK
 
 /datum/status_effect/buff/bulwark_of_oil/proc/unarmed_defend(mob/living/parent, mob/living/attacker, mob/living/defender)
@@ -208,15 +208,15 @@
 		H.adjustFireLoss(10)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
 		return COMPONENT_HAND_NO_ATTACK
 	else
 		H.adjustFireLoss(10)
 		H.apply_status_effect(/datum/status_effect/debuff/oil_stack)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/clash_struck.ogg', 40, TRUE)
-		playsound(get_turf(owner), 'sound/surgery/cautery2.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/clash_struck.ogg', 40, TRUE)
+		playsound(owner, 'sound/surgery/cautery2.ogg', 40, TRUE)
 		return COMPONENT_HAND_NO_ATTACK
 
 /datum/status_effect/buff/bulwark_of_oil/proc/simple_defend(mob/user)
@@ -231,15 +231,15 @@
 		H.adjustFireLoss(10)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
 		return
 	else
 		H.adjustFireLoss(10)
 		H.apply_status_effect(/datum/status_effect/debuff/oil_stack)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/clash_struck.ogg', 40, TRUE)
-		playsound(get_turf(owner), 'sound/surgery/cautery2.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/clash_struck.ogg', 40, TRUE)
+		playsound(owner, 'sound/surgery/cautery2.ogg', 40, TRUE)
 		return
 
 #undef BULWARK_FILTER
@@ -450,7 +450,7 @@
 	var/end_time = world.time + channel_duration
 
 	H.visible_message(span_danger("<b>[H] unleashes a wave of restoring warmth!</b>"))
-	playsound(get_turf(H), 'sound/misc/smelter_sound3.ogg', 100, TRUE)
+	playsound(H, 'sound/misc/smelter_sound3.ogg', 100, TRUE)
 	H.add_movespeed_modifier(PROVIDE_BEACON_SLOWDOWN_ID, update = TRUE, priority = 100, multiplicative_slowdown = channel_slowdown, movetypes = GROUND)
 	H.add_filter(BEACON_FILTER, 2, list("type" = "outline", "color" = "#ff7300", "alpha" = 100, "size" = 2))
 	StartCooldown(get_adjusted_cooldown())
@@ -464,7 +464,7 @@
 		H.adjust_fire_stacks(5)
 		H.ignite_mob()
 		H.balloon_alert_to_viewers("<font color='#FF4500'>channeling!</font>")
-		playsound(get_turf(H), 'sound/misc/smelter_sound3.ogg', 100, TRUE)
+		playsound(H, 'sound/misc/smelter_sound3.ogg', 100, TRUE)
 
 		new /obj/effect/temp_visual/spell_impact(get_turf(H), spell_color, spell_impact_intensity)
 		sleep(pulse_interval)

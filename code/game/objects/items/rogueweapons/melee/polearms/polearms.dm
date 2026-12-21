@@ -891,7 +891,7 @@
 	if(istype(edge_target_turf))
 		H.safe_throw_at(edge_target_turf, 1, 1, user, spin = TRUE)
 	user.visible_message(span_danger("[user] digs the hook of their weapon into [H] and brings them crashing down!"))
-	playsound(H.loc, 'sound/foley/zfall.ogg', 100, FALSE)
+	playsound(H, 'sound/foley/zfall.ogg', 100, FALSE)
 	H.visible_message(span_danger("[H] falls off their mount!"))
 
 /obj/item/rogueweapon/halberd/ji

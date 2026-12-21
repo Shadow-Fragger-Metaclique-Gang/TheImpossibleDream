@@ -112,11 +112,11 @@
 	addtimer(CALLBACK(src, PROC_REF(leyline_teleport_2), turf_target, source), 0.2 SECONDS)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/leylinelycan/proc/leyline_teleport_2(turf/T, turf/source)
-	animate(src, alpha = 0, time = 2, easing = EASE_OUT) //fade out
+	animate(src, alpha = 0, time = 2, easing = EASE_OUT, tag = "sneak_fade") //fade out
 	visible_message(span_warning("[src] dives into a leyline rift!"))
 	addtimer(CALLBACK(src, PROC_REF(leyline_teleport_3), T), 0.2 SECONDS)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/leylinelycan/proc/leyline_teleport_3(turf/T)
 	forceMove(T)
-	animate(src, alpha = 255, time = 2, easing = EASE_IN) //fade IN
+	animate(src, alpha = 255, time = 2, easing = EASE_IN, tag = "sneak_fade") //fade IN
 	visible_message(span_warning("[src] tears its way out of the leyline rift!"))

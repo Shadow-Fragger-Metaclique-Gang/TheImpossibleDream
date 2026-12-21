@@ -236,4 +236,4 @@
 	mind.grab_ghost(TRUE)
 	body.flash_act()
 
-	playsound(T, 'sound/magic/antimagic.ogg', 50, TRUE)
+	playsound(src, 'sound/magic/antimagic.ogg', 50, TRUE)

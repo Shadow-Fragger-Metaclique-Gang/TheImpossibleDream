@@ -1091,7 +1091,7 @@
 	if(QDELETED(caster))
 		return
 	if(telegraph_sound)
-		playsound(get_turf(caster), telegraph_sound, 100, TRUE)
+		playsound(caster, telegraph_sound, 100, TRUE)
 
 /// Roots the caster for `duration`. No-op unless the spell opts in via freeze_cast.
 /// The duration is a safety cap - the commitment path that applied it is expected to clear it.

@@ -107,7 +107,7 @@ GLOBAL_LIST_INIT(animal_to_undead, list(
 	playsound(mob, 'sound/combat/fracture/fracturewet (1).ogg', 100, TRUE)
 	var/orig_x = mob.pixel_x
 	var/orig_y = mob.pixel_y
-	animate(mob, pixel_x = orig_x + 2, pixel_y = orig_y - 1, time = 1, loop = -1)
+	animate(mob, pixel_x = orig_x + 2, pixel_y = orig_y - 1, time = 1, loop = -1, tag = "twitch")
 	animate(pixel_x = orig_x - 2, pixel_y = orig_y + 2, time = 1)
 	animate(pixel_x = orig_x + 1, pixel_y = orig_y + 1, time = 1)
 	animate(pixel_x = orig_x - 1, pixel_y = orig_y - 2, time = 1)
@@ -122,7 +122,7 @@ GLOBAL_LIST_INIT(animal_to_undead, list(
 		return
 
 	playsound(mob, 'sound/combat/fracture/fracturewet (2).ogg', 100, TRUE)
-	animate(mob)
+	animate(mob, tag = "twitch")
 	var/undead_type = GLOB.animal_to_undead[mob.type]
 	var/mob/living/risen = new undead_type(mob.loc)
 	if(SShorde.is_horde(mob))
