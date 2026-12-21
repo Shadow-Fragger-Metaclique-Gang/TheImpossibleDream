@@ -39,7 +39,7 @@ export const BodyDiagram = (props: Props) => {
             <path
               key={limb.zone}
               d={SHAPES[limb.zone]}
-              fill={healthColor(left)}
+              style={{ fill: healthColor(left) }}
               className={`HordeMenu__limb ${
                 critical ? 'HordeMenu__limb--critical' : ''
               } ${picked === limb.zone ? 'HordeMenu__limb--picked' : ''}`}

@@ -10,6 +10,7 @@ import {
 } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
+import { INK_FAINT, SEAL_AMBER, SEAL_RED } from '../common/parchment';
 import { BodyDiagram } from './BodyDiagram';
 import { healthColor, Meter, moodOf } from './common';
 import type { Detail, HordeMenuData, Wound } from './types';
@@ -169,13 +170,13 @@ const Vitals = (props: { detail: Detail }) => {
         {blood_lost === null ? (
           <Box color="label">Bloodless</Box>
         ) : (
-          <Meter share={blood_lost} color="#a52a2a" label={`${blood_lost}%`} />
+          <Meter share={blood_lost} color={SEAL_RED} label={`${blood_lost}%`} />
         )}
       </LabeledList.Item>
       {blood_lost !== null && (
         <LabeledList.Item
           label="Bleeding"
-          color={bleed_rate > 0 ? 'bad' : undefined}
+          color={bleed_rate > 0 ? SEAL_RED : undefined}
         >
           {bleed_rate > 0 ? `${bleed_rate} per second` : 'None'}
         </LabeledList.Item>
@@ -184,7 +185,7 @@ const Vitals = (props: { detail: Detail }) => {
         <LabeledList.Item label="Pain">
           <Meter
             share={(pain / pain_limit) * 100}
-            color="#b0762f"
+            color={SEAL_AMBER}
             label={`${Math.round(pain)} / ${pain_limit}`}
           />
         </LabeledList.Item>
@@ -262,7 +263,7 @@ const Limbs = (props: { detail: Detail }) => {
                   <td>
                     {limb.name}
                     {!!limb.disabled && (
-                      <Icon name="ban" color="bad" ml={0.5} />
+                      <Icon name="ban" color={SEAL_RED} ml={0.5} />
                     )}
                   </td>
                   <td>{limb.brute || '·'}</td>
@@ -314,7 +315,7 @@ export const MobDetail = () => {
       <Section fill title="Nobody selected">
         <Stack fill vertical align="center" justify="center">
           <Stack.Item>
-            <Icon name="crosshairs" size={4} color="#4a4038" />
+            <Icon name="crosshairs" size={4} color={INK_FAINT} />
           </Stack.Item>
           <Stack.Item color="label" textAlign="center">
             Select a mob to see its details here. Hold control to select

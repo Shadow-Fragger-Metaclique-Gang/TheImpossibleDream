@@ -1,6 +1,7 @@
 import { Box, Button, Section, Table } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
+import { SEAL_AMBER } from '../common/parchment';
 import { healthColor, Meter } from './common';
 import type { HordeMenuData } from './types';
 
@@ -43,7 +44,7 @@ export const PlayersTab = () => {
                 <Meter
                   slim
                   share={player.pressure}
-                  color="#a8752c"
+                  color={SEAL_AMBER}
                   label={`${player.pressure}`}
                 />
               </Table.Cell>

@@ -2,6 +2,7 @@ import { type MouseEvent, useState } from 'react';
 import { Button, Section, Stack } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
+import { INK } from '../common/parchment';
 import { moodOf } from './common';
 import type { HordeMenuData } from './types';
 
@@ -81,10 +82,11 @@ export const MapTab = () => {
                 cx={mob.x - 0.5}
                 cy={height - mob.y + 0.5}
                 r={mob.selected ? 2 : 1.4}
-                fill={
-                  mob.z === ground_z ? moodOf(mob.mood).color : 'transparent'
-                }
-                stroke={mob.selected ? '#ffffff' : moodOf(mob.mood).color}
+                style={{
+                  fill:
+                    mob.z === ground_z ? moodOf(mob.mood).color : 'transparent',
+                  stroke: mob.selected ? INK : moodOf(mob.mood).color,
+                }}
                 className="HordeMenu__mapMob"
                 onClick={(event) => {
                   if (armed) {

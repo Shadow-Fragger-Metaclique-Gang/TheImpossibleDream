@@ -130,6 +130,7 @@ const Reinforcements = () => {
       </Button>
       <Button.Checkbox
         fluid
+        className="HordeMenu__wrap"
         checked={!!director.near_spawns}
         onClick={() => act('toggle_near_spawns')}
       >
@@ -151,10 +152,10 @@ const Reinforcements = () => {
 
 export const SpawnTab = () => (
   <Stack fill>
-    <Stack.Item grow basis="60%">
+    <Stack.Item grow basis="60%" style={{ minWidth: 0 }}>
       <UnitPicker />
     </Stack.Item>
-    <Stack.Item grow basis="40%">
+    <Stack.Item grow basis="40%" style={{ minWidth: 0 }}>
       <Stack fill vertical>
         <Stack.Item>
           <Placement />

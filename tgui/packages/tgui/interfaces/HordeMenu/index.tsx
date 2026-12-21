@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Stack, Tabs } from 'tgui-core/components';
+import { Stack } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
 import { Window } from '../../layouts';
+import { tabBarStyle, tabStyle } from '../common/parchment';
 import { Header } from './Header';
 import { HistoryTab } from './HistoryTab';
 import { HordeTab } from './HordeTab';
@@ -14,13 +15,13 @@ import { TuningTab } from './TuningTab';
 import type { HordeMenuData } from './types';
 
 const TABS = [
-  { name: 'Horde', icon: 'skull', view: HordeTab },
-  { name: 'Night', icon: 'moon', view: NightTab },
-  { name: 'Spawn', icon: 'dungeon', view: SpawnTab },
-  { name: 'Survivors', icon: 'users', view: PlayersTab },
-  { name: 'Map', icon: 'map', view: MapTab },
-  { name: 'Tuning', icon: 'sliders', view: TuningTab },
-  { name: 'History', icon: 'book', view: HistoryTab },
+  { name: 'Horde', view: HordeTab },
+  { name: 'Night', view: NightTab },
+  { name: 'Spawn', view: SpawnTab },
+  { name: 'Survivors', view: PlayersTab },
+  { name: 'Map', view: MapTab },
+  { name: 'Tuning', view: TuningTab },
+  { name: 'History', view: HistoryTab },
 ];
 
 export const HordeMenu = () => {
@@ -29,25 +30,22 @@ export const HordeMenu = () => {
   const View = (TABS.find((entry) => entry.name === tab) ?? TABS[0]).view;
 
   return (
-    <Window title="Horde Menu" width={1120} height={800} theme="horde">
+    <Window title="Horde Menu" width={1120} height={800} theme="parchment">
       <Window.Content className="HordeMenu">
         <Stack fill vertical>
           <Stack.Item>
             <Header />
           </Stack.Item>
-          <Stack.Item>
-            <Tabs fluid>
-              {TABS.map((entry) => (
-                <Tabs.Tab
-                  key={entry.name}
-                  icon={entry.icon}
-                  selected={tab === entry.name}
-                  onClick={() => setTab(entry.name)}
-                >
-                  {entry.name}
-                </Tabs.Tab>
-              ))}
-            </Tabs>
+          <Stack.Item style={{ ...tabBarStyle, margin: '0.25rem 0 0' }}>
+            {TABS.map((entry) => (
+              <div
+                key={entry.name}
+                style={tabStyle(tab === entry.name)}
+                onClick={() => setTab(entry.name)}
+              >
+                {entry.name}
+              </div>
+            ))}
           </Stack.Item>
           {data.click_mode && (
             <Stack.Item className="HordeMenu__banner">

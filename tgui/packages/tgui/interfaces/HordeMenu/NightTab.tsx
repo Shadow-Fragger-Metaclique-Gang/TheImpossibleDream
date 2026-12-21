@@ -1,6 +1,7 @@
 import { Box, Button, NumberInput, Section, Stack } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
+import { INK_FAINT, SEAL_AMBER, SEAL_RED_SOFT } from '../common/parchment';
 import { duration, KnobRow, Meter } from './common';
 import type { HordeMenuData, Night } from './types';
 
@@ -84,7 +85,7 @@ const ThemePane = (props: { night: Night }) => {
         </Button>
       ))}
       {!!night.odd_pairing && (
-        <Box color="average" mt={1}>
+        <Box color={SEAL_AMBER} mt={1}>
           This pairing never rolls by itself.
         </Box>
       )}
@@ -105,12 +106,12 @@ const WaveProgress = (props: { night: Night }) => {
     <Box mb={1}>
       <Meter
         share={(night.spent / (budget || 1)) * 100}
-        color="#a8752c"
+        color={SEAL_AMBER}
         label={`Budget ${night.spent} / ${budget} TP`}
       />
       <Meter
         share={(night.alive / (cap || 1)) * 100}
-        color="#a34632"
+        color={SEAL_RED_SOFT}
         label={`Alive ${night.alive} / ${cap}`}
       />
       <Box color="label" my={0.5}>
@@ -221,7 +222,7 @@ const RosterPane = (props: { night: Night }) => {
               <Meter
                 slim
                 share={(unit.share / top) * 100}
-                color="#7c5a3a"
+                color={INK_FAINT}
                 label={`${unit.share}%`}
               />
             ) : (

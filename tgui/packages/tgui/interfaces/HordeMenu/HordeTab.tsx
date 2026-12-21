@@ -10,6 +10,7 @@ import {
 } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
+import { SEAL_AMBER } from '../common/parchment';
 import { healthColor, Meter, MOODS, moodOf } from './common';
 import { MobDetail } from './MobDetail';
 import type { HordeMenuData, Marcher } from './types';
@@ -45,7 +46,7 @@ const MarcherRow = (props: { mob: Marcher }) => {
           {mob.name}
           {!!mob.ambusher && (
             <span title="Ambusher">
-              <Icon name="eye" ml={0.5} color="#eb9a4a" />
+              <Icon name="eye" ml={0.5} color={SEAL_AMBER} />
             </span>
           )}
         </div>

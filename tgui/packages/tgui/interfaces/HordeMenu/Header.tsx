@@ -1,17 +1,11 @@
-import { Box, Button, Icon, NumberInput, Stack } from 'tgui-core/components';
+import { Box, Button, NumberInput, Stack } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
-import { capitalize, duration, Meter, Stat } from './common';
+import { INK_SOFT, SEAL_AMBER, SEAL_RED } from '../common/parchment';
+import { capitalize, duration, Meter, pressureColor, Stat } from './common';
 import type { HordeMenuData } from './types';
 
 const DAY = 864000;
-
-const PHASE_ICONS: Record<string, string> = {
-  dawn: 'mountain-sun',
-  day: 'sun',
-  dusk: 'cloud-sun',
-  night: 'moon',
-};
 
 const clockText = (now: number) => {
   const hours = Math.floor(now / 36000);
@@ -44,7 +38,7 @@ const Sky = () => {
             style={{ width: `${((end - start) / DAY) * 100}%` }}
             onClick={() => act('jump_phase', { phase: name })}
           >
-            <Icon name={PHASE_ICONS[name]} /> {capitalize(name)}
+            {capitalize(name)}
           </button>
         );
       })}
@@ -72,7 +66,7 @@ const ClockPane = () => {
               ? 'Time stands still'
               : `${capitalize(clock.next)} in ${duration(clock.left)}`}
             {clock.override && (
-              <Box color="average">Overridden to {clock.override}</Box>
+              <Box color={SEAL_AMBER}>Overridden to {clock.override}</Box>
             )}
           </Stack.Item>
           <Stack.Item className="HordeMenu__headerButtons">
@@ -162,26 +156,26 @@ const WavePane = () => {
         <Stack align="center" justify="space-between">
           <Stat
             icon="skull"
-            color="#e8694f"
+            color={SEAL_RED}
             label="marching"
             value={`${night?.alive ?? 0} / ${night?.knobs.cap ?? 0}`}
           />
           <Stat
             icon="eye"
-            color="#eb9a4a"
+            color={SEAL_AMBER}
             label="ambushing"
             value={night?.ambushers ?? 0}
           />
           <Stat
             icon="coins"
-            color="#cdb07a"
+            color={INK_SOFT}
             label="wave budget"
             value={`${night?.spent ?? 0} / ${night?.knobs.budget ?? 0}`}
           />
           <Stack.Item width="9rem">
             <Meter
               share={director.pressure}
-              color={`hsl(${45 - director.pressure * 0.45}, 70%, 45%)`}
+              color={pressureColor(director.pressure)}
               label={`Pressure ${director.pressure}`}
             />
           </Stack.Item>

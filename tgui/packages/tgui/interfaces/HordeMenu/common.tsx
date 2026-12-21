@@ -1,26 +1,49 @@
 import { Box, Button, Icon, NumberInput, Stack } from 'tgui-core/components';
 
+import {
+  INK_FAINT,
+  INK_SOFT,
+  SEAL_AMBER,
+  SEAL_BLUE,
+  SEAL_GREEN,
+  SEAL_RED,
+  SEAL_RED_SOFT,
+} from '../common/parchment';
 import type { Knob } from './types';
 
 export const MOODS: Record<
   string,
   { icon: string; color: string; label: string }
 > = {
-  attack: { icon: 'crosshairs', color: '#ff5a48', label: 'Ordered to attack' },
-  move: { icon: 'location-arrow', color: '#79d279', label: 'Ordered to move' },
-  hold: { icon: 'shield-halved', color: '#63b4d8', label: 'Holding' },
-  frozen: { icon: 'snowflake', color: '#a5dcf5', label: 'Frozen' },
-  fight: { icon: 'khanda', color: '#e8694f', label: 'Fighting' },
-  hunt: { icon: 'paw', color: '#eb9a4a', label: 'Hunting' },
-  march: { icon: 'person-walking', color: '#cdb07a', label: 'Marching' },
-  retreat: { icon: 'person-running', color: '#93a6bb', label: 'Fleeing' },
-  down: { icon: 'bed', color: '#8b8580', label: 'Down' },
+  attack: { icon: 'crosshairs', color: SEAL_RED, label: 'Ordered to attack' },
+  move: { icon: 'location-arrow', color: SEAL_GREEN, label: 'Ordered to move' },
+  hold: { icon: 'shield-halved', color: SEAL_BLUE, label: 'Holding' },
+  frozen: {
+    icon: 'snowflake',
+    color: `color-mix(in srgb, ${SEAL_BLUE} 55%, ${SEAL_GREEN})`,
+    label: 'Frozen',
+  },
+  fight: { icon: 'khanda', color: SEAL_RED_SOFT, label: 'Fighting' },
+  hunt: { icon: 'paw', color: SEAL_AMBER, label: 'Hunting' },
+  march: { icon: 'person-walking', color: INK_SOFT, label: 'Marching' },
+  retreat: {
+    icon: 'person-running',
+    color: `color-mix(in srgb, ${SEAL_BLUE} 40%, ${INK_FAINT})`,
+    label: 'Fleeing',
+  },
+  down: { icon: 'bed', color: INK_FAINT, label: 'Down' },
 };
 
 export const moodOf = (mood: string | null) => MOODS[mood ?? ''] ?? MOODS.march;
 
+const blend = (share: number, full: string, empty: string) =>
+  `color-mix(in oklch, ${full} ${Math.max(0, Math.min(100, share))}%, ${empty})`;
+
 export const healthColor = (share: number) =>
-  `hsl(${Math.max(0, Math.min(100, share)) * 1.05}, 62%, 46%)`;
+  blend(share, SEAL_GREEN, SEAL_RED);
+
+export const pressureColor = (share: number) =>
+  blend(share, SEAL_RED, SEAL_AMBER);
 
 export const duration = (seconds: number) => {
   const minutes = Math.floor(seconds / 60);
