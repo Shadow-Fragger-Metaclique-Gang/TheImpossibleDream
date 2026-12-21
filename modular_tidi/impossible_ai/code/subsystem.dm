@@ -22,6 +22,7 @@ SUBSYSTEM_DEF(nav)
 	var/paths_served = 0
 	var/paths_fallback = 0
 	var/blank_edges
+	var/row_tints
 
 /datum/controller/subsystem/nav/Initialize()
 	if(!impossible_ai_load() || !start_grid())
@@ -70,11 +71,15 @@ SUBSYSTEM_DEF(nav)
 
 /datum/controller/subsystem/nav/proc/build_row(y, z)
 	var/list/row = list()
+	var/list/tints = list()
 	for(var/x in 1 to world.maxx)
 		var/turf/T = locate(x, y, z)
 		var/code = T ? T.nav_cell_code() : 0
-		row += NAV_NIBBLE(code >> 4)
+		row += NAV_NIBBLE((code >> 4) & 15)
 		row += NAV_NIBBLE(code & 15)
+		tints += NAV_NIBBLE(code >> 12)
+		tints += NAV_NIBBLE((code >> NAV_CELL_TINT_SHIFT) & 15)
+	row_tints = jointext(tints, "")
 	return jointext(row, "")
 
 /datum/controller/subsystem/nav/fire(resumed)
@@ -84,7 +89,8 @@ SUBSYSTEM_DEF(nav)
 			return
 	if(!mirror_loaded)
 		while(load_z <= world.maxz)
-			if(!impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:nav_load_rows")(load_z, load_y, load_y, build_row(load_y, load_z), blank_edges), "nav_load_rows"))
+			var/row = build_row(load_y, load_z)
+			if(!impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:nav_load_rows")(load_z, load_y, load_y, row, blank_edges, row_tints), "nav_load_rows"))
 				live = FALSE
 				can_fire = FALSE
 				return
@@ -99,6 +105,24 @@ SUBSYSTEM_DEF(nav)
 		return
 	flush_dirty()
 	audit_step()
+
+/datum/controller/subsystem/nav/proc/map_stamp(z)
+	if(!live)
+		return 0
+	var/stamp = call_ext(IMPOSSIBLE_RUST, "byond:map_stamp")(z)
+	return isnum(stamp) ? stamp : 0
+
+/datum/controller/subsystem/nav/proc/map_picture(z)
+	if(!live)
+		return null
+	var/picture = call_ext(IMPOSSIBLE_RUST, "byond:map_picture")(z)
+	return istext(picture) && !impossible_ai_failed(picture) ? picture : null
+
+/datum/controller/subsystem/nav/proc/map_changes(z, since)
+	if(!live || !since)
+		return null
+	var/changes = call_ext(IMPOSSIBLE_RUST, "byond:map_changes")(z, since)
+	return length(changes) && !impossible_ai_failed(changes) ? changes : null
 
 /datum/controller/subsystem/nav/proc/ensure_blockers()
 	if(blockers_pushed_at == world.time)
@@ -124,7 +148,8 @@ SUBSYSTEM_DEF(nav)
 	var/list/cells = list()
 	var/list/doors = list()
 	for(var/turf/T as anything in batch)
-		cells += list(T.x, T.y, T.z, T.nav_cell_code())
+		var/code = T.nav_cell_code()
+		cells += list(T.x, T.y, T.z, code & NAV_CELL_CODE_MASK, code >> NAV_CELL_TINT_SHIFT)
 		var/obj/structure/mineral_door/door = locate() in T
 		doors += list(T.x, T.y, T.z, (door && !door.brokenstate) ? max(1, door.obj_integrity || door.max_integrity) : 0)
 	impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:nav_update_cells")(cells), "nav_update_cells")
@@ -149,10 +174,10 @@ SUBSYSTEM_DEF(nav)
 	if(audit_z > world.maxz)
 		audit_z = 1
 	var/row = build_row(audit_y, audit_z)
-	var/result = call_ext(IMPOSSIBLE_RUST, "byond:nav_audit_rows")(audit_z, audit_y, audit_y, row, blank_edges)
+	var/result = call_ext(IMPOSSIBLE_RUST, "byond:nav_audit_rows")(audit_z, audit_y, audit_y, row, blank_edges, row_tints)
 	if(isnum(result) && result > 0)
 		audit_mismatches += result
-		impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:nav_load_rows")(audit_z, audit_y, audit_y, row, blank_edges), "nav_audit_resync")
+		impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:nav_load_rows")(audit_z, audit_y, audit_y, row, blank_edges, row_tints), "nav_audit_resync")
 	else
 		impossible_ai_check(result, "nav_audit_rows")
 	audit_y++

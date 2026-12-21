@@ -213,7 +213,7 @@ fn mirror() -> MutexGuard<'static, Option<GridMirror>> {
     MIRROR.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-pub(super) fn with_mirror<T>(body: impl FnOnce(&mut GridMirror) -> Result<T, String>) -> Result<T, String> {
+pub(crate) fn with_mirror<T>(body: impl FnOnce(&mut GridMirror) -> Result<T, String>) -> Result<T, String> {
     let mut guard = mirror();
     let grid = guard.as_mut().ok_or_else(|| "state:nav grid not initialised".to_string())?;
     body(grid)
@@ -259,18 +259,21 @@ pub fn init(width: i32, height: i32, levels: i32, links: &[f32]) -> Result<(), S
     with_noticed(HashMap::clear);
     changed();
     drop(guard);
+    crate::minimap::reset(width, height, levels, links);
     Ok(())
 }
 
 pub fn update_cells(flat: &[f32]) -> Result<usize, String> {
-    change_mirror(|grid| {
+    let applied = change_mirror(|grid| {
         Ok(flat
-            .as_chunks::<4>()
+            .as_chunks::<5>()
             .0
             .iter()
             .filter(|c| grid.set_cell(c[0] as i32, c[1] as i32, c[2] as i32, c[3] as u8))
             .count())
-    })
+    });
+    crate::minimap::update(flat);
+    applied
 }
 
 pub fn update_edges(flat: &[f32]) -> Result<usize, String> {
@@ -358,7 +361,9 @@ export!(nav_load_rows, |args| {
     let y1 = args.num(2)? as i32;
     let cells = args.text(3)?;
     let edges = args.text(4)?;
+    let tints = args.text(5)?;
     change_mirror(|grid| grid.load_rows(z, y0, y1, &cells, &edges).map_err(|e| format!("args:{e}")))?;
+    crate::minimap::load_rows(z, y0, y1, &tints)?;
     ok()
 });
 
@@ -368,8 +373,9 @@ export!(nav_audit_rows, |args| {
     let y1 = args.num(2)? as i32;
     let cells = args.text(3)?;
     let edges = args.text(4)?;
+    let tints = args.text(5)?;
     let mismatches = with_mirror(|grid| grid.audit_rows(z, y0, y1, &cells, &edges, None).map_err(|e| format!("args:{e}")))?;
-    byond::num(mismatches as f32)
+    byond::num((mismatches + crate::minimap::audit_rows(z, y0, y1, &tints)?) as f32)
 });
 
 export!(nav_update_cells, |args| {

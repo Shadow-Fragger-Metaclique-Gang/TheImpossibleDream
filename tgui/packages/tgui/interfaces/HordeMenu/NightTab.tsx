@@ -86,7 +86,7 @@ const ThemePane = (props: { night: Night }) => {
       ))}
       {!!night.odd_pairing && (
         <Box color={SEAL_AMBER} mt={1}>
-          This pairing never rolls by itself.
+          This pairing cannot be rolled normally and was forced by the server.
         </Box>
       )}
       <Box className="HordeMenu__omen">
@@ -168,8 +168,9 @@ const WavePane = (props: { night: Night }) => {
       ) : (
         <Box color="label" mb={1}>
           Budget and cap assume {night.players}{' '}
-          {night.players === 1 ? 'player' : 'players'} and follow the living
-          until nightfall. Kills will pay {night.bounty}m.
+          {night.players === 1 ? 'player' : 'players'} and is based on the
+          number of living players at nightfall. Each kill is worth{' '}
+          {night.bounty}m.
         </Box>
       )}
       {data.night_knobs.map((knob) => (

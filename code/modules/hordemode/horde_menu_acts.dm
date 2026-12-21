@@ -163,8 +163,12 @@
 			hold_on_arrival = !hold_on_arrival
 		if("order_spot")
 			if(length(selected) && length(SShorde.objectives) && isnum(params["x"]) && isnum(params["y"]))
-				order_move(locate(clamp(round(params["x"]), 1, world.maxx), clamp(round(params["y"]), 1, world.maxy), SShorde.objectives[1].z))
+				var/z = (params["z"] in levels()) ? params["z"] : SShorde.objectives[1].z
+				order_move(locate(clamp(round(params["x"]), 1, world.maxx), clamp(round(params["y"]), 1, world.maxy), z))
 				disarm()
+		if("map_view")
+			map_z = (params["z"] in levels()) ? params["z"] : 0
+			map_sent = 0
 		if("order_player")
 			var/mob/living/quarry = resolve_player(params["ref"])
 			if(quarry)

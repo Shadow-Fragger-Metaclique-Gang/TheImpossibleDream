@@ -7,6 +7,8 @@ $red: var(--p-seal-red);
 $red-soft: var(--p-seal-red-soft);
 $amber: var(--p-seal-amber);
 $blue: var(--p-seal-blue);
+$chalk: #fff6dc;
+$soot: #1d1712;
 
 @function wash($color, $share) {
   @return color-mix(in srgb, #{$color} #{$share}, transparent);
@@ -545,6 +547,10 @@ $picked: wash($ink, 14%);
 
 .HordeMenu__mapFrame {
   position: relative;
+  overflow: hidden;
+  border: 1px solid $ink-faint;
+  border-radius: 2px;
+  background: var(--p-card-bg);
 }
 
 .HordeMenu__map {
@@ -552,6 +558,8 @@ $picked: wash($ink, 14%);
   inset: 0;
   width: 100%;
   height: 100%;
+  cursor: grab;
+  user-select: none;
 }
 
 .HordeMenu__map--armed {
@@ -559,35 +567,69 @@ $picked: wash($ink, 14%);
 }
 
 .HordeMenu__mapGround {
-  fill: var(--p-card-bg);
-  stroke: $ink-faint;
-  stroke-width: 0.5;
+  fill: wash($ink, 8%);
+}
+
+.HordeMenu__mapTerrain {
+  image-rendering: pixelated;
 }
 
 .HordeMenu__mapLodge {
-  fill: wash($title, 18%);
-  stroke: $title;
-  stroke-width: 0.6;
+  fill: none;
+  stroke: $chalk;
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }
 
 .HordeMenu__mapMob {
-  stroke-width: 0.5;
+  stroke: $soot;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
   cursor: pointer;
   transition:
     cx 900ms linear,
     cy 900ms linear;
 }
 
+.HordeMenu__mapMob--picked {
+  stroke: $chalk;
+  stroke-width: 2.5px;
+}
+
 .HordeMenu__mapPlayer {
   fill: $blue;
-  stroke: $ink;
-  stroke-width: 0.3;
+  stroke: $chalk;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
 }
 
 .HordeMenu__mapPlayer--away {
   fill: none;
   stroke: $blue;
-  stroke-width: 0.5;
+}
+
+.HordeMenu__mapLevel {
+  display: inline-block;
+  min-width: 6.5rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.HordeMenu__mapSwatch {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.75rem;
+  font-style: normal;
+  white-space: nowrap;
+
+  i {
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.3rem;
+    border: 1px solid $ink-faint;
+  }
 }
 
 .HordeMenu__mapKey {

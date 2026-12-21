@@ -6,6 +6,7 @@ pub mod byond;
 pub mod cave;
 pub mod fire;
 pub mod liquid;
+pub mod minimap;
 
 use byond::{Args, Value};
 

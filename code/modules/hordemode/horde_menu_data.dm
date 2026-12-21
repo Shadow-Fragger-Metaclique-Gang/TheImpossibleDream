@@ -101,6 +101,7 @@
 	data["phases"] = SSnightshift.phase_starts()
 	data["lodges"] = lodges
 	data["world_size"] = list(world.maxx, world.maxy)
+	data["levels"] = levels()
 	data["ground_z"] = length(SShorde.objectives) ? SShorde.objectives[1].z : 1
 	return data
 
@@ -138,6 +139,9 @@
 	data["hold_on_arrival"] = hold_on_arrival
 	data["spawn_path"] = spawn_path ? "[spawn_path]" : null
 	data["spawn_amount"] = spawn_amount
+	var/list/chart = chart_data()
+	if(chart)
+		data["chart"] = chart
 	return data
 
 /datum/horde_menu/proc/clock_data()

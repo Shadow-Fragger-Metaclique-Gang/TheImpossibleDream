@@ -2,6 +2,12 @@
 	. = ..()
 	nav_mark_dirty(.)
 
+/turf/open/floor/rogue/wear_surface(path)
+	. = ..()
+	var/turf/look = path
+	map_tint = initial(look.map_tint)
+	nav_mark_dirty(src)
+
 /atom/set_opacity(new_opacity)
 	. = ..()
 	nav_mark_dirty(get_turf(src))

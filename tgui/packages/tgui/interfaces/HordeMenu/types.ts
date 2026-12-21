@@ -159,6 +159,14 @@ export type Unit = {
   theme: string;
 };
 
+export type Chart = {
+  z: number;
+  stamp: number;
+  since: number;
+  changes: string | null;
+  cells: string | null;
+};
+
 export type HordeMenuData = {
   units: Unit[];
   themes: { name: string; weight: number; warbands: string[] }[];
@@ -175,6 +183,8 @@ export type HordeMenuData = {
   lodges: { x: number; y: number; w: number; h: number }[];
   world_size: [number, number];
   ground_z: number;
+  levels: number[];
+  chart?: Chart;
   clock: Clock;
   night: Night | null;
   director: Director;

@@ -74,6 +74,7 @@ fn publish(engine: &mut Engine) {
         .into_iter()
         .map(|k| (k, engine.cell_snapshot(k)))
         .collect();
+    let depths: Vec<(u32, i32)> = updates.iter().map(|(k, entry)| (*k, entry.0)).collect();
     let mut snapshot = relock(&SHARED.snapshot);
     snapshot.shape(engine);
     for (k, entry) in updates {
@@ -83,6 +84,14 @@ fn publish(engine: &mut Engine) {
             snapshot.cells.insert(k, entry);
         }
     }
+    drop(snapshot);
+    if !depths.is_empty() {
+        crate::minimap::soak(depths.into_iter());
+    }
+}
+
+pub fn wet_cells() -> Vec<(u32, i32)> {
+    relock(&SHARED.snapshot).cells.iter().map(|(k, entry)| (*k, entry.0)).collect()
 }
 
 fn drain_staged(engine: &mut Engine) {
