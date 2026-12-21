@@ -1769,6 +1769,7 @@
 #include "code\modules\cargo\packsrogue\wretchcamp\wretch_apparel.dm"
 #include "code\modules\cargo\packsrogue\wretchcamp\wretch_medical_supplies.dm"
 #include "code\modules\cargo\packsrogue\wretchcamp\wretch_utility_supplies.dm"
+#include "code\modules\cartography\terrain_map.dm"
 #include "code\modules\chatter\chatter.dm"
 #include "code\modules\client\border_control.dm"
 #include "code\modules\client\client_colour.dm"

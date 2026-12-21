@@ -1,37 +1,20 @@
-import {
-  type MouseEvent as ReactMouseEvent,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Section, Stack } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
-import { draw, kindOf, LEGEND, type Picture, read } from './chart';
+import { kindOf, LEGEND } from '../common/terrainChart';
+import {
+  type MapView,
+  useMapView,
+  usePictures,
+  widestSpan,
+} from '../common/terrainMap';
 import { moodOf } from './common';
 import type { HordeMenuData } from './types';
 
-type View = { z: number; x: number; y: number; span: number };
-
-type Drag = { x: number; y: number; from: View; moved: boolean };
-
-const CLOSEST = 14;
-const ZOOM_STEP = 1.25;
-const DRAG_SLACK = 4;
 const FOUND_SPAN = 48;
 
-let remembered: View | null = null;
-
-const clamp = (value: number, low: number, high: number) =>
-  Math.max(low, Math.min(high, value));
-
-const pointAt = (frame: DOMRect, view: View, x: number, y: number) => {
-  const scale = view.span / Math.min(frame.width, frame.height);
-  return [
-    view.x + (x - frame.left - frame.width / 2) * scale,
-    view.y + (y - frame.top - frame.height / 2) * scale,
-  ];
-};
+let remembered: MapView | null = null;
 
 const levelName = (z: number, ground: number) => {
   if (z === ground) {
@@ -53,28 +36,26 @@ export const MapTab = () => {
     world_size,
   } = data;
   const [width, height] = world_size;
-  const widest = Math.max(width, height) * 1.08;
-  const home: View = { z: ground_z, x: width / 2, y: height / 2, span: widest };
-  const [view, setView] = useState<View>(() =>
-    remembered && levels.includes(remembered.z) ? remembered : home,
-  );
-  const pictures = useRef<Record<number, Picture>>({});
-  const [, redraw] = useState(0);
+  const home: MapView = {
+    z: ground_z,
+    x: width / 2,
+    y: height / 2,
+    span: widestSpan(width, height),
+  };
+  const { view, setView, frame, drag, dragged, grab, release, tileAt } =
+    useMapView(
+      width,
+      height,
+      remembered && levels.includes(remembered.z) ? remembered : home,
+    );
+  const picture = usePictures(chart, width, height, () =>
+    act('map_view', { z: view.z }),
+  )[view.z];
   const [spot, setSpot] = useState<[number, number] | null>(null);
-  const frame = useRef<SVGSVGElement>(null);
-  const drag = useRef<Drag | null>(null);
-  const picture = pictures.current[view.z];
   const chosen = mobs.filter((mob) => mob.selected);
   const armed = click_mode === 'order';
   const rank = levels.indexOf(view.z);
   const dot = Math.max(view.span / 180, 0.42);
-
-  const settle = (next: View): View => ({
-    z: next.z,
-    x: clamp(next.x, 0, width),
-    y: clamp(next.y, 0, height),
-    span: clamp(next.span, CLOSEST, widest),
-  });
 
   useEffect(() => {
     act('map_view', { z: view.z });
@@ -86,105 +67,17 @@ export const MapTab = () => {
     remembered = view;
   }, [view]);
 
-  useEffect(() => {
-    if (!chart) {
-      return;
-    }
-    const held = pictures.current[chart.z];
-    if (held?.stamp === chart.stamp) {
-      return;
-    }
-    const cells = read(chart, held, width * height);
-    if (!cells) {
-      act('map_view', { z: view.z });
-      return;
-    }
-    pictures.current[chart.z] = draw(chart.stamp, cells, width, height);
-    redraw((count) => count + 1);
-  }, [chart, width, height]);
-
-  useEffect(() => {
-    const svg = frame.current;
-    if (!svg) {
-      return;
-    }
-    const zoom = (event: WheelEvent) => {
-      event.preventDefault();
-      const bounds = svg.getBoundingClientRect();
-      setView((old) => {
-        const span = clamp(
-          old.span * (event.deltaY > 0 ? ZOOM_STEP : 1 / ZOOM_STEP),
-          CLOSEST,
-          widest,
-        );
-        const [x, y] = pointAt(bounds, old, event.clientX, event.clientY);
-        const share = span / old.span;
-        return settle({
-          z: old.z,
-          x: x + (old.x - x) * share,
-          y: y + (old.y - y) * share,
-          span,
-        });
-      });
-    };
-    svg.addEventListener('wheel', zoom, { passive: false });
-    return () => svg.removeEventListener('wheel', zoom);
-  }, [widest]);
-
-  const tileAt = (event: ReactMouseEvent<SVGSVGElement>): [number, number] => {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const [x, y] = pointAt(bounds, view, event.clientX, event.clientY);
-    return [
-      clamp(Math.ceil(x), 1, width),
-      clamp(height - Math.floor(y), 1, height),
-    ];
-  };
-
-  const pan = (event: ReactMouseEvent<SVGSVGElement>) => {
-    setSpot(tileAt(event));
-    const held = drag.current;
-    if (!held) {
-      return;
-    }
-    if (!(event.buttons & 1)) {
-      drag.current = null;
-      return;
-    }
-    const [dx, dy] = [event.clientX - held.x, event.clientY - held.y];
-    if (!held.moved && Math.abs(dx) + Math.abs(dy) <= DRAG_SLACK) {
-      return;
-    }
-    held.moved = true;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const scale = held.from.span / Math.min(bounds.width, bounds.height);
-    setView((old) =>
-      settle({
-        ...old,
-        x: held.from.x - dx * scale,
-        y: held.from.y - dy * scale,
-      }),
-    );
-  };
-
-  const dragged = () => {
-    const moved = !!drag.current?.moved;
-    drag.current = null;
-    return moved;
-  };
-
   const find = () => {
     const mob = chosen[0];
     if (!mob) {
       return;
     }
-    setView((old) =>
-      settle({
-        z: levels.includes(mob.z) ? mob.z : old.z,
-        x: mob.x - 0.5,
-        y: height - mob.y + 0.5,
-        span: Math.min(old.span, FOUND_SPAN),
-      }),
-    );
+    setView((old) => ({
+      z: levels.includes(mob.z) ? mob.z : old.z,
+      x: mob.x - 0.5,
+      y: height - mob.y + 0.5,
+      span: Math.min(old.span, FOUND_SPAN),
+    }));
   };
 
   const climb = (step: number) => {
@@ -259,19 +152,13 @@ export const MapTab = () => {
             ref={frame}
             viewBox={`${view.x - view.span / 2} ${view.y - view.span / 2} ${view.span} ${view.span}`}
             className={`HordeMenu__map ${armed ? 'HordeMenu__map--armed' : ''}`}
-            onMouseDown={(event) => {
-              if (event.button === 0) {
-                drag.current = {
-                  x: event.clientX,
-                  y: event.clientY,
-                  from: view,
-                  moved: false,
-                };
-              }
+            onMouseDown={grab}
+            onMouseMove={(event) => {
+              setSpot(tileAt(event));
+              drag(event);
             }}
-            onMouseMove={pan}
             onMouseLeave={() => {
-              drag.current = null;
+              release();
               setSpot(null);
             }}
             onClick={(event) => {
@@ -321,11 +208,13 @@ export const MapTab = () => {
                   mob.selected ? 'HordeMenu__mapMob--picked' : ''
                 }`}
                 onClick={(event) => {
-                  if (armed || drag.current?.moved) {
+                  if (armed) {
                     return;
                   }
                   event.stopPropagation();
-                  drag.current = null;
+                  if (dragged()) {
+                    return;
+                  }
                   act('select', {
                     ref: mob.ref,
                     add: event.ctrlKey || event.shiftKey,

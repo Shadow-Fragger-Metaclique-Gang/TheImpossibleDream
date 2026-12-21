@@ -1,4 +1,10 @@
-import type { Chart } from './types';
+export type Chart = {
+  z: number;
+  stamp: number;
+  since: number;
+  changes: string | null;
+  cells: string | null;
+};
 
 export type Picture = {
   stamp: number;
@@ -42,22 +48,26 @@ export const LEGEND: { name: string; color: string | null }[] = [
   { name: 'Metal wall', color: '#3d5266' },
 ];
 
+export const UNSEEN = 0xe0;
+export const BUILDING = 0xe1;
+
 const KIND_MASK = 31;
 const DEPTH_SHIFT = 5;
 const DEPTH_SHADE = [0, 0.26, 0.44, 0.58];
 const SHADOW = [36, 28, 20];
 
-const TONES = LEGEND.map(({ color }) =>
-  color
-    ? [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16))
-    : null,
-);
+const toneOf = (color: string) =>
+  [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16));
+
+const BUILDING_TONE = toneOf('#4a3a2e');
+
+const TONES = LEGEND.map(({ color }) => (color ? toneOf(color) : null));
 
 export const kindOf = (cell: number) => cell & KIND_MASK;
 
 export const depthOf = (cell: number) => cell >> DEPTH_SHIFT;
 
-const unpack = (text: string, size: number) => {
+export const unpack = (text: string, size: number) => {
   const runs = atob(text);
   const cells = new Uint8Array(size);
   let cursor = 0;
@@ -101,7 +111,9 @@ export const draw = (
   cells: Uint8Array,
   width: number,
   height: number,
+  air?: string,
 ): Picture => {
+  const airTone = air ? toneOf(air) : null;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -114,7 +126,10 @@ export const draw = (
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const cell = cells[y * width + x];
-      const tone = TONES[kindOf(cell)];
+      const tone =
+        cell === BUILDING
+          ? BUILDING_TONE
+          : (TONES[kindOf(cell)] ?? (cell === UNSEEN ? null : airTone));
       if (!tone) {
         continue;
       }

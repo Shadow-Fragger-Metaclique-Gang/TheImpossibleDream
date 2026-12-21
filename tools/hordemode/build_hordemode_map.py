@@ -85,6 +85,9 @@ SHELVES = {
     (Z_UPPER, 2, 12): [("storage/roguebag", -7, 41), ("storage/roguebag", 6, 41)],
     (Z_UPPER, 2, 14): [("candle/yellow", -10, 38), ("candle/yellow", -4, 38), ("soap", 6, 38)],
 }
+TABLETOPS = {
+    (Z_GROUND, 8, 3): [("terrain_map/topographic", 0, 4)],
+}
 INNER_DOORS = {"1": NORTH, "2": SOUTH, "4": EAST, "8": WEST}
 
 
@@ -113,9 +116,9 @@ def table_piece(plan, row, col):
     return "/obj/structure/table/wood/" + piece
 
 
-def shelf_goods(level, row, col):
+def shelf_goods(level, row, col, stock=SHELVES):
     goods = []
-    for kind, right, up in SHELVES.get((level, row, col), []):
+    for kind, right, up in stock.get((level, row, col), []):
         goods.append("/obj/item/%s{\n\tpixel_x = %d;\n\tpixel_y = %d\n\t}" % (kind, right, up))
     return goods
 
@@ -190,6 +193,7 @@ def lodge_tile(plan, row, col, level):
         objs.append(table_piece(plan, row, col))
         if ch == "t":
             objs.append("/obj/machinery/light/rogue/candle/floorcandle{\n\tpixel_y = 2\n\t}")
+        objs += shelf_goods(level, row, col, TABLETOPS)
     elif ch == "c":
         objs.append("/obj/structure/chair/stool/rogue")
     elif ch == "F":
@@ -357,6 +361,8 @@ def build():
                     assert upper[top - 1][col] == "Z", "floor above needs a landing stair north of the flight in col %d" % col
     racks = {(level, row, col) for level, plan in ((Z_GROUND, GROUND), (Z_UPPER, UPPER)) for row, line in enumerate(plan) for col, ch in enumerate(line) if ch in "Rr"}
     assert racks == set(SHELVES), "racks and their goods do not match: %s" % sorted(racks ^ set(SHELVES))
+    for level, row, col in TABLETOPS:
+        assert {ROCK_LEVELS: CELLAR_PLAN, Z_GROUND: GROUND, Z_UPPER: UPPER}[level][row][col] in "Tt", "no table at level %d row %d col %d" % (level, row, col)
     keys = {}
     grid = {}
     for z in range(1, Z_TOP + 1):

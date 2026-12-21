@@ -24,6 +24,7 @@ SUBSYSTEM_DEF(horde)
 	var/list/last_alerts = list()
 	var/yard = 4
 	var/spawn_clearance = 14
+	var/rank_depth = 6
 	var/shore_reach = 12
 	var/search_spread = 4
 	var/sight_range = 8
@@ -871,6 +872,20 @@ SUBSYSTEM_DEF(horde)
 			. = list()
 		.[spot] = TRUE
 
+/datum/controller/subsystem/horde/proc/rank_spots(turf/origin, turf/center, list/reachable, behind)
+	var/start = get_dist_euclidian(origin, center)
+	var/list/posts = list()
+	for(var/turf/post as anything in reachable)
+		if(get_dist(origin, post) > rank_depth + 2)
+			continue
+		var/gain = get_dist_euclidian(post, center) - start
+		if((behind ? gain : -gain) >= rank_depth)
+			posts += post
+	for(var/attempt in 1 to min(5, length(posts)))
+		. = hidden_spots(pick(posts), 1, reachable)
+		if(length(.))
+			return
+
 /datum/controller/subsystem/horde/proc/spawn_group(list/members, mob/living/target, ranks = FALSE, ambush = FALSE)
 	var/turf/center
 	var/list/spots
@@ -895,16 +910,20 @@ SUBSYSTEM_DEF(horde)
 	if(!length(spots))
 		return FALSE
 	var/turf/origin = pick(spots)
-	var/turf/rear = get_ranged_target_turf(origin, get_dir(center, origin), 3) || origin
 	var/list/front_spots = list()
-	var/list/rear_spots = list()
 	for(var/turf/spot as anything in spots)
 		if(get_dist(spot, origin) <= 2)
 			front_spots += spot
-		if(get_dist(spot, rear) <= 2)
-			rear_spots += spot
-	if(!length(rear_spots))
-		rear_spots = front_spots
+	var/list/rear_spots = front_spots
+	if(ranks)
+		var/list/reachable = walkable_from(origin, rank_depth * 3)
+		var/list/behind = rank_spots(origin, center, reachable, TRUE)
+		if(length(behind))
+			rear_spots = behind
+		else
+			var/list/ahead = rank_spots(origin, center, reachable, FALSE)
+			if(length(ahead))
+				front_spots = ahead
 	var/mob/living/prey = (target && !near_haven(target)) ? target : null
 	for(var/recruit_type in members)
 		muster(new recruit_type(pick((ranks && ranged_units[recruit_type]) ? rear_spots : front_spots)), ambush, prey)

@@ -4,6 +4,7 @@
 pub mod ai;
 pub mod byond;
 pub mod cave;
+pub mod chart;
 pub mod fire;
 pub mod liquid;
 pub mod minimap;

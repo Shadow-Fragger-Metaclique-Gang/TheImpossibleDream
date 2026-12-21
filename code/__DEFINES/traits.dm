@@ -316,6 +316,7 @@
 #define TRAIT_GRABIMMUNE "Unstoppable"
 #define TRAIT_BASHDOORS "Door Basher" //Destroy doors by walking into them
 #define TRAIT_WOODWALKER "Woodwalker" //Boak/Virtue
+#define TRAIT_CARTOGRAPHER "Cartographer"
 
 //Role Unique flavor traits
 #define TRAIT_BLACKOAK "Heritage Vision" //Used to make the black oaken elves only like fellow non-sun elves
@@ -719,6 +720,7 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_NOPVE = span_info("I am a true force of nature. No critter or creechur would dare harm me, and I can exert enough influence to deflect the ire of simple-minded mortals as well."),
 	TRAIT_HARDSHELL = span_info("The bulk of this armor prevents me from parrying effectively, but I can still move out of the way."),
 	TRAIT_MATTHIOS_EYES = span_notice("I have a sense for what the most valuable item someone has is. I can also tell if someone is hoarding mammons, and with blessed gilded spectacles, I can even see how much they have in their bank."),
+	TRAIT_CARTOGRAPHER = span_info("You are an expert at both reading and drawing cartograms. You can easily use topographical charts to determine your position and map your surroundings."),
 	TRAIT_WOODWALKER = span_notice("I can climb trees quicker, and gain climbing experience twice as quickly. I can step on thorns and branches safely in the woods. I can stand on leaves in trees safely."),
 	TRAIT_ARCYNE = span_notice("I am trained in the Arcyne arts, allowing me to wield magyck."),
 	TRAIT_LEYLINE_ATTUNEMENT = span_notice("I am attuned to the leylines, allowing me to imbue enchantments into objects."),

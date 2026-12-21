@@ -1,6 +1,7 @@
 /turf/proc/nav_cell_code()
 	var/code = 0
 	var/tint = MAP_TINT_NONE
+	var/atom/shown = src
 	if(density)
 		code |= NAV_CELL_TURF_DENSE
 		if(opacity)
@@ -20,6 +21,7 @@
 		var/obj/blocker = thing
 		if(blocker.map_tint > tint)
 			tint = blocker.map_tint
+			shown = blocker
 		if(rank < NAV_RANK_UNSAFE)
 			rank = max(rank, blocker.nav_obstacle_rank())
 	switch(rank)
@@ -38,7 +40,8 @@
 			code |= NAV_CLASS_DOOR
 		if(NAV_RANK_CLIMB)
 			code |= NAV_CLASS_CLIMB
-	return code | ((tint || map_tint) << NAV_CELL_TINT_SHIFT)
+	var/name_id = SSnav.name_ids[shown.name] || SSnav.add_name(shown.name)
+	return code | ((tint || map_tint) << NAV_CELL_TINT_SHIFT) | (name_id << NAV_CELL_NAME_SHIFT)
 
 /turf/proc/nav_breakable()
 	return FALSE

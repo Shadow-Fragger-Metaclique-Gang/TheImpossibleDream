@@ -70,26 +70,15 @@
 /datum/horde_menu/proc/levels()
 	if(map_levels)
 		return map_levels
-	map_levels = list()
-	var/turf/ground = length(SShorde.objectives) ? SShorde.objectives[1] : locate(1, 1, 1)
-	for(var/turf/lower = ground; lower; lower = get_step_multiz(lower, DOWN))
-		map_levels.Insert(1, lower.z)
-	for(var/turf/upper = get_step_multiz(ground, UP); upper; upper = get_step_multiz(upper, UP))
-		map_levels += upper.z
+	map_levels = stacked_levels(length(SShorde.objectives) ? SShorde.objectives[1] : locate(1, 1, 1))
 	return map_levels
 
 /datum/horde_menu/proc/chart_data()
 	if(!map_z)
 		return null
-	var/stamp = SSnav.map_stamp(map_z)
-	if(!stamp || stamp == map_sent)
-		return null
-	var/changes = SSnav.map_changes(map_z, map_sent)
-	var/cells = changes ? null : SSnav.map_picture(map_z)
-	if(!changes && !cells)
-		return null
-	. = list("z" = map_z, "stamp" = stamp, "since" = map_sent, "changes" = changes, "cells" = cells)
-	map_sent = stamp
+	. = SSnav.map_delta(map_z, map_sent)
+	if(.)
+		map_sent = .["stamp"]
 
 /datum/horde_menu/proc/announce_act(text, loud = TRUE)
 	log_admin("[key_name(viewer)] [text] (horde menu)")

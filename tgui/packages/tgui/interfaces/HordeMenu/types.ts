@@ -1,5 +1,7 @@
 import type { BooleanLike } from 'tgui-core/react';
 
+import type { Chart } from '../common/terrainChart';
+
 export type Knob = {
   key: string;
   name: string;
@@ -157,14 +159,6 @@ export type Unit = {
   name: string;
   cost: number;
   theme: string;
-};
-
-export type Chart = {
-  z: number;
-  stamp: number;
-  since: number;
-  changes: string | null;
-  cells: string | null;
 };
 
 export type HordeMenuData = {
