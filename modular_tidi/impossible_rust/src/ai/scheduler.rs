@@ -1,13 +1,13 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
-use std::sync::{Mutex, MutexGuard, OnceLock};
-use std::thread;
+use std::sync::{Mutex, MutexGuard};
 
 use super::grid::GridMirror;
 use super::nav::key;
 use super::service::{self, blockers_near, claims_snapshot, export, snapshot, start_noticing};
 use crate::byond::{self, Args, Value};
+use crate::workers;
 
 struct Job {
     id: u32,
@@ -24,7 +24,7 @@ struct Job {
 const MAX_REQUEST_ID: u32 = 16_777_215;
 
 static NEXT_ID: AtomicU32 = AtomicU32::new(1);
-static QUEUE: OnceLock<Mutex<Sender<Job>>> = OnceLock::new();
+static QUEUE: Mutex<Option<Sender<Job>>> = Mutex::new(None);
 static RESULTS: Mutex<Option<HashMap<u32, Option<Vec<f32>>>>> = Mutex::new(None);
 static CANCELLED: Mutex<Option<HashSet<u32>>> = Mutex::new(None);
 
@@ -78,15 +78,32 @@ fn work(jobs: Receiver<Job>) {
     }
 }
 
-fn queue() -> &'static Mutex<Sender<Job>> {
-    QUEUE.get_or_init(|| {
-        let (sender, receiver) = channel();
-        thread::Builder::new()
-            .name("impossible_nav".into())
-            .spawn(move || work(receiver))
-            .expect("nav worker thread");
-        Mutex::new(sender)
-    })
+fn queue() -> MutexGuard<'static, Option<Sender<Job>>> {
+    QUEUE.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+fn enqueue(job: Job) -> Result<(), String> {
+    let mut slot = queue();
+    if let Some(sender) = slot.as_ref() {
+        return sender.send(job).map_err(|_| "state:nav worker stopped".to_string());
+    }
+    let (sender, receiver) = channel();
+    workers::spawn("impossible_nav", move || work(receiver))?;
+    let sent = sender.send(job).map_err(|_| "state:nav worker stopped".to_string());
+    *slot = Some(sender);
+    sent
+}
+
+pub fn stop() {
+    queue().take();
+    let mut guard = results();
+    let unfinished = guard.take().unwrap_or_default().into_iter().filter(|(_, path)| path.is_none());
+    cancelled().get_or_insert_with(HashSet::new).extend(unfinished.map(|(id, _)| id));
+}
+
+pub fn forget() {
+    results().take();
+    cancelled().take();
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -107,9 +124,9 @@ pub fn submit(start: (i32, i32, i32), goal: (i32, i32, i32), max_cost: f32, prof
         avoid: avoid.as_chunks::<3>().0.iter().map(|p| key(p[0] as i32, p[1] as i32, p[2] as i32)).collect(),
         use_blockers,
     };
-    if queue().lock().unwrap_or_else(|poisoned| poisoned.into_inner()).send(job).is_err() {
+    if let Err(e) = enqueue(job) {
         results().get_or_insert_with(HashMap::new).remove(&id);
-        return Err("state:nav worker stopped".to_string());
+        return Err(e);
     }
     Ok(id)
 }

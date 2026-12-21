@@ -464,6 +464,7 @@ GLOBAL_VAR(restart_counter)
 		enable_debugging()
 
 /world/Del()
+	impossible_rust_shutdown()
 	var/dll = GetConfig("env", "AUXTOOLS_DEBUG_DLL")
 	if (dll)
 		call_ext(dll, "auxtools_shutdown")()

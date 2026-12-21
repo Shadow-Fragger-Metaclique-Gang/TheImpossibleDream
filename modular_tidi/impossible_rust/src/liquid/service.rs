@@ -6,6 +6,7 @@ use std::sync::{LazyLock, Mutex, MutexGuard, TryLockError};
 use super::engine::{self, key, Engine, MAX, OP_PUT, OP_TAKE};
 use super::grid::Grid;
 use crate::minimap::{self, tint};
+use crate::workers;
 
 pub const BUSY: &str = "busy:liquid tick running";
 const POISONED: &str = "state:engine failed during a tick, call liquid_init again";
@@ -334,16 +335,17 @@ fn worker() -> Result<Sender<()>, String> {
         return Ok(sender.clone());
     }
     let (sender, receiver) = channel::<()>();
-    std::thread::Builder::new()
-        .name("liquid-sim".into())
-        .spawn(move || {
-            while receiver.recv().is_ok() {
-                run_tick();
-            }
-        })
-        .map_err(|e| format!("thread:{e}"))?;
+    workers::spawn("liquid-sim", move || {
+        while receiver.recv().is_ok() {
+            run_tick();
+        }
+    })?;
     *slot = Some(sender.clone());
     Ok(sender)
+}
+
+pub fn stop() {
+    relock(&SHARED.worker).take();
 }
 
 pub fn tick_begin() -> Result<&'static str, String> {
