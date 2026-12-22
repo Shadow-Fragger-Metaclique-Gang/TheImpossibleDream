@@ -4,7 +4,7 @@
 	opacity = 1
 	density = TRUE
 	blocks_air = TRUE
-	baseturfs = /turf/open/floor/rogue/naturalstone
+	baseturfs = /turf/open/floor/rogue/stone/naturalstone
 	plane = WALL_PLANE
 	var/above_floor
 	var/wallpress = TRUE

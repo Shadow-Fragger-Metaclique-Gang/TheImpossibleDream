@@ -108,7 +108,7 @@
 	if(!istype(T, /turf/open/floor/rogue/soil))
 		return FALSE
 	var/grassy = is_grass_floor(T)
-	if(!grassy && !is_snow_floor(T) && !is_surface(T, /turf/open/floor/rogue/sand) && !is_surface(T, /turf/open/floor/rogue/AzureSand))
+	if(!grassy && !is_snow_floor(T) && !is_surface(T, /turf/open/floor/rogue/AzureSand))
 		return FALSE
 	var/turf/open/floor/rogue/soil/ground = T
 	var/cleared = ground.name

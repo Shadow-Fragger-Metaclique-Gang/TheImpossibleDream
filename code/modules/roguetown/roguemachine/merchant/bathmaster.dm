@@ -478,7 +478,7 @@ SUBSYSTEM_DEF(BMtreasury)
 	// Still absolutely sucks; Effectively looking through absolutely everything in range to find a couple floors; then again on things on bricks to calculate their value.
 	// Alternatively could check the jawbank's area and iterate through the things within; in area == in world; so that'd be probably worse.
 	// Best way I think would be to add things to a list on area Entered and remove it on area Exit for the purposes of collection-- right now I'm just working on the world loops.
-	for(var/turf/open/floor/rogue/churchbrick/bathbrick in RANGE_TURFS(5, jawbank))
+	for(var/turf/open/floor/rogue/stone/churchbrick/bathbrick in RANGE_TURFS(5, jawbank))
 		for(var/obj/item/item in bathbrick.contents)
 			if(!isturf(item.loc)) // This shouldn't pick up things that aren't on the turf anyway-- should always be false.
 				continue

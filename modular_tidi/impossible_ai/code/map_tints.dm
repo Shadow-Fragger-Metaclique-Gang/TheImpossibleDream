@@ -14,15 +14,6 @@
 /turf/open/floor/rogue/grass
 	map_tint = MAP_TINT_GRASS
 
-/turf/open/floor/rogue/grasscold
-	map_tint = MAP_TINT_GRASS
-
-/turf/open/floor/rogue/grassred
-	map_tint = MAP_TINT_GRASS
-
-/turf/open/floor/rogue/grassyel
-	map_tint = MAP_TINT_GRASS
-
 /turf/open/floor/rogue/dirt
 	map_tint = MAP_TINT_DIRT
 
@@ -35,19 +26,10 @@
 /turf/open/floor/rogue/water_bed
 	map_tint = MAP_TINT_DIRT
 
-/turf/open/floor/rogue/sand
-	map_tint = MAP_TINT_SAND
-
 /turf/open/floor/rogue/AzureSand
 	map_tint = MAP_TINT_SAND
 
 /turf/open/floor/rogue/snow
-	map_tint = MAP_TINT_SNOW
-
-/turf/open/floor/rogue/snowpatchy
-	map_tint = MAP_TINT_SNOW
-
-/turf/open/floor/rogue/snowrough
 	map_tint = MAP_TINT_SNOW
 
 /turf/open/floor/rogue/frozen_water
@@ -56,13 +38,13 @@
 /turf/open/floor/rogue/dark_ice
 	map_tint = MAP_TINT_SNOW
 
-/turf/open/floor/rogue/naturalstone
+/turf/open/floor/rogue/stone/naturalstone
 	map_tint = MAP_TINT_CAVE
 
 /turf/open/floor/rogue/volcanic
 	map_tint = MAP_TINT_CAVE
 
-/turf/open/floor/rogue/cobblerock
+/turf/open/floor/rogue/stone/cobblerock
 	map_tint = MAP_TINT_CAVE
 
 /turf/open/floor/rogue/crawl_space
@@ -77,19 +59,13 @@
 /turf/open/floor/rogue/metal
 	map_tint = MAP_TINT_METAL
 
-/turf/open/floor/rogue/concrete/bronze
+/turf/open/floor/rogue/stone/concrete/bronze
 	map_tint = MAP_TINT_METAL
 
 /turf/open/floor/rogue/shroud
 	map_tint = MAP_TINT_LEAVES
 
 /turf/open/floor/rogue/wood
-	map_tint = MAP_TINT_WOOD
-
-/turf/open/floor/rogue/woodturned
-	map_tint = MAP_TINT_WOOD
-
-/turf/open/floor/rogue/ruinedwood
 	map_tint = MAP_TINT_WOOD
 
 /turf/open/floor/rogue/twig

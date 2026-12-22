@@ -157,7 +157,7 @@
 		return
 	if(ismob(AM))
 		var/mob/M = AM
-		if(M.mind in immune_minds)
+		if(M.mind in immune_minds || M.is_floor_hazard_immune())
 			return
 		if(checks_antimagic && M.anti_magic_check())
 			flare()

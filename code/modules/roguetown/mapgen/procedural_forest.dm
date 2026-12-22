@@ -40,8 +40,8 @@
 	var/list/bridge_gaps
 	var/list/cut_off = list()
 	var/bridges_made = 0
-	var/bridge_type = /turf/open/floor/rogue/ruinedwood
-	var/bridge_cross_type = /turf/open/floor/rogue/ruinedwood/turned
+	var/bridge_type = /turf/open/floor/rogue/wood/ruined
+	var/bridge_cross_type = /turf/open/floor/rogue/wood/ruined/turned
 	var/list/trail_axes
 	var/list/bridge_axes
 	var/list/fords

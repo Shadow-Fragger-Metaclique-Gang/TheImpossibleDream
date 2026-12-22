@@ -36,7 +36,7 @@
 /datum/cave_biome/weeping
 	area_type = /area/rogue/under/cavewet/horde
 	floor_type = /turf/open/floor/rogue/dirt
-	patch_type = /turf/open/floor/rogue/naturalstone
+	patch_type = /turf/open/floor/rogue/stone/naturalstone
 	pool = "w"
 	pool_cover = 12
 	scatter_chance = 16
@@ -55,7 +55,7 @@
 /datum/cave_biome/fungal
 	area_type = /area/rogue/under/cave/horde/fungal
 	floor_type = /turf/open/floor/rogue/dirt
-	patch_type = /turf/open/floor/rogue/naturalstone
+	patch_type = /turf/open/floor/rogue/stone/naturalstone
 	patch_cover = 30
 	scatter_chance = 24
 	scatter = list(
@@ -90,7 +90,7 @@
 /datum/cave_biome/ember
 	area_type = /area/rogue/under/cavelava/horde
 	floor_type = /turf/open/floor/rogue/volcanic
-	patch_type = /turf/open/floor/rogue/naturalstone
+	patch_type = /turf/open/floor/rogue/stone/naturalstone
 	patch_cover = 35
 	pool = "l"
 	pool_cover = 9

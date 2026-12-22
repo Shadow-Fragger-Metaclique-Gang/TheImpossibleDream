@@ -457,7 +457,7 @@
 
 	if(isliving(AM))
 		var/mob/living/L = AM
-		if(L.is_flying()) //you won't rustle things if you're flying above them
+		if(L.is_floor_hazard_immune()) //you won't rustle things if you're flying above them
 			return
 		if(L.m_intent == MOVE_INTENT_SNEAK)
 			return
@@ -1269,111 +1269,111 @@
 /obj/structure/flora/roguegrass/ausbushes/update_icon()
 	if(icon_state == "firstbush_1")
 		icon_state = "firstbush_[rand(1, 4)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/reedbush
 	icon_state = "reedbush_1"
 
 /obj/structure/flora/roguegrass/ausbushes/reedbush/update_icon()
 	icon_state = "reedbush_[rand(1, 4)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/leafybush
 	icon_state = "leafybush_1"
 
 /obj/structure/flora/roguegrass/ausbushes/leafybush/update_icon()
 	icon_state = "leafybush_[rand(1, 3)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/palebush
 	icon_state = "palebush_1"
 
 /obj/structure/flora/roguegrass/ausbushes/palebush/update_icon()
 	icon_state = "palebush_[rand(1, 4)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/stalkybush
 	icon_state = "stalkybush_1"
 
 /obj/structure/flora/roguegrass/ausbushes/stalkybush/update_icon()
 	icon_state = "stalkybush_[rand(1, 3)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/grassybush
 	icon_state = "grassybush_1"
 
 /obj/structure/flora/roguegrass/ausbushes/grassybush/update_icon()
 	icon_state = "grassybush_[rand(1, 4)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/fernybush
 	icon_state = "fernybush_1"
 
 /obj/structure/flora/roguegrass/ausbushes/fernybush/update_icon()
 	icon_state = "fernybush_[rand(1, 3)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/sunnybush
 	icon_state = "sunnybush_1"
 
 /obj/structure/flora/roguegrass/ausbushes/sunnybush/update_icon()
 	icon_state = "sunnybush_[rand(1, 3)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/genericbush
 	icon_state = "genericbush_1"
 
 /obj/structure/flora/roguegrass/ausbushes/genericbush/update_icon()
 	icon_state = "genericbush_[rand(1, 4)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/pointybush
 	icon_state = "pointybush_1"
 
 /obj/structure/flora/roguegrass/ausbushes/pointybush/update_icon()
 	icon_state = "pointybush_[rand(1, 4)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/lavendergrass
 	icon_state = "lavendergrass_1"
 
 /obj/structure/flora/roguegrass/ausbushes/lavendergrass/update_icon()
 	icon_state = "lavendergrass_[rand(1, 4)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/ywflowers
 	icon_state = "ywflowers_1"
 
 /obj/structure/flora/roguegrass/ausbushes/ywflowers/update_icon()
 	icon_state = "ywflowers_[rand(1, 3)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/brflowers
 	icon_state = "brflowers_1"
 
 /obj/structure/flora/roguegrass/ausbushes/brflowers/update_icon()
 	icon_state = "brflowers_[rand(1, 3)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/ppflowers
 	icon_state = "ppflowers_1"
 
 /obj/structure/flora/roguegrass/ausbushes/ppflowers/update_icon()
 	icon_state = "ppflowers_[rand(1, 3)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/sparsegrass
 	icon_state = "sparsegrass_1"
 
 /obj/structure/flora/roguegrass/ausbushes/sparsegrass/update_icon()
 	icon_state = "sparsegrass_[rand(1, 3)]"
-	..()
+
 
 /obj/structure/flora/roguegrass/ausbushes/fullgrass
 	icon_state = "fullgrass_1"
 
 /obj/structure/flora/roguegrass/ausbushes/fullgrass/update_icon()
 	icon_state = "fullgrass_[rand(1, 3)]"
-	..()
+
 
 #undef SEARCHTIME

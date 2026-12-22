@@ -230,7 +230,7 @@
 /proc/dissolve_obsidian(turf/T)
 	if(istype(T, /turf/open/floor/rogue/volcanic/obsidian))
 		T.take_liquid(/datum/liquid/acid, LIQUID_OBSIDIAN_DISSOLVE_COST)
-		var/turf/eaten = T.ChangeTurf(/turf/open/floor/rogue/naturalstone, null, CHANGETURF_IGNORE_AIR)
+		var/turf/eaten = T.ChangeTurf(/turf/open/floor/rogue/stone/naturalstone, null, CHANGETURF_IGNORE_AIR)
 		eaten?.visible_message(span_warning("The acid eats away at the obsidian, dissolving it down to bare stone!"))
 		playsound(T, 'sound/misc/hiss.ogg', 60, TRUE)
 		return

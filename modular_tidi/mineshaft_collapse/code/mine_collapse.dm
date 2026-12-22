@@ -59,7 +59,7 @@ GLOBAL_VAR_INIT(mine_collapse_active, 0)
 	if(!absorb_rocks_typecache)
 		absorb_rocks_typecache = typecacheof(list(/obj/item/natural/rock, /obj/item/natural/stone))
 	last_trigger = world.time
-	if(mapload && istype(loc, /turf/open/floor/rogue/naturalstone))
+	if(mapload && istype(loc, /turf/open/floor/rogue/stone/naturalstone))
 		var/turf/open/floor/rogue/shaft_floor = loc
 		shaft_floor.mineshaft_floor = TRUE
 

@@ -15,19 +15,10 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 /turf/open/floor/rogue/grass
 	liquid_absorption = 1
 
-/turf/open/floor/rogue/grasscold
-	liquid_absorption = 1
-
-/turf/open/floor/rogue/grassred
-	liquid_absorption = 1
-
-/turf/open/floor/rogue/grassyel
-	liquid_absorption = 1
-
 /turf/open/floor/rogue/dirt
 	liquid_absorption = 2
 
-/turf/open/floor/rogue/sand
+/turf/open/floor/rogue/AzureSand
 	liquid_absorption = 3
 
 /obj/proc/water_douse(depth)

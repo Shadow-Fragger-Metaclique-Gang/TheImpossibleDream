@@ -4,7 +4,7 @@
 
 /datum/cave_biome
 	var/area_type = /area/rogue/under/cave
-	var/floor_type = /turf/open/floor/rogue/naturalstone
+	var/floor_type = /turf/open/floor/rogue/stone/naturalstone
 	var/patch_type
 	var/patch_cover = 50
 	var/pool = "."
