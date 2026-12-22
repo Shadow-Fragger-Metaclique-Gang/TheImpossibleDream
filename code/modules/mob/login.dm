@@ -31,6 +31,7 @@
 	world.update_status()
 	client.screen = list()				//remove hud items just in case
 	client.images = list()
+	client.sneak_images = null
 
 	canon_client = client
 

@@ -380,6 +380,7 @@
 	var/previous = blackboard[AIBLK_UTIL_CHOICE]
 	blackboard -= AIBLK_UTIL_CHOICE
 	npc_think_pass(root, blackboard)
+	npc_set_patrol_pace()
 	var/now = blackboard[AIBLK_UTIL_CHOICE]
 	if(previous == HUMANOID_UTIL_LOOT && now != HUMANOID_UTIL_LOOT)
 		root.clear_blackboard_key(AIBLK_LOOT_TARGET)
@@ -776,7 +777,7 @@ GLOBAL_DATUM_INIT(humanoid_weapon_finder, /bt_action/find/weapon, new)
 	if(!isliving(approach) || approach == user.ai_root.ordered_target)
 		return
 	var/mob/living/living_target = approach
-	if(!living_target.rogue_sneaking)
+	if(!living_target.hidden_from(user))
 		blackboard -= AIBLK_SNEAK_FAILS
 		return
 	if(!user.npc_detect_sneak(living_target, 0))

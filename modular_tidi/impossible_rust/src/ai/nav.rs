@@ -39,7 +39,10 @@ pub struct PathProfile {
     pub swims: bool,
     pub swims_if_trapped: bool,
     pub leap: i32,
+    pub no_climb: bool,
 }
+
+pub const NO_CLIMB: u32 = 1 << 24;
 
 impl PathProfile {
     pub fn unpack(bits: u32) -> PathProfile {
@@ -56,6 +59,7 @@ impl PathProfile {
             short_sighted: bits & (1 << 22) != 0,
             breaks_in: bits & (1 << 22) != 0,
             seeks_way_in: bits & (1 << 23) != 0,
+            no_climb: bits & NO_CLIMB != 0,
         }
     }
 }
@@ -86,6 +90,9 @@ fn laterally_admissible(code: u8, profile: &PathProfile) -> bool {
         return profile.swims;
     }
     if class == cell::CLASS_UNSAFE || code & cell::OPENSPACE != 0 {
+        return false;
+    }
+    if profile.no_climb && class == cell::CLASS_CLIMB {
         return false;
     }
     if code & cell::TURF_DENSE == 0 {
@@ -224,7 +231,12 @@ fn entry_cost(mirror: &GridMirror, code: u8, fz: i32, tx: i32, ty: i32, tz: i32,
                 return BLOCKED;
             }
         }
-        cell::CLASS_CLIMB => 15.0,
+        cell::CLASS_CLIMB => {
+            if profile.no_climb {
+                return BLOCKED;
+            }
+            15.0
+        }
         cell::CLASS_WINDOW => {
             let cost = 50.0 - profile.strength_bonus;
             if cost < 5.0 {

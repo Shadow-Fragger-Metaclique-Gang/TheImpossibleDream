@@ -274,7 +274,7 @@
 		if(!npc.npc_notices(living_target))
 			filtered_targets -= living_target
 			continue
-		if(!living_target.rogue_sneaking)
+		if(!living_target.hidden_from(npc))
 			continue
 		if(targets_from_above && (living_target in targets_from_above))
 			filtered_targets -= living_target

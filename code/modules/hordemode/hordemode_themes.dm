@@ -253,7 +253,7 @@
 	return all_units()
 
 /datum/horde_theme/reckoning/vote_groups()
-	return list(list("title" = null, "note" = "Every unit from the horde nights already played. Not available before horde night [min_history + 1].", "units" = list()))
+	return list(list("title" = null, "note" = "Uses every unit from earlier horde nights. Available from horde night [min_history + 1].", "units" = list()))
 
 /datum/horde_mutator
 	var/name = "mutator"
@@ -291,19 +291,19 @@
 /datum/horde_mutator/proc/effects()
 	. = list()
 	if(tier_cap_mult != 1)
-		. += "The limit on how strong a unit may be is [horde_change(tier_cap_mult, "higher", "lower", "high")]."
+		. += "Unit strength limit: [horde_change(tier_cap_mult, "higher", "lower", "high")]"
 	if(tier_bias > 0)
-		. += "Stronger units are picked more often."
+		. += "Stronger units spawn more often."
 	else if(tier_bias < 0)
-		. += "Weaker units are picked more often."
+		. += "Weaker units spawn more often."
 	if(tier_floor)
-		. += "Units below [round(tier_floor * 100, 1)]% of the strength of the strongest allowed unit do not spawn."
+		. += "Units below [round(tier_floor * 100, 1)]% of the strength limit do not spawn."
 	if(budget_mult != 1)
 		. += "The threat budget is [horde_change(budget_mult, "larger", "smaller", "large")]. This influences how many units spawn in total throughout the night."
 	if(cost_mult != 1)
 		. += "Each unit costs [horde_change(cost_mult, "more", "less", "much")] of the threat budget. Lower costs allow larger groups to spawn at once."
 	if(cap_mult != 1)
-		. += "The limit on the number of enemies alive at once is [horde_change(cap_mult, "higher", "lower", "high")]."
+		. += "Limit on living enemies: [horde_change(cap_mult, "higher", "lower", "high")]"
 	if(group_mult != 1)
 		. += "Groups are [horde_change(group_mult, "larger", "smaller", "large")]."
 	if(!isnull(kinship))
@@ -314,7 +314,7 @@
 		else
 			. += "Every unit in a group has a [kinship]% chance to be the same kind as the first."
 	if(spawn_gap)
-		. += "At least [spawn_gap / 10] seconds pass between each spawned group."
+		. += "Groups spawn at least [spawn_gap / 10] seconds apart."
 	if(gap_mult != 1)
 		. += "The wait between groups is [horde_change(gap_mult, "longer", "shorter", "long")]."
 	if(relax_mult != 1)
@@ -326,7 +326,7 @@
 	if(encircles)
 		. += "Instead of spawning horde mobs at the edge of the map, the game uses a Left 4 Dead style spawn system in which groups spawn within a certain distance of players while out of sight."
 	if(min_history)
-		. += "Not available before horde night [min_history + 1]."
+		. += "Available from horde night [min_history + 1]."
 
 /datum/horde_mutator/swarm
 	name = "Swarm"
@@ -353,7 +353,7 @@
 
 /datum/horde_mutator/battle_line/effects()
 	. = ..()
-	. += "Needs both melee and ranged units among that night's units."
+	. += "Requires a theme with melee and ranged units."
 
 /datum/horde_mutator/battle_line/compatible(list/units, tier_cap, list/history)
 	if(!..())

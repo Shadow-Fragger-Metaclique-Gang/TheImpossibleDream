@@ -54,8 +54,8 @@
 /proc/horde_provision_effects(level)
 	var/list/shares = horde_provision_shares(level)
 	if(!shares)
-		return list("The lodge keeps all of its starting supplies.")
-	. = list("Share of the lodge's starting supplies that is kept:")
+		return list("Supplies kept: 100%")
+	. = list("Supplies kept:")
 	for(var/kind in shares)
 		. += "[capitalize(kind)]: [round(shares[kind] * 100, 0.1)]%"
 

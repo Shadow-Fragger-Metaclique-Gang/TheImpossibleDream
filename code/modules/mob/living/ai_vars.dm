@@ -13,6 +13,7 @@
 /mob/living
 	var/turf/post
 	var/list/post_area
+	var/patrol_pace = FALSE
 
 /mob/living/proc/RunAI()
 	set waitfor = FALSE

@@ -4,7 +4,7 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Mutex, MutexGuard};
 
 use super::grid::GridMirror;
-use super::nav::key;
+use super::nav::{key, NO_CLIMB};
 use super::service::{self, blockers_near, claims_snapshot, export, snapshot, start_noticing};
 use crate::byond::{self, Args, Value};
 use crate::workers;
@@ -166,11 +166,12 @@ export!(nav_path_submit, |args| {
     let start = coords(&args, 0)?;
     let goal = coords(&args, 3)?;
     let max_cost = args.num(6)?;
-    let profile = args.num(7)? as u32;
     let avoid = if args.len() > 8 { args.nums(8)? } else { Vec::new() };
     let min_dist = if args.len() > 9 { args.num(9)? as i32 } else { 0 };
     let claimer = if args.len() > 10 { args.num(10)? as u32 } else { 0 };
     let use_blockers = args.len() > 11 && args.num(11)? != 0.0;
+    let no_climb = args.len() > 12 && args.num(12)? != 0.0;
+    let profile = args.num(7)? as u32 | if no_climb { NO_CLIMB } else { 0 };
     byond::num(submit(start, goal, max_cost, profile, &avoid, min_dist, claimer, use_blockers)? as f32)
 });
 

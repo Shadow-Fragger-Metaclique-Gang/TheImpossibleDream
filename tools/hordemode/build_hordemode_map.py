@@ -280,6 +280,25 @@ def ground_path(x, y):
     return False
 
 
+def fire_bowls():
+    spots = set()
+    cols, rows = door_columns()
+    south = sorted(cx for row, cx in cols if row == HEIGHT - 1)
+    for cx in south:
+        for beside in (cx - 1, cx + 1):
+            if beside not in south:
+                spots.add((beside, LODGE_Y - 2))
+    for col, cy in rows:
+        x = LODGE_X - 2 if col == 0 else LODGE_X + WIDTH + 1
+        spots.add((x, cy - 1))
+        spots.add((x, cy + 1))
+    spots.add((LODGE_X + WIDTH // 2, LODGE_Y + HEIGHT + 1))
+    return spots
+
+
+FIRE_BOWLS = fire_bowls()
+
+
 def tile(x, y, z):
     if z <= ROCK_LEVELS:
         if z == ROCK_LEVELS and in_lodge(x, y):
@@ -309,6 +328,9 @@ def tile(x, y, z):
                 extra = ["/obj/effect/landmark/deaths_door/exit"]
             elif (x, y) == (LODGE_X + WIDTH + 1, LODGE_Y + HEIGHT + 1):
                 extra = ["/obj/effect/landmark/forlorne"]
+            if (x, y) in FIRE_BOWLS:
+                assert not extra and not ground_path(x, y), "fire bowl at (%d,%d) is on a path or a landmark" % (x, y)
+                extra = ["/obj/machinery/light/rogue/firebowl"]
             return extra + [ROAD if ground_path(x, y) else GRASS], AREA_CLEARING
         return [GRASS], AREA_FOREST
     return [AIR], AREA_CLEARING

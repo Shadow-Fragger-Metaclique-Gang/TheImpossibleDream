@@ -148,6 +148,7 @@
 		return NODE_FAILURE
 	if(step(user, get_dir(current_turf, next_step) & ~(UP|DOWN)) || get_turf(user) == next_step)
 		root.path_failures = 0
+		user.npc_shut_door_behind(current_turf)
 		var/turf/landed = get_turf(user)
 		if(landed.z == current_turf.z && landed.x != current_turf.x && landed.y != current_turf.y)
 			root.next_move_tick += root.next_move_delay
@@ -155,7 +156,7 @@
 		return NODE_SUCCESS
 	if(root.short_sighted && user.break_in(next_step))
 		return NODE_FAILURE
-	if(root.can_climb_structures && world.time >= root.next_climb && climb(user, next_step, current_turf))
+	if(root.can_climb_structures && !user.npc_on_patrol() && world.time >= root.next_climb && climb(user, next_step, current_turf))
 		root.next_climb = world.time + AI_CLIMB_INTERVAL
 	step_failed(user, root)
 	return NODE_FAILURE

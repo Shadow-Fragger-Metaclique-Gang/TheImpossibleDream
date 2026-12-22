@@ -2,6 +2,8 @@
 	login_fade()
 	..()
 	if(client)
+		for(var/mob/living/sneaker in spotted_sneakers)
+			client.show_sneak_image(sneaker.sneak_seen_image)
 		client.update_ooc_verb_visibility()
 		if(stat == DEAD)
 			add_verb(client, GLOB.ghost_verbs)

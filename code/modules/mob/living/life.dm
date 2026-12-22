@@ -111,7 +111,7 @@
 
 	// [SURREALIS-EDIT] - PLASMA_OPTS
 	// update_sneak_invis() // SURREALIS-EDIT - ORIGINAL
-	if(rogue_sneaking || m_intent == MOVE_INTENT_SNEAK || world.time < mob_timers[MT_INVISIBILITY] || alpha != initial(alpha))
+	if(rogue_sneaking || length(sneak_spotters) || m_intent == MOVE_INTENT_SNEAK || world.time < mob_timers[MT_INVISIBILITY] || alpha != initial(alpha))
 		update_sneak_invis()
 	// [/SURREALIS-EDIT]
 

@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Button, Icon, Stack, Tooltip } from 'tgui-core/components';
 import { classes } from 'tgui-core/react';
 
@@ -40,9 +40,7 @@ const Lines = (props: { lines: string[] }) => (
 const themeTip = (theme: ThemeOption) => (
   <div className="HordeLobby__tip">
     {theme.groups.some((group) => group.units.length > 0) && (
-      <div className="HordeLobby__tipHead">
-        First horde night each unit spawns
-      </div>
+      <div className="HordeLobby__tipHead">Unit spawns per night:</div>
     )}
     {theme.groups.map((group, index) => (
       <div key={group.title ?? index}>
@@ -63,15 +61,8 @@ const themeTip = (theme: ThemeOption) => (
   </div>
 );
 
-const nightTip = (count: number) => {
-  if (count === 0) {
-    return 'The horde comes on the first night.';
-  }
-  if (count === 1) {
-    return 'The first night has no horde. The horde comes on night 2.';
-  }
-  return `The first ${count} nights have no horde. The horde comes on night ${count + 1}.`;
-};
+const nightTip = (count: number) =>
+  `The horde begins attacking on night ${count + 1}.`;
 
 type RowProps = {
   check?: boolean;
@@ -254,7 +245,6 @@ const VoteColumn = (props: ColumnProps) => {
       >
         <Row
           name="None"
-          tip="The first horde night has no mutator."
           side="right"
           votes={data.no_mutator_votes}
           on={mine.mutator === no_mutator}
@@ -443,13 +433,65 @@ const Result = () => {
   );
 };
 
+const ROW_HEIGHT = 25;
+const VOTE_FIXED_HEIGHT = 262;
+const RESTRICT_FIXED_HEIGHT = 189;
+const FRAME_HEIGHT = 56;
+const RESULT_HEIGHT = 166;
+
+const startHeight = (data: HordeLobbyData) => {
+  const voteRows =
+    data.themes.filter((theme) => theme.first).length +
+    data.mutators.filter((mutator) => mutator.first).length +
+    1;
+  const restrictRows = data.themes.length + data.mutators.length;
+  return (
+    FRAME_HEIGHT +
+    Math.max(
+      VOTE_FIXED_HEIGHT + ROW_HEIGHT * voteRows,
+      RESTRICT_FIXED_HEIGHT + ROW_HEIGHT * restrictRows,
+    ) +
+    (data.closed ? RESULT_HEIGHT : 0)
+  );
+};
+
 export const HordeLobby = () => {
-  const { data } = useBackend<HordeLobbyData>();
+  const { data, config } = useBackend<HordeLobbyData>();
   const [wanted, setForcing] = useState(false);
   const forcing = wanted && !!data.can_force;
+  const [height, setHeight] = useState(() => startHeight(data));
+  const rows = data.themes.length + data.mutators.length;
+  useEffect(() => {
+    let cancelled = false;
+    const fitHeight = () => {
+      if (cancelled) return;
+      const overflow = Math.max(
+        0,
+        ...Array.from(
+          document.querySelectorAll<HTMLElement>('.HordeLobby__column'),
+          (column) =>
+            column.offsetHeight
+              ? ((column.scrollHeight - column.clientHeight) *
+                  column.getBoundingClientRect().height) /
+                column.offsetHeight
+              : 0,
+        ),
+      );
+      if (overflow <= 0) return;
+      const scale = config.window.scale ? 1 : window.devicePixelRatio;
+      const wanted = Math.ceil((window.innerHeight + overflow) * scale);
+      setHeight((current) => Math.max(current, wanted));
+    };
+    const frame = requestAnimationFrame(fitHeight);
+    document.fonts.ready.then(fitHeight);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [rows, data.closed, config.window.scale, height]);
 
   return (
-    <Window title="Horde Vote" width={660} height={640} theme="parchment">
+    <Window title="Horde Vote" width={660} height={height} theme="parchment">
       <Window.Content className="HordeLobby">
         <Stack fill vertical>
           {!!data.closed && (

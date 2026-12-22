@@ -229,6 +229,8 @@
 	return npc_jump_to(dest)
 
 /mob/living/carbon/human/nav_leap()
+	if(npc_on_patrol())
+		return 0
 	if(get_num_legs() < 2 || legcuffed || !check_armor_skill() || world.time < ai_bb_get(AIBLK_HUMAN_NPC_JUMP_COOLDOWN))
 		return 0
 	if(stamina > max_stamina * (1 - LEAP_STAMINA_RESERVE))

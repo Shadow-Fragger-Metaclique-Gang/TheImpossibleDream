@@ -11,6 +11,16 @@
 	cost = 120
 	contains = list(/mob/living/carbon/human/species/human/northern/hired/man_at_arms)
 
+/datum/supply_pack/rogue/mercenaries/bowman
+	name = "Bowman"
+	cost = 140
+	contains = list(/mob/living/carbon/human/species/human/northern/hired/marksman/bowman)
+
+/datum/supply_pack/rogue/mercenaries/crossbowman
+	name = "Crossbowman"
+	cost = 160
+	contains = list(/mob/living/carbon/human/species/human/northern/hired/marksman/crossbowman)
+
 /datum/supply_pack/rogue/mercenaries/knight
 	name = "Knight"
 	cost = 300

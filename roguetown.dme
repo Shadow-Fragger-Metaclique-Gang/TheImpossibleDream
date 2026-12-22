@@ -2531,6 +2531,7 @@
 #include "code\modules\mob\living\rolecheck.dm"
 #include "code\modules\mob\living\roll_emotes.dm"
 #include "code\modules\mob\living\say.dm"
+#include "code\modules\mob\living\sneak_sight.dm"
 #include "code\modules\mob\living\ssd_indicator.dm"
 #include "code\modules\mob\living\stats.dm"
 #include "code\modules\mob\living\status_procs.dm"

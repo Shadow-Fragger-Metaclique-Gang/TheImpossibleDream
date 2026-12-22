@@ -17,6 +17,36 @@
 		/datum/npc_loadout/weapon/hired_man_at_arms,
 	)
 
+/datum/npc_archetype/hired/bowman
+	name = "Hired Bowman"
+	job = "Bowman"
+	statpack = /datum/npc_statpack/marksman/t2
+	armor_training = ARMOR_CLASS_MEDIUM
+	melee = SKILL_LEVEL_APPRENTICE
+	brawl = SKILL_LEVEL_APPRENTICE
+	athletics = SKILL_LEVEL_JOURNEYMAN
+	skills = list(/datum/skill/combat/bows = SKILL_LEVEL_EXPERT)
+	loadouts = list(
+		/datum/npc_loadout/armor/medium/hired_man_at_arms,
+		/datum/npc_loadout/weapon/hired_bowman,
+	)
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
+
+/datum/npc_archetype/hired/crossbowman
+	name = "Hired Crossbowman"
+	job = "Crossbowman"
+	statpack = /datum/npc_statpack/marksman/t2
+	armor_training = ARMOR_CLASS_MEDIUM
+	melee = SKILL_LEVEL_APPRENTICE
+	brawl = SKILL_LEVEL_APPRENTICE
+	athletics = SKILL_LEVEL_JOURNEYMAN
+	skills = list(/datum/skill/combat/crossbows = SKILL_LEVEL_EXPERT)
+	loadouts = list(
+		/datum/npc_loadout/armor/medium/hired_man_at_arms,
+		/datum/npc_loadout/weapon/hired_crossbowman,
+	)
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
+
 /datum/npc_archetype/hired/knight
 	name = "Hired Knight"
 	job = "Knight"
@@ -93,6 +123,16 @@
 		list(/obj/item/rogueweapon/halberd),
 		list(/obj/item/rogueweapon/greataxe),
 	)
+
+/datum/npc_loadout/weapon/hired_bowman
+	r_hand = /obj/item/rogueweapon/sword
+	backr = /obj/item/gun/ballistic/revolver/grenadelauncher/bow
+	backl = /obj/item/quiver/npc
+
+/datum/npc_loadout/weapon/hired_crossbowman
+	r_hand = /obj/item/rogueweapon/sword
+	backr = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
+	backl = /obj/item/quiver/bolt/npc
 
 /datum/npc_loadout/weapon/hired_knight
 	weapons = list(

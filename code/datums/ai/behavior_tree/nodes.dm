@@ -1025,7 +1025,7 @@
 /datum/behavior_tree/node/parallel/root/proc/movement_upkeep(atom/movement_target)
 	if(isliving(movement_target) && movement_target != ordered_target)
 		var/mob/living/living_target = movement_target
-		if(!living_target.rogue_sneaking)
+		if(!living_target.hidden_from(pawn))
 			blackboard -= AIBLK_SNEAK_FAILS
 		else if(!pawn.npc_detect_sneak(living_target, 0))
 			blackboard[AIBLK_SNEAK_FAILS] = (blackboard[AIBLK_SNEAK_FAILS] || 0) + 1

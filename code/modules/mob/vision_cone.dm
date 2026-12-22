@@ -140,7 +140,8 @@
 	I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
 	*/
 	I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
-	new_hidden += I
+	if(!sneak_slate)
+		new_hidden += I
 	// [/SURREALIS-EDIT]
 	if(buckled && buckled.plane != FLOOR_PLANE)
 		var/image/IB = image(buckled, buckled)

@@ -396,6 +396,68 @@ GLOBAL_DATUM_INIT(arrow_probe, /obj/projectile/bullet, new)
 /mob/living/carbon/human/proc/npc_is_posted()
 	return post && npc_is_archer()
 
+/mob/living/proc/npc_on_patrol()
+	return FALSE
+
+/mob/living/carbon/human/npc_on_patrol()
+	if(!ai_root || ai_root.order || !npc_is_posted())
+		return FALSE
+	var/list/blackboard = ai_root.blackboard
+	if(blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET] || blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC] || blackboard[AIBLK_BASIC_MOB_FLEEING])
+		return FALSE
+	return npc_in_post(get_turf(src))
+
+/mob/living/proc/npc_shut_door_behind(turf/left)
+	return
+
+/mob/living/carbon/human/npc_shut_door_behind(turf/left)
+	if(!npc_on_patrol())
+		return
+	var/obj/structure/mineral_door/door = locate() in left
+	if(door?.door_opened && !door.isSwitchingStates)
+		INVOKE_ASYNC(door, TYPE_PROC_REF(/obj/structure/mineral_door, Close))
+
+/proc/patrol_loop(list/region, clockwise)
+	. = list()
+	var/list/turf/open_spots = list()
+	var/low_x = INFINITY
+	var/low_y = INFINITY
+	var/high_x = 0
+	var/high_y = 0
+	for(var/turf/spot as anything in region)
+		if(spot.is_blocked_turf(TRUE))
+			continue
+		open_spots += spot
+		low_x = min(low_x, spot.x)
+		low_y = min(low_y, spot.y)
+		high_x = max(high_x, spot.x)
+		high_y = max(high_y, spot.y)
+	if(!length(open_spots))
+		return
+	var/mid_x = round((low_x + high_x) / 2)
+	var/mid_y = round((low_y + high_y) / 2)
+	var/list/marks = list(low_x, low_y, mid_x, low_y, high_x, low_y, high_x, mid_y, high_x, high_y, mid_x, high_y, low_x, high_y, low_x, mid_y)
+	for(var/corner in 1 to 8)
+		var/mark = (clockwise ? corner : 9 - corner) * 2 - 1
+		var/turf/nearest
+		var/nearest_gap = INFINITY
+		for(var/turf/spot as anything in open_spots)
+			var/gap = abs(spot.x - marks[mark]) + abs(spot.y - marks[mark + 1])
+			if(gap < nearest_gap)
+				nearest = spot
+				nearest_gap = gap
+		. |= nearest
+
+/mob/living/carbon/human/proc/npc_set_patrol_pace()
+	var/strolling = npc_on_patrol()
+	if(strolling == patrol_pace)
+		return
+	patrol_pace = strolling
+	if(strolling)
+		add_movespeed_modifier(MOVESPEED_ID_NPC_PATROL, TRUE, 100, override = TRUE, multiplicative_slowdown = NPC_PATROL_SLOWDOWN)
+	else
+		remove_movespeed_modifier(MOVESPEED_ID_NPC_PATROL)
+
 /mob/living/proc/npc_keeps_ground(turf/mark)
 	return FALSE
 

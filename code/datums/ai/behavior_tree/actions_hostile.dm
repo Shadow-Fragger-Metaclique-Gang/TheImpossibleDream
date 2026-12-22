@@ -100,7 +100,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 				if(ally_target)
 					ally_focus[ally_target] += 1
 			continue
-		if(candidate.rogue_sneaking && !living_mob.npc_detect_sneak(candidate, low_hp ? 30 : 0))
+		if(candidate.hidden_from(living_mob) && !living_mob.npc_detect_sneak(candidate, low_hp ? 30 : 0))
 			continue
 		if(!living_mob.npc_notices(candidate))
 			continue
@@ -194,7 +194,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	var/list/enemies = list()
 	var/grudges = 0
 	for(var/mob/living/living_target in shitlist)
-		if(living_target.rogue_sneaking)
+		if(living_target.hidden_from(npc))
 			continue
 		if(!npc.npc_detect_sneak(living_target, (npc.health <= npc.maxHealth * 0.5) ? 30 : 0))
 			continue
@@ -650,7 +650,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 		return FALSE
 	if(max(abs(other.x - pawn.x), abs(other.y - pawn.y)) > SCAVENGE_GUARD_RANGE || abs(other.z - pawn.z) > 1)
 		return FALSE
-	if(other.rogue_sneaking || GODMODE_HIDDEN(other) || HAS_TRAIT(other, TRAIT_RUN_FOR_IT))
+	if(other.hidden_from(pawn) || GODMODE_HIDDEN(other) || HAS_TRAIT(other, TRAIT_RUN_FOR_IT))
 		return FALSE
 	if(other.stat || other.z != pawn.z)
 		return !pawn.faction_check_mob(other, FALSE)

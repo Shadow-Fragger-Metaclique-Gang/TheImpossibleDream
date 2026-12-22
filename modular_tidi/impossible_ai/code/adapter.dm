@@ -48,7 +48,7 @@
 	var/use_blockers = !(caller.pass_flags & PASSMOB)
 	if(use_blockers)
 		SSnav.ensure_blockers()
-	var/list/raw = call_ext(IMPOSSIBLE_RUST, "byond:nav_find_path")(start.x, start.y, start.z, goal.x, goal.y, goal.z, nav_native_max_cost(budget), caller.nav_path_profile(), list(), stop_rule ? mintargetdist : 0, caller.ai_claim_number(), use_blockers)
+	var/list/raw = call_ext(IMPOSSIBLE_RUST, "byond:nav_find_path")(start.x, start.y, start.z, goal.x, goal.y, goal.z, nav_native_max_cost(budget), caller.nav_path_profile(), list(), stop_rule ? mintargetdist : 0, caller.ai_claim_number(), use_blockers, caller.npc_on_patrol())
 	if(!islist(raw))
 		impossible_ai_check(raw, "nav_find_path")
 		return null
@@ -67,7 +67,7 @@
 	var/use_blockers = !(caller.pass_flags & PASSMOB)
 	if(use_blockers)
 		SSnav.ensure_blockers()
-	var/request = call_ext(IMPOSSIBLE_RUST, "byond:nav_path_submit")(start.x, start.y, start.z, goal.x, goal.y, goal.z, max_cost, caller.nav_path_profile(), list(), claimant ? mintargetdist : 0, caller.ai_claim_number(), use_blockers)
+	var/request = call_ext(IMPOSSIBLE_RUST, "byond:nav_path_submit")(start.x, start.y, start.z, goal.x, goal.y, goal.z, max_cost, caller.nav_path_profile(), list(), claimant ? mintargetdist : 0, caller.ai_claim_number(), use_blockers, caller.npc_on_patrol())
 	if(!isnum(request) || request <= 0)
 		impossible_ai_check(request, "nav_path_submit")
 		return 0

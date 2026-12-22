@@ -45,6 +45,10 @@
 	. = ..()
 	nav_mark_dirty(old_turf)
 
+/obj/item/roguemachine/navigator/horde/Initialize(mapload)
+	. = ..()
+	nav_mark_dirty(loc)
+
 /obj/structure/set_climbable(new_climbable)
 	. = ..()
 	nav_mark_dirty(loc)

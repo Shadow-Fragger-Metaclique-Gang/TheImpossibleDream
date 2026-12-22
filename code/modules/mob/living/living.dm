@@ -22,6 +22,7 @@
 	init_faith()
 
 /mob/living/Destroy()
+	clear_sneak_sight()
 	QDEL_NULL(look_eye)
 	QDEL_NULL(terrain_memory)
 	cancel_disconnected_admin_alert()
@@ -1795,7 +1796,7 @@
 		return FALSE
 	if(user != null && src == user)
 		return FALSE
-	if(invisibility || alpha == 0)//cloaked
+	if(invisibility || alpha == 0 || hidden_from(user))//cloaked
 		return FALSE
 	return TRUE
 
@@ -2406,21 +2407,11 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 			if(prob(probby))
 				marked = TRUE
 				spot_mob(M)
-				if(M.m_intent == MOVE_INTENT_SNEAK || M.mob_timers[MT_INVISIBILITY] > world.time)
-					emote("huh")
-					to_chat(M, span_danger("[src] sees me! I'm found!"))
+				if((M.m_intent == MOVE_INTENT_SNEAK || M.rogue_sneaking) && !M.sneak_spotters?[src])
 					earn_stat(STATKEY_PER, GROWTH_FIND)
-					M.mob_timers[MT_INVISIBILITY] = world.time
-					M.mob_timers[MT_FOUNDSNEAK] = world.time
-					M.update_sneak_invis(reset = TRUE)
-			else
-				if(M.m_intent == MOVE_INTENT_SNEAK || M.mob_timers[MT_INVISIBILITY] > world.time)
-					if(M.client?.prefs.showrolls)
-						to_chat(M, span_warning("[src] didn't find me... [probby]%"))
-					else
-						to_chat(M, span_warning("[src] didn't find me."))
-				else
-					marked = TRUE
+					M.add_sneak_spotter(src)
+			else if(M.m_intent != MOVE_INTENT_SNEAK && !M.rogue_sneaking)
+				marked = TRUE
 			if(marked)
 				if(ishuman(src))
 					var/mob/living/carbon/human/H = src

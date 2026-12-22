@@ -30,6 +30,7 @@ SUBSYSTEM_DEF(horde)
 	var/sight_range = 8
 	var/list/datum/horde_building/buildings = list()
 	var/list/turf/patrol_turfs
+	var/list/mob/living/guards = list()
 	var/building_limit = 4000
 	var/list/mob/living/occupants_by_objective = list()
 	var/forest_z
@@ -129,6 +130,8 @@ SUBSYSTEM_DEF(horde)
 	var/list/storeys = list()
 	var/list/floors = list()
 	var/lowest_z
+	var/ground_z
+	var/list/balcony_turfs
 	var/min_x
 	var/min_y
 	var/width
@@ -147,6 +150,7 @@ SUBSYSTEM_DEF(horde)
 	var/high_x = objective.x
 	var/high_y = objective.y
 	lowest_z = objective.z
+	ground_z = objective.z
 	for(var/turf/room as anything in footprint)
 		storeys |= room.z
 		lowest_z = min(lowest_z, room.z)
@@ -226,6 +230,52 @@ SUBSYSTEM_DEF(horde)
 		return INFINITY
 	var/distance = reach[cell_x + cell_y * width + 1]
 	return isnull(distance) ? INFINITY : distance
+
+/datum/horde_building/proc/cell_turf(index, z)
+	return locate(min_x + (index - 1) % width, min_y + round((index - 1) / width), z)
+
+/datum/horde_building/proc/balcony()
+	if(balcony_turfs)
+		return balcony_turfs
+	balcony_turfs = list()
+	for(var/index in 1 to length(reach))
+		if(reach[index] != 0)
+			continue
+		for(var/z in storeys)
+			if(z <= ground_z)
+				continue
+			var/turf/open/floor/deck = cell_turf(index, z)
+			if(istype(deck) && !roofed(deck))
+				balcony_turfs[deck] = TRUE
+	return balcony_turfs
+
+/datum/horde_building/proc/ring(distance)
+	. = list()
+	for(var/index in 1 to length(reach))
+		if(reach[index] != distance)
+			continue
+		var/turf/open/floor/spot = cell_turf(index, ground_z)
+		if(istype(spot) && !spot.is_flooded())
+			. += spot
+
+/datum/horde_building/proc/door_stations()
+	. = list()
+	for(var/turf/room as anything in rooms)
+		if(room.z != ground_z)
+			continue
+		for(var/direction in GLOB.cardinals)
+			var/turf/doorway = get_step(room, direction)
+			if(!doorway || !(locate(/obj/structure/mineral_door) in doorway) || reach_of(get_step(doorway, direction)) < 1)
+				continue
+			var/found = FALSE
+			for(var/turf/open/floor/beside in list(get_step(room, turn(direction, 90)), get_step(room, turn(direction, -90))))
+				if(reach_of(beside) == 0 && !beside.is_blocked_turf(TRUE))
+					. |= beside
+					found = TRUE
+			if(!found)
+				var/turf/open/floor/behind = get_step(room, REVERSE_DIR(direction))
+				if(istype(behind) && !behind.is_blocked_turf(TRUE))
+					. |= behind
 
 /datum/horde_march/New(mob/living/new_marcher, turf/new_objective)
 	marcher = new_marcher

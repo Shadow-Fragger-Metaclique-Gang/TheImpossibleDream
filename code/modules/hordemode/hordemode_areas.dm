@@ -17,6 +17,9 @@
 	threat_region = ""
 
 /area/rogue/outdoors/woods/procedural/horde
+	trail_sides = list(SOUTH, EAST, WEST)
+	var/balloon_inset_min = 20
+	var/balloon_inset_max = 40
 	rivers_min = 1
 	rivers_max = 2
 	lakes_min = 4
@@ -25,6 +28,32 @@
 	ambush_factions = null
 	ambush_mobs = null
 	threat_region = ""
+
+/area/rogue/outdoors/woods/procedural/horde/generate_forest()
+	. = ..()
+	place_balloon()
+
+/area/rogue/outdoors/woods/procedural/horde/proc/place_balloon()
+	var/list/berths_by_side = list()
+	for(var/turf/open/floor/track in src)
+		if(!is_surface(track, /turf/open/floor/rogue/dirt/road))
+			continue
+		for(var/side in trail_sides)
+			var/inset = (side == EAST) ? world.maxx - track.x : ((side == WEST) ? track.x - 1 : ((side == SOUTH) ? track.y - 1 : world.maxy - track.y))
+			if(inset < balloon_inset_min || inset > balloon_inset_max)
+				continue
+			for(var/direction in GLOB.cardinals)
+				var/turf/open/floor/beside = get_step(track, direction)
+				if(istype(beside) && beside.loc == src && !is_surface(beside, /turf/open/floor/rogue/dirt/road) && !beside.is_flooded() && !beside.is_blocked_turf(TRUE))
+					LAZYADD(berths_by_side["[side]"], beside)
+	if(!length(berths_by_side))
+		return
+	new /obj/item/roguemachine/navigator/horde(pick(berths_by_side[pick(berths_by_side)]))
+
+/obj/item/roguemachine/navigator/horde
+	pay_taxes = FALSE
+	pay_merchant_share = FALSE
+	grants_passive_favor = FALSE
 
 /area/rogue/indoors/shelter/woods/horde
 	ambush_factions = null

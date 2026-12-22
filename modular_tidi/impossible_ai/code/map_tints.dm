@@ -277,3 +277,6 @@
 
 /datum/liquid/foul_blood
 	map_tint = MAP_TINT_BLOOD
+
+/obj/item/roguemachine/navigator/horde
+	map_tint = MAP_TINT_CARPET
