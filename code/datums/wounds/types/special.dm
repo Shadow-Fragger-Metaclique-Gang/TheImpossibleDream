@@ -418,7 +418,7 @@
 
 /datum/wound/slime/paralyze
 	name = "shattered neural core"
-	check_name = span_bone("<B>SHATTERED!</B>")
+	check_name = span_bone("RUPTURE!")
 	crit_message = list(
 		"THE NEURAL CORE SHATTERS!",
 		"THE NEURAL CORE SPLITS IN HALF!",

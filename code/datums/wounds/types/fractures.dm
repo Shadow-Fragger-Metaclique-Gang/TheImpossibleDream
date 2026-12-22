@@ -153,7 +153,6 @@
 
 /datum/wound/fracture/head
 	name = "cranial fracture"
-	check_name = span_bone("<B>SKULLCRACK</B>")
 	severity = WOUND_SEVERITY_FATAL
 	crit_message = list(
 		"The skull cracks!",
@@ -209,7 +208,6 @@
 
 /datum/wound/fracture/head/shatter
 	name = "shattered skull"
-	check_name = span_bone("<B>SKULLSHATTER</B>")
 	paralysis = TRUE
 	shatter_wound = TRUE
 
@@ -232,7 +230,6 @@
 
 /datum/wound/fracture/head/brain/shatter
 	name = "shattered cranium"
-	check_name = span_bone("<B>SKULLSHATTER</B>")
 	paralysis = TRUE
 	shatter_wound = TRUE
 
@@ -337,7 +334,7 @@
 /datum/wound/fracture/neck
 	replaces_dislocation = /datum/wound/dislocation/neck
 	name = "cervical fracture"
-	check_name = span_bone("<B>NECK</B>")
+	check_name = span_bone("<B>SPINE FRACTURE</B>")
 	crit_message = list(
 		"The spine snaps!",
 		"The spine cracks!",
@@ -351,7 +348,6 @@
 
 /datum/wound/fracture/neck/shatter
 	name = "shattered spine"
-	check_name = span_bone("<B>NECKSHATTER</B>")
 	whp = 100
 	shatter_wound = TRUE
 
@@ -376,7 +372,6 @@
 
 /datum/wound/fracture/chest
 	name = "rib fracture"
-	check_name = span_bone("<B>RIBS</B>")
 	crit_message = list(
 		"The ribs shatter in a splendid way!",
 		"The ribs are smashed!",
@@ -429,7 +424,6 @@
 
 /datum/wound/fracture/groin
 	name = "pelvic fracture"
-	check_name = span_bone("<B>PELVIS</B>")
 	crit_message = list(
 		"The pelvis shatters in a magnificent way!",
 		"The pelvis is smashed!",

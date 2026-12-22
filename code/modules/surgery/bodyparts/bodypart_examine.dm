@@ -197,21 +197,24 @@
 			status += wound_tooltip(STATUS_TIP_BLEEDING, span_bloody("BLEEDING"))
 
 	var/crazy_infection = FALSE
-	var/list/wound_strings = list()
-	for(var/datum/wound/wound as anything in wounds)
-		if(wound)
-			if(wound == null)
-				continue
-			crazy_infection ||= wound?.has_special_infection()
-			if(!wound.check_name)
-				continue
-			// [SURREALIS-EDIT] - VRCOMBAT
-			// wound_strings |= wound.get_check_name(user) // SURREALIS-EDIT - ORIGINAL
-			var/wound_check_name = wound.get_check_name(user)
-			if(wound_check_name)
-				wound_strings |= wound_check_name
-			// [/SURREALIS-EDIT]
-	status += wound_strings
+	var/list/wound_tips = list()
+	for(var/datum/wound/wound in wounds)
+		crazy_infection ||= wound.has_special_infection()
+		if(!wound.check_name)
+			continue
+		// [SURREALIS-EDIT] - VRCOMBAT
+		// wound_strings |= wound.get_check_name(user) // SURREALIS-EDIT - ORIGINAL
+		var/list/tips = wound_tips[wound.check_name]
+		if(!tips)
+			tips = list()
+			wound_tips[wound.check_name] = tips
+		var/tip = wound.get_check_tip(user)
+		if(tip)
+			tips |= tip
+		// [/SURREALIS-EDIT]
+	for(var/label in wound_tips)
+		var/list/label_tips = wound_tips[label]
+		status += wound_tooltip(label_tips.Join(" "), label)
 
 	if(crazy_infection)
 		status += wound_tooltip(STATUS_TIP_CURSED, span_infection("CURSED"))
