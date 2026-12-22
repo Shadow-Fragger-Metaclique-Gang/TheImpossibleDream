@@ -919,11 +919,11 @@
 	// [SURREALIS-EDIT] - LIQUIDS
 	// ..() // SURREALIS-EDIT - ORIGINAL
 	if(water_overlay)
-		water_overlay.color = water_color
+		water_overlay.color = liquid_stacked_color(water_color)
 		water_overlay.icon_state = "riverbot"
 		water_overlay.dir = dir
 	if(water_top_overlay)
-		water_top_overlay.color = water_color
+		water_top_overlay.color = liquid_stacked_color(water_color)
 		water_top_overlay.icon_state = "rivertop"
 		water_top_overlay.dir = dir
 	// [/SURREALIS-EDIT]

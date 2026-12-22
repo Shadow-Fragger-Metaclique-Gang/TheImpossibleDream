@@ -261,10 +261,14 @@ DEFINE_BITFIELD(smoothing_junction, list(
 		return
 
 	var/edge_layer = TURF_DECAL_LAYER
+	var/edge_plane = FLOAT_PLANE
 	if(offset)
 		var/turf/covered = get_step(src, REVERSE_DIR(dir))
 		if(covered?.liquid_bed_below())
 			edge_layer = WATER_BANK_LAYER
+		else if(covered?.draws_water_sheet())
+			edge_layer = WATER_BANK_LAYER
+			edge_plane = GAME_PLANE
 
 	if(ispath(SURFACE_OF(src), /turf/open/floor/rogue/grass) || istype(src, /turf/open/water))
 		edge_layer += 0.0005
@@ -277,6 +281,7 @@ DEFINE_BITFIELD(smoothing_junction, list(
 		pixel_x = offset ? x : 0,
 		pixel_y = offset ? y : 0
 	)
+	overlay.plane = edge_plane
 	LAZYADD(neighborlay_list, overlay)
 	add_overlay(overlay)
 

@@ -81,6 +81,11 @@
 /proc/color_matrix_lightness_mult(power)
 	return list(power,0,0,0, 0,power,0,0, 0,0,power,0, 0,0,0,1, 0,0,0,0)
 
+/proc/liquid_stacked_color(hex)
+	var/list/tint = color_hex2color_matrix(hex || "#ffffff")
+	tint[16] *= LIQUID_SHEET_STACKED_GAIN
+	return tint
+
 /turf/proc/ensure_liquid_overlay()
 	if(!liquid_overlay)
 		liquid_overlay = new(src)
@@ -109,9 +114,9 @@
 	var/datum/liquid/fluid = GLOB.liquid_types[GLOB.liquid_mat_paths[cell.band_mat]]
 	return fluid?.color
 
-/datum/controller/subsystem/liquid/proc/overlay_appearance(state, ndir, ncolor, darken_band, nalpha, nlayer = WATER_OVERLAY_LAYER, nplane = FLOOR_PLANE, key)
+/datum/controller/subsystem/liquid/proc/overlay_appearance(state, ndir, ncolor, darken_band, nalpha, nlayer = WATER_OVERLAY_LAYER, nplane = FLOOR_PLANE, stacked = FALSE, key)
 	if(isnull(key))
-		key = "[state]|[ndir]|[ncolor]|[darken_band]|[nalpha]|[nlayer]|[nplane]"
+		key = "[state]|[ndir]|[ncolor]|[darken_band]|[nalpha]|[nlayer]|[nplane]|[stacked]"
 	var/cached = overlay_appearance_cache[key]
 	if(cached)
 		return cached
@@ -127,7 +132,9 @@
 	overlay_template.dir = ndir
 	overlay_template.layer = nlayer
 	overlay_template.plane = nplane
-	if(istext(ncolor) && darken_band > 0)
+	if(stacked)
+		overlay_template.color = liquid_stacked_color(ncolor)
+	else if(istext(ncolor) && darken_band > 0)
 		overlay_template.color = color_matrix_multiply(color_hex2color_matrix(ncolor), color_matrix_lightness_mult(max(1 - (0.07 * darken_band), 0)))
 	else
 		overlay_template.color = ncolor
@@ -138,17 +145,17 @@
 	overlay_appearance_cache[key] = cached
 	return cached
 
-/datum/controller/subsystem/liquid/proc/apply_overlay_appearance(obj/effect/liquid/overlay, state, ndir, ncolor, darken_band, nalpha, nlayer, nplane)
+/datum/controller/subsystem/liquid/proc/apply_overlay_appearance(obj/effect/liquid/overlay, state, ndir, ncolor, darken_band, nalpha, nlayer, nplane, stacked = FALSE)
 	if(nalpha <= 0)
 		if(overlay.alpha)
 			overlay.alpha = 0
 		overlay.shown_key = null
 		return
-	var/key = "[state]|[ndir]|[ncolor]|[darken_band]|[nalpha]|[nlayer]|[nplane]"
+	var/key = "[state]|[ndir]|[ncolor]|[darken_band]|[nalpha]|[nlayer]|[nplane]|[stacked]"
 	if(overlay.shown_key == key)
 		return
 	overlay.shown_key = key
-	overlay.appearance = overlay_appearance(state, ndir, ncolor, darken_band, nalpha, nlayer, nplane, key)
+	overlay.appearance = overlay_appearance(state, ndir, ncolor, darken_band, nalpha, nlayer, nplane, stacked, key)
 
 /datum/controller/subsystem/liquid/proc/update_cell_image(turf/T)
 	if(T.liquid_art)
@@ -171,10 +178,13 @@
 		if(below?.liquid_cell && get_vis_fluid_level(below) >= FLUID_FULL)
 			var/state = "together"
 			var/ndir = initial(overlay.dir)
-			if(below.liquid_cell.flow_dir && below.is_liquid_bed())
+			var/nalpha = 205
+			var/flows = below.liquid_cell.flow_dir && below.is_liquid_bed() ? TRUE : FALSE
+			if(flows)
 				state = "rivermove"
 				ndir = below.liquid_cell.flow_dir
-			apply_overlay_appearance(overlay, state, ndir, cell_vis_color(below.liquid_cell) || ncolor, 0, 205, initial(overlay.layer), initial(overlay.plane))
+				nalpha = 255
+			apply_overlay_appearance(overlay, state, ndir, cell_vis_color(below.liquid_cell) || ncolor, 0, nalpha, initial(overlay.layer), initial(overlay.plane), flows)
 		else
 			apply_overlay_appearance(overlay, overlay.icon_state, overlay.dir, null, 0, 0, initial(overlay.layer), initial(overlay.plane))
 		overlay.update_icon()

@@ -47,6 +47,12 @@
 /turf/open/water/water_tier()
 	return drawn_tier
 
+/turf/proc/draws_water_sheet()
+	return FALSE
+
+/turf/open/water/draws_water_sheet()
+	return isnull(drawn_tier) || drawn_tier > 0
+
 /turf/open/water/Initialize(mapload)
 	drawn_tier = LIQUID_TIER_FOR(water_depth)
 	. = ..()
@@ -62,6 +68,8 @@
 	for(var/image/edge as anything in neighborlay_list)
 		var/image/blended = image(water_overlay.icon, edge.icon_state)
 		blended.alpha = LIQUID_TRIM_ALPHA
+		blended.layer = LIQUID_TRIM_LAYER
+		blended.appearance_flags = RESET_COLOR
 		edges += blended
 	var/obj/effect/overlay/water/holder = water_top_overlay || water_overlay
 	holder.add_overlay(edges)
@@ -70,12 +78,15 @@
 	var/tier = LIQUID_TIER_FOR(liquid_cell.depth)
 	if(tier == drawn_tier)
 		return FALSE
+	var/sheet_changed = !tier != !drawn_tier
 	drawn_tier = tier
 	update_icon()
 	if(water_overlay)
 		water_overlay.alpha = tier ? 255 : 0
 	if(water_top_overlay)
 		water_top_overlay.alpha = tier ? 255 : 0
+	if(sheet_changed)
+		QUEUE_SMOOTH_NEIGHBORS(src)
 	return TRUE
 
 /datum/controller/subsystem/liquid
