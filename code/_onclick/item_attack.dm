@@ -101,6 +101,7 @@
 		// [/SURREALIS-ADD]
 	if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 		adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
+		user.earn_stat(STATKEY_SPD, GROWTH_SWIFT)
 	user.changeNext_move(adf)
 	for(var/obj/item/clothing/worn_thing in get_equipped_items(include_pockets = TRUE))//checks clothing worn by src.
 	// Things that are supposed to be worn, being held = cannot block
@@ -481,6 +482,7 @@
 					else
 						dullfactor = 1.0 + (lumberskill * 0.25)
 						lumberjacker.mind?.add_sleep_experience(/datum/skill/labor/lumberjacking, (lumberjacker.STAINT*0.2))
+						lumberjacker.earn_stat(STATKEY_STR, GROWTH_LABOR)
 					cont = TRUE
 			if(!cont)
 				return 0
@@ -547,6 +549,7 @@
 				newforce *= 1.5
 			shake_camera(user, 1, 1)
 			miner.mind.add_sleep_experience(/datum/skill/labor/mining, (miner.STAINT*0.2))
+			miner.earn_stat(STATKEY_STR, GROWTH_LABOR)
 		if(DULLING_SHAFT_CONJURED)
 			dullfactor = DULLFACTOR_COUNTERED_BY
 

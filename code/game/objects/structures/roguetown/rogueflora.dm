@@ -586,6 +586,7 @@
 					B = new B(user.loc)
 					user.put_in_hands(B)
 					user.visible_message("<span class='notice'>[user] finds [double_output ? "two of " : ""][B] in [src].</span>")
+					user.earn_stat(STATKEY_PER, GROWTH_CRAFT)
 					return
 			user.visible_message(span_warning("[user] searches through [src]."))
 			if(looty.len)

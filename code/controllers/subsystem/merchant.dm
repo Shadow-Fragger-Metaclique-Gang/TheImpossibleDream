@@ -22,8 +22,8 @@ SUBSYSTEM_DEF(merchant)
 
 /datum/controller/subsystem/merchant/Initialize(timeofday)
 	for(var/pack in subtypesof(/datum/supply_pack/rogue))
-		var/datum/supply_pack/P = new pack()
-		if(!P.contains)
+		var/datum/supply_pack/rogue/P = new pack()
+		if(!P.contains || !P.on_sale())
 			continue
 		supply_packs[P.type] = P
 		if(!(P.group in supply_cats))

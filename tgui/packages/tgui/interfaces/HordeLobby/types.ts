@@ -5,13 +5,26 @@ export type Option = {
   name: string;
 };
 
+export type UnitRow = {
+  name: string;
+  night: number | null;
+};
+
+export type UnitGroup = {
+  title: string | null;
+  note: string | null;
+  units: UnitRow[];
+};
+
 export type ThemeOption = Option & {
   first: BooleanLike;
+  groups: UnitGroup[];
 };
 
 export type MutatorOption = Option & {
   first: BooleanLike;
   needs: string[];
+  effects: string[];
 };
 
 export type Tally = {
@@ -44,6 +57,7 @@ export type HordeLobbyData = {
   no_mutator: string;
   max_nights: number;
   levels: string[];
+  level_effects: Record<string, string[]>;
   closed: BooleanLike;
   can_vote: BooleanLike;
   starts_in: number;

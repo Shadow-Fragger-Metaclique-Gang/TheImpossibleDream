@@ -21,7 +21,7 @@
 	)
 
 /datum/npc_archetype/drow/archer
-	name = "Drow Raider"
+	name = "Drow Raider Archer"
 	statpack = /datum/npc_statpack/marksman/t2
 	skills = list(/datum/skill/combat/bows = SKILL_LEVEL_EXPERT)
 	loadouts = list(

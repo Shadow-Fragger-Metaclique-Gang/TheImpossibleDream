@@ -3,6 +3,7 @@
 
 /datum/damage_record
 	var/list/datum/harm_entry/entries = list()
+	var/list/datum/harm_entry/final_entries
 	var/list/pool_totals = list(0, 0, 0)
 	var/datum/harm_source/last_source
 
@@ -58,6 +59,7 @@
 
 /datum/damage_record/Destroy(force)
 	entries = null
+	final_entries = null
 	live_wound = null
 	fatal_wound = null
 	last_source = null
@@ -88,8 +90,11 @@
 		credit(source, means, HARM_SUFFOCATION, suffocation)
 	if(surface > 0)
 		credit(source, means, HARM_SURFACE, surface)
+	victim.earn_stat(STATKEY_CON, gained * GROWTH_DAMAGE_TAKEN)
 	if(source != victim.get_harm_source())
 		last_source = source
+		var/mob/living/dealer = source.get_mob()
+		dealer?.earn_stat(horde_means_stat(means), gained * GROWTH_DAMAGE_DEALT)
 
 /datum/damage_record/proc/go_live(mob/living/victim, datum/harm_source/culprit, new_cause, new_means, measured)
 	source = culprit
@@ -115,6 +120,7 @@
 	var/mob/living/responsible = attacker == victim ? victim : attacker.get_harm_owner()
 	if(responsible == victim)
 		responsible = attacker
+	responsible.spot_mob(victim)
 	go_live(victim, responsible.get_harm_source(), null, find_harm_means(attacker, weapon_used), TRUE)
 	forget_healed(victim)
 	hit_open = TRUE
@@ -321,6 +327,7 @@
 	damage_record.forget_all()
 	damage_record.live_at = -1
 	damage_record.resolved = FALSE
+	damage_record.final_entries = null
 	damage_record.killer = null
 	damage_record.assists = null
 	damage_record.last_source = null

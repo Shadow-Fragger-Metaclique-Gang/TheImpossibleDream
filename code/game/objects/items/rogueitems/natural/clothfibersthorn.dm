@@ -359,6 +359,7 @@
 
 	user.dropItemToGround(src)
 	affecting.try_bandage(src)
+	user.earn_stat(STATKEY_INT, GROWTH_TREATMENT)
 	H.update_damage_overlays()
 
 	if(M == user)

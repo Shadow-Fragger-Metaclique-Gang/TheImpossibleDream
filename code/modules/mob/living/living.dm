@@ -1495,6 +1495,7 @@
 		if(!HAS_TRAIT(src, TRAIT_GARROTED))
 			to_chat(pulledby, span_warning("[src] struggles against my grip!"))
 		return FALSE
+	earn_stat(STATKEY_SPD, GROWTH_CLIMB)
 	if(!HAS_TRAIT(src, TRAIT_GARROTED))
 		visible_message(span_warning("[src] breaks free of [L]'s grip!"), \
 						span_notice("I break free of [L]'s grip!"), null, null, L)
@@ -2404,9 +2405,11 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 			probby = (max(probby, 5))
 			if(prob(probby))
 				marked = TRUE
+				spot_mob(M)
 				if(M.m_intent == MOVE_INTENT_SNEAK || M.mob_timers[MT_INVISIBILITY] > world.time)
 					emote("huh")
 					to_chat(M, span_danger("[src] sees me! I'm found!"))
+					earn_stat(STATKEY_PER, GROWTH_FIND)
 					M.mob_timers[MT_INVISIBILITY] = world.time
 					M.mob_timers[MT_FOUNDSNEAK] = world.time
 					M.update_sneak_invis(reset = TRUE)

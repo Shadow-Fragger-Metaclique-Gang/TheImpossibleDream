@@ -17,6 +17,9 @@
 			cost = max(rand(cost-na, cost+na), 1)
 #endif
 
+/datum/supply_pack/rogue/proc/on_sale()
+	return TRUE
+
 /datum/supply_pack/rogue/proc/derive_pack_cost()
 	var/total = 0
 	for(var/atom/movable/path as anything in contains)

@@ -228,6 +228,7 @@
 	if(HAS_TRAIT(mind.current, TRAIT_DEEP_DREAMER)) // God of Dreams and Nightmares check
 		sleep_adv_points += rand(1,2)
 	sleep_adv_cycle++
+	mind.stat_growth?.roll_night()
 
 	show_ui(mind.current)
 
@@ -244,6 +245,8 @@
 		var/next_level = get_next_level_for_skill(skill_type)
 		var/level_name = SSskills.level_names[next_level]
 		dat += "<br><a [can_buy ? "" : "class='linkOff'"] href='?src=[REF(src)];task=buy_skill;skill_type=[skill_type]'>[skill.name] ([level_name])</a> - \Roman[get_skill_cost(skill_type)]"
+	for(var/stat in mind.stat_growth?.offers)
+		dat += "<br><a href='?src=[REF(src)];task=grow_stat;stat=[stat]'>+1 [capitalize(stat)]</a>"
 	dat += "<br>"
 	if(rolled_specials > 0)
 		var/can_buy = can_buy_special()
@@ -410,6 +413,8 @@
 			buy_skill(skill_type)
 		if("buy_special")
 			buy_special()
+		if("grow_stat")
+			mind.stat_growth?.take(mind.current, href_list["stat"])
 		if("continue")
 			finish()
 			return

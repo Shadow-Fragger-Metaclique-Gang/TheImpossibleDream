@@ -186,6 +186,7 @@
 		apply_character_post_equipment(H)
 	H.set_advsetup(FALSE)
 	H.mind?.refresh_spell_buttons()
+	H.mind?.note_class_skills()
 //======== Massive shitcode, that works at least.
 /datum/advclass/proc/get_vice_limits(mob/living/carbon/human/H)
 	. = length(vice_limits) ? vice_limits.Copy() : list()

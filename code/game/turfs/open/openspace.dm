@@ -288,6 +288,7 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 							climber.set_mob_offsets("wall_press", _x = -12, _y = 0)
 					if(climber.mind)
 						climber.mind.add_sleep_experience(/datum/skill/misc/climbing, (climber.STAINT/2), FALSE)
+						climber.earn_stat(STATKEY_WIL, GROWTH_CLIMB)
 
 /turf/open/transparent/openspace/attack_ghost(mob/dead/observer/user)
 	var/turf/target = get_step_multiz(src, DOWN)

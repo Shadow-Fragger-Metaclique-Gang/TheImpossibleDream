@@ -94,6 +94,7 @@
 		else
 			if(do_dodge(user, dodge_turf))
 				flash_fullscreen("blackflash2")
+				earn_stat(STATKEY_SPD, GROWTH_DODGE)
 				user.aftermiss()
 				return TRUE
 			else

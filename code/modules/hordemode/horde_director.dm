@@ -29,6 +29,7 @@ SUBSYSTEM_DEF(horde)
 	var/search_spread = 4
 	var/sight_range = 8
 	var/list/datum/horde_building/buildings = list()
+	var/list/turf/patrol_turfs
 	var/building_limit = 4000
 	var/list/mob/living/occupants_by_objective = list()
 	var/forest_z
@@ -59,6 +60,8 @@ SUBSYSTEM_DEF(horde)
 	var/list/tier_by_night = list(10, 15, 20, 25, 30, 40, 50, 80)
 	var/mammon_per_tier = 0.5
 	var/assist_share = 0.5
+	var/training_waves = 2
+	var/growth_rate = 0.135
 	var/list/datum/horde_purse/purses = list()
 	var/tier_bias_growth = 0.25
 	var/tier_bias_max = 1.5
@@ -108,7 +111,7 @@ SUBSYSTEM_DEF(horde)
 	var/defended = FALSE
 	var/overrun = FALSE
 	var/survived = FALSE
-	var/nights_to_win = 7
+	var/nights_to_win = 8
 
 /datum/horde_march
 	var/mob/living/marcher
@@ -388,6 +391,7 @@ SUBSYSTEM_DEF(horde)
 		building_of(objective)
 	for(var/client/admin as anything in GLOB.admins)
 		admin.add_horde_verbs()
+	RegisterSignal(SSdcs, COMSIG_GLOB_MOB_DEATH, PROC_REF(train_fighters))
 	lobby = new
 	return ..()
 
@@ -401,6 +405,26 @@ SUBSYSTEM_DEF(horde)
 
 /datum/controller/subsystem/horde/proc/unit_cost(unit_type)
 	return cost_overrides[unit_type] || get_threat_point(unit_type)
+
+/datum/controller/subsystem/horde/proc/unit_name(unit_type)
+	var/static/list/names = list()
+	. = names[unit_type]
+	if(.)
+		return
+	var/mob/living/carbon/human/sample = unit_type
+	if(ispath(unit_type, /mob/living/carbon/human))
+		var/datum/npc_archetype/archetype = GLOB.npc_parts[initial(sample.npc_archetype)]
+		if(archetype && archetype.name != "NPC")
+			. = archetype.name
+	. ||= initial(sample.name)
+	var/list/words = splittext(., " ")
+	if(!. || . == "Unknown")
+		words = splittext("[unit_type]", "/")
+		words = splittext(words[length(words)], "_")
+	for(var/i in 1 to length(words))
+		words[i] = capitalize(words[i])
+	. = jointext(words, " ")
+	names[unit_type] = .
 
 /datum/controller/subsystem/horde/stat_entry(msg)
 	if(enabled)
@@ -702,8 +726,8 @@ SUBSYSTEM_DEF(horde)
 		. += intensity[player]
 	. /= length(intensity)
 
-/datum/controller/subsystem/horde/proc/near_haven(mob/living/player)
-	var/turf/here = get_turf(player)
+/datum/controller/subsystem/horde/proc/near_haven(atom/place)
+	var/turf/here = get_turf(place)
 	if(!here)
 		return TRUE
 	for(var/turf/objective as anything in objectives)
@@ -882,6 +906,16 @@ SUBSYSTEM_DEF(horde)
 	if(!.)
 		. = new /datum/horde_building(objective, max(yard, haven_margin, spawn_clearance), building_limit)
 		buildings[objective] = .
+
+/datum/controller/subsystem/horde/proc/patrol_rooms()
+	if(!enabled)
+		return null
+	if(!patrol_turfs)
+		patrol_turfs = list()
+		for(var/turf/objective as anything in objectives)
+			var/datum/horde_building/building = building_of(objective)
+			patrol_turfs += building.rooms
+	return patrol_turfs
 
 /datum/controller/subsystem/horde/proc/within_building(atom/spot, turf/objective, margin = 0)
 	var/datum/horde_building/building = building_of(objective)

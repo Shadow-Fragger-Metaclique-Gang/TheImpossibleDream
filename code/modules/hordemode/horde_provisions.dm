@@ -51,6 +51,14 @@
 	)
 	return shares[level]
 
+/proc/horde_provision_effects(level)
+	var/list/shares = horde_provision_shares(level)
+	if(!shares)
+		return list("The lodge keeps all of its starting supplies.")
+	. = list("Share of the lodge's starting supplies that is kept:")
+	for(var/kind in shares)
+		. += "[capitalize(kind)]: [round(shares[kind] * 100, 0.1)]%"
+
 /proc/horde_water_store(atom/movable/thing)
 	return (istype(thing, /obj/structure/fermentation_keg) || istype(thing, /obj/item/roguebin)) && thing.reagents?.get_reagent_amount(/datum/reagent/water) > 0
 

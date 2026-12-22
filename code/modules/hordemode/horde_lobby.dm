@@ -280,7 +280,7 @@
 /datum/horde_lobby/ui_static_data(mob/user)
 	var/list/themes = list()
 	for(var/datum/horde_theme/option as anything in SShorde.themes)
-		themes += list(list("id" = "[option.type]", "name" = option.name, "first" = first_night_theme(option)))
+		themes += list(list("id" = "[option.type]", "name" = option.name, "first" = first_night_theme(option), "groups" = option.vote_groups()))
 	var/list/first = first_night_mutators()
 	var/list/mutators = list()
 	for(var/datum/horde_mutator/option as anything in SShorde.mutators)
@@ -296,13 +296,17 @@
 					fits_all = FALSE
 		if(fits_all)
 			needs.Cut()
-		mutators += list(list("id" = "[option.type]", "name" = option.name, "first" = (option in first), "needs" = needs))
+		mutators += list(list("id" = "[option.type]", "name" = option.name, "first" = (option in first), "needs" = needs, "effects" = option.effects()))
+	var/list/level_effects = list()
+	for(var/level in horde_provision_levels())
+		level_effects[level] = horde_provision_effects(level)
 	return list(
 		"themes" = themes,
 		"mutators" = mutators,
 		"no_mutator" = HORDE_NO_MUTATOR,
 		"max_nights" = HORDE_MAX_QUIET_NIGHTS,
 		"levels" = horde_provision_levels(),
+		"level_effects" = level_effects,
 	)
 
 /datum/horde_lobby/ui_data(mob/user)

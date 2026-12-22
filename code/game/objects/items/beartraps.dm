@@ -63,6 +63,7 @@
 				close_trap(FALSE)
 				C.visible_message(span_notice("[C] disarms \the [src]."), \
 						span_notice("I disarm \the [src]."))
+				C.earn_stat(STATKEY_PER, GROWTH_FIND)
 				return FALSE
 			else
 				add_mob_blood(C)

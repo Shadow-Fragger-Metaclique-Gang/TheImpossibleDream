@@ -162,7 +162,7 @@
 /obj/projectile/bullet/sling_bullet/on_hit(atom/target)
 	. = ..()
 	var/mob/living/L = firer
-	if(!L || !L.mind) return
+	if(!L || !L.mind || SShorde.enabled) return
 	var/skill_multiplier = 0
 	if(isliving(target)) // If the target theyre shooting at is a mob/living
 		var/mob/living/T = target
@@ -208,7 +208,7 @@
 /obj/projectile/bullet/reusable/sling_bullet/on_hit(atom/target)
 	. = ..()
 	var/mob/living/L = firer
-	if(!L || !L.mind) return
+	if(!L || !L.mind || SShorde.enabled) return
 	var/skill_multiplier = 0
 	if(isliving(target)) // If the target theyre shooting at is a mob/living
 		var/mob/living/T = target

@@ -79,6 +79,7 @@
 					if(get_active_held_item() == I) //if our attack_hand() picks up the item...
 						visible_message("<span class='warning'>[src] catches [I]!</span>", \
 										"<span class='danger'>I catch [I] in mid-air!</span>")
+						earn_stat(STATKEY_SPD, GROWTH_CLIMB)
 						throw_mode_off()
 						return 1
 	..()

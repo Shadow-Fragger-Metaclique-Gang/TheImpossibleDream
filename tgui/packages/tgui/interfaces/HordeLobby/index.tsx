@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { Button, Icon, Stack } from 'tgui-core/components';
+import { Button, Icon, Stack, Tooltip } from 'tgui-core/components';
 import { classes } from 'tgui-core/react';
 
 import { useBackend } from '../../backend';
@@ -9,17 +9,76 @@ import {
   fieldRowStyle,
   fieldValueStyle,
 } from '../common/parchment';
-import type { HordeLobbyData } from './types';
+import type { HordeLobbyData, ThemeOption } from './types';
 
 const label = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
 
+type Side = 'left' | 'right' | 'top';
+
+const Tip = (props: { tip?: ReactNode; side: Side; children: ReactNode }) =>
+  props.tip ? (
+    <Tooltip content={props.tip} position={props.side}>
+      {props.children}
+    </Tooltip>
+  ) : (
+    props.children
+  );
+
+const Lines = (props: { lines: string[] }) => (
+  <div className="HordeLobby__tip">
+    {props.lines.map((line) => (
+      <div key={line} className="HordeLobby__tipLine">
+        {line}
+      </div>
+    ))}
+  </div>
+);
+
+const themeTip = (theme: ThemeOption) => (
+  <div className="HordeLobby__tip">
+    {theme.groups.some((group) => group.units.length > 0) && (
+      <div className="HordeLobby__tipHead">
+        First horde night each unit spawns
+      </div>
+    )}
+    {theme.groups.map((group, index) => (
+      <div key={group.title ?? index}>
+        {group.title && (
+          <div className="HordeLobby__tipTitle">{label(group.title)}</div>
+        )}
+        {group.note && <div>{group.note}</div>}
+        {group.units.map((unit, row) => (
+          <div key={row} className="HordeLobby__tipRow">
+            <span>{unit.name}</span>
+            <span className="HordeLobby__tipNight">
+              {unit.night === null ? 'Mutator only' : `Night ${unit.night}`}
+            </span>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+);
+
+const nightTip = (count: number) => {
+  if (count === 0) {
+    return 'The horde comes on the first night.';
+  }
+  if (count === 1) {
+    return 'The first night has no horde. The horde comes on night 2.';
+  }
+  return `The first ${count} nights have no horde. The horde comes on night ${count + 1}.`;
+};
+
 type RowProps = {
   check?: boolean;
   name: string;
   note?: string;
+  tip?: ReactNode;
+  side: Side;
   votes: number;
   on: boolean;
   barred?: boolean;
@@ -29,8 +88,9 @@ type RowProps = {
 };
 
 const Row = (props: RowProps) => {
-  const { check, name, note, votes, on, barred, forced, locked, onPick } =
+  const { check, name, note, tip, side, votes, on, barred, forced, locked } =
     props;
+  const { onPick } = props;
   const mark = check
     ? on
       ? 'square-check'
@@ -40,32 +100,35 @@ const Row = (props: RowProps) => {
       : 'circle-o';
 
   return (
-    <div
-      className={classes([
-        'HordeLobby__row',
-        on && 'HordeLobby__row--on',
-        barred && 'HordeLobby__row--barred',
-        locked && 'HordeLobby__row--locked',
-      ])}
-      onClick={locked ? undefined : onPick}
-    >
-      <Icon className="HordeLobby__mark" name={mark} />
-      <div className="HordeLobby__name">
-        {name}
-        {note && <span className="HordeLobby__note">{note}</span>}
+    <Tip tip={tip} side={side}>
+      <div
+        className={classes([
+          'HordeLobby__row',
+          on && 'HordeLobby__row--on',
+          barred && 'HordeLobby__row--barred',
+          locked && 'HordeLobby__row--locked',
+        ])}
+        onClick={locked ? undefined : onPick}
+      >
+        <Icon className="HordeLobby__mark" name={mark} />
+        <div className="HordeLobby__name">
+          {name}
+          {note && <span className="HordeLobby__note">{note}</span>}
+        </div>
+        {forced ? (
+          <span className="HordeLobby__barred">Forced</span>
+        ) : (
+          barred && <span className="HordeLobby__barred">Barred</span>
+        )}
+        <span className="HordeLobby__votes">{votes}</span>
       </div>
-      {forced ? (
-        <span className="HordeLobby__barred">Forced</span>
-      ) : (
-        barred && <span className="HordeLobby__barred">Barred</span>
-      )}
-      <span className="HordeLobby__votes">{votes}</span>
-    </div>
+    </Tip>
   );
 };
 
 type SegmentProps = {
   name: string;
+  tip?: ReactNode;
   votes: number;
   on: boolean;
   forced: boolean;
@@ -74,22 +137,24 @@ type SegmentProps = {
 };
 
 const Segment = (props: SegmentProps) => {
-  const { name, votes, on, forced, locked, onPick } = props;
+  const { name, tip, votes, on, forced, locked, onPick } = props;
 
   return (
-    <div
-      className={classes([
-        'HordeLobby__segment',
-        on && 'HordeLobby__segment--on',
-        locked && 'HordeLobby__segment--locked',
-      ])}
-      onClick={locked ? undefined : onPick}
-    >
-      <div>{name}</div>
-      <div className="HordeLobby__segmentVotes">
-        {forced ? `${votes} · Forced` : votes}
+    <Tip tip={tip} side="top">
+      <div
+        className={classes([
+          'HordeLobby__segment',
+          on && 'HordeLobby__segment--on',
+          locked && 'HordeLobby__segment--locked',
+        ])}
+        onClick={locked ? undefined : onPick}
+      >
+        <div>{name}</div>
+        <div className="HordeLobby__segmentVotes">
+          {forced ? `${votes} · Forced` : votes}
+        </div>
       </div>
-    </div>
+    </Tip>
   );
 };
 
@@ -168,6 +233,8 @@ const VoteColumn = (props: ColumnProps) => {
             <Row
               key={theme.id}
               name={theme.name}
+              tip={themeTip(theme)}
+              side="right"
               votes={theme_votes[theme.id]?.votes ?? 0}
               on={mine.theme === theme.id}
               barred={!!theme_votes[theme.id]?.barred}
@@ -187,6 +254,8 @@ const VoteColumn = (props: ColumnProps) => {
       >
         <Row
           name="None"
+          tip="The first horde night has no mutator."
+          side="right"
           votes={data.no_mutator_votes}
           on={mine.mutator === no_mutator}
           forced={forced.mutator === no_mutator}
@@ -204,6 +273,8 @@ const VoteColumn = (props: ColumnProps) => {
               key={mutator.id}
               name={mutator.name}
               note={mutator.needs.join(', ')}
+              tip={<Lines lines={mutator.effects} />}
+              side="right"
               votes={mutator_votes[mutator.id]?.votes ?? 0}
               on={mine.mutator === mutator.id}
               barred={!!mutator_votes[mutator.id]?.barred}
@@ -228,6 +299,7 @@ const VoteColumn = (props: ColumnProps) => {
             <Segment
               key={count}
               name={`${count}`}
+              tip={nightTip(count)}
               votes={data.night_votes[count] ?? 0}
               on={mine.nights === count}
               forced={forced.nights === count}
@@ -250,6 +322,7 @@ const VoteColumn = (props: ColumnProps) => {
             <Segment
               key={level}
               name={label(level)}
+              tip={<Lines lines={data.level_effects[level] ?? []} />}
               votes={data.provision_votes[level] ?? 0}
               on={mine.provisions === level}
               forced={forced.provisions === level}
@@ -301,6 +374,8 @@ const RestrictColumn = (props: { forcing: boolean }) => {
             key={theme.id}
             check
             name={theme.name}
+            tip={themeTip(theme)}
+            side="left"
             votes={theme_votes[theme.id]?.bars ?? 0}
             on={
               forcing
@@ -320,6 +395,8 @@ const RestrictColumn = (props: { forcing: boolean }) => {
             key={mutator.id}
             check
             name={mutator.name}
+            tip={<Lines lines={mutator.effects} />}
+            side="left"
             votes={mutator_votes[mutator.id]?.bars ?? 0}
             on={
               forcing

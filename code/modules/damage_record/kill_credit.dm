@@ -67,6 +67,7 @@
 	if(record.killer || record.self_kill || record.assists)
 		SScombat_telemetry.log_death(src, record)
 	record.reset_hit()
+	record.final_entries = record.entries.Copy()
 	record.forget_all()
 	record.live_at = -1
 	record.live_wound = null

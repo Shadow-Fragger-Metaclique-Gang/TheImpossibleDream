@@ -43,6 +43,38 @@
 			return TRUE
 	return FALSE
 
+/datum/horde_theme/proc/vote_groups()
+	. = list()
+	if(!warbands)
+		. += list(unit_rows(null))
+		return
+	for(var/warband in warbands)
+		. += list(unit_rows(warband))
+
+/datum/horde_theme/proc/unit_rows(warband)
+	var/list/first_nights = list()
+	var/list/order = list()
+	var/datum/horde_night/probe = new
+	probe.warband = warband
+	probe.tier_bias = 0
+	var/nights = min(length(SShorde.tier_by_night), SShorde.nights_to_win)
+	for(var/number in 1 to nights)
+		probe.number = number
+		probe.tier_cap = SShorde.tier_cap_for(number)
+		probe.roster = roll_units(probe)
+		probe.build_weights()
+		order |= probe.roster
+		for(var/unit in probe.weights)
+			if(!first_nights[unit])
+				first_nights[unit] = number
+	var/list/rows = list()
+	for(var/number in 1 to nights + 1)
+		for(var/unit in order)
+			var/first = first_nights[unit]
+			if(number <= nights ? first == number : !first)
+				rows += list(list("name" = SShorde.unit_name(unit), "night" = first))
+	return list("title" = warband, "note" = null, "units" = rows)
+
 /datum/horde_theme/deadites
 	name = "Deadites"
 	announcement = "The stench of rot rolls out of the trees. The dead are walking."
@@ -220,6 +252,9 @@
 /datum/horde_theme/reckoning/roll_units(datum/horde_night/night)
 	return all_units()
 
+/datum/horde_theme/reckoning/vote_groups()
+	return list(list("title" = null, "note" = "Every unit from the horde nights already played. Not available before horde night [min_history + 1].", "units" = list()))
+
 /datum/horde_mutator
 	var/name = "mutator"
 	var/announcement
@@ -246,6 +281,53 @@
 /datum/horde_mutator/proc/omen(datum/horde_night/night)
 	return night.theme.mutator_omens?[type] || announcement
 
+/proc/horde_change(mult, more, less, base)
+	if(mult >= 2)
+		return "[mult] times as [base]"
+	if(mult > 1)
+		return "[round((mult - 1) * 100, 1)]% [more]"
+	return "[round((1 - mult) * 100, 1)]% [less]"
+
+/datum/horde_mutator/proc/effects()
+	. = list()
+	if(tier_cap_mult != 1)
+		. += "The limit on how strong a unit may be is [horde_change(tier_cap_mult, "higher", "lower", "high")]."
+	if(tier_bias > 0)
+		. += "Stronger units are picked more often."
+	else if(tier_bias < 0)
+		. += "Weaker units are picked more often."
+	if(tier_floor)
+		. += "Units below [round(tier_floor * 100, 1)]% of the strength of the strongest allowed unit do not spawn."
+	if(budget_mult != 1)
+		. += "The threat budget is [horde_change(budget_mult, "larger", "smaller", "large")]. This influences how many units spawn in total throughout the night."
+	if(cost_mult != 1)
+		. += "Each unit costs [horde_change(cost_mult, "more", "less", "much")] of the threat budget. Lower costs allow larger groups to spawn at once."
+	if(cap_mult != 1)
+		. += "The limit on the number of enemies alive at once is [horde_change(cap_mult, "higher", "lower", "high")]."
+	if(group_mult != 1)
+		. += "Groups are [horde_change(group_mult, "larger", "smaller", "large")]."
+	if(!isnull(kinship))
+		if(kinship >= 100)
+			. += "Every unit in a group is the same kind."
+		else if(kinship <= 0)
+			. += "Every unit in a group is picked separately."
+		else
+			. += "Every unit in a group has a [kinship]% chance to be the same kind as the first."
+	if(spawn_gap)
+		. += "At least [spawn_gap / 10] seconds pass between each spawned group."
+	if(gap_mult != 1)
+		. += "The wait between groups is [horde_change(gap_mult, "longer", "shorter", "long")]."
+	if(relax_mult != 1)
+		. += "The rest after each wave is [horde_change(relax_mult, "longer", "shorter", "long")]."
+	if(ranks)
+		. += "Spawns waves consisting of staggered ranks of melee and ranged units."
+	if(one_front)
+		. += "At nightfall, one cardinal direction is chosen and all groups spawn on the edge of the forest in that direction."
+	if(encircles)
+		. += "Left 4 Dead style spawn system in which groups spawn within a certain distance of players while out of sight."
+	if(min_history)
+		. += "Not available before horde night [min_history + 1]."
+
 /datum/horde_mutator/swarm
 	name = "Swarm"
 	announcement = "The weakest of them are coming tonight, in far greater numbers."
@@ -268,6 +350,10 @@
 	group_mult = 2
 	kinship = 0
 	ranks = TRUE
+
+/datum/horde_mutator/battle_line/effects()
+	. = ..()
+	. += "Needs both melee and ranged units among that night's units."
 
 /datum/horde_mutator/battle_line/compatible(list/units, tier_cap, list/history)
 	if(!..())

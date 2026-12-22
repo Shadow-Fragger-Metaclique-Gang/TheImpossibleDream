@@ -121,7 +121,7 @@
 
 /obj/projectile/bullet/reusable/bolt/on_hit(atom/target)
 	. = ..()
-	if(!trains_ranged_skill)
+	if(!trains_ranged_skill || SShorde.enabled)
 		return
 	var/mob/living/L = firer
 	if(!L || !L.mind)

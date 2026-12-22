@@ -24,3 +24,21 @@
 #define HORDE_SUPPLY_ALCOHOL "alcohol"
 #define HORDE_SUPPLY_POTIONS "potions"
 #define HORDE_SUPPLY_MEDICINE "medicine"
+
+#define GROWTH_DAMAGE_DEALT (1 / 1750)
+#define GROWTH_DAMAGE_TAKEN (1 / 300)
+#define GROWTH_STAMINA (1 / 1500)
+#define GROWTH_SPELL (1 / 40)
+#define GROWTH_FEINT (1 / 20)
+#define GROWTH_DODGE (1 / 30)
+#define GROWTH_SWIFT (1 / 100)
+#define GROWTH_LABOR (1 / 60)
+#define GROWTH_JUMP (1 / 60)
+#define GROWTH_CLIMB (1 / 20)
+#define GROWTH_SPRINT (1 / 600)
+#define GROWTH_LANDING (1 / 6)
+#define GROWTH_CRAFT (1 / 15)
+#define GROWTH_TREATMENT (1 / 10)
+#define GROWTH_BREW (1 / 8)
+#define GROWTH_FIND (1 / 6)
+#define GROWTH_SPOT (1 / 30)

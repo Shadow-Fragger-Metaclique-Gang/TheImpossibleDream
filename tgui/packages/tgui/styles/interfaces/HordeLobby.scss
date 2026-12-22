@@ -200,3 +200,34 @@ $hover: wash($ink, 7%);
   border-radius: 2px;
   box-shadow: 1px 1px 4px var(--p-card-shadow);
 }
+
+.HordeLobby__tip {
+  max-width: 24rem;
+  text-align: left;
+  white-space: normal;
+}
+
+.HordeLobby__tipHead {
+  margin-bottom: 0.2rem;
+  font-style: italic;
+}
+
+.HordeLobby__tipTitle {
+  margin-top: 0.3rem;
+  font-weight: bold;
+}
+
+.HordeLobby__tipRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.HordeLobby__tipNight {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.HordeLobby__tipLine + .HordeLobby__tipLine {
+  margin-top: 0.4rem;
+}

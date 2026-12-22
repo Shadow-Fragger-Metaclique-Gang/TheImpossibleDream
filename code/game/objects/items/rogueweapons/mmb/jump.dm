@@ -135,6 +135,11 @@
 			animate(transform = prev_transform, time = 0)
 
 		is_jumping = TRUE // Mark as jumping to differentiate from being thrown
+		earn_stat(STATKEY_WIL, GROWTH_JUMP)
+		if(ckey && ishuman(src))
+			var/mob/living/carbon/human/leaper = src
+			if(leaper.npc_gap_between(get_turf(src), get_turf(A)))
+				earn_stat(STATKEY_SPD, GROWTH_CLIMB)
 // [SURREALIS-EDIT] - THROWING_REFACTOR - Turn this into a callback to make it less laggy.
 /* ORIGINAL
 		if(jextra)

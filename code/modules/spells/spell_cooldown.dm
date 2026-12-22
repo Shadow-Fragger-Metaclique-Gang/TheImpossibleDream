@@ -932,6 +932,7 @@
 	weapon_penalty_active = FALSE
 
 	// And then proceed with the aftermath of the cast
+	owner.earn_stat(STATKEY_INT, GROWTH_SPELL)
 	// Final effects that happen after all the casting is done can go here
 	after_cast(target)
 	build_all_button_icons()

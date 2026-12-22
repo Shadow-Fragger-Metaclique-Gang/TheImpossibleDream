@@ -547,6 +547,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 			result[result.len] += materia_result_str // append to last line so the join doesn't insert a blank line before the dropdown
 		to_chat(src, usr.client.prefs.no_examine_blocks ? result.Join("\n") : examine_block(result.Join("\n")))
 
+	spot_mob(A)
 	SEND_SIGNAL(src, COMSIG_MOB_EXAMINATE, A)
 
 /mob/proc/clear_from_recent_examines(ref_to_clear)

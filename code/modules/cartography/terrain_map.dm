@@ -69,6 +69,7 @@
 		return
 	if(sheet.copy_from(user.terrain_memory))
 		to_chat(user, span_notice("I draw the land I remember on [src]."))
+		user.earn_stat(STATKEY_PER, GROWTH_FIND)
 	else
 		to_chat(user, span_notice("I remember nothing that [src] doesn't already show."))
 

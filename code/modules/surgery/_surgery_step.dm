@@ -298,6 +298,7 @@
 	else if(rolled)
 		fail_reason = "it had no effect"
 	if(success && success(user, target, target_zone, tool, intent))
+		user.earn_stat(STATKEY_INT, GROWTH_TREATMENT)
 		if(ishuman(user))
 			var/mob/living/carbon/human/doctor = user
 			user.mind.add_sleep_experience(/datum/skill/misc/medicine, doctor.STAINT * (skill_min/2))

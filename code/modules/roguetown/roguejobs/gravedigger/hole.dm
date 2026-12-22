@@ -290,6 +290,7 @@
 						L.apply_status_effect(/datum/status_effect/debuff/cursed)
 		update_icon()
 		attacking_shovel.heldclod = new(attacking_shovel)
+		user.earn_stat(STATKEY_STR, GROWTH_LABOR)
 		attacking_shovel.update_icon()
 		playsound(loc,'sound/items/dig_shovel.ogg', 100, TRUE)
 		return
@@ -329,6 +330,7 @@
 		user.stamina_add(max(60 - (user.STASTR * 5), 1), skill_used = /datum/skill/misc/athletics)
 		playsound(pit, 'sound/combat/hits/onstone/stonedeath.ogg', 100, TRUE)
 	shovel.heldclod = new(shovel)
+	user.earn_stat(STATKEY_STR, GROWTH_LABOR)
 	shovel.update_icon()
 	playsound(pit, 'sound/items/dig_shovel.ogg', 100, TRUE)
 	pit.open_pit(user)

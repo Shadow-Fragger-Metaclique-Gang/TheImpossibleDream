@@ -163,6 +163,7 @@
 								H.update_icon()
 
 								heldclod = new(src)
+								user.earn_stat(STATKEY_STR, GROWTH_LABOR)
 								update_icon()
 
 								var/list/spawn_turfs = list(
@@ -212,6 +213,7 @@
 								T.ChangeTurf(/turf/open/floor/rogue/dirt/road, flags = CHANGETURF_INHERIT_AIR)
 
 							heldclod = new(src)
+							user.earn_stat(STATKEY_STR, GROWTH_LABOR)
 							playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 							update_icon()
 

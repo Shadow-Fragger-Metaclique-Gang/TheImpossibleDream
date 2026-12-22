@@ -183,6 +183,8 @@
 
 /turf/closed/mineral/proc/mined_by(mob/living/user)
 	lastminer = user
+	if(mineralType)
+		user?.earn_stat(STATKEY_PER, GROWTH_CRAFT)
 	if(user?.goodluck(2) && mineralType)
 //		to_chat(lastminer, span_notice("Bonus ducks!"))
 		new mineralType(src)

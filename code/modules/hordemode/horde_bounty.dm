@@ -3,18 +3,30 @@
 	var/owed = 0
 
 /datum/controller/subsystem/horde/proc/kill_worth()
-	return tier_by_night[min(night.number, length(tier_by_night))] * mammon_per_tier
+	return tier_cap_for(night ? night.number : max(nights, 1)) * mammon_per_tier
 
 /datum/controller/subsystem/horde/proc/claim_bounty(mob/living/fallen)
 	SIGNAL_HANDLER
 	UnregisterSignal(fallen, COMSIG_LIVING_DEATH)
 	var/datum/damage_record/record = fallen.damage_record
-	if(!night || !record)
+	if(!record)
 		return
 	var/worth = kill_worth()
-	reward_hunter(record.killer, worth, "Slain: [fallen.name]")
+	log_game("Horde bounty: [fallen] slain by [record.killer?.name || "nobody"] ([record.killer?.ckey || "no key"]), worth [worth]m, [length(record.assists)] assists")
+	if(ispath(record.killer?.mob_type, /mob/living/carbon/human/species/human/northern/hired))
+		share_bounty(worth, "[record.killer.name] slew: [fallen.name]")
+	else
+		reward_hunter(record.killer, worth, "Slain: [fallen.name]")
 	for(var/datum/harm_source/helper as anything in record.assists)
 		reward_hunter(helper, worth * assist_share, "Helped slay: [fallen.name]")
+
+/datum/controller/subsystem/horde/proc/share_bounty(amount, reason)
+	var/players = count_living_players()
+	if(!players)
+		return
+	for(var/mob/living/carbon/human/player in GLOB.player_list)
+		if(player.stat != DEAD && player.mind)
+			reward_hunter(player.get_harm_source(), amount / players, reason)
 
 /datum/controller/subsystem/horde/proc/purse_of(hunter_ckey)
 	RETURN_TYPE(/datum/horde_purse)
@@ -31,6 +43,7 @@
 	var/datum/horde_purse/purse = purse_of(hunter.ckey)
 	purse.owed += amount
 	var/paid = settle_purse(purse, reason)
+	log_game("Horde pay: [hunter.ckey] [reason], [amount]m due, [paid]m paid, [purse.owed]m carried[purse.account ? "" : ", no account"][body ? "" : ", no body"]")
 	if(paid && body)
 		to_chat(body, span_smallnotice("[paid]m earned ([reason])"))
 
@@ -83,6 +96,7 @@
 		"Weapons (Steel)",
 		"Weapons (Ranged)",
 		"Potions",
+		"Mercenaries",
 	)
 
 /obj/structure/roguemachine/goldface/public/lodge/get_purse(mob/user)
