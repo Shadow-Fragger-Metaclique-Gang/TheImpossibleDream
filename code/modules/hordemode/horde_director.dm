@@ -436,6 +436,8 @@ SUBSYSTEM_DEF(horde)
 		return
 	if(night)
 		end_night()
+	if(previous == "night")
+		reward_survivors()
 	if(tod == "dusk" && previous && !quiet_nights)
 		tell_living(span_userdanger("Dusk settles over the wood. Return to the lodge before nightfall or be claimed by the dark."))
 
@@ -591,6 +593,11 @@ SUBSYSTEM_DEF(horde)
 	for(var/mob/ghost in GLOB.player_list)
 		if(isobserver(ghost) || (isliving(ghost) && ghost.stat == DEAD))
 			to_chat(ghost, span_boldnotice("Dawn has come. The fallen may return to the lobby and rejoin as new souls."))
+
+/datum/controller/subsystem/horde/proc/reward_survivors()
+	for(var/mob/living/carbon/human/survivor in GLOB.human_list)
+		if(survivor.stat != DEAD && !survivor.has_ai_brain())
+			survivor.handle_sleep_triumphs()
 
 /datum/controller/subsystem/horde/proc/joins_closed()
 	return enabled && night
