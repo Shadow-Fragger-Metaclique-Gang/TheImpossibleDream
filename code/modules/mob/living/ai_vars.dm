@@ -130,7 +130,7 @@
 			return FALSE
 
 	// If the destination is one tile away, skip the pathfinder
-	if(get_dist(src, destination) <= 1)
+	if(destination.z == z && get_dist(src, destination) <= 1)
 		var/turf/T = get_turf(destination)
 		if(T && get_turf(src) != T)
 			var/target = ai_root.target

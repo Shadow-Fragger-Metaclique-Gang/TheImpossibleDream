@@ -113,7 +113,7 @@
 // [/SURREALIS-REMOVE]
 /mob/living/carbon/human/ZImpactDamage(turf/T, levels)
 	var/obj/item/bodypart/affecting
-	var/dam = levels * rand(10,50)
+	var/dam = levels * rand(20,60)
 	add_stress(/datum/stressevent/felldown)
 	record_round_statistic(STATS_MOAT_FALLERS, -1)
 	record_round_statistic(STATS_ANKLES_BROKEN)
@@ -139,7 +139,7 @@
 	if(struck_zone == BODY_ZONE_HEAD && prob(50))
 		struck_zone = BODY_ZONE_PRECISE_SKULL
 	var/armor_block = affecting ? run_armor_check(struck_zone, "blunt", damage = dam) : 0
-	var/dealt = armor_reduced_damage(dam, armor_block, "blunt")
+	var/dealt = max(floor(dam * (100 - clamp(armor_block, 0, 100)) / 100), 0)
 	if(affecting && apply_damage(dealt, BRUTE, affecting, 0, wounds_handled = TRUE))
 	// [/SURREALIS-EDIT]
 		update_damage_overlays()

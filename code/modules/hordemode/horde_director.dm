@@ -105,6 +105,10 @@ SUBSYSTEM_DEF(horde)
 	var/quiet_nights = 0
 	var/datum/horde_lobby/lobby
 	var/lobby_wait = 180 SECONDS
+	var/defended = FALSE
+	var/overrun = FALSE
+	var/survived = FALSE
+	var/nights_to_win = 7
 
 /datum/horde_march
 	var/mob/living/marcher
@@ -414,6 +418,7 @@ SUBSYSTEM_DEF(horde)
 	if(!SSticker.round_start_time)
 		return
 	check_tod()
+	check_overrun()
 	if(night && spawning_paused_at)
 		gauge_intensity()
 	else if(night)
@@ -434,10 +439,16 @@ SUBSYSTEM_DEF(horde)
 			return
 		begin_night()
 		return
+	var/horde_night_ended = !!night
 	if(night)
 		end_night()
 	if(previous == "night")
 		reward_survivors()
+	if(horde_night_ended && nights >= nights_to_win && !overrun)
+		survived = TRUE
+		log_game("Horde night [nights] survived, the round is won")
+		to_chat(world, span_boldnotice("The lodge has stood for [nights] nights. The vigil is over."))
+		SSticker.force_ending = TRUE
 	if(tod == "dusk" && previous && !quiet_nights)
 		tell_living(span_userdanger("Dusk settles over the wood. Return to the lodge before nightfall or be claimed by the dark."))
 
@@ -446,6 +457,25 @@ SUBSYSTEM_DEF(horde)
 	for(var/mob/living/carbon/human/player in GLOB.player_list)
 		if(player.stat != DEAD && player.mind)
 			.++
+
+/datum/controller/subsystem/horde/proc/defender_alive()
+	for(var/mob/living/carbon/human/defender in GLOB.human_list)
+		if(defender.stat != DEAD && defender.mind?.key && !HAS_TRAIT(defender, TRAIT_DEADITE))
+			return TRUE
+	return FALSE
+
+/datum/controller/subsystem/horde/proc/check_overrun()
+	if(overrun || survived || (defended && !night))
+		return
+	if(defender_alive())
+		defended = TRUE
+		return
+	if(!defended || !night)
+		return
+	overrun = TRUE
+	log_game("Horde night [night.number]: the last defender died and the round is lost")
+	to_chat(world, span_userdanger("The last defender has fallen. The lodge is lost."))
+	SSticker.force_ending = TRUE
 
 /datum/controller/subsystem/horde/proc/begin_night()
 	if(night)
@@ -598,6 +628,7 @@ SUBSYSTEM_DEF(horde)
 	for(var/mob/living/carbon/human/survivor in GLOB.human_list)
 		if(survivor.stat != DEAD && !survivor.has_ai_brain())
 			survivor.handle_sleep_triumphs()
+			survivor.grow_tired()
 
 /datum/controller/subsystem/horde/proc/joins_closed()
 	return enabled && night
@@ -1088,7 +1119,7 @@ SUBSYSTEM_DEF(horde)
 		if(here != march.last_turf || world.time < marcher.next_door_bash)
 			march.last_turf = here
 			march.still_since = world.time
-		if(march.waypoint && get_dist(here, march.waypoint) > 1 && world.time - march.still_since < stuck_grace)
+		if(march.waypoint && (here.z != march.waypoint.z || get_dist(here, march.waypoint) > 1) && world.time - march.still_since < stuck_grace)
 			continue
 		var/turf/next = next_waypoint(march, here)
 		if(!next)

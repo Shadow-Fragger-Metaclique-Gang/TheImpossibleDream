@@ -141,9 +141,14 @@ SUBSYSTEM_DEF(nightshift)
 				return ..()
 			if(HAS_TRAIT(src, TRAIT_NIGHT_OWL))
 				add_stress(/datum/stressevent/night_owl)
-			else if (!HAS_TRAIT(src, TRAIT_NIGHT_OWL_LESSER))
-				apply_status_effect(/datum/status_effect/debuff/sleepytime)
-				add_stress(/datum/stressevent/sleepytime)
+			else if(!SShorde.enabled)
+				grow_tired()
+
+/mob/living/carbon/human/proc/grow_tired()
+	if(HAS_TRAIT(src, TRAIT_INFINITE_STAMINA) || HAS_TRAIT(src, TRAIT_NOSLEEP) || HAS_TRAIT(src, TRAIT_NIGHT_OWL) || HAS_TRAIT(src, TRAIT_NIGHT_OWL_LESSER))
+		return
+	apply_status_effect(/datum/status_effect/debuff/sleepytime)
+	add_stress(/datum/stressevent/sleepytime)
 
 /mob/living/carbon/human/proc/handle_sleep_triumphs()
 	if(!mind)
