@@ -322,9 +322,9 @@
 	if(ranks)
 		. += "Spawns waves consisting of staggered ranks of melee and ranged units."
 	if(one_front)
-		. += "At nightfall, one cardinal direction is chosen and all groups spawn on the edge of the forest in that direction."
+		. += "At nightfall, one cardinal direction is chosen and all groups spawn on that edge of the map."
 	if(encircles)
-		. += "Left 4 Dead style spawn system in which groups spawn within a certain distance of players while out of sight."
+		. += "Instead of spawning horde mobs at the edge of the map, the game uses a Left 4 Dead style spawn system in which groups spawn within a certain distance of players while out of sight."
 	if(min_history)
 		. += "Not available before horde night [min_history + 1]."
 
