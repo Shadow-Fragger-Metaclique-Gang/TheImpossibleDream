@@ -1,4 +1,5 @@
-use std::collections::{HashMap, HashSet};
+use std::cell::Cell;
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use super::grid::{cell, Annotation, GridMirror};
 
@@ -8,6 +9,16 @@ const Z_LEVEL_COST: f32 = 15.0;
 const STAIR_RISE_COST: f32 = 5.0 * STRAIGHT_COST;
 const BLOCKED: f32 = 10000.0;
 pub const MAX_EXPANSIONS: usize = 250_000;
+const ENCLOSURE_CHECK_AT: usize = 2_000;
+const ENCLOSURE_LIMIT: usize = 8_000;
+
+thread_local! {
+    static LAST_EXPANSIONS: Cell<usize> = const { Cell::new(0) };
+}
+
+pub fn last_expansions() -> usize {
+    LAST_EXPANSIONS.with(Cell::get)
+}
 /// Extra search cost allowed after the first claimed tile
 pub const CLAIM_FALLBACK_COST: f32 = 4.0 * STRAIGHT_COST;
 pub const NOTICE_NEAR: i32 = 5;
@@ -17,7 +28,9 @@ const BREAK_COST: f32 = 100.0 * STRAIGHT_COST;
 const WALL_BREAK_COST: f32 = 200.0 * STRAIGHT_COST;
 const SWIM_COST: f32 = STRAIGHT_COST;
 const LEAP_COST: f32 = 2.0 * STRAIGHT_COST;
-const ROCK_COST: f32 = 150.0 * STRAIGHT_COST;
+const ROCK_COSTS: [f32; 4] = [150.0 * STRAIGHT_COST, 30.0 * STRAIGHT_COST, 10.0 * STRAIGHT_COST, 10.0 * STRAIGHT_COST];
+const WALL_SMASH_COSTS: [f32; 4] = [WALL_BREAK_COST, 30.0 * STRAIGHT_COST, 10.0 * STRAIGHT_COST, 10.0 * STRAIGHT_COST];
+const OBJECT_SMASH_COSTS: [f32; 4] = [BREAK_COST, 10.0 * STRAIGHT_COST, 3.0 * STRAIGHT_COST, 3.0 * STRAIGHT_COST];
 const DESCENT_COST: f32 = 3.0 * STRAIGHT_COST;
 
 /// Used to avoid ending a path on a tile claimed by another mob
@@ -43,12 +56,17 @@ pub struct PathProfile {
     pub leap: i32,
     pub no_climb: bool,
     pub digs: bool,
+    pub smashes: bool,
+    pub descends: bool,
+    pub pace: usize,
 }
 
 pub const NO_CLIMB: u32 = 1 << 24;
 pub const DIGS: u32 = 1 << 25;
+pub const SMASHES: u32 = 1 << 26;
+pub const PACE_SHIFT: u32 = 27;
 pub const ABILITY_SHIFT: u32 = 24;
-pub const ABILITY_MASK: u32 = 3;
+pub const ABILITY_MASK: u32 = 31;
 
 impl PathProfile {
     pub fn unpack(bits: u32) -> PathProfile {
@@ -63,10 +81,13 @@ impl PathProfile {
             swims: bits & (1 << 20) != 0,
             swims_if_trapped: bits & (1 << 21) != 0,
             short_sighted: bits & (1 << 22) != 0,
-            breaks_in: bits & (1 << 22) != 0,
+            breaks_in: bits & (1 << 22 | SMASHES) != 0,
+            descends: bits & (1 << 22) != 0,
             seeks_way_in: bits & (1 << 23) != 0,
             no_climb: bits & NO_CLIMB != 0,
             digs: bits & DIGS != 0,
+            smashes: bits & SMASHES != 0,
+            pace: ((bits >> PACE_SHIFT) & 3) as usize,
         }
     }
 }
@@ -106,6 +127,75 @@ fn laterally_admissible(code: u8, profile: &PathProfile) -> bool {
         return true;
     }
     profile.smash && class == cell::CLASS_WINDOW || profile.breaks_in && class == cell::CLASS_BREAKABLE || profile.digs && cell::rock(code)
+}
+
+fn enclosed(mirror: &GridMirror, goal: (i32, i32, i32), start: u32, profile: &PathProfile, min_dist: i32) -> bool {
+    let mut lenient = *profile;
+    lenient.swims |= profile.swims_if_trapped;
+    let mut seen: HashSet<u32> = HashSet::new();
+    let mut queue: VecDeque<u32> = VecDeque::new();
+    for dy in -min_dist..=min_dist {
+        for dx in -(min_dist - dy.abs())..=(min_dist - dy.abs()) {
+            if mirror.in_bounds(goal.0 + dx, goal.1 + dy, goal.2) && seen.insert(key(goal.0 + dx, goal.1 + dy, goal.2)) {
+                queue.push_back(key(goal.0 + dx, goal.1 + dy, goal.2));
+            }
+        }
+    }
+    while let Some(here) = queue.pop_front() {
+        if here == start {
+            return false;
+        }
+        if seen.len() > ENCLOSURE_LIMIT {
+            return false;
+        }
+        let (x, y, z) = (key_x(here), key_y(here), key_z(here));
+        let code = mirror.cell_at(x, y, z);
+        let levels = [mirror.z_above(z), mirror.z_below(z)];
+        let hatched = levels.iter().any(|&level| level != 0 && mirror.in_bounds(x, y, level) && mirror.cell_at(x, y, level) & cell::Z_MOVER != 0);
+        if !hatched && !laterally_admissible(code, &lenient) {
+            continue;
+        }
+        let mut from = |x: i32, y: i32, z: i32| {
+            if mirror.in_bounds(x, y, z) && seen.insert(key(x, y, z)) {
+                queue.push_back(key(x, y, z));
+            }
+        };
+        for dy in -1..=1 {
+            for dx in -1..=1 {
+                from(x + dx, y + dy, z);
+            }
+        }
+        for link in mirror.stair_links_at(x, y, z).into_iter().filter(|&link| link != 0) {
+            from(key_x(link), key_y(link), key_z(link));
+        }
+        for level in levels.into_iter().filter(|&level| level != 0) {
+            from(x, y, level);
+        }
+        if !cell::footing(code) {
+            continue;
+        }
+        for (dx, dy) in [(0, 1), (0, -1), (1, 0), (-1, 0)] {
+            for span in 1..=profile.leap + 1 {
+                let (nx, ny) = (x + dx * span, y + dy * span);
+                if !mirror.in_bounds(nx, ny, z) {
+                    break;
+                }
+                if cell::gap(mirror.cell_at(nx, ny, z)) {
+                    continue;
+                }
+                if span > 1 {
+                    from(nx, ny, z);
+                }
+                break;
+            }
+        }
+        if profile.descends && levels[0] != 0 && mirror.in_bounds(x, y, levels[0]) && cell::dry_gap(mirror.cell_at(x, y, levels[0])) {
+            for (dx, dy) in [(0, 1), (0, -1), (1, 0), (-1, 0)] {
+                from(x + dx, y + dy, levels[0]);
+            }
+        }
+    }
+    true
 }
 
 fn leap_landing(mirror: &GridMirror, x: i32, y: i32, z: i32, dx: i32, dy: i32, reach: i32) -> Option<(u32, u8, i32)> {
@@ -202,10 +292,11 @@ fn entry_cost(mirror: &GridMirror, code: u8, fz: i32, tx: i32, ty: i32, tz: i32,
         return if profile.swims { STRAIGHT_COST + SWIM_COST } else { BLOCKED };
     }
     if profile.breaks_in && cell::breakable(code) {
-        return STRAIGHT_COST + if code & cell::TURF_DENSE != 0 { WALL_BREAK_COST } else { BREAK_COST };
+        let pace = if profile.smashes { profile.pace } else { 0 };
+        return STRAIGHT_COST + if code & cell::TURF_DENSE != 0 { WALL_SMASH_COSTS[pace] } else { OBJECT_SMASH_COSTS[pace] };
     }
     if profile.digs && cell::rock(code) {
-        return STRAIGHT_COST + ROCK_COST;
+        return STRAIGHT_COST + ROCK_COSTS[profile.pace];
     }
     if code & cell::TURF_DENSE != 0 {
         return BLOCKED;
@@ -487,6 +578,10 @@ pub fn find_path_believing(
         }
 
         expansions += 1;
+        LAST_EXPANSIONS.with(|count| count.set(expansions));
+        if expansions == ENCLOSURE_CHECK_AT && fallback.is_none() && enclosed(mirror, (tx, ty, tz), start, profile, stop.map_or(0, |rule| rule.min_dist)) {
+            return out;
+        }
         if expansions > MAX_EXPANSIONS {
             return match fallback {
                 Some((claimed, claimed_cost)) => (trace_path(&mut nodes, claimed), claimed_cost),
@@ -514,7 +609,7 @@ pub fn find_path_believing(
                 let Some(code) = believed_cell(mirror, current, candidate, &mut noticed) else {
                     continue;
                 };
-                let (candidate, code, extra) = if profile.breaks_in && (dx == 0 || dy == 0) && cell::dry_gap(code) {
+                let (candidate, code, extra) = if profile.descends && (dx == 0 || dy == 0) && cell::dry_gap(code) {
                     let Some(floor) = pit_floor(mirror, nx, ny, cz) else {
                         continue;
                     };

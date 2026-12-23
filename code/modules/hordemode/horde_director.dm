@@ -1212,7 +1212,7 @@ SUBSYSTEM_DEF(horde)
 		if(!here)
 			continue
 		var/turf/rally = null
-		if(marcher.digs_rock())
+		if(marcher.rock_digger())
 			diggers[march.objective] = marcher
 		var/reach = building_of(march.objective).reach_of(here)
 		if(reach <= 0)
@@ -1308,7 +1308,7 @@ SUBSYSTEM_DEF(horde)
 	var/turf/objective = march.objective
 	if(here.z != objective.z || within_building(here, objective, yard))
 		return search_waypoint(march)
-	if(shut_out_since[objective] && march.marcher.digs_rock())
+	if(shut_out_since[objective] && march.marcher.rock_digger())
 		var/turf/site = breach_sites[objective]
 		if(!site || get_dist(here, site) <= yard || get_dist(here, objective) <= get_dist(site, objective))
 			return search_waypoint(march)

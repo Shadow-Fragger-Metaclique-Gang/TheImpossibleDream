@@ -82,6 +82,10 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	var/aggro_range = blackboard[AIBLK_AGGRO_RANGE] || 9
 	var/list/potential_targets = viewers(aggro_range, living_mob) - living_mob
 	living_mob.npc_add_level_targets(potential_targets, aggro_range)
+	if(living_mob.scent_range)
+		for(var/mob/living/near in SSspatial_grid.living_mobs_in_square(get_turf(living_mob), living_mob.scent_range))
+			if(near != living_mob && isturf(near.loc))
+				potential_targets |= near
 	if(!length(potential_targets))
 		return NODE_FAILURE
 
@@ -100,10 +104,11 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 				if(ally_target)
 					ally_focus[ally_target] += 1
 			continue
-		if(candidate.hidden_from(living_mob) && !living_mob.npc_detect_sneak(candidate, low_hp ? 30 : 0))
-			continue
-		if(!living_mob.npc_notices(candidate))
-			continue
+		if(!living_mob.npc_smells(candidate))
+			if(candidate.hidden_from(living_mob) && !living_mob.npc_detect_sneak(candidate, low_hp ? 30 : 0))
+				continue
+			if(!living_mob.npc_notices(candidate))
+				continue
 		filtered_targets += candidate
 		if(candidate.client)
 			client_targets += candidate

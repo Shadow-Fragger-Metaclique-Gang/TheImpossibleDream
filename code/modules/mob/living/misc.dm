@@ -19,8 +19,20 @@
 /mob/living/proc/breach_damage()
 	return attack_damage()
 
+/mob/living/proc/rock_digger()
+	return FALSE
+
 /mob/living/proc/digs_rock()
 	return FALSE
+
+/mob/living/proc/smashes_walls()
+	return FALSE
+
+/mob/living/proc/breach_pace()
+	return 0
+
+/mob/living/proc/breaks_in()
+	return ai_root?.short_sighted || smashes_walls()
 
 /mob/living/proc/dig_rock(turf/closed/mineral/rock)
 	return
@@ -53,10 +65,27 @@
 	return rand(melee_damage_lower, melee_damage_upper)
 
 /mob/living/simple_animal/breach_damage()
-	return ai_root?.short_sighted ? max(attack_damage(), wall_damage) : attack_damage()
+	return max(attack_damage(), wall_damage)
+
+/mob/living/simple_animal/rock_digger()
+	return rock_damage > 0 && !tame
 
 /mob/living/simple_animal/digs_rock()
-	return rock_damage > 0
+	return rock_digger() && (ai_root?.short_sighted || npc_aggroed())
+
+/mob/living/simple_animal/smashes_walls()
+	return wall_damage > 0 && !tame && (ai_root?.short_sighted || npc_aggroed())
+
+/mob/living/simple_animal/breach_pace()
+	return npc_aggroed() ? breach_speed : 0
+
+/mob/living/simple_animal/proc/quake_step()
+	if(stat == DEAD || !isturf(loc) || throwing)
+		return
+	playsound(src, pick('sound/foley/footsteps/bigwalk (1).ogg', 'sound/foley/footsteps/bigwalk (2).ogg', 'sound/foley/footsteps/bigwalk (3).ogg', 'sound/foley/footsteps/bigwalk (4).ogg'), 100, TRUE, 6)
+	for(var/mob/near as anything in GLOB.player_list)
+		if(near.z == z && get_dist(near, src) <= quake_range)
+			shake_camera(near, 2, 0.15)
 
 /mob/living/simple_animal/dig_rock(turf/closed/mineral/rock)
 	rock.take_damage(rock_damage, BRUTE)

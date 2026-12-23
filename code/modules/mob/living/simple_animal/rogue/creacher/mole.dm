@@ -44,6 +44,7 @@
 	aggro_vision_range = 9
 	environment_smash = ENVIRONMENT_SMASH_STRUCTURES
 	rock_damage = 500
+	breach_speed = 2
 	retreat_distance = 0
 	minimum_distance = 0
 	milkies = FALSE

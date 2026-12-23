@@ -164,7 +164,7 @@
 			root.next_move_tick += root.next_move_delay
 			user.set_glide_size(DELAY_TO_GLIDE_SIZE(root.next_move_delay * 2))
 		return NODE_SUCCESS
-	if(root.short_sighted && user.break_in(next_step))
+	if((root.short_sighted || user.smashes_walls() || user.digs_rock()) && user.break_in(next_step))
 		return NODE_FAILURE
 	if(root.can_climb_structures && !user.npc_on_patrol() && world.time >= root.next_climb && climb(user, next_step, current_turf))
 		root.next_climb = world.time + AI_CLIMB_INTERVAL
@@ -244,10 +244,17 @@
 		return TRUE
 	return npc_hears(target)
 
+/mob/living/proc/npc_aggroed()
+	var/list/board = ai_root?.blackboard
+	return board && (isliving(board[AIBLK_BASIC_MOB_CURRENT_TARGET]) || board[AIBLK_PURSUIT_LAST_KNOWN_LOC])
+
+/mob/living/proc/npc_smells(atom/target)
+	return scent_range && isliving(target) && target.z == z && get_dist(src, target) <= scent_range
+
 /mob/living/proc/npc_perceives(atom/target, range)
 	if(QDELETED(target) || target.z != z || get_dist(src, target) > range)
 		return FALSE
-	return npc_notices(target) && !los_blocked(src, target, TRUE)
+	return npc_smells(target) || (npc_notices(target) && !los_blocked(src, target, TRUE))
 
 /datum/behavior_tree/node/parallel/root/proc/sight_range()
 	return blackboard[AIBLK_AGGRO_RANGE] || 9

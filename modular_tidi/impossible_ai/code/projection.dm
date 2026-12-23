@@ -62,7 +62,11 @@
 
 /turf/proc/nav_barrier(mob/living/breaker)
 	if(density)
-		return (nav_breakable() || (nav_diggable() && breaker?.digs_rock())) ? src : null
+		if(nav_breakable())
+			return breaker.breaks_in() ? src : null
+		return (nav_diggable() && breaker.digs_rock()) ? src : null
+	if(!breaker.breaks_in())
+		return null
 	for(var/obj/thing in src)
 		if(thing.nav_obstacle_rank() == NAV_RANK_BREAKABLE)
 			return thing
@@ -150,7 +154,7 @@
 	return profile
 
 /mob/living/proc/nav_abilities()
-	return (npc_on_patrol() ? NAV_ABILITY_NO_CLIMB : 0) | ((ai_root?.short_sighted && digs_rock()) ? NAV_ABILITY_DIGS : 0)
+	return (npc_on_patrol() ? NAV_ABILITY_NO_CLIMB : 0) | (digs_rock() ? NAV_ABILITY_DIGS : 0) | (smashes_walls() ? NAV_ABILITY_SMASHES : 0) | (breach_pace() << NAV_ABILITY_PACE_SHIFT)
 
 /mob/living/proc/nav_leap()
 	return 0

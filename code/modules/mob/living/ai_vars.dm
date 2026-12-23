@@ -12,6 +12,7 @@
 
 /mob/living
 	var/turf/post
+	var/scent_range = 0
 	var/list/post_area
 	var/patrol_pace = FALSE
 

@@ -74,6 +74,8 @@
 
 #define NAV_ABILITY_NO_CLIMB (1<<0)
 #define NAV_ABILITY_DIGS (1<<1)
+#define NAV_ABILITY_SMASHES (1<<2)
+#define NAV_ABILITY_PACE_SHIFT 3
 
 #define NAV_NIBBLE(v) ascii2text(48 + (v))
 

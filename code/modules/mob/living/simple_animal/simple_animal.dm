@@ -120,6 +120,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	var/environment_smash = ENVIRONMENT_SMASH_NONE
 	var/wall_damage = 0
 	var/rock_damage = 0
+	var/breach_speed = 0
+	var/quake_range = 0
 
 	// Base tile to tile delay
 	var/move_base_delay = null

@@ -6,7 +6,6 @@
 	health = CAVETROLL_HEALTH
 	maxHealth = CAVETROLL_HEALTH
 	bt_tree = /datum/behavior_tree/node/selector/troll_cave_tree
-	move_base_delay = MOVEMENT_DELAY_SPD_17
 	head_butcher = /obj/item/natural/head/troll/cave
 
 

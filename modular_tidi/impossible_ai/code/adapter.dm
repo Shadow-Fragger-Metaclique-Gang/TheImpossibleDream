@@ -104,8 +104,9 @@
 	return path
 
 /proc/nav_path_valid(list/path, mob/living/caller, id)
-	var/breaks_in = caller.ai_root?.short_sighted
-	var/digs = breaks_in && caller.digs_rock()
+	var/descends = caller.ai_root?.short_sighted
+	var/breaks_in = caller.breaks_in()
+	var/digs = caller.digs_rock()
 	for(var/i in 2 to length(path))
 		var/turf/from = path[i - 1]
 		var/turf/into = path[i]
@@ -117,7 +118,7 @@
 		if(!(step_dir in GLOB.cardinals))
 			return FALSE
 		var/obj/structure/stairs/source_stairs = locate() in from
-		if(breaks_in && !source_stairs && from.pit_floor(step_dir) == into)
+		if(descends && !source_stairs && from.pit_floor(step_dir) == into)
 			if(into.density || into.is_blocked_turf(TRUE))
 				return FALSE
 			continue

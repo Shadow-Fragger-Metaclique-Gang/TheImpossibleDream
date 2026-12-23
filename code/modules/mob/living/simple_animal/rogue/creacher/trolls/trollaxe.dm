@@ -13,8 +13,8 @@
 	head_butcher = /obj/item/natural/head/troll/axe
 	health = CAVETROLL_HEALTH * 1.1 // More health compared to normal troll
 	maxHealth = CAVETROLL_HEALTH
-	melee_damage_lower = 55 // More damage compared to the normal troll
-	melee_damage_upper = 70
+	melee_damage_lower = 90 // More damage compared to the normal troll
+	melee_damage_upper = 120
 	base_intents = list(/datum/intent/simple/troll_axe)
 	attack_sound = list('sound/combat/wooshes/blunt/wooshhuge (1).ogg','sound/combat/wooshes/blunt/wooshhuge (2).ogg','sound/combat/wooshes/blunt/wooshhuge (3).ogg')
 	loot = list(/obj/item/rogueweapon/stoneaxe/woodcut/troll)

@@ -80,8 +80,14 @@
 	for(var/obj/item/rogueweapon/pick/tool in held_items)
 		return tool
 
+/mob/living/carbon/human/rock_digger()
+	return npc_mining_pick() && get_skill_level(/datum/skill/labor/mining) >= SKILL_LEVEL_APPRENTICE
+
 /mob/living/carbon/human/digs_rock()
-	return !!npc_mining_pick()
+	return ai_root?.short_sighted && !npc_aggroed() && rock_digger()
+
+/mob/living/carbon/human/breach_pace()
+	return 1
 
 /mob/living/carbon/human/dig_rock(turf/closed/mineral/rock)
 	var/obj/item/rogueweapon/pick/tool = npc_mining_pick()

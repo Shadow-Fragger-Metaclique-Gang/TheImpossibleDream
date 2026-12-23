@@ -46,6 +46,7 @@
 	obj_damage = 1
 	wall_damage = 350
 	rock_damage = 350
+	breach_speed = 2
 	retreat_distance = 0
 	minimum_distance = 0
 	milkies = FALSE
@@ -53,7 +54,7 @@
 	//obj/item/bodypart,
 	//obj/item/organ
 	)
-	footstep_type = FOOTSTEP_MOB_HEAVY
+	quake_range = 4
 	pooptype = null
 
 	deaggroprob = 0
@@ -70,6 +71,10 @@
 	move_base_delay = MOVEMENT_DELAY_SPD_17
 
 //	stat_attack = UNCONSCIOUS
+
+/mob/living/simple_animal/hostile/retaliate/rogue/minotaur/Moved()
+	. = ..()
+	quake_step()
 
 /mob/living/simple_animal/hostile/retaliate/rogue/minotaur/Initialize(mapload)
 	. = ..()
