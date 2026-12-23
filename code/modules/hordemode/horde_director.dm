@@ -17,6 +17,7 @@ SUBSYSTEM_DEF(horde)
 	var/stuck_grace = 15 SECONDS
 	var/breach_delay = 45 SECONDS
 	var/breach_notice = 6 SECONDS
+	var/cover_range = 7
 	var/list/shut_out_since = list()
 	var/list/mob/living/breach_leads = list()
 	var/list/turf/breach_sites = list()
@@ -1251,6 +1252,15 @@ SUBSYSTEM_DEF(horde)
 			continue
 		send_breacher(objective)
 		shut_out_since[objective] = world.time
+
+/datum/controller/subsystem/horde/proc/covered(mob/living/worker)
+	for(var/datum/horde_march/march as anything in marches)
+		var/mob/living/ally = march.marcher
+		if(ally == worker || QDELETED(ally) || ally.stat != CONSCIOUS || abs(ally.z - worker.z) > 1)
+			continue
+		if(max(abs(ally.x - worker.x), abs(ally.y - worker.y)) <= cover_range && ally.npc_aggroed())
+			return TRUE
+	return FALSE
 
 /datum/controller/subsystem/horde/proc/send_breacher(turf/objective)
 	var/list/choices = night.theme.breacher_units(night)
