@@ -72,6 +72,9 @@
 #define NAV_PROFILE_SHORT_SIGHTED (1<<22)
 #define NAV_PROFILE_SEEKS_WAY_IN (1<<23)
 
+#define NAV_ABILITY_NO_CLIMB (1<<0)
+#define NAV_ABILITY_DIGS (1<<1)
+
 #define NAV_NIBBLE(v) ascii2text(48 + (v))
 
 #define nav_mark_dirty(T) if(SSnav?.live && isturf(T)) { SSnav.dirty_turfs[T] = TRUE }

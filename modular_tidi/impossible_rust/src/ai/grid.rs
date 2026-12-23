@@ -57,6 +57,14 @@ pub mod cell {
         code & OPENSPACE == 0 && code & CLASS_MASK == CLASS_BREAKABLE
     }
 
+    pub fn rock(code: u8) -> bool {
+        code & TURF_DENSE != 0 && code & CLASS_MASK == CLASS_DENSE_OBJECT
+    }
+
+    pub fn dry_gap(code: u8) -> bool {
+        code & TURF_DENSE == 0 && code & OPENSPACE != 0 && code & CLASS_MASK == CLASS_NONE
+    }
+
     pub fn can_open(code: u8) -> bool {
         code & OPENSPACE == 0 && code & CLASS_MASK != CLASS_UNSAFE
     }

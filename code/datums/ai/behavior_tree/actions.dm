@@ -146,6 +146,16 @@
 		user.clear_ai_path()
 		step_failed(user, root)
 		return NODE_FAILURE
+	if(root.short_sighted && next_step.z < current_turf.z && !(locate(/obj/structure/stairs) in current_turf))
+		var/step_dir = get_dir(current_turf, next_step) & ~(UP|DOWN)
+		if(current_turf.pit_floor(step_dir) == next_step)
+			var/turf/open/transparent/openspace/gap = get_step(current_turf, step_dir)
+			if(!user.can_zTravel(next_step, DOWN, gap))
+				user.clear_ai_path()
+				step_failed(user, root)
+				return NODE_FAILURE
+			INVOKE_ASYNC(gap, TYPE_PROC_REF(/turf/open/transparent/openspace, climb_down), user)
+			return NODE_SUCCESS
 	if(step(user, get_dir(current_turf, next_step) & ~(UP|DOWN)) || get_turf(user) == next_step)
 		root.path_failures = 0
 		user.npc_shut_door_behind(current_turf)

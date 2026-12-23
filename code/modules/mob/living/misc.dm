@@ -16,16 +16,28 @@
 /mob/living/proc/attack_damage()
 	return get_punch_dmg()
 
+/mob/living/proc/breach_damage()
+	return attack_damage()
+
+/mob/living/proc/digs_rock()
+	return FALSE
+
+/mob/living/proc/dig_rock(turf/closed/mineral/rock)
+	return
+
 /mob/living/proc/bash_down(atom/barrier)
 	if(isturf(barrier))
 		var/turf/wall = barrier
-		wall.take_damage(attack_damage(), BRUTE)
+		if(wall.nav_breakable())
+			wall.take_damage(breach_damage(), BRUTE)
+		else
+			dig_rock(wall)
 		return
 	var/obj/thing = barrier
-	thing.take_damage(attack_damage(), BRUTE)
+	thing.take_damage(breach_damage(), BRUTE)
 
 /mob/living/proc/break_in(turf/blocked)
-	var/atom/barrier = blocked.nav_barrier()
+	var/atom/barrier = blocked.nav_barrier(src)
 	if(!barrier)
 		return FALSE
 	if(world.time < next_door_bash)
@@ -39,6 +51,15 @@
 
 /mob/living/simple_animal/attack_damage()
 	return rand(melee_damage_lower, melee_damage_upper)
+
+/mob/living/simple_animal/breach_damage()
+	return ai_root?.short_sighted ? max(attack_damage(), wall_damage) : attack_damage()
+
+/mob/living/simple_animal/digs_rock()
+	return rock_damage > 0
+
+/mob/living/simple_animal/dig_rock(turf/closed/mineral/rock)
+	rock.take_damage(rock_damage, BRUTE)
 
 /mob/living/carbon/human/attack_damage()
 	return max(get_punch_dmg(), get_complex_damage(get_active_held_item(), src))

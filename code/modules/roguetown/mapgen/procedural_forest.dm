@@ -100,7 +100,7 @@
 	trail_axes = new /list(width * height)
 	bridge_axes = new /list(width * height)
 	mark_clear_margins(cells, no_trees, width, height)
-	carve_trails(cells, no_trees, width, height)
+	carve_trails(cells, no_trees, width, height, min_x, min_y, z)
 	var/list/flows = new /list(width * height)
 	if(rivers_max || lakes_max)
 		plan_waters(cells, flows, width, height, z)
@@ -173,7 +173,24 @@
 				for(var/near_x in max(0, cell_x - structure_margin) to min(width - 1, cell_x + structure_margin))
 					no_trees[near_x + near_y * width + 1] = TRUE
 
-/area/rogue/outdoors/woods/procedural/proc/carve_trails(list/cells, list/no_trees, width, height)
+/area/rogue/outdoors/woods/procedural/proc/trail_start(list/cells, width, height, min_x, min_y, z, side, side_x, side_y)
+	var/back = REVERSE_DIR(side)
+	var/lowest
+	for(var/index in 1 to length(cells))
+		if(cells[index] != FOREST_CELL_OPEN)
+			continue
+		var/behind = beside(index, back, width, height)
+		if(!behind || cells[behind] != FOREST_CELL_OUTSIDE)
+			continue
+		if(!is_surface(locate(min_x + (behind - 1) % width, min_y + round((behind - 1) / width), z), /turf/open/floor/rogue/dirt/road))
+			continue
+		var/lane = ((index - 1) % width) * side_x + round((index - 1) / width) * side_y
+		if(!. || lane < lowest)
+			. = index
+			lowest = lane
+	return . || 0
+
+/area/rogue/outdoors/woods/procedural/proc/carve_trails(list/cells, list/no_trees, width, height, min_x, min_y, z)
 	for(var/side in trail_sides)
 		var/walk_x = round(width / 2)
 		var/walk_y = round(height / 2)
@@ -182,6 +199,10 @@
 		var/side_y = (sideways & NORTH) ? 1 : ((sideways & SOUTH) ? -1 : 0)
 		var/ahead_x = (side & EAST) ? 1 : ((side & WEST) ? -1 : 0)
 		var/ahead_y = (side & NORTH) ? 1 : ((side & SOUTH) ? -1 : 0)
+		var/start = trail_start(cells, width, height, min_x, min_y, z, side, side_x, side_y)
+		if(start)
+			walk_x = (start - 1) % width
+			walk_y = round((start - 1) / width)
 		var/drift = 0
 		while(walk_x >= 0 && walk_y >= 0 && walk_x < width && walk_y < height)
 			for(var/lane in 0 to trail_width - 1)

@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
 use super::grid::{Annotation, GridMirror};
-use super::nav::{find_path_believing, key, key_x, key_y, key_z, notice, open_route, usable_route, PathProfile, StopRule, NO_CLIMB, QUEUE_DETOUR};
+use super::nav::{find_path_believing, key, key_x, key_y, key_z, notice, open_route, usable_route, PathProfile, StopRule, ABILITY_MASK, ABILITY_SHIFT, QUEUE_DETOUR};
 use crate::byond::{self, Args, Value};
 
 static MIRROR: Mutex<Option<GridMirror>> = Mutex::new(None);
@@ -406,8 +406,8 @@ export!(nav_find_path, |args| {
     let min_dist = if args.len() > 9 { args.num(9)? as i32 } else { 0 };
     let claimer = if args.len() > 10 { args.num(10)? as u32 } else { 0 };
     let use_blockers = args.len() > 11 && args.num(11)? != 0.0;
-    let no_climb = args.len() > 12 && args.num(12)? != 0.0;
-    let profile = args.num(7)? as u32 | if no_climb { NO_CLIMB } else { 0 };
+    let abilities = if args.len() > 12 { args.num(12)? as u32 & ABILITY_MASK } else { 0 };
+    let profile = args.num(7)? as u32 | abilities << ABILITY_SHIFT;
     byond::list_of_nums(&find(start, goal, max_cost, profile, &avoid, min_dist, claimer, use_blockers)?)
 });
 

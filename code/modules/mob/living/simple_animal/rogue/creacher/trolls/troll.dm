@@ -61,6 +61,8 @@
 	melee_damage_lower = 40
 	melee_damage_upper = 60
 	environment_smash = ENVIRONMENT_SMASH_STRUCTURES
+	wall_damage = 350
+	rock_damage = 350
 
 	STACON = 16
 	STASTR = 16

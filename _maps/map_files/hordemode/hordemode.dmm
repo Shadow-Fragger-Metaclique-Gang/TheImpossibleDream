@@ -13,7 +13,7 @@
 	pixel_x = 8;
 	pixel_y = 5
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aB" = (
 /obj/structure/rack/rogue/shelf,
@@ -21,24 +21,24 @@
 	pixel_x = 0;
 	pixel_y = 37
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aC" = (
 /obj/structure/chair/stool/rogue,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aD" = (
 /obj/structure/table/wood/long_table,
 /obj/machinery/light/rogue/candle/floorcandle{
 	pixel_y = 2
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aE" = (
 /obj/structure/fluff/railing/wood{
 	dir = 4
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aF" = (
 /obj/structure/rack/rogue/shelf,
@@ -54,13 +54,13 @@
 	pixel_x = 11;
 	pixel_y = 38
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aG" = (
 /obj/structure/roguewindow/openclose{
 	dir = 1
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aH" = (
 /obj/structure/table/wood/long_table/mid/alt,
@@ -68,13 +68,13 @@
 	pixel_x = 0;
 	pixel_y = 4
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aI" = (
 /obj/structure/fluff/railing/wood{
 	dir = 1
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aJ" = (
 /turf/open/transparent/openspace,
@@ -83,23 +83,23 @@
 /obj/structure/stairs{
 	dir = 1
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aL" = (
 /obj/structure/table/wood/long_table/mid/alt,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aM" = (
 /obj/structure/mineral_door/wood/deadbolt{
 	dir = 1
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aN" = (
 /obj/structure/fluff/railing/wood{
 	dir = 8
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aO" = (
 /obj/structure/rack/rogue/shelf,
@@ -107,48 +107,48 @@
 	pixel_x = 0;
 	pixel_y = 39
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aP" = (
 /obj/structure/table/wood/long_table/right,
 /obj/machinery/light/rogue/candle/floorcandle{
 	pixel_y = 2
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aQ" = (
 /obj/structure/closet/crate/chest/crate/horde_stores/lumber,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aR" = (
 /obj/structure/closet/crate/chest/crate/horde_stores/sundries,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aS" = (
 /obj/structure/closet/crate/chest/crate/horde_stores/workshop,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aT" = (
 /obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aU" = (
 /obj/structure/closet/crate/chest/crate/horde_stores/masonry,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aV" = (
 /obj/effect/landmark/horde_objective,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aW" = (
 /obj/structure/roguewindow/openclose{
 	dir = 2
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aX" = (
 /obj/structure/closet/crate/chest,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aY" = (
 /obj/structure/rack/rogue/shelf/biggest,
@@ -160,7 +160,7 @@
 	pixel_x = 6;
 	pixel_y = 2
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aZ" = (
 /obj/structure/rack/rogue/shelf/biggest,
@@ -184,7 +184,7 @@
 	pixel_x = 2;
 	pixel_y = -7
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aa" = (
 /turf/closed/mineral/rogue,
@@ -276,24 +276,24 @@
 /obj/structure/mineral_door/wood/deadbolt{
 	dir = 4
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "av" = (
 /obj/structure/roguewindow/openclose{
 	dir = 4
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "aw" = (
 /obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "ax" = (
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "ay" = (
 /obj/machinery/light/rogue/candle,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "az" = (
 /obj/structure/rack/rogue/shelf/biggest,
@@ -305,7 +305,7 @@
 	pixel_x = 0;
 	pixel_y = -5
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bA" = (
 /obj/structure/table/wood/long_table,
@@ -313,7 +313,7 @@
 /obj/item/needle,
 /obj/item/natural/cloth,
 /obj/item/natural/cloth,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bB" = (
 /obj/structure/rack/rogue/shelf,
@@ -325,14 +325,14 @@
 	pixel_x = 6;
 	pixel_y = 39
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bC" = (
 /obj/structure/table/wood/long_table/right,
 /obj/item/reagent_containers/glass/bottle/rogue/healthpot,
 /obj/item/reagent_containers/glass/bottle/rogue/healthpot,
 /obj/item/reagent_containers/glass/bottle/rogue/antidote,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bD" = (
 /obj/structure/rack/rogue/shelf,
@@ -344,7 +344,7 @@
 	pixel_x = 6;
 	pixel_y = 41
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bE" = (
 /obj/structure/rack/rogue/shelf,
@@ -360,7 +360,7 @@
 	pixel_x = 6;
 	pixel_y = 38
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bF" = (
 /obj/structure/fluff/railing/wood{
@@ -369,13 +369,13 @@
 /obj/structure/fluff/railing/wood{
 	dir = 4
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/outdoors/woods/horde_clearing)
 "bG" = (
 /obj/structure/fluff/railing/wood{
 	dir = 4
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/outdoors/woods/horde_clearing)
 "bH" = (
 /obj/structure/fluff/railing/wood{
@@ -384,50 +384,50 @@
 /obj/structure/fluff/railing/wood{
 	dir = 4
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/outdoors/woods/horde_clearing)
 "bI" = (
 /turf/open/floor/rogue/rooftop/green,
 /area/rogue/outdoors/town/roofs)
 "ba" = (
 /obj/structure/table/wood/long_table,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bb" = (
 /obj/machinery/light/rogue/campfire/fireplace,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bc" = (
 /obj/machinery/light/rogue/oven/south,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bd" = (
 /obj/structure/table/wood/long_table/mid/alt,
 /obj/machinery/light/rogue/candle/floorcandle{
 	pixel_y = 2
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "be" = (
 /obj/machinery/light/rogue/hearth,
 /obj/item/reagent_containers/glass/bucket/pot,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bf" = (
 /obj/structure/table/wood/long_table/right,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bg" = (
 /obj/item/roguebin/water,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bh" = (
 /obj/structure/fermentation_keg/random/water,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bi" = (
 /obj/structure/closet/crate/chest/crate/horde_stores/rations,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bj" = (
 /obj/structure/table/wood/long_table/east,
@@ -435,26 +435,26 @@
 /obj/item/reagent_containers/glass/bowl,
 /obj/item/kitchen/spoon,
 /obj/item/reagent_containers/glass/cup/wooden,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bk" = (
 /obj/structure/table/wood/long_table/north_east,
 /obj/item/cooking/pan,
 /obj/item/rogueweapon/huntingknife/chefknife,
 /obj/item/kitchen/rollingpin,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bl" = (
 /obj/structure/mineral_door/wood/deadbolt{
 	dir = 8
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bm" = (
 /obj/structure/roguewindow/openclose{
 	dir = 8
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bn" = (
 /obj/effect/landmark/deaths_door/exit,
@@ -474,13 +474,13 @@
 /obj/structure/fluff/railing/wood{
 	dir = 8
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/outdoors/woods/horde_clearing)
 "br" = (
 /obj/structure/fluff/railing/wood{
 	dir = 8
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/outdoors/woods/horde_clearing)
 "bs" = (
 /obj/structure/fluff/railing/wood{
@@ -489,41 +489,41 @@
 /obj/structure/fluff/railing/wood{
 	dir = 8
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/outdoors/woods/horde_clearing)
 "bt" = (
 /obj/structure/fluff/railing/wood{
 	dir = 2
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/outdoors/woods/horde_clearing)
 "bu" = (
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/outdoors/woods/horde_clearing)
 "bv" = (
 /obj/structure/fluff/railing/wood{
 	dir = 1
 	},
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/outdoors/woods/horde_clearing)
 "bw" = (
 /obj/structure/closet/crate/roguecloset/inn,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bx" = (
 /obj/structure/bed/rogue/inn,
 /obj/item/bedsheet/rogue/fabric,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "by" = (
 /obj/effect/landmark/start/adventurerlate,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 "bz" = (
 /obj/structure/bed/rogue/inn,
 /obj/item/bedsheet/rogue/fabric,
 /obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/wood,
+/turf/open/floor/rogue/wood/worn,
 /area/rogue/indoors/horde_lodge)
 
 (1,1,1) = {"

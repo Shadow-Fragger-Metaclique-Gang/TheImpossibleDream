@@ -548,7 +548,7 @@
 			if(HAS_TRAIT(user, TRAIT_WYRD_LABOURER))
 				newforce *= 1.5
 			shake_camera(user, 1, 1)
-			miner.mind.add_sleep_experience(/datum/skill/labor/mining, (miner.STAINT*0.2))
+			miner.mind?.add_sleep_experience(/datum/skill/labor/mining, (miner.STAINT*0.2))
 			miner.earn_stat(STATKEY_STR, GROWTH_LABOR)
 		if(DULLING_SHAFT_CONJURED)
 			dullfactor = DULLFACTOR_COUNTERED_BY

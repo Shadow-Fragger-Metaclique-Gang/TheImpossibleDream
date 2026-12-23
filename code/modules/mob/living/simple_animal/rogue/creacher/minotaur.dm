@@ -44,6 +44,8 @@
 	limb_destroyer = 0 // seems strong
 	environment_smash = ENVIRONMENT_SMASH_STRUCTURES
 	obj_damage = 1
+	wall_damage = 350
+	rock_damage = 350
 	retreat_distance = 0
 	minimum_distance = 0
 	milkies = FALSE

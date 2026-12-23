@@ -36,6 +36,7 @@
 			horde_knob("relax_min", "Shortest breather", 0, 900, 5, "Least rest between waves", 10, "s"),
 			horde_knob("relax_max", "Longest breather", 0, 900, 5, "Most rest between waves", 10, "s"),
 			horde_knob("stuck_grace", "Stuck grace", 1, 120, 1, "Idle time before a marcher picks a new waypoint", 10, "s"),
+			horde_knob("breach_delay", "Breach delay", 1, 600, 5, "Time marchers stay shut out before a breacher is sent", 10, "s"),
 		),
 		"Intensity" = list(
 			horde_knob("intensity_high", "Peak pressure", 1, 100, 5, "Mean pressure that stops the build-up"),

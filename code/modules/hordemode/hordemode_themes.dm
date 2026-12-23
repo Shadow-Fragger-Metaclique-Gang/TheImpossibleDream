@@ -6,6 +6,7 @@
 	var/list/warbands
 	var/list/warband_announcements
 	var/list/mutator_omens
+	var/list/breachers
 	var/min_history = 0
 	var/group_min = 2
 	var/group_max = 4
@@ -19,6 +20,9 @@
 	night.flavor = warband_announcements[night.warband]
 	var/list/roster = warbands[night.warband]
 	return roster.Copy()
+
+/datum/horde_theme/proc/breacher_units(datum/horde_night/night)
+	return warbands ? breachers?[night.warband] : breachers
 
 /datum/horde_theme/proc/all_units()
 	if(!warbands)
@@ -78,6 +82,7 @@
 /datum/horde_theme/deadites
 	name = "Deadites"
 	announcement = "The stench of rot rolls out of the trees. The dead are walking."
+	breachers = list(/mob/living/simple_animal/hostile/retaliate/rogue/troll/undead = 1)
 	mutator_omens = list(/datum/horde_mutator/swarm = "So many of them. The dead are coming in droves.")
 	group_min = 2
 	group_max = 5
@@ -100,6 +105,7 @@
 /datum/horde_theme/skeletons
 	name = "Skeletons"
 	announcement = "Bones rattle somewhere past the treeline."
+	breachers = list(/mob/living/carbon/human/species/skeleton/npc/easy/sapper = 1)
 	mutator_omens = list(/datum/horde_mutator/battle_line = "Shields lock and bowstrings creak. Someone is commanding the dead.")
 	units = list(
 		/mob/living/carbon/human/species/skeleton/npc/supereasy = 10,
@@ -116,6 +122,10 @@
 /datum/horde_theme/undead
 	name = "Undead"
 	announcement = "Graves split open across the wood. Every kind of dead thing is coming."
+	breachers = list(
+		/mob/living/simple_animal/hostile/retaliate/rogue/troll/undead = 1,
+		/mob/living/carbon/human/species/skeleton/npc/easy/sapper = 1,
+	)
 	mutator_omens = list(/datum/horde_mutator/swarm = "So many of them. The dead are coming in droves.")
 	units = list(
 		/mob/living/carbon/human/species/npc/deadite = 15,
@@ -134,6 +144,11 @@
 	name = "Conventional Troops"
 	group_min = 2
 	group_max = 5
+	breachers = list(
+		"sea raiders" = list(/mob/living/carbon/human/species/human/northern/searaider/ambush/sapper = 1),
+		"highwaymen" = list(/mob/living/carbon/human/species/human/northern/highwayman/ambush/sapper = 1),
+		"drow" = list(/mob/living/carbon/human/species/elf/dark/drowraider/ambush/sapper = 1),
+	)
 	warbands = list(
 		"sea raiders" = list(
 			/mob/living/carbon/human/species/human/northern/searaider/ambush = 10,
@@ -167,6 +182,10 @@
 	announcement = "War drums thud in the dark. The greenskins are coming."
 	group_min = 3
 	group_max = 6
+	breachers = list(
+		/mob/living/carbon/human/species/goblin/npc/ambush/sapper = 3,
+		/mob/living/carbon/human/species/orc/npc/footsoldier/sapper = 1,
+	)
 	units = list(
 		/mob/living/carbon/human/species/goblin/npc/ambush = 30,
 		/mob/living/carbon/human/species/goblin/npc/archer = 10,
@@ -187,6 +206,7 @@
 	announcement = "The forest itself has turned hungry. Every beast in the wood is on the move."
 	mutator_omens = list(/datum/horde_mutator/great_waves = "Howls answer howls in every direction. The packs are hunting together.")
 	kinship = 80
+	breachers = list(/mob/living/simple_animal/hostile/retaliate/rogue/mole = 1)
 	units = list(
 		/mob/living/simple_animal/hostile/retaliate/rogue/bigrat = 12,
 		/mob/living/simple_animal/hostile/retaliate/rogue/wolf = 12,
@@ -206,6 +226,11 @@
 	name = "Magical Creatures"
 	group_min = 2
 	group_max = 4
+	breachers = list(
+		"elementals" = list(/mob/living/simple_animal/hostile/retaliate/rogue/minotaur = 1),
+		"fae" = list(/mob/living/simple_animal/hostile/retaliate/rogue/minotaur = 1),
+		"infernals" = list(/mob/living/simple_animal/hostile/retaliate/rogue/minotaur = 1),
+	)
 	warbands = list(
 		"elementals" = list(
 			/mob/living/simple_animal/hostile/retaliate/rogue/elemental/crawler = 10,
@@ -251,6 +276,15 @@
 
 /datum/horde_theme/reckoning/roll_units(datum/horde_night/night)
 	return all_units()
+
+/datum/horde_theme/reckoning/breacher_units(datum/horde_night/night)
+	. = list()
+	for(var/datum/horde_night/past as anything in SShorde.history)
+		var/list/sent = past.theme == src ? null : past.theme.breacher_units(past)
+		for(var/unit in sent)
+			.[unit] = max(.[unit], sent[unit])
+	if(!length(.))
+		.[/mob/living/simple_animal/hostile/retaliate/rogue/troll] = 1
 
 /datum/horde_theme/reckoning/vote_groups()
 	return list(list("title" = null, "note" = "Uses every unit from earlier horde nights. Available from horde night [min_history + 1].", "units" = list()))

@@ -17,6 +17,8 @@ const BREAK_COST: f32 = 100.0 * STRAIGHT_COST;
 const WALL_BREAK_COST: f32 = 200.0 * STRAIGHT_COST;
 const SWIM_COST: f32 = STRAIGHT_COST;
 const LEAP_COST: f32 = 2.0 * STRAIGHT_COST;
+const ROCK_COST: f32 = 150.0 * STRAIGHT_COST;
+const DESCENT_COST: f32 = 3.0 * STRAIGHT_COST;
 
 /// Used to avoid ending a path on a tile claimed by another mob
 pub struct StopRule<'a> {
@@ -40,9 +42,13 @@ pub struct PathProfile {
     pub swims_if_trapped: bool,
     pub leap: i32,
     pub no_climb: bool,
+    pub digs: bool,
 }
 
 pub const NO_CLIMB: u32 = 1 << 24;
+pub const DIGS: u32 = 1 << 25;
+pub const ABILITY_SHIFT: u32 = 24;
+pub const ABILITY_MASK: u32 = 3;
 
 impl PathProfile {
     pub fn unpack(bits: u32) -> PathProfile {
@@ -60,6 +66,7 @@ impl PathProfile {
             breaks_in: bits & (1 << 22) != 0,
             seeks_way_in: bits & (1 << 23) != 0,
             no_climb: bits & NO_CLIMB != 0,
+            digs: bits & DIGS != 0,
         }
     }
 }
@@ -98,7 +105,7 @@ fn laterally_admissible(code: u8, profile: &PathProfile) -> bool {
     if code & cell::TURF_DENSE == 0 {
         return true;
     }
-    profile.smash && class == cell::CLASS_WINDOW || profile.breaks_in && class == cell::CLASS_BREAKABLE
+    profile.smash && class == cell::CLASS_WINDOW || profile.breaks_in && class == cell::CLASS_BREAKABLE || profile.digs && cell::rock(code)
 }
 
 fn leap_landing(mirror: &GridMirror, x: i32, y: i32, z: i32, dx: i32, dy: i32, reach: i32) -> Option<(u32, u8, i32)> {
@@ -130,6 +137,11 @@ pub fn move_cost(
     entry_cost(mirror, mirror.cell_at(tx, ty, tz), fz, tx, ty, tz, profile)
 }
 
+fn pit_floor(mirror: &GridMirror, x: i32, y: i32, z: i32) -> Option<u32> {
+    let below = mirror.z_below(z);
+    (below != 0 && cell::dry_gap(mirror.cell_at(x, y, z)) && mirror.in_bounds(x, y, below)).then(|| key(x, y, below))
+}
+
 pub fn notice(mirror: &GridMirror, x: i32, y: i32, z: i32, noticed: &mut HashSet<u32>) {
     if mirror.openings().is_empty() {
         return;
@@ -139,7 +151,7 @@ pub fn notice(mirror: &GridMirror, x: i32, y: i32, z: i32, noticed: &mut HashSet
             if !mirror.in_bounds(nx, ny, z) {
                 continue;
             }
-            let Some(opening) = mirror.openings().get(&key(nx, ny, z)) else {
+            let Some(opening) = mirror.openings().get(&key(nx, ny, z)).or_else(|| pit_floor(mirror, nx, ny, z).and_then(|floor| mirror.openings().get(&floor))) else {
                 continue;
             };
             if noticed.contains(&opening.serial) {
@@ -181,7 +193,7 @@ pub fn open_route(mirror: &GridMirror, path: &[f32]) -> bool {
 }
 
 pub fn usable_route(mirror: &GridMirror, path: &[f32], profile: &PathProfile) -> bool {
-    crosses_only(mirror, path, |code| cell::barrier(code) < cell::SOLID || profile.breaks_in && cell::breakable(code) || profile.swims && cell::swim(code))
+    crosses_only(mirror, path, |code| cell::barrier(code) < cell::SOLID || profile.breaks_in && cell::breakable(code) || profile.swims && cell::swim(code) || profile.digs && cell::rock(code))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -191,6 +203,9 @@ fn entry_cost(mirror: &GridMirror, code: u8, fz: i32, tx: i32, ty: i32, tz: i32,
     }
     if profile.breaks_in && cell::breakable(code) {
         return STRAIGHT_COST + if code & cell::TURF_DENSE != 0 { WALL_BREAK_COST } else { BREAK_COST };
+    }
+    if profile.digs && cell::rock(code) {
+        return STRAIGHT_COST + ROCK_COST;
     }
     if code & cell::TURF_DENSE != 0 {
         return BLOCKED;
@@ -499,6 +514,17 @@ pub fn find_path_believing(
                 let Some(code) = believed_cell(mirror, current, candidate, &mut noticed) else {
                     continue;
                 };
+                let (candidate, code, extra) = if profile.breaks_in && (dx == 0 || dy == 0) && cell::dry_gap(code) {
+                    let Some(floor) = pit_floor(mirror, nx, ny, cz) else {
+                        continue;
+                    };
+                    match believed_cell(mirror, current, floor, &mut noticed) {
+                        Some(landing) if cell::footing(landing) => (floor, landing, DESCENT_COST),
+                        _ => continue,
+                    }
+                } else {
+                    (candidate, code, 0.0)
+                };
                 if !laterally_admissible(code, profile) {
                     continue;
                 }
@@ -509,7 +535,7 @@ pub fn find_path_believing(
                 if candidate == goal && stop.is_some_and(|rule| rule.min_dist > 0) {
                     continue;
                 }
-                neighbors[neighbor_count] = (candidate, code, 0.0);
+                neighbors[neighbor_count] = (candidate, code, extra);
                 neighbor_count += 1;
             }
         }

@@ -118,6 +118,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	var/friendly_verb_simple = "nuzzle"
 	///Set to 1 to allow breaking of crates,lockers,racks,tables; 2 for walls; 3 for Rwalls.
 	var/environment_smash = ENVIRONMENT_SMASH_NONE
+	var/wall_damage = 0
+	var/rock_damage = 0
 
 	// Base tile to tile delay
 	var/move_base_delay = null

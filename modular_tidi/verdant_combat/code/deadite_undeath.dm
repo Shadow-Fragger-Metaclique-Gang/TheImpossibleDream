@@ -50,6 +50,36 @@ GLOBAL_LIST_INIT(deadite_immune_effects, typecacheof(list(
 	. = ..()
 	grant_undeath()
 	start_reeking()
+	AddComponent(/datum/component/walking_flies)
+	mar_flesh()
+
+/obj/item/bodypart
+	var/rot_sores = 0
+	var/rot_peel = 0
+
+/obj/item/bodypart/update_bodypart_damage_state()
+	var/old_brutestate = brutestate
+	var/old_burnstate = burnstate
+	..()
+	brutestate = max(brutestate, rot_sores)
+	burnstate = max(burnstate, rot_peel)
+	return brutestate != old_brutestate || burnstate != old_burnstate
+
+/mob/living/carbon/human/proc/mar_flesh()
+	for(var/obj/item/bodypart/part as anything in bodyparts)
+		if(part.body_zone == BODY_ZONE_HEAD)
+			part.rot_sores = rand(1, 3)
+		else if(prob(60))
+			part.rot_sores = rand(1, 2)
+		if(prob(50))
+			part.rot_peel = rand(1, 2)
+		part.update_bodypart_damage_state()
+	update_damage_overlays()
+	var/list/blood = get_blood_dna_list()
+	if(!length(blood))
+		return
+	bloody_hands_color = get_blood_color() || BLOOD_COLOR_RED
+	add_blood_DNA(blood, FALSE, TRUE)
 
 /mob/living/proc/begin_deadite_shrug()
 	if(!HAS_TRAIT(src, TRAIT_DEADITE))

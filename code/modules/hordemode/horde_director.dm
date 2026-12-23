@@ -15,6 +15,11 @@ SUBSYSTEM_DEF(horde)
 	var/list/datum/horde_march/marches = list()
 	var/march_leg = 24
 	var/stuck_grace = 15 SECONDS
+	var/breach_delay = 45 SECONDS
+	var/breach_notice = 6 SECONDS
+	var/list/shut_out_since = list()
+	var/list/mob/living/breach_leads = list()
+	var/list/turf/breach_sites = list()
 	var/spawn_distance = 10
 	var/spawn_reach = 50
 	var/ambush_reach = 18
@@ -690,6 +695,9 @@ SUBSYSTEM_DEF(horde)
 	intensity.Cut()
 	last_damage.Cut()
 	last_alerts.Cut()
+	shut_out_since.Cut()
+	breach_leads.Cut()
+	breach_sites.Cut()
 	GLOB.job_respawn_delays.Cut()
 	for(var/datum/horde_march/march as anything in marches)
 		begin_retreat(march)
@@ -1174,6 +1182,10 @@ SUBSYSTEM_DEF(horde)
 
 /datum/controller/subsystem/horde/proc/direct_marches()
 	occupants_by_objective.Cut()
+	var/list/shut_out = list()
+	var/list/inside = list()
+	var/list/diggers = list()
+	var/list/sites = list()
 	for(var/datum/horde_march/march as anything in marches)
 		var/mob/living/marcher = march.marcher
 		if(QDELETED(marcher) || marcher.stat == DEAD)
@@ -1196,21 +1208,59 @@ SUBSYSTEM_DEF(horde)
 		if(!brain)
 			continue
 		brain.scavenge_barred = is_hunting(march)
+		var/turf/here = get_turf(marcher)
+		if(!here)
+			continue
+		var/turf/rally = null
+		if(marcher.digs_rock())
+			diggers[march.objective] = marcher
+		var/reach = building_of(march.objective).reach_of(here)
+		if(reach <= 0)
+			inside[march.objective] = TRUE
+		else if(march.waypoint && within_building(march.waypoint, march.objective, yard) && brain.blackboard[AIBLK_FAILED_PATH_TIME] && world.time - brain.blackboard[AIBLK_FAILED_PATH_TIME] < breach_notice)
+			shut_out[march.objective] = TRUE
+			var/turf/site = sites[march.objective]
+			if(!site || get_dist(here, march.objective) < get_dist(site, march.objective))
+				sites[march.objective] = here
+			var/mob/living/lead = breach_leads[march.objective]
+			if(lead != marcher && !QDELETED(lead) && lead.stat != DEAD && get_dist(lead, march.objective) < get_dist(here, march.objective))
+				rally = open_turf_near(locate(lead.x, lead.y, here.z))
 		if(brain.blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET] || brain.blackboard[AIBLK_PURSUIT_LAST_KNOWN_LOC])
 			march.waypoint = null
 			continue
-		var/turf/here = get_turf(marcher)
 		if(here != march.last_turf || world.time < marcher.next_door_bash)
 			march.last_turf = here
 			march.still_since = world.time
 		if(march.waypoint && (here.z != march.waypoint.z || get_dist(here, march.waypoint) > 1) && world.time - march.still_since < stuck_grace)
 			continue
-		var/turf/next = next_waypoint(march, here)
+		var/turf/next = rally || next_waypoint(march, here)
 		if(!next)
 			continue
 		march.waypoint = next
 		march.still_since = world.time
 		send_to(marcher, next)
+	breach_leads = diggers
+	breach_sites = sites
+	for(var/turf/objective as anything in objectives)
+		if(!night || spawning_paused_at || !shut_out[objective] || inside[objective])
+			shut_out_since -= objective
+			continue
+		if(!shut_out_since[objective])
+			shut_out_since[objective] = world.time
+		if(diggers[objective] || world.time - shut_out_since[objective] < breach_delay)
+			continue
+		send_breacher(objective)
+		shut_out_since[objective] = world.time
+
+/datum/controller/subsystem/horde/proc/send_breacher(turf/objective)
+	var/list/choices = night.theme.breacher_units(night)
+	var/list/turf/spots = length(choices) ? edge_spots() : null
+	if(!length(spots))
+		return
+	var/breacher_type = pickweight(choices)
+	var/datum/horde_march/march = muster(new breacher_type(pick(spots)))
+	march.objective = objective
+	log_game("Horde breacher [breacher_type] sent against [AREACOORD(objective)]")
 
 /datum/controller/subsystem/horde/proc/is_hunting(datum/horde_march/march)
 	if(march.prey && !QDELETED(march.prey) && march.prey.stat != DEAD)
@@ -1258,6 +1308,11 @@ SUBSYSTEM_DEF(horde)
 	var/turf/objective = march.objective
 	if(here.z != objective.z || within_building(here, objective, yard))
 		return search_waypoint(march)
+	if(shut_out_since[objective] && march.marcher.digs_rock())
+		var/turf/site = breach_sites[objective]
+		if(!site || get_dist(here, site) <= yard || get_dist(here, objective) <= get_dist(site, objective))
+			return search_waypoint(march)
+		return leg_toward(here, site)
 	return leg_toward(here, objective)
 
 /datum/controller/subsystem/horde/proc/leg_toward(turf/here, turf/goal)

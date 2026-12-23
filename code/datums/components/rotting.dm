@@ -251,6 +251,53 @@
 /datum/component/rot/gibs
 	amount = MIASMA_GIBS_MOLES
 
+/datum/component/walking_flies
+	var/buzzing = FALSE
+	var/mutable_appearance/swarm
+
+/datum/component/walking_flies/Initialize()
+	if(!isliving(parent))
+		return COMPONENT_INCOMPATIBLE
+
+/datum/component/walking_flies/RegisterWithParent()
+	RegisterSignal(parent, COMSIG_LIVING_DEATH, PROC_REF(on_death))
+	RegisterSignal(parent, COMSIG_LIVING_REVIVE, PROC_REF(on_revive))
+	var/mob/living/rotter = parent
+	swarm = mutable_appearance('icons/roguetown/mob/rotten.dmi', "rotten")
+	rotter.add_overlay(swarm)
+	set_buzzing(rotter.stat != DEAD)
+
+/datum/component/walking_flies/UnregisterFromParent()
+	UnregisterSignal(parent, list(COMSIG_LIVING_DEATH, COMSIG_LIVING_REVIVE))
+	var/mob/living/rotter = parent
+	rotter.cut_overlay(swarm)
+	swarm = null
+	set_buzzing(FALSE)
+
+/datum/component/walking_flies/proc/set_buzzing(state)
+	if(buzzing == state)
+		return
+	buzzing = state
+	if(!state)
+		UnregisterSignal(parent, COMSIG_MOVABLE_MOVED)
+		SSpoint_ambience.unregister_source(parent, /datum/point_ambience_category/rot)
+		return
+	RegisterSignal(parent, COMSIG_MOVABLE_MOVED, PROC_REF(place_flies))
+	place_flies()
+
+/datum/component/walking_flies/proc/place_flies()
+	SIGNAL_HANDLER
+	var/atom/movable/rotter = parent
+	rotter.update_point_ambience_source(/datum/point_ambience_category/rot, TRUE)
+
+/datum/component/walking_flies/proc/on_death()
+	SIGNAL_HANDLER
+	set_buzzing(FALSE)
+
+/datum/component/walking_flies/proc/on_revive()
+	SIGNAL_HANDLER
+	set_buzzing(TRUE)
+
 #undef CORPSE_ROT_START_TIME
 #undef CORPSE_SKELETONIZE_TIME
 #undef CORPSE_DUST_TIME

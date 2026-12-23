@@ -24,6 +24,8 @@
 			shown = blocker
 		if(rank < NAV_RANK_UNSAFE)
 			rank = max(rank, blocker.nav_obstacle_rank())
+	if(density && rank != NAV_RANK_BREAKABLE)
+		rank = nav_diggable() ? NAV_RANK_SOLID : 0
 	switch(rank)
 		if(0)
 			if(isopenspace(src) && swim_surface_bed())
@@ -52,12 +54,25 @@
 /obj/proc/nav_breakable()
 	return !(resistance_flags & INDESTRUCTIBLE) && max_integrity > 0 && max_integrity <= NAV_BREAKABLE_LIMIT
 
-/turf/proc/nav_barrier()
+/turf/proc/nav_diggable()
+	return FALSE
+
+/turf/closed/mineral/nav_diggable()
+	return max_integrity > 0 && max_integrity <= NAV_BREAKABLE_LIMIT
+
+/turf/proc/nav_barrier(mob/living/breaker)
 	if(density)
-		return nav_breakable() ? src : null
+		return (nav_breakable() || (nav_diggable() && breaker?.digs_rock())) ? src : null
 	for(var/obj/thing in src)
 		if(thing.nav_obstacle_rank() == NAV_RANK_BREAKABLE)
 			return thing
+
+/turf/proc/pit_floor(direction)
+	var/turf/open/transparent/openspace/gap = get_step(src, direction)
+	if(!istype(gap) || gap.swim_surface_bed())
+		return null
+	var/turf/floor = GET_TURF_BELOW(gap)
+	return isopenspace(floor) ? null : floor
 
 /turf/proc/nav_stair_links()
 	var/obj/structure/stairs/stair = locate() in src
@@ -133,6 +148,9 @@
 		profile |= NAV_PROFILE_SWIMS_IF_TRAPPED
 	profile |= nav_leap() << NAV_PROFILE_LEAP_SHIFT
 	return profile
+
+/mob/living/proc/nav_abilities()
+	return (npc_on_patrol() ? NAV_ABILITY_NO_CLIMB : 0) | ((ai_root?.short_sighted && digs_rock()) ? NAV_ABILITY_DIGS : 0)
 
 /mob/living/proc/nav_leap()
 	return 0
