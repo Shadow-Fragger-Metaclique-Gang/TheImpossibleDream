@@ -39,6 +39,7 @@
 	maxHealth = MINOTAUR_HEALTH
 	melee_damage_lower = 55
 	melee_damage_upper = 80
+	armor_penetration = 40
 	vision_range = 3
 	aggro_vision_range = 8
 	limb_destroyer = 0 // seems strong

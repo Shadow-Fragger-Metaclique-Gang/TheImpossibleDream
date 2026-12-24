@@ -59,6 +59,7 @@
 	attack_sound = list('sound/combat/wooshes/blunt/wooshhuge (1).ogg','sound/combat/wooshes/blunt/wooshhuge (2).ogg','sound/combat/wooshes/blunt/wooshhuge (3).ogg')
 	melee_damage_lower = 70
 	melee_damage_upper = 100
+	armor_penetration = 40
 	environment_smash = ENVIRONMENT_SMASH_STRUCTURES
 	wall_damage = 350
 	rock_damage = 350
