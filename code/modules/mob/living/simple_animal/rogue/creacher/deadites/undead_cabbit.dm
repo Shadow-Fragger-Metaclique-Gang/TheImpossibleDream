@@ -16,6 +16,7 @@
 	head_butcher = /obj/item/natural/head/cabbit/undead
 	dodgetime = 1
 	dodge_bonus = 8
+	candodge = TRUE
 	aggressive = 1
 	cmode = 1
 	melee_damage_upper = 12

@@ -75,6 +75,19 @@
 		if(INTENT_DODGE)
 			return attempt_dodge(attack_intent, user)
 
+/mob/living/simple_animal/checkdefense(datum/intent/attack_intent, mob/living/user)
+	if(!client)
+		if(!canparry)
+			d_intent = INTENT_DODGE
+		else if(!candodge)
+			d_intent = INTENT_PARRY
+		else
+			var/parry_modifier = skill_combat_bonus(get_skill_level(/datum/skill/combat/unarmed))
+			if(!HAS_TRAIT(src, TRAIT_CIVILIZEDBARBARIAN))
+				parry_modifier -= UNARMED_BARE_PARRY_PENALTY
+			d_intent = STAT_MOD(STASPD) + dodge_bonus >= parry_modifier ? INTENT_DODGE : INTENT_PARRY
+	return ..()
+
 /mob/living/proc/start_climb()
 	if(doing || mid_climb)
 		return FALSE
