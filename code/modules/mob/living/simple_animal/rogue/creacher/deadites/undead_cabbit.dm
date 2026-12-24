@@ -51,9 +51,6 @@
 	blade_class = BCLASS_CUT
 
 /mob/living/simple_animal/hostile/retaliate/rogue/mudcrab/cabbit/undead/attempt_dodge(datum/intent/attack_intent, mob/living/user)
-	if(world.time < last_dodge + dodgetime)
-		return FALSE
-
 	if(pulledby || pulling)
 		return FALSE
 	if(has_status_effect(/datum/status_effect/debuff/riposted))
@@ -110,7 +107,7 @@
 		to_chat(src, span_boldwarning("There's nowhere to dodge to!"))
 		return FALSE
 
-	if(!prob(dodge_prob))
+	if(!prob(dodge_prob - ((dodgetime > 0 ? clamp(1 - ((world.time - last_dodge) / dodgetime), 0, 1) : 0) * SIMPLEMOB_DODGE_RECOVERY_PENALTY)))
 		return FALSE
 
 	last_dodge = world.time

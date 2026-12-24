@@ -34,12 +34,11 @@
 		var/mob/living/simple_animal/beast = src
 		if(beast.is_winded())
 			return FALSE
-	if(world.time < last_dodge + dodgetime)
-		return FALSE
 	if(has_status_effect(/datum/status_effect/debuff/riposted))
 		return FALSE
 	if(has_status_effect(/datum/status_effect/debuff/exposed) || has_status_effect(/datum/status_effect/debuff/vulnerable))
 		return FALSE
+	var/recovering = dodgetime > 0 ? clamp(1 - ((world.time - last_dodge) / dodgetime), 0, 1) : 0
 	last_dodge = world.time
 	if(src.loc == user.loc)
 		return FALSE
@@ -90,7 +89,7 @@
 			to_chat(src, span_boldwarning("There's nowhere to dodge to!"))
 			return FALSE
 		else
-			if(do_dodge(user, dodge_turf))
+			if(do_dodge(user, dodge_turf, recovering))
 				flash_fullscreen("blackflash2")
 				earn_stat(STATKEY_SPD, GROWTH_DODGE)
 				user.aftermiss()
@@ -151,7 +150,7 @@
 		ai_advance_movement_cooldown()
 	return TRUE
 
-/mob/proc/do_dodge(mob/user, turf/dodge_turf)
+/mob/proc/do_dodge(mob/user, turf/dodge_turf, recovering = 0)
 	if(dodgecd)
 		return FALSE
 	var/mob/living/defender = src
@@ -385,6 +384,7 @@
 		if(!defender_human.stamina_add(stamdrain))
 		*/
 		def_roll += floor(max_dodge / 5)
+		def_roll -= CEILING(recovering * DODGE_RECOVERY_ROLL_PENALTY, 1)
 		if(special_dodge)
 			def_roll = floor(def_roll / 2)
 		if(HAS_TRAIT(src, TRAIT_NODEF))
@@ -420,6 +420,7 @@
 			prob2defend -= attacker_human.get_wskill(attacker_weapon) * SIMPLEMOB_DODGE_PER_SKILL
 		if(beast)
 			prob2defend -= beast.current_dodge_fatigue()
+		prob2defend -= recovering * SIMPLEMOB_DODGE_RECOVERY_PENALTY
 		prob2defend = clamp(prob2defend, 5, SIMPLEMOB_DODGE_CAP)
 		if(client?.prefs.showrolls)
 			to_chat(src, span_info("Roll to dodge... [prob2defend]%"))

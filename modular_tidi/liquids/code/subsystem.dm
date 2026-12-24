@@ -16,6 +16,10 @@ SUBSYSTEM_DEF(liquid)
 	var/result_cursor = 0
 	var/result_deltas_left = -1
 	var/delta_backlog = 0
+	var/list/band_queue = list()
+	var/band_cursor = 0
+	var/bands_left = -1
+	var/band_backlog = 0
 	var/engine_zn = 0
 	var/tick_in_flight = FALSE
 	var/list/redraw_queue = list()
@@ -154,6 +158,10 @@ SUBSYSTEM_DEF(liquid)
 		result_queue += list(res)
 		delta_backlog += res[1]
 		apply_tail(res, 2 + res[1] * 4)
+	if(length(band_queue))
+		drain_bands()
+		if(state != SS_RUNNING)
+			return
 	if(length(result_queue))
 		drain_deltas()
 		if(state != SS_RUNNING)
@@ -274,16 +282,31 @@ SUBSYSTEM_DEF(liquid)
 		var/amount = res[cur + 3]
 		cur += 4
 		landing?.liquid_fall_landed(amount)
-	var/n_band = res[cur++]
-	for(var/i in 1 to n_band)
-		var/turf/T = locate(res[cur], res[cur + 1], res[cur + 2])
-		var/band = res[cur + 3]
-		var/mat = res[cur + 4]
-		var/rgb = res[cur + 5]
-		var/vis = res[cur + 6]
-		cur += 7
-		if(T)
-			apply_band(T, band, mat, rgb, vis)
+	if(res[cur])
+		band_queue += list(res, cur)
+		band_backlog += res[cur]
+
+/datum/controller/subsystem/liquid/proc/drain_bands()
+	var/budget = max(LIQUID_APPLY_BANDS_PER_FIRE, round(band_backlog / 4) + 1)
+	while(length(band_queue))
+		var/list/res = band_queue[1]
+		if(bands_left < 0)
+			bands_left = res[band_queue[2]]
+			band_cursor = band_queue[2] + 1
+		while(bands_left > 0)
+			if(budget-- <= 0)
+				return
+			if(!(budget % LIQUID_DELTA_TICK_CHECK) && MC_TICK_CHECK)
+				return
+			var/turf/T = locate(res[band_cursor], res[band_cursor + 1], res[band_cursor + 2])
+			if(T)
+				apply_band(T, res[band_cursor + 3], res[band_cursor + 4], res[band_cursor + 5], res[band_cursor + 6])
+			band_cursor += 7
+			bands_left--
+			band_backlog--
+		band_queue.Cut(1, 3)
+		bands_left = -1
+		band_cursor = 0
 
 /datum/controller/subsystem/liquid/proc/refresh_submersion_around(turf/T)
 	submersion_dirty[T] = TRUE

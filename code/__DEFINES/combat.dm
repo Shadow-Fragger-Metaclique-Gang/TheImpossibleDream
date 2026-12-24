@@ -609,6 +609,7 @@ Medical defines
 #define SIMPLEMOB_DODGE_PER_SPD 3
 #define SIMPLEMOB_DODGE_PER_SKILL 4
 #define SIMPLEMOB_DODGE_CAP 45
+#define SIMPLEMOB_DODGE_RECOVERY_PENALTY 40
 
 // We reduce the dodge chances of simple mobs if they dodge consecutively
 #define SIMPLEMOB_DODGE_FATIGUE_PER_DODGE 5

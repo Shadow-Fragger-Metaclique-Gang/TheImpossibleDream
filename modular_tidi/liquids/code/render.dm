@@ -163,7 +163,14 @@
 	var/datum/liquid_cell/cell = T.liquid_cell
 	var/live_level = LIQUID_LEVEL(T)
 	var/fluid_level = get_vis_fluid_level(T, live_level)
-	if(live_level == FLUID_EMPTY && fluid_level == FLUID_EMPTY && !isopenspace(T))
+	var/turf/below
+	if(isopenspace(T))
+		below = T.liquid_bed_below()
+		if(!below?.liquid_cell || get_vis_fluid_level(below) < FLUID_FULL)
+			if(T.liquid_overlay)
+				QDEL_NULL(T.liquid_overlay)
+			return
+	else if(live_level == FLUID_EMPTY && fluid_level == FLUID_EMPTY)
 		if(T.liquid_overlay)
 			QDEL_NULL(T.liquid_overlay)
 		return
@@ -173,20 +180,16 @@
 		var/datum/liquid/most = T.dominant_liquid()
 		ncolor = most?.color
 
-	if(isopenspace(T))
-		var/turf/below = T.liquid_bed_below()
-		if(below?.liquid_cell && get_vis_fluid_level(below) >= FLUID_FULL)
-			var/state = "together"
-			var/ndir = initial(overlay.dir)
-			var/nalpha = 205
-			var/flows = below.liquid_cell.flow_dir && below.is_liquid_bed() ? TRUE : FALSE
-			if(flows)
-				state = "rivermove"
-				ndir = below.liquid_cell.flow_dir
-				nalpha = 255
-			apply_overlay_appearance(overlay, state, ndir, cell_vis_color(below.liquid_cell) || ncolor, 0, nalpha, initial(overlay.layer), initial(overlay.plane), flows)
-		else
-			apply_overlay_appearance(overlay, overlay.icon_state, overlay.dir, null, 0, 0, initial(overlay.layer), initial(overlay.plane))
+	if(below)
+		var/state = "together"
+		var/ndir = initial(overlay.dir)
+		var/nalpha = 205
+		var/flows = below.liquid_cell.flow_dir && below.is_liquid_bed() ? TRUE : FALSE
+		if(flows)
+			state = "rivermove"
+			ndir = below.liquid_cell.flow_dir
+			nalpha = 255
+		apply_overlay_appearance(overlay, state, ndir, cell_vis_color(below.liquid_cell) || ncolor, 0, nalpha, initial(overlay.layer), initial(overlay.plane), flows)
 		overlay.update_icon()
 		return
 

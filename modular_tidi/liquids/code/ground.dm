@@ -245,7 +245,7 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 		flush_pending_edits("rain")
 
 /datum/controller/subsystem/liquid/proc/rain_hit(turf/open/T)
-	if(!istype(T) || T.liquid_art || !T.outdoor_effect || T.outdoor_effect.weatherproof)
+	if(!istype(T) || isopenspace(T) || T.liquid_art || !T.outdoor_effect || T.outdoor_effect.weatherproof)
 		return
 	if(T.liquid_absorption)
 		T.add_water(RAIN_INJECT_AMOUNT * LIQUID_ABSORPTION_WETNESS_MULT)
