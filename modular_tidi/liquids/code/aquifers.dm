@@ -1,12 +1,12 @@
 /turf/closed/mineral/rogue/aquifer
 	name = "damp rock"
-	desc = "Cold water beads and runs down this stone. Dig beside it or beneath it and it will seep into the gap."
+	desc = "Cold water beads and runs down this stone."
 	color = "#a9bac4"
 	var/seepage = LIQUID_SEEP_LIGHT
 
 /turf/closed/mineral/rogue/aquifer/heavy
 	name = "weeping rock"
-	desc = "Water strains at every crack in this stone. Dig beside it or beneath it and it will pour into the gap."
+	desc = "Water strains at every crack in this rock."
 	color = "#86a3b5"
 	seepage = LIQUID_SEEP_HEAVY
 
