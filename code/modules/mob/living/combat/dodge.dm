@@ -284,28 +284,6 @@
 	if(!HAS_TRAIT(src, TRAIT_DODGE_NO_MOVE))
 		throw_at(dodge_turf, 1, 2, src, FALSE)
 	visible_message(span_warning("<b>[src]</b> dodges [attacker]'s attack!"))
-	var/reach = attack_intent?.reach
-	var/distance = get_dist(src, attacker)
-	if(distance <= reach)
-		var/obj/item/clip_weapon = get_active_held_item()
-		var/obj/item/attacker_clip_weapon = attacker_human ? attacker_weapon : attacker.get_used_held_item()
-		var/clip_chance = 50
-		if(clip_weapon)
-			clip_chance += (clip_weapon.wlength - WLENGTH_NORMAL) * 10
-		var/overreach = (reach - distance) - 1
-		if(overreach > 0)
-			clip_chance += overreach * 10
-		clip_chance += (STALUC - attacker.STALUC) * 10
-		if(prob(clip_chance) && clip_weapon && attacker_clip_weapon)
-			var/integrity_loss = clip_weapon.max_blade_int ? INTEG_PARRY_DECAY : INTEG_PARRY_DECAY_NOSHARP
-			var/sharpness_loss = SHARPNESS_ONHIT_DECAY
-			if(istype(attacker.rmb_intent, /datum/rmb_intent/strong))
-				sharpness_loss += STRONG_SHP_BONUS
-				integrity_loss += STRONG_INTG_BONUS
-			clip_weapon.take_damage(integrity_loss, BRUTE, attacker_clip_weapon.d_type)
-			clip_weapon.remove_bintegrity(sharpness_loss, src)
-			attacker.visible_message(span_warning("<b>[attacker]</b> clips [src]'s weapon!"))
-			playsound(attacker, 'sound/misc/weapon_clip.ogg', 100)
 	dodgecd = FALSE
 	var/lucky = fixedeye && goodluck(5)
 	if(expert_dodge && !expert_ignored && !lucky)
