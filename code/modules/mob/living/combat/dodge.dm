@@ -177,10 +177,13 @@
 		var/unseen = !can_see_cone(attacker)
 		if(unseen && !has_expert_trait)
 			return FALSE
-		if(!defender.check_armor_skill() || defender.legcuffed)
+		if(defender.legcuffed)
 			Knockdown(1)
 			drop_all_held_items()
-			to_chat(src, span_warning("I can't dodge in such unfitting armor! I'm knocked down!"))
+			to_chat(src, span_warning("I can't dodge with my legs bound! I'm knocked down!"))
+			return FALSE
+		if(!defender.check_armor_skill())
+			to_chat(src, span_warning("I can't dodge in such ill-fitting armor!"))
 			return FALSE
 		var/obj/item/mainhand = get_active_held_item()
 		expert_dodge = has_expert_trait && defender.check_dodge_skill(FALSE)
