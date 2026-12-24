@@ -160,346 +160,154 @@
 		ai_advance_movement_cooldown()
 	return TRUE
 
-/mob/proc/do_dodge(mob/user, turf/dodge_turf, recovering = 0)
-	if(dodgecd)
+/mob/living/proc/do_dodge(mob/living/attacker, turf/dodge_turf, recovering = 0)
+	if(dodgecd || stamina >= max_stamina)
 		return FALSE
-	var/mob/living/defender = src
-	var/mob/living/attacker = user
-	var/mob/living/carbon/human/defender_human
-	var/mob/living/carbon/human/attacker_human
-	var/obj/item/attacker_weapon
-	var/obj/item/defender_mainhand = get_active_held_item()
-	var/defender_skill = 0
-	var/attacker_skill = 0
-	var/drained = 8
-	var/defender_offhand = get_inactive_held_item()
+	if(client)
+		log_combat(src, attacker, "dodged against")
+	var/mob/living/carbon/human/attacker_human = ishuman(attacker) ? attacker : null
+	var/obj/item/attacker_weapon = attacker_human?.get_used_held_item()
+	var/datum/intent/attack_intent = attacker.used_intent
+	var/expert_dodge = FALSE
+	var/expert_ignored = FALSE
+	var/skill_gap = 0
 	if(ishuman(src))
-		defender_human = src
-		defender_skill = get_wskill(defender_mainhand, /datum/skill/combat/unarmed)
-	if(ishuman(user))
-		attacker_human = user
-		attacker_weapon = attacker_human.get_used_held_item()
-		attacker_skill = attacker_human.get_wskill(attacker_weapon, /datum/skill/combat/unarmed)
-	var/prob2defend = attacker.defprob
-	var/ignore_DE_bonus = FALSE
-	var/is_in_cone = defender.can_see_cone(user)
-	// [SURREALIS-REMOVE] - VRCOMBAT
-	/*
-	if(!is_in_cone && defender_human)
-		is_in_cone = defender_human?.get_tempo_bonus(TEMPO_TAG_NOLOS_DODGE)
-	if(!is_in_cone)
-		defender.changeNext_def(CLAMP(dodgetime + 2, 0, CLICK_CD_DODGE))
-		defender.changeMaxDodge(-2)
-	*/
-	// [/SURREALIS-REMOVE]
-	var/defender_dodge_expert = defender_human?.check_dodge_skill()
-	if(defender.stamina >= defender.max_stamina)
-		return FALSE
-	if(src.client)
-		log_combat(src, user, "dodged against")
-	// [SURREALIS-EDIT] - VRCOMBAT
-	// SURREALIS-EDIT - ORIGINAL
-	/*
-	if(defender)
-		prob2defend = prob2defend + (defender.STASPD * 10)
-	if(attacker)
-		var/dodgemod = 10
-		// This is to compensate for getting swarmed / flanked by simplemobs which can (somewhat)
-		// Occur more frequently. DE users will be able to dodge those a bit better even if DE
-		// Behaviour doesn't trigger.
-		if(defender_dodge_expert && !attacker.mind && !attacker_human)
-			dodgemod = 5
-		prob2defend = prob2defend - (attacker.STASPD * dodgemod)
-	if(attacker_weapon)
-		if(attacker_weapon.wbalance == WBALANCE_SWIFT && attacker.STASPD > defender.STASPD && !HAS_TRAIT(attacker, TRAIT_FREEBLADE)) //nme weapon is quick, so they get a bonus based on spddiff
-			prob2defend = prob2defend - ( attacker_weapon.wbalance * ((attacker.STASPD - defender.STASPD) * 10) )
-		if(attacker_weapon.wbalance == WBALANCE_HEAVY && defender.STASPD > attacker.STASPD) //nme weapon is slow, so its easier to dodge if we're faster
-			prob2defend = prob2defend + ( attacker_weapon.wbalance * ((attacker.STASPD - defender.STASPD) * 10) )
-		prob2defend = prob2defend - (attacker_human.get_wskill(attacker_weapon) * 10)
-	if(defender_human)
-		if(!defender_human?.check_armor_skill() || defender_human?.legcuffed)
-	*/
-	if(defender_human)
-		var/special_dodge = FALSE
-		if(!is_in_cone)
-			if(!HAS_TRAIT(defender_human, TRAIT_DODGEEXPERT))
-				return FALSE
-			special_dodge = TRUE
-			ignore_DE_bonus = TRUE
-		if(!defender_human.check_armor_skill() || defender_human.legcuffed)
-	// [/SURREALIS-EDIT]
-			defender_human.Knockdown(1)
-			defender_human.drop_all_held_items()
-			to_chat(defender_human, span_warning("I can't dodge in such unfitting armor! I'm knocked down!"))
+		var/mob/living/carbon/human/defender = src
+		var/has_expert_trait = HAS_TRAIT(src, TRAIT_DODGEEXPERT)
+		var/unseen = !can_see_cone(attacker)
+		if(unseen && !has_expert_trait)
 			return FALSE
-		// [SURREALIS-EDIT] - VRCOMBAT
-		// SURREALIS-EDIT - ORIGINAL
-		/*
-		if(attacker_weapon) //the enemy attacked us with a weapon
-			if(!attacker_weapon.has_wskill()) //the enemy weapon doesn't have a skill because its improvised, so penalty to attack
-				prob2defend = prob2defend + 10
-			else
-				prob2defend = prob2defend + (defender_human.get_wskill(attacker_weapon) * 10)
-		else //the enemy attacked us unarmed or is nonhuman
-			if(attacker_human)
-				if(attacker_human.used_intent.unarmed)
-					prob2defend = prob2defend - (attacker_human.get_skill_level(/datum/skill/combat/unarmed) * 10)
-					prob2defend = prob2defend + (defender_human.get_skill_level(/datum/skill/combat/unarmed) * 10)
-					if(attacker.STASPD > defender.STASPD && !HAS_TRAIT(attacker, TRAIT_FREEBLADE)) //unarmed is inherently swift
-						prob2defend = prob2defend - ((attacker.STASPD - defender.STASPD) * 10)
-			else if(attacker.skills)
-				var/datum/intent/attacker_intent = attacker.used_intent
-				prob2defend = prob2defend - (attacker.get_wskill(attacker_intent?.masteritem, /datum/skill/combat/unarmed) * 10)
-				prob2defend = prob2defend + (defender_human.get_skill_level(/datum/skill/combat/unarmed) * 10)
-
-		if(HAS_TRAIT(user, TRAIT_CURSE_RAVOX))
-			prob2defend -= 40
-			ignore_DE_bonus = TRUE
-
-		if(!defender.mind && defender.has_status_effect(/datum/status_effect/debuff/staggered))
-			prob2defend *= 0.5
-			ignore_DE_bonus = TRUE
-
-		if(defender.has_status_effect(/datum/status_effect/debuff/hamstring))
-			prob2defend -= 20
-			ignore_DE_bonus = TRUE
-
-		// dodging while knocked down sucks ass
-		if(!(defender.mobility_flags & MOBILITY_STAND))
-			prob2defend *= 0.25
-			ignore_DE_bonus = TRUE
-
-		if(defender_human && HAS_TRAIT(defender_human, TRAIT_SENTINELOFWITS))
-			var/sentinel = defender_human.calculate_sentinel_bonus()
-			prob2defend += sentinel
-
-		if(attacker_human && HAS_TRAIT(attacker_human, TRAIT_ARMOUR_LIKED))
-			if(HAS_TRAIT(attacker_human, TRAIT_FENCERDEXTERITY))
-				prob2defend -= 10
-				ignore_DE_bonus = TRUE
-
-		if(!is_in_cone)
-			ignore_DE_bonus = TRUE
-
-		if(defender.STASPD <= 9)
-			ignore_DE_bonus = TRUE
-
-		if(attacker_weapon && defender_mainhand)	//Skilldiff applies extra stamloss, tentative
-			drained += (attacker_human.get_wskill(attacker_weapon) - defender_human.get_wskill(defender_mainhand)) * 2
-
-			if(istype(attacker.rmb_intent, /datum/rmb_intent/swift) && attacker_weapon.wbalance != WBALANCE_HEAVY)
-				// We drain extra stam if we're being attacked by swift stance, inversely based on our dodgetime
-				// This is quite tentative and the numbers can be whatever, but this is meant to make Swift a good option
-				// Without allowing "just spam them down" to work all that well.
-				if(dodgetime <= CLICK_CD_FAST)
-					drained += (abs(round((CLICK_CD_HEAVY - dodgetime) / 2)))
-
-		if(defender_dodge_expert && defender_human.mind && !ignore_DE_bonus)
-			prob2defend = DODGE_EXPERT_BASE_CAP	//We cap it out if we have Dodge Expert as a Player.
-
-		if(defender_human.STASPD < attacker.STASPD)
-			if(defender_mainhand && defender_mainhand.wbalance != WBALANCE_HEAVY)
-				drained += (attacker.STASPD - defender_human.STASPD)
-
-		if(dodgetime <= CLICK_CD_DODGE && !ignore_DE_bonus && defender_dodge_expert && defender_human.mind)
-			if(istype(defender_mainhand, /obj/item/rogueweapon/shield) || istype(defender_offhand, /obj/item/rogueweapon/shield))	//why do I have to pre-empt the worst of you
-		*/
-		var/chest_armored = istype(defender_human.wear_armor, /obj/item/clothing)
-		var/legs_armored = istype(defender_human.wear_pants, /obj/item/clothing)
-		var/armor_class = (chest_armored || legs_armored) ? defender_human.highest_ac_worn() : ARMOR_CLASS_NONE
-		var/obj/item/I = attacker_human?.used_intent?.masteritem
-		var/def_roll = get_stat_target(defender.STASPD)
-		var/atk_natural = rand(1, 20)
-		var/atk_roll = atk_natural + STAT_MOD(attacker.STASPD)
-		if(defender_dodge_expert)
-			def_roll += 2
-		if(istype(defender_human.rmb_intent, /datum/rmb_intent/riposte))
-			def_roll += DEFEND_STANCE_ROLL_BONUS
-		if(I)
-			def_roll += dodge_weapon_modifier(attacker, defender_human, I, defender_dodge_expert)
-		else if(attacker_human?.used_intent?.unarmed)
-			def_roll -= skill_combat_bonus(attacker_human.get_skill_level(/datum/skill/combat/unarmed))
-			def_roll += skill_combat_bonus(defender_human.get_skill_level(/datum/skill/combat/unarmed))
-		if(!(defender.mobility_flags & MOBILITY_STAND))
-			def_roll -= 5
-			ignore_DE_bonus = TRUE
-		if(HAS_TRAIT(defender_human, TRAIT_SENTINELOFWITS))
-			def_roll += floor(defender_human.calculate_sentinel_bonus() / 5)
-		if(HAS_TRAIT(defender_human, TRAIT_CURSE_RAVOX))
-			def_roll -= 6
-		if(HAS_TRAIT(user, TRAIT_CURSE_RAVOX))
-			def_roll -= 8
-			ignore_DE_bonus = TRUE
-		if(!defender.mind && defender.has_status_effect(/datum/status_effect/debuff/staggered))
-			def_roll = floor(def_roll * 0.5)
-			ignore_DE_bonus = TRUE
-		if(defender.has_status_effect(/datum/status_effect/debuff/hamstring))
-			def_roll -= 4
-			ignore_DE_bonus = TRUE
+		if(!defender.check_armor_skill() || defender.legcuffed)
+			Knockdown(1)
+			drop_all_held_items()
+			to_chat(src, span_warning("I can't dodge in such unfitting armor! I'm knocked down!"))
+			return FALSE
+		var/obj/item/mainhand = get_active_held_item()
+		expert_dodge = has_expert_trait && defender.check_dodge_skill(FALSE)
+		expert_ignored = unseen
+		if(expert_dodge)
+			skill_gap = get_wskill(mainhand, /datum/skill/combat/unarmed) - (attacker_human ? attacker_human.get_wskill(attacker_weapon, /datum/skill/combat/unarmed) : 0)
+		var/speed = STASPD
+		var/armored = istype(defender.wear_armor, /obj/item/clothing) || istype(defender.wear_pants, /obj/item/clothing)
+		var/armor_class = armored ? defender.highest_ac_worn() : ARMOR_CLASS_NONE
+		var/obj/item/attack_item = attacker_human ? attack_intent?.masteritem : null
+		var/dodge_roll = get_stat_target(speed)
+		var/attack_natural = rand(1, 20)
+		var/attack_roll = attack_natural + STAT_MOD(attacker.STASPD)
+		if(expert_dodge)
+			dodge_roll += 2
+		if(istype(rmb_intent, /datum/rmb_intent/riposte))
+			dodge_roll += DEFEND_STANCE_ROLL_BONUS
+		if(attack_item)
+			dodge_roll += dodge_weapon_modifier(attacker, defender, attack_item, expert_dodge)
+		else if(attacker_human && attack_intent?.unarmed)
+			dodge_roll -= skill_combat_bonus(attacker_human.get_skill_level(/datum/skill/combat/unarmed))
+			dodge_roll += skill_combat_bonus(get_skill_level(/datum/skill/combat/unarmed))
+		if(!(mobility_flags & MOBILITY_STAND))
+			dodge_roll -= 5
+			expert_ignored = TRUE
+		if(HAS_TRAIT(src, TRAIT_SENTINELOFWITS))
+			dodge_roll += floor(defender.calculate_sentinel_bonus() / 5)
+		if(HAS_TRAIT(src, TRAIT_CURSE_RAVOX))
+			dodge_roll -= 6
+		if(HAS_TRAIT(attacker, TRAIT_CURSE_RAVOX))
+			dodge_roll -= 8
+			expert_ignored = TRUE
+		if(!mind && has_status_effect(/datum/status_effect/debuff/staggered))
+			dodge_roll = floor(dodge_roll * 0.5)
+			expert_ignored = TRUE
+		if(has_status_effect(/datum/status_effect/debuff/hamstring))
+			dodge_roll -= 4
+			expert_ignored = TRUE
 		if(attacker_human && HAS_TRAIT(attacker_human, TRAIT_ARMOUR_LIKED) && HAS_TRAIT(attacker_human, TRAIT_FENCERDEXTERITY))
-			def_roll -= 2
-			ignore_DE_bonus = TRUE
-		if(defender.has_status_effect(/datum/status_effect/swingdelay/penalty))
-			def_roll -= 10
-		if(defender.STASPD <= 9)
-			ignore_DE_bonus = TRUE
+			dodge_roll -= 2
+			expert_ignored = TRUE
+		if(has_status_effect(/datum/status_effect/swingdelay/penalty))
+			dodge_roll -= 10
+		if(speed <= 9)
+			expert_ignored = TRUE
 		switch(armor_class)
 			if(ARMOR_CLASS_LIGHT, ARMOR_CLASS_NONE)
-				if(HAS_TRAIT(defender_human, TRAIT_DODGEEXPERT))
-					def_roll += max(1, 4 - floor(defender.STASPD - 10))
-				else
-					def_roll += 1
+				dodge_roll += has_expert_trait ? max(1, 4 - floor(speed - 10)) : 1
 			if(ARMOR_CLASS_HEAVY)
-				if(HAS_TRAIT(defender_human, TRAIT_HEAVYARMOR))
-					def_roll -= 1
-				else
-					def_roll -= 4
-		if(dodgetime <= CLICK_CD_DODGE && !ignore_DE_bonus && defender_dodge_expert && defender_human.mind)
-			if(istype(defender_mainhand, /obj/item/rogueweapon/shield) || istype(defender_offhand, /obj/item/rogueweapon/shield))
-		// [/SURREALIS-EDIT]
-				if(!istype(defender_mainhand, /obj/item/rogueweapon/shield/buckler) && !istype(defender_offhand, /obj/item/rogueweapon/shield/buckler))
-					max_dodge = MAX_DODGE_FLOOR
-					defender.changeNext_def(CLICK_CD_DODGE)
-		// [SURREALIS-EDIT] - VRCOMBAT
-		// SURREALIS-EDIT - ORIGINAL
-		/*
-		prob2defend = clamp((prob2defend + max_dodge), 5, (90 + max_dodge))
-
-		// Dual wield drawback (-5%)
-		var/dualwield_penalty = HAS_TRAIT(src, TRAIT_DUALWIELDER) && defender_human.can_dualwield(defender_mainhand, defender_offhand)
-		if(dualwield_penalty)
-			prob2defend = max(prob2defend - 5, 0)
-
-		if(src.client?.prefs.showrolls)
-			var/text = "Roll to dodge... [HAS_TRAIT(user, TRAIT_DECEIVING_MEEKNESS) ? "???" : prob2defend]%"
-
-			if(dualwield_penalty)
-				text += " (-5%)"
-
-			to_chat(src, span_info(text))
-
-		if(defender.has_status_effect(/datum/status_effect/swingdelay/penalty))
-			prob2defend = clamp(prob2defend - 50, 5, 90)
-
-		if(!prob(prob2defend))
-			return FALSE
-
-		if(!attacker_human?.mind) // For NPC, reduce the drained to 5 stamina
-			drained = 5
-
-		//Tempo bonus
-		var/stamdrain = max(drained,5)
-		stamdrain -= defender_human.get_tempo_bonus(TEMPO_TAG_STAMLOSS_DODGE)
-
-		if(!defender_human.stamina_add(stamdrain))
-		*/
-		def_roll += floor(max_dodge / 5)
-		def_roll -= CEILING(recovering * DODGE_RECOVERY_ROLL_PENALTY, 1)
-		if(special_dodge)
-			def_roll = floor(def_roll / 2)
-		if(HAS_TRAIT(src, TRAIT_NODEF))
-			def_roll = -99
+				dodge_roll -= HAS_TRAIT(src, TRAIT_HEAVYARMOR) ? 1 : 4
+		if(expert_dodge && mind && !expert_ignored && dodgetime <= CLICK_CD_DODGE)
+			var/obj/item/offhand = get_inactive_held_item()
+			if((istype(mainhand, /obj/item/rogueweapon/shield) || istype(offhand, /obj/item/rogueweapon/shield)) && !istype(mainhand, /obj/item/rogueweapon/shield/buckler) && !istype(offhand, /obj/item/rogueweapon/shield/buckler))
+				max_dodge = MAX_DODGE_FLOOR
+				changeNext_def(CLICK_CD_DODGE)
+		dodge_roll += floor(max_dodge / 5)
+		dodge_roll -= CEILING(recovering * DODGE_RECOVERY_ROLL_PENALTY, 1)
+		if(unseen)
+			dodge_roll = floor(dodge_roll / 2)
 		var/no_defense = HAS_TRAIT(src, TRAIT_NODEF)
-		var/dodge_success = !no_defense && !contest_won(atk_natural, atk_roll, def_roll)
-		if(src.client?.prefs.showrolls)
-			to_chat(src, span_info("Dodge Roll: [def_roll] vs [HAS_TRAIT(user, TRAIT_DECEIVING_MEEKNESS) ? "???" : atk_roll]"))
-		if(!dodge_success)
+		if(no_defense)
+			dodge_roll = -99
+		if(client?.prefs.showrolls)
+			to_chat(src, span_info("Dodge Roll: [dodge_roll] vs [HAS_TRAIT(attacker, TRAIT_DECEIVING_MEEKNESS) ? "???" : attack_roll]"))
+		if(no_defense || contest_won(attack_natural, attack_roll, dodge_roll))
 			return FALSE
-		drained = 10
-		if(chest_armored || legs_armored)
-			switch(armor_class)
-				if(ARMOR_CLASS_LIGHT)
-					drained *= 0.65
-				if(ARMOR_CLASS_HEAVY)
-					drained *= 1.5
-		else
-			drained *= 0.4
-		if(attacker_weapon && defender_mainhand && istype(attacker.rmb_intent, /datum/rmb_intent/swift) && attacker_weapon.wbalance != WBALANCE_HEAVY)
-			if(dodgetime <= CLICK_CD_FAST)
-				drained += (abs(round((CLICK_CD_HEAVY - dodgetime) / 2)))
-		if(!attacker_human?.mind)
-			drained = 5
-		if(!defender_human.stamina_add(max(drained, 5), skill_used = /datum/skill/misc/athletics))
-		// [/SURREALIS-EDIT]
+		var/stamina_cost = 5
+		if(attacker_human?.mind)
+			stamina_cost = 10
+			if(!armored)
+				stamina_cost *= 0.4
+			else if(armor_class == ARMOR_CLASS_LIGHT)
+				stamina_cost *= 0.65
+			else if(armor_class == ARMOR_CLASS_HEAVY)
+				stamina_cost *= 1.5
+			if(attacker_weapon && mainhand && dodgetime <= CLICK_CD_FAST && attacker_weapon.wbalance != WBALANCE_HEAVY && istype(attacker.rmb_intent, /datum/rmb_intent/swift))
+				stamina_cost += abs(round((CLICK_CD_HEAVY - dodgetime) / 2))
+			stamina_cost = max(stamina_cost, 5)
+		if(!stamina_add(stamina_cost, skill_used = /datum/skill/misc/athletics))
 			to_chat(src, span_warning("I'm too tired to dodge!"))
 			return FALSE
-	else //we are a non human
+	else
 		var/mob/living/simple_animal/beast = isanimal(src) ? src : null
-		prob2defend = SIMPLEMOB_DODGE_BASE + ((defender.STASPD - attacker.STASPD) * SIMPLEMOB_DODGE_PER_SPD)
-		if(attacker_weapon && attacker_human)
-			prob2defend -= attacker_human.get_wskill(attacker_weapon) * SIMPLEMOB_DODGE_PER_SKILL
+		var/dodge_chance = SIMPLEMOB_DODGE_BASE + ((STASPD - attacker.STASPD) * SIMPLEMOB_DODGE_PER_SPD)
+		if(attacker_weapon)
+			dodge_chance -= attacker_human.get_wskill(attacker_weapon) * SIMPLEMOB_DODGE_PER_SKILL
 		if(beast)
-			prob2defend -= beast.current_dodge_fatigue()
-		prob2defend -= recovering * SIMPLEMOB_DODGE_RECOVERY_PENALTY
-		prob2defend = clamp(prob2defend, 5, SIMPLEMOB_DODGE_CAP)
+			dodge_chance -= beast.current_dodge_fatigue()
+		dodge_chance -= recovering * SIMPLEMOB_DODGE_RECOVERY_PENALTY
+		dodge_chance = clamp(dodge_chance, 5, SIMPLEMOB_DODGE_CAP)
 		if(client?.prefs.showrolls)
-			to_chat(src, span_info("Roll to dodge... [prob2defend]%"))
-		if(!prob(prob2defend))
+			to_chat(src, span_info("Roll to dodge... [dodge_chance]%"))
+		if(!prob(dodge_chance))
 			return FALSE
 		beast?.spend_dodge_reserve()
 	dodgecd = TRUE
 	playsound(src, 'sound/combat/dodge.ogg', 100, FALSE)
 	if(!HAS_TRAIT(src, TRAIT_DODGE_NO_MOVE))
 		throw_at(dodge_turf, 1, 2, src, FALSE)
-	if(drained > 0)
-		src.visible_message(span_warning("<b>[src]</b> dodges [user]'s attack!"))
-	else
-		src.visible_message(span_warning("<b>[src]</b> easily dodges [user]'s attack!"))
-	if(get_dist(src, user) <= user.used_intent?.reach)	//We are still in range of the attacker's weapon post-dodge
-		var/probclip = 50
-		var/obj/item/defender_clip_weapon = defender.get_active_held_item()
-		var/obj/item/attacker_clip_weapon = attacker.get_used_held_item()
-		if(defender_clip_weapon)
-			if(defender_clip_weapon.wlength > WLENGTH_NORMAL)
-				probclip += (defender_clip_weapon.wlength - WLENGTH_NORMAL) * 10	//if wlength isn't standardised this might skyrocket it to >100%
-			else
-				probclip -= (WLENGTH_NORMAL - defender_clip_weapon.wlength) * 10
-		var/dist = (user.used_intent?.reach - get_dist(src, user)) - 1 //-1 because we already are in range and triggered this check to begin with.
-		if(dist > 0)
-			probclip += dist * 10
-		if(defender.STALUC != attacker.STALUC)
-			var/lucmod = defender.STALUC - attacker.STALUC
-			probclip += lucmod * 10
-		if(prob(probclip) && defender_clip_weapon && attacker_clip_weapon)
-			var/intdam = defender_clip_weapon.max_blade_int ? INTEG_PARRY_DECAY : INTEG_PARRY_DECAY_NOSHARP
-			var/sharp_loss = SHARPNESS_ONHIT_DECAY
-			if(istype(user.rmb_intent, /datum/rmb_intent/strong))
-				sharp_loss += STRONG_SHP_BONUS
-				intdam += STRONG_INTG_BONUS
-
-			defender_clip_weapon.take_damage(intdam, BRUTE, attacker_clip_weapon.d_type)
-			defender_clip_weapon.remove_bintegrity(sharp_loss, src)
-
-			user.visible_message(span_warning("<b>[user]</b> clips [src]'s weapon!"))
-			playsound(user, 'sound/misc/weapon_clip.ogg', 100)
+	visible_message(span_warning("<b>[src]</b> dodges [attacker]'s attack!"))
+	var/reach = attack_intent?.reach
+	var/distance = get_dist(src, attacker)
+	if(distance <= reach)
+		var/obj/item/clip_weapon = get_active_held_item()
+		var/obj/item/attacker_clip_weapon = attacker_human ? attacker_weapon : attacker.get_used_held_item()
+		var/clip_chance = 50
+		if(clip_weapon)
+			clip_chance += (clip_weapon.wlength - WLENGTH_NORMAL) * 10
+		var/overreach = (reach - distance) - 1
+		if(overreach > 0)
+			clip_chance += overreach * 10
+		clip_chance += (STALUC - attacker.STALUC) * 10
+		if(prob(clip_chance) && clip_weapon && attacker_clip_weapon)
+			var/integrity_loss = clip_weapon.max_blade_int ? INTEG_PARRY_DECAY : INTEG_PARRY_DECAY_NOSHARP
+			var/sharpness_loss = SHARPNESS_ONHIT_DECAY
+			if(istype(attacker.rmb_intent, /datum/rmb_intent/strong))
+				sharpness_loss += STRONG_SHP_BONUS
+				integrity_loss += STRONG_INTG_BONUS
+			clip_weapon.take_damage(integrity_loss, BRUTE, attacker_clip_weapon.d_type)
+			clip_weapon.remove_bintegrity(sharpness_loss, src)
+			attacker.visible_message(span_warning("<b>[attacker]</b> clips [src]'s weapon!"))
+			playsound(attacker, 'sound/misc/weapon_clip.ogg', 100)
 	dodgecd = FALSE
-	var/ignore_penalty = FALSE
-	if((defender.fixedeye && defender.goodluck(5)))
-		ignore_penalty = TRUE
-	if(!ignore_penalty && !ignore_DE_bonus && defender_dodge_expert)
-		var/max_mod = 0
-		max_mod = defender_skill - attacker_skill
-
-		// [SURREALIS-EDIT] - VRCOMBAT
-		// SURREALIS-EDIT - ORIGINAL
-		/*
-		var/tempo_result = defender.get_tempo_bonus(TEMPO_TAG_DODGE_LOSS)
-		//TEMPO_DODGE_LOSS_NONE results in this not being accessed at all, so no loss. We're in a 1v4 in that context, so, like, yeah.
-		if(tempo_result == TEMPO_DODGE_LOSS_NORMAL || (tempo_result == TEMPO_DODGE_LOSS_LESS && prob(33)))
-			defender.changeNext_def(clamp(dodgetime + 1, 0, CLICK_CD_DODGE))
-			defender.changeMaxDodge(-1 + ((max_mod < 0) ? max_mod : 0))
-		*/
-		defender.changeNext_def(clamp(dodgetime + 1, 0, CLICK_CD_DODGE))
-		defender.changeMaxDodge(-1 + ((max_mod < 0) ? max_mod : 0))
-		// [/SURREALIS-EDIT]
-//		if(defender_human)
-//			if(defender_human.IsOffBalanced())
-//				defender_human.Knockdown(1)
-//				to_chat(defender_human, span_danger("I tried to dodge off-balance!"))
-//		if(isturf(loc))
-//			var/turf/T = loc
-//			if(T.landsound)
-//				playsound(T, T.landsound, 100, FALSE)
+	var/lucky = fixedeye && goodluck(5)
+	if(expert_dodge && !expert_ignored && !lucky)
+		changeNext_def(clamp(dodgetime + 1, 0, CLICK_CD_DODGE))
+		changeMaxDodge(-1 + min(skill_gap, 0))
 	return TRUE
 
 #undef FIND_DODGE_TURF
