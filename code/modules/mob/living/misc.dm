@@ -79,8 +79,29 @@
 /mob/living/simple_animal/breach_pace()
 	return npc_aggroed() ? breach_speed : 0
 
+/mob/living/simple_animal/proc/choose_strike(mob/living/carbon/human/victim, obj/item/bodypart/affecting, damage)
+	if(!blunt_intent)
+		return a_intent
+	if(!blunt_strike)
+		blunt_strike = new blunt_intent(src)
+	if(victim.expected_harm(affecting, "blunt", damage, strike_penetration(blunt_strike, "blunt")) > victim.expected_harm(affecting, d_type, damage, strike_penetration(a_intent, d_type)))
+		return blunt_strike
+	return a_intent
+
+/mob/living/simple_animal/proc/strike_damage_type(datum/intent/strike)
+	return (blunt_strike && strike == blunt_strike) ? "blunt" : d_type
+
+/mob/living/simple_animal/proc/strike_penetration(datum/intent/strike, damage_type)
+	if(!blunt_intent)
+		return damage_type == "blunt" ? 0 : armor_penetration
+	if(strike.never_penetrates)
+		return 0
+	var/penetration = damage_type == "blunt" ? BLUNT_DEFAULT_PENFACTOR : armor_penetration + strike.penfactor
+	return max(penetration + (STASTR - 10) * STR_PEN_FACTOR, 0)
+
 /mob/living/simple_animal/proc/quake_step()
-	if(stat == DEAD || !isturf(loc) || throwing)
+	SIGNAL_HANDLER
+	if(stat == DEAD || !isturf(loc) || throwing || (movement_type & (FLYING|FLOATING)))
 		return
 	playsound(src, pick('sound/foley/footsteps/bigwalk (1).ogg', 'sound/foley/footsteps/bigwalk (2).ogg', 'sound/foley/footsteps/bigwalk (3).ogg', 'sound/foley/footsteps/bigwalk (4).ogg'), 100, TRUE, 6)
 	for(var/mob/near as anything in GLOB.player_list)

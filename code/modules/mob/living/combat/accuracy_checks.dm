@@ -97,6 +97,7 @@
 		bonus += ACC_AIMED_BONUS
 	if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 		bonus -= ACC_SWIFT_PENALTY
+	bonus -= user.offhand_aim_penalty
 
 	return resolve_aimed_zone(zone, user, target, bonus)
 

@@ -17,6 +17,8 @@
 #define HUMAN_NPC_FEINT_COOLDOWN				(30 SECONDS)
 #define HUMAN_NPC_FEINT_RECOVERY_MULT		1.6
 
+#define HUMAN_NPC_OFFHAND_SWING_CHANCE		35
+
 #define HUMAN_NPC_CLICK_RECOVERY_JITTER_MIN	0.15
 #define HUMAN_NPC_CLICK_RECOVERY_JITTER_MAX	0.3
 
@@ -128,6 +130,22 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 			ai_bb_set(AIBLK_HUMAN_NPC_TECHNIQUE_CD, world.time + 3 SECONDS)
 			propagate_technique_cd(src, target, AIBLK_HUMAN_NPC_FEINT_COOLDOWN, world.time + feint_cd)
 	return modifiers
+
+/mob/living/carbon/human/proc/npc_offhand_swing(atom/target)
+	if(QDELETED(target) || incapacitated())
+		return
+	var/obj/item/rogueweapon/off_weapon = get_inactive_held_item()
+	if(!istype(off_weapon) || istype(off_weapon, /obj/item/rogueweapon/shield) || !prob(HUMAN_NPC_OFFHAND_SWING_CHANCE))
+		return
+	var/datum/intent/main_intent = used_intent
+	var/old_combat_mode = cmode
+	cmode = TRUE
+	ClickOn(target, "[OFFHAND_CLICK]=1")
+	if(QDELETED(src))
+		return
+	cmode = old_combat_mode
+	if(!QDELETED(main_intent))
+		used_intent = main_intent
 
 /// Post-swing recovery, rescan and sidestep
 /mob/living/carbon/human/proc/npc_melee_post_swing(atom/target, list/modifiers, sidesteps_after, sidestep_chance, list/sidestep_offsets, sidestep_seeks_flank)
@@ -514,6 +532,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 #undef HUMAN_NPC_MIN_INT_FOR_TACTICS
 #undef HUMAN_NPC_FEINT_COOLDOWN
 #undef HUMAN_NPC_CLICK_RECOVERY_JITTER_MIN
+#undef HUMAN_NPC_OFFHAND_SWING_CHANCE
 #undef HUMAN_NPC_CLICK_RECOVERY_JITTER_MAX
 #undef HUMAN_NPC_FEINT_RECOVERY_MULT
 #undef HUMAN_NPC_SPECIAL_CD_PENALTY

@@ -121,7 +121,9 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	var/wall_damage = 0
 	var/rock_damage = 0
 	var/breach_speed = 0
-	var/quake_range = 0
+	var/quake_range = 4
+	var/blunt_intent
+	var/datum/intent/blunt_strike
 
 	// Base tile to tile delay
 	var/move_base_delay = null
@@ -252,6 +254,11 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		stack_trace("Simple animal being instantiated in nullspace")
 	apply_combat_skill()
 	apply_anatomy_traits()
+	if(mob_size >= MOB_SIZE_HUGE)
+		RegisterSignal(src, COMSIG_MOVABLE_MOVED, PROC_REF(quake_step))
+		wall_damage ||= HUGE_SMASH_DAMAGE
+		rock_damage ||= HUGE_SMASH_DAMAGE
+		breach_speed ||= HUGE_BREACH_SPEED
 	our_cells = new(interesting_dist, interesting_dist, 1)
 	set_new_cells()
 	if(length(food_type))
@@ -466,7 +473,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 			death()
 			SEND_SIGNAL(src, COMSIG_MOB_STATCHANGE, DEAD)
 			return
-	if(footstep_type)
+	if(footstep_type && mob_size < MOB_SIZE_HUGE)
 		if(!QDELING(src))
 			// [SURREALIS-EDIT] - PLASMA_OPTS
 			// AddComponent(/datum/component/footstep, footstep_type) // SURREALIS-EDIT - ORIGINAL

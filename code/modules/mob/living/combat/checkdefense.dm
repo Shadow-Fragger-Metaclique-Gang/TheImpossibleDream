@@ -1,6 +1,6 @@
 /mob/living/proc/is_drawing_ranged()
 	if(client)
-		return client.charging && used_intent?.tranged && !used_intent.tshield
+		return drawing_ranged_charge()
 	var/list/board = ai_blackboard()
 	if(!board || !board[AIBLK_ARCHER_NPC_BOW])
 		return FALSE

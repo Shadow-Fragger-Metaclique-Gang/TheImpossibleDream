@@ -159,7 +159,7 @@
 	var/recoil_damage = (damage - actual_damage) * 0.5
 	if(recoil_damage <= 0)
 		return
-	var/obj/item/bodypart/punching_hand = hand_bodyparts[active_hand_index]
+	var/obj/item/bodypart/punching_hand = hand_bodyparts[used_hand]
 	if(!HAS_TRAIT(src, TRAIT_NOPAIN) && COOLDOWN_FINISHED(src, recoil_pain_cooldown))
 		COOLDOWN_START(src, recoil_pain_cooldown, PUNCH_RECOIL_PAIN_COOLDOWN)
 		emote("pain", forced = TRUE)

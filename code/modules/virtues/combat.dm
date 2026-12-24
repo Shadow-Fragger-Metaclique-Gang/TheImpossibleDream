@@ -183,7 +183,7 @@
 /datum/virtue/combat/dualwielder
 	name = "Dual Wielder"
 	desc = "A weapon in each hand, a threat from every angle. Through solitary practice or under the tutelage of masters, I've honed my skill in wielding two weapons at once."
-	custom_text = "You can perform these attacks unarmed as well, though their finishers work a little differently. Journeyman proficiency or higher is still required. Being knocked down or leaving combat mode will reset your combo."
+	custom_text = "Select the Dual stance to act with your off hand on right click. Without this virtue, an attack with your non-dominant hand is less accurate while your other hand is still recovering."
 	ui_fa_icon = "2"
 	added_traits = list(TRAIT_DUALWIELDER)
 

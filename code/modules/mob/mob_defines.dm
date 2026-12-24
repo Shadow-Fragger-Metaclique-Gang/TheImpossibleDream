@@ -121,7 +121,8 @@
 	var/r_index = 1
 	var/r_ua_index = 1
 	var/l_ua_index = 1
-	var/oactive = FALSE //offhand active
+	var/offhand_acting_at = -1
+	var/next_offhand_click = 0
 	/// The movement intent of the mob (run/wal)
 	var/m_intent = MOVE_INTENT_WALK//Living
 
@@ -287,6 +288,8 @@
 
 	var/last_dodge = 0
 	var/last_parry = 0
+	var/last_lparry = 0
+	var/last_rparry = 0
 	var/last_deflect_recoil = 0
 
 	var/last_used_double_attack = 0 //Used for Dual Wielder virtue, holds the timer since the double attack was last used

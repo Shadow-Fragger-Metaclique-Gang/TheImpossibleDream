@@ -13,6 +13,7 @@
 	mind.show_memory(src, 0)
 
 	update_a_intents()
+	preload_combat_music()
 	update_damage_hud()
 	update_health_hud()
 //	update_tod_hud()

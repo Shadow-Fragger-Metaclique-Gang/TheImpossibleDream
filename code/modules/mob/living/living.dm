@@ -1341,22 +1341,35 @@
 
 
 /mob/proc/stop_attack(message = FALSE)
-	used_intent?.on_charge_cancel()
 	if(atkswinging)
 		atkswinging = FALSE
 		if(message)
 			to_chat(src, span_warning("Attack stopped."))
 	if(client)
-		client.charging = 0
-		client.chargedprog = 0
-		client.tcompare = null //so we don't shoot the attack off
-		client.mouse_pointer_icon = 'icons/effects/mousemice/human.dmi'
-		STOP_PROCESSING(SSmousecharge, client)
+		client.cancel_charges()
 	if(used_intent)
 		used_intent.on_mouse_up()
 	if(mmb_intent)
 		mmb_intent.on_mouse_up()
+	if(istype(a_intent) && a_intent != used_intent)
+		a_intent.on_mouse_up()
+	if(istype(o_intent) && o_intent != used_intent)
+		o_intent.on_mouse_up()
 	update_warning()
+
+/mob/proc/holding_ranged_charge()
+	if(istype(a_intent) && a_intent.tranged && a_intent.chargedprog == 100)
+		return TRUE
+	if(istype(o_intent) && o_intent.tranged && o_intent.chargedprog == 100)
+		return TRUE
+	return used_intent?.tranged && used_intent.chargedprog == 100
+
+/mob/proc/drawing_ranged_charge()
+	if(istype(a_intent) && a_intent.charging && a_intent.tranged && !a_intent.tshield)
+		return TRUE
+	if(istype(o_intent) && o_intent.charging && o_intent.tranged && !o_intent.tshield)
+		return TRUE
+	return used_intent?.charging && used_intent.tranged && !used_intent.tshield
 
 /mob/living/stop_attack(message = FALSE)
 	..()
@@ -1375,7 +1388,7 @@
 		// or movement, so we need to explicitly break it.
 		stop_all_doing()
 		. = TRUE
-	if(client?.charging && used_intent?.tranged && !used_intent.tshield)
+	if(drawing_ranged_charge())
 		stop_attack()
 		. = TRUE
 	if(.)

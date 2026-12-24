@@ -29,7 +29,7 @@
 	return TRUE
 
 /datum/intent/shoot/bow/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return
@@ -64,7 +64,7 @@
 	return TRUE
 
 /datum/intent/arc/bow/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return

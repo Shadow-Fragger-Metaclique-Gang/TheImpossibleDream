@@ -172,6 +172,17 @@ GLOBAL_LIST_INIT(armor_type_by_bclass, list(
 		covering[C] = max(val * effectiveness - (armor_penetration + blunt_modifier), 0)
 	return covering
 
+/mob/living/carbon/human/proc/expected_harm(obj/item/bodypart/affecting, damage_type, damage, penetration)
+	var/armor = 0
+	var/list/covering = covering_armor(armor_zone(affecting), damage_type, penetration, null, damage_type == "blunt", TRUE, FALSE)
+	for(var/obj/item/clothing/piece as anything in covering)
+		armor = max(armor, covering[piece])
+	armor = min(armor, 100)
+	var/threshold = armor * ARMOR_BLOCK_THRESHOLD_RATIO
+	if(damage < threshold)
+		return 0
+	return damage * (1 - armor / 100) * (1 - threshold / 100)
+
 /mob/living/carbon/human/proc/get_best_armor(def_zone, d_type, blade_dulling = null, armor_penetration = 0, mob/living/attacker)
 	if(!d_type)
 		return null

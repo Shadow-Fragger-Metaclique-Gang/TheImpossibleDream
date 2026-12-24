@@ -501,7 +501,7 @@
 	border_vis1.icon = null
 	border_vis2.icon = null
 
-/atom/movable/screen/act_intent/rogintent/update_icon(list/intentsl,list/intentsr, oactive = FALSE)
+/atom/movable/screen/act_intent/rogintent/update_icon(list/intentsl,list/intentsr)
 	if(!intentsl || !intentsr || !hud?.mymob)
 		_clear_intent_vis()
 		_clear_border_vis()
@@ -534,15 +534,15 @@
 		return
 	if(ismob(usr))
 		var/mob/M = usr
-		switch_intent(M.r_index, M.l_index, oactive)
+		switch_intent(M.r_index, M.l_index)
 
-/atom/movable/screen/act_intent/rogintent/switch_intent(r_index, l_index, oactive = FALSE)
-	var/used = "offintent"
-	if(oactive)
-		used = "offintentselected"
+/atom/movable/screen/act_intent/rogintent/switch_intent(r_index, l_index)
 	if(!r_index || !l_index || !hud?.mymob)
 		_clear_border_vis()
 		return
+	var/used = "offintent"
+	if(hud.mymob.offhand_click_active())
+		used = "offintentselected"
 	var/used_index = r_index
 	var/other = l_index
 	if(hud.mymob.active_hand_index == 1)
@@ -2060,6 +2060,7 @@
 			if(hud_used?.rmb_intent)
 				hud_used.rmb_intent.update_icon()
 				hud_used.rmb_intent.collapse_intents()
+			hud_used?.action_intent?.switch_intent(r_index, l_index)
 	if(num)
 		if(possible_rmb_intents.len < num)
 			return
@@ -2070,6 +2071,7 @@
 			if(hud_used?.rmb_intent)
 				hud_used.rmb_intent.update_icon()
 				hud_used.rmb_intent.collapse_intents()
+			hud_used?.action_intent?.switch_intent(r_index, l_index)
 
 /mob/living/proc/cycle_rmb_intent()
 	if(!possible_rmb_intents?.len)

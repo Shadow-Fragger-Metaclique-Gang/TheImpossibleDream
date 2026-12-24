@@ -808,6 +808,10 @@ GLOBAL_DATUM_INIT(humanoid_weapon_finder, /bt_action/find/weapon, new)
 	root.ai_interact(swing_at, TRUE, TRUE, modifiers)
 	if(QDELETED(user) || !user.ai_root)
 		return FALSE
+	if(!modifiers[RIGHT_CLICK])
+		user.npc_offhand_swing(swing_at)
+		if(QDELETED(user) || !user.ai_root)
+			return FALSE
 	user.npc_melee_post_swing(current_target, modifiers, TRUE, sidestep_chance, null, sidestep_seeks_flank)
 	end_swing(blackboard)
 	return TRUE

@@ -51,7 +51,7 @@
 	blade_class = BCLASS_CUT
 
 /mob/living/simple_animal/hostile/retaliate/rogue/mudcrab/cabbit/undead/attempt_dodge(datum/intent/attack_intent, mob/living/user)
-	if(!user?.dualwield_processing && world.time < last_dodge + dodgetime)
+	if(world.time < last_dodge + dodgetime)
 		return FALSE
 
 	if(pulledby || pulling)

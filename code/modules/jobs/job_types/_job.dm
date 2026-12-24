@@ -301,6 +301,8 @@
 	if(!ishuman(H))
 		return
 
+	H.preload_combat_music(H.client || M?.client)
+
 	if(spells && H.mind)
 		for(var/S in spells)
 			H.mind.AddSpell(new S)

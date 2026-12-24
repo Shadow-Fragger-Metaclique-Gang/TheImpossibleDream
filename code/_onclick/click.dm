@@ -27,24 +27,56 @@
 		var/datum/status_effect/S = i
 		mod *= S.nextmove_modifier()
 		adj += S.nextmove_adjust()
-	if(!hand)
-		var/check_move = world.time + ((num + adj)*mod)
-		if((check_move >= next_move) || override)
-			next_move = check_move
-		hud_used?.cdmid?.mark_dirty()
-		return
-	if(hand == 1)
-		var/check_move = world.time + ((num + adj)*mod)
+	var/check_move = world.time + ((num + adj)*mod)
+	if(hand && two_handing())
+		hand = null
+	if((check_move >= next_move) || override)
+		next_move = check_move
+	if(!hand || (hand % 2))
 		if((check_move >= next_lmove) || override)
 			next_lmove = check_move
-		next_lmove = world.time + ((num + adj)*mod)
-		hud_used?.cdleft?.mark_dirty()
-	else
-		var/check_move = world.time + ((num + adj)*mod)
+	if(!hand || !(hand % 2))
 		if((check_move >= next_rmove) || override)
 			next_rmove = check_move
-		next_rmove = world.time + ((num + adj)*mod)
-		hud_used?.cdright?.mark_dirty()
+	hud_used?.cdleft?.mark_dirty()
+	hud_used?.cdright?.mark_dirty()
+	hud_used?.cdmid?.mark_dirty()
+
+/mob/proc/hand_ready(hand)
+	return world.time >= next_move
+
+/mob/living/hand_ready(hand)
+	if(hand % 2)
+		return world.time >= min(next_move, next_lmove)
+	return world.time >= min(next_move, next_rmove)
+
+/mob/proc/two_handing()
+	for(var/obj/item/held in held_items)
+		if(held.wielded)
+			return TRUE
+	return FALSE
+
+/mob/proc/offhand_click_active()
+	return rmb_intent?.offhand_click && !two_handing()
+
+/mob/proc/get_acting_hand_index()
+	if(offhand_acting_at == world.time)
+		return get_inactive_hand_index()
+	return active_hand_index
+
+/mob/proc/get_used_held_item()
+	return get_item_for_held_index(used_hand)
+
+/proc/isolate_mouse_button(list/modifiers)
+	var/button = modifiers[BUTTON_CHANGED]
+	if(!button)
+		return
+	if(button != LEFT_CLICK)
+		modifiers -= LEFT_CLICK
+	if(button != RIGHT_CLICK)
+		modifiers -= RIGHT_CLICK
+	if(button != MIDDLE_CLICK)
+		modifiers -= MIDDLE_CLICK
 
 /mob/living/proc/changeNext_def(num, override = FALSE)
 	switch(d_intent)
@@ -112,14 +144,23 @@
 	* mob/RangedAttack(atom,params) - used only ranged, only used for tk and laser eyes but could be changed
 */
 /mob/proc/ClickOn( atom/A, params )
-	if(curplaying)
+	if(curplaying && !curplaying.charging)
 		curplaying.on_mouse_up()
 
-	if(world.time <= next_click)
-		return
-	next_click = world.time + 1
-
 	var/list/modifiers = (click_params == params && click_mods) ? click_mods : params2list(params)
+	var/offhand = modifiers[OFFHAND_CLICK]
+	if(!offhand && offhand_click_active())
+		isolate_mouse_button(modifiers)
+		offhand = modifiers["right"] && !modifiers["shift"] && !modifiers["alt"] && !modifiers["ctrl"]
+
+	if(offhand)
+		if(world.time <= next_offhand_click)
+			return
+		next_offhand_click = world.time + 1
+	else
+		if(world.time <= next_click)
+			return
+		next_click = world.time + 1
 
 	last_client_interact = world.time
 
@@ -137,7 +178,7 @@
 		to_chat(src, span_warning("You need to step away from the wall first."))
 		return
 
-	if(modifiers["right"] && !modifiers["shift"] && !modifiers["alt"] && !modifiers["ctrl"])
+	if(modifiers["right"] && !offhand && !modifiers["shift"] && !modifiers["alt"] && !modifiers["ctrl"])
 		if(try_special_attack(A, modifiers))
 			return
 
@@ -145,56 +186,58 @@
 		ShiftClickOn(A)
 		return
 
-	if(next_move > world.time)
+	if(offhand)
+		offhand_acting_at = world.time
+	resolve_click(A, params, modifiers, offhand)
+	offhand_acting_at = -1
+
+/mob/proc/resolve_click(atom/A, params, list/modifiers, offhand)
+	var/acting_hand = active_hand_index
+	if(offhand)
+		acting_hand = get_inactive_hand_index()
+	else if(modifiers["right"] || modifiers["middle"] || modifiers["shift"])
+		acting_hand = 0
+
+	if(acting_hand ? !hand_ready(acting_hand) : next_move > world.time)
 		return
 
 	if(isliving(src))
 		var/mob/living/clicker = src
+		clicker.offhand_aim_penalty = 0
+		if(acting_hand && acting_hand != (clicker.domhand || active_hand_index) && !hand_ready((acting_hand % 2) ? acting_hand + 1 : acting_hand - 1) && !two_handing() && !HAS_TRAIT(clicker, TRAIT_DUALWIELDER))
+			clicker.offhand_aim_penalty = ACC_OFFHAND_PENALTY
 		if(clicker.is_swinging())
 			return
 
-	if(modifiers["middle"] && atkswinging == "middle")
+	if(modifiers["middle"] && (atkswinging & SWING_MIDDLE))
 		if(mmb_intent)
 			if(mmb_intent.get_chargetime())
-				if(mmb_intent.no_early_release && client?.chargedprog < 100)
+				if(mmb_intent.no_early_release && mmb_intent.chargedprog < 100)
 					changeNext_move(mmb_intent.clickcd)
 					return
-	if(modifiers["left"] && atkswinging == "left")
-		if(active_hand_index == 1)
-			used_hand = 1
-			if(next_lmove > world.time)
+
+	var/swing = offhand ? SWING_RIGHT : SWING_LEFT
+	used_hand = acting_hand || active_hand_index
+	if(acting_hand)
+		if(offhand)
+			if(!istype(o_intent))
 				return
-		else
-			used_hand = 2
-			if(next_rmove > world.time)
-				return
-		if(used_intent.get_chargetime())
-			if(used_intent.no_early_release && client?.chargedprog < 100)
-				var/adf = used_intent.clickcd
-				if(istype(rmb_intent, /datum/rmb_intent/aimed))
-					adf = round(adf * CLICK_CD_MOD_AIMED)
-					// [SURREALIS-ADD] - VRCOMBAT
-					if(ishuman(src))
-						var/mob/living/carbon/human/aimer = src
-						adf = max(round(adf * clamp(1 - ((aimer.STAPER - 10) * 0.05), 0.5, 2.0)), CLICK_CD_INTENTCAP)
-					// [/SURREALIS-ADD]
-				else if(istype(rmb_intent, /datum/rmb_intent/swift))
-					adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
-				changeNext_move(adf,used_hand)
-				return
-	if(modifiers["right"] && oactive && atkswinging == "right")
-		if(active_hand_index == 1)
-			used_hand = 2
-			if(next_rmove > world.time)
-				return
-		else
-			used_hand = 1
-			if(next_lmove > world.time)
-				return
-		if(used_intent.get_chargetime())
-			if(used_intent.no_early_release && client?.chargedprog < 100)
-				changeNext_move(used_intent.clickcd,used_hand)
-				return
+			used_intent = o_intent
+		else if(istype(a_intent) && (client || used_intent == o_intent))
+			used_intent = a_intent
+		if((atkswinging & swing) && used_intent.get_chargetime() && used_intent.no_early_release && used_intent.chargedprog < 100)
+			var/adf = used_intent.clickcd
+			if(istype(rmb_intent, /datum/rmb_intent/aimed))
+				adf = round(adf * CLICK_CD_MOD_AIMED)
+				// [SURREALIS-ADD] - VRCOMBAT
+				if(ishuman(src))
+					var/mob/living/carbon/human/aimer = src
+					adf = max(round(adf * clamp(1 - ((aimer.STAPER - 10) * 0.05), 0.5, 2.0)), CLICK_CD_INTENTCAP)
+				// [/SURREALIS-ADD]
+			else if(istype(rmb_intent, /datum/rmb_intent/swift))
+				adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
+			changeNext_move(adf, acting_hand)
+			return
 
 
 //	if(modifiers["shift"] && modifiers["middle"])
@@ -230,11 +273,9 @@
 //	if(modifiers["ctrl"])
 //		CtrlClickOn(A)
 //		return
-	if(modifiers["right"])
-
-		if(!oactive)
-			RightClickOn(A, params)
-			return
+	if(modifiers["right"] && !offhand)
+		RightClickOn(A, params)
+		return
 
 	if(incapacitated(ignore_restraints = 1))
 		return
@@ -254,17 +295,10 @@
 		return
 
 	if(in_throw_mode)
-		if(modifiers["right"])
-			if(oactive)
-				throw_item(A, TRUE)
-				return
-		throw_item(A)
+		throw_item(A, offhand)
 		return
 
-	var/obj/item/W = get_active_held_item()
-	if(modifiers["right"])
-		if(oactive)
-			W = get_inactive_held_item()
+	var/obj/item/W = offhand ? get_inactive_held_item() : get_active_held_item()
 
 	if(W == A)
 		W.attack_self(src)
@@ -272,8 +306,8 @@
 		return
 
 	var/turf/my_turf = get_turf(src) // For canreach caching purposes
-	if(lmb_farclick(A, W, modifiers, my_turf))
-		atkswinging = null
+	if(offhand ? swing_out_of_reach(A, W, SWING_RIGHT, my_turf) : lmb_farclick(A, W, modifiers, my_turf))
+		atkswinging &= ~swing
 		return
 
 	// operate three levels deep here (item in backpack in src; item in box in backpack in src, not any deeper)
@@ -293,7 +327,7 @@
 			var/turf/target_turf = get_turf(A)
 			if(target_turf && get_dist(my_turf, target_turf) > used_intent.reach)
 				resolveRangedClick(A,W,params,used_hand)
-				atkswinging = null
+				atkswinging &= ~swing
 				return
 			if(target_turf && CanReach(A,W))
 				if(!used_intent.noaa)
@@ -366,12 +400,12 @@
 								else
 									do_attack_animation(T, used_intent.animname, used_intent.masteritem, used_intent = src.used_intent)
 							resolveAdjacentClick(target,W,params,used_hand)
-							atkswinging = null
+							atkswinging &= ~swing
 							//update_warning()
 							return
 					if(used_intent.noaa) //force_autoaim intent with nothing to aim at, hit the turf like it always did
 						resolveAdjacentClick(A,W,params,used_hand)
-						atkswinging = null
+						atkswinging &= ~swing
 						return
 					if(cmode)
 						resolveAdjacentClick(T,W,params,used_hand) //hit the turf
@@ -386,7 +420,7 @@
 							adf = round(adf * CLICK_CD_MOD_AIMED)
 						if(istype(rmb_intent, /datum/rmb_intent/swift))
 							adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
-						changeNext_move(adf)
+						changeNext_move(adf, acting_hand)
 						if(W)
 							playsound(src, pick(W.swingsound), 100, FALSE)
 						else
@@ -395,27 +429,30 @@
 								visible_message(span_warning("[src] [used_intent.miss_text]!"), \
 												span_warning("I [used_intent.miss_text]!"))
 					aftermiss()
-					atkswinging = null
+					atkswinging &= ~swing
 					//update_warning()
 					return
 			else
 				resolveAdjacentClick(A,W,params,used_hand)
-				atkswinging = null
+				atkswinging &= ~swing
 				//update_warning()
 				return
 		else // non-adjacent click
 			resolveRangedClick(A,W,params,used_hand)
-			atkswinging = null
+			atkswinging &= ~swing
 			//update_warning()
 			return
 
-	atkswinging = null
+	atkswinging &= ~swing
 	//update_warning()
 
 /mob/proc/lmb_farclick(atom/A, obj/item/W, list/modifiers, turf/my_turf)
 	if(!modifiers["left"] || modifiers["right"] || modifiers["shift"])
 		return FALSE
-	if(atkswinging != "left")
+	return swing_out_of_reach(A, W, SWING_LEFT, my_turf)
+
+/mob/proc/swing_out_of_reach(atom/A, obj/item/W, swing, turf/my_turf)
+	if(!(atkswinging & swing))
 		return FALSE
 	if(in_throw_mode || !used_intent)
 		return FALSE
@@ -451,143 +488,6 @@
 	else
 		return (has_status_effect(/datum/status_effect/swingdelay/disrupt))
 
-/mob/living/proc/can_dualwield(obj/item/mainhand, obj/item/offhand)
-	if(!mainhand || !offhand)
-		return FALSE
-	if(istype(mainhand, /obj/item/rogueweapon/shield) || istype(mainhand, /obj/item/flashlight/flare/torch) || istype(mainhand, /obj/item/lantern) || istype(mainhand, /obj/item/flashlight))
-		return FALSE
-	if(istype(offhand, /obj/item/rogueweapon/shield) || istype(mainhand, /obj/item/flashlight/flare/torch) || istype(mainhand, /obj/item/lantern) || istype(mainhand, /obj/item/flashlight))
-		return FALSE
-	if(mainhand.w_class >= WEIGHT_CLASS_HUGE)
-		return FALSE
-	if(offhand.w_class >= WEIGHT_CLASS_HUGE)
-		return FALSE
-	if(mainhand.wlength >= WLENGTH_GREAT)
-		return FALSE
-	if(offhand.wlength >= WLENGTH_GREAT)
-		return FALSE
-	if(mainhand.has_wskill())
-		if(get_wskill(mainhand) < SKILL_LEVEL_JOURNEYMAN)
-			return FALSE
-	if(offhand.has_wskill())
-		if(get_wskill(offhand) < SKILL_LEVEL_JOURNEYMAN)
-			return FALSE
-	if(mainhand.force <= 9 || offhand.force <= 9) // should prevent things that have tiny damage from being used, those are often tools anyway.
-		return FALSE
-	return TRUE
-
-/mob/living/proc/process_dualwield(obj/item/attack_weapon)
-	if(dualwield_processing)
-		return FALSE
-
-	dualwield_processing = TRUE
-
-	var/obj/item/mainhand = get_active_held_item()
-	var/obj/item/offhand = get_inactive_held_item()
-
-	// Weapon attack validation
-	if(attack_weapon)
-		if(!offhand || attack_weapon == offhand)
-			dualwield_processing = FALSE
-			return FALSE
-
-		if(check_arm_grabbed(get_inactive_hand_index()))
-			dualwield_processing = FALSE
-			return FALSE
-
-		if(!can_dualwield(attack_weapon, offhand))
-			dualwield_processing = FALSE
-			return FALSE
-
-	// Unarmed validation
-	else if(mainhand || offhand || get_skill_level(/datum/skill/combat/unarmed) < SKILL_LEVEL_JOURNEYMAN)
-
-		if(check_arm_grabbed(get_inactive_hand_index()))
-			dualwield_processing = FALSE
-			return FALSE
-
-		dualwield_processing = FALSE
-		return FALSE
-
-	// Combo timeout
-	if(world.time > dualwield_resets_in && dualwield_attack_count)
-		dualwield_attack_count = 0
-		balloon_alert(src, "<font color='#ffbfbf'>COMBO BREAKER!</font>")
-	else if(world.time > dualwield_resets_in)
-		dualwield_attack_count = 0
-	dualwield_resets_in = world.time + 3 SECONDS
-
-	if(dualwield_finisher)
-		dualwield_finisher = FALSE
-		if(attack_weapon)
-			swap_hand()
-		dualwield_processing = FALSE
-		return TRUE
-
-	// Build combo
-	dualwield_attack_count++
-	balloon_alert(src, "<font color='#ffbfbf'>[dualwield_attack_count]-Hit!</font>")
-
-	if(dualwield_attack_count >= 3)
-		dualwield_attack_count = 0
-		dualwield_finisher = TRUE
-
-	// Swap only after everything else is finished
-	if(attack_weapon)
-		swap_hand()
-
-	dualwield_processing = FALSE
-
-/mob/living/proc/fire_dualwield_paired(atom/A, params)
-	if(dualwield_processing || QDELETED(src) || QDELETED(A))
-		return
-
-	dualwield_processing = TRUE
-
-	// [SURREALIS-EDIT] - VRCOMBAT
-	// if(stamina_add(3)) // SURREALIS-EDIT - ORIGINAL
-	if(stamina_add(3, skill_used = fatigue_skill_for(get_active_held_item())))
-	// [/SURREALIS-EDIT]
-		var/obj/item/paired_weapon = get_active_held_item()
-		if(paired_weapon)
-			balloon_alert_to_viewers("<font color='#bb2b2b'>Dual Hit!!</font>")
-			to_chat(src, "<font color='#ffc400'>I strike twice!</font>")
-			to_chat(A, "<font color='#ffc400'>I am hit twice!</font>")
-			sleep(2)
-			if(a_intent)
-				used_intent = a_intent
-			paired_weapon.melee_attack_chain(src, A, params)
-			src.do_attack_animation_at(A, ATTACK_EFFECT_DISARM)
-		else
-			var/obj/item/gloves_item = get_item_by_slot(SLOT_GLOVES)
-			if(istype(gloves_item, /obj/item/clothing/gloves/roguetown/knuckles))
-				balloon_alert_to_viewers("<font color='#bb2b2b'>Demolish!!</font>")
-				to_chat(src, "<font color='#ffc400'>I unleash a devastating rush!</font>")
-				to_chat(A, "<font color='#ffc400'>I am struck by a devastating rush!</font>")
-				for(var/i in 1 to 2)
-					if(QDELETED(src) || QDELETED(A))
-						break
-					arcyne_strike(src, A, null, 8, zone_selected, BCLASS_BLUNT, spell_name = "Demolish")
-					src.do_attack_animation_at(A, ATTACK_EFFECT_PUNCH)
-					if(i < 2)
-						sleep(3)
-			else
-				balloon_alert_to_viewers("<font color='#bb2b2b'>Flurry of Blows!!</font>")
-				to_chat(src, "<font color='#ffc400'>I unleash a flurry of blows!</font>")
-				to_chat(A, "<font color='#ffc400'>I am struck by a flurry of blows!</font>")
-				for(var/i in 1 to 4)
-					if(QDELETED(src) || QDELETED(A))
-						break
-					arcyne_strike(src, A, null, 4, zone_selected, BCLASS_BLUNT, spell_name = "Flurry of Blows")
-					src.do_attack_animation_at(A, ATTACK_EFFECT_PUNCH)
-					if(i < 4)
-						sleep(3)
-
-	playsound_local(A, 'sound/combat/polearm_woosh.ogg', 75, FALSE, 0, 3)
-	playsound_local(A, 'sound/combat/rend_hit.ogg', 75, FALSE, 0, 3)
-	dualwield_processing = FALSE
-	dualwield_finisher = FALSE
-
 //Branching path for Adjacent clicks with or without items
 //DOES NOT ACTUALLY KNOW IF YOU'RE ADJACENT, DO NOT CALL ON IT'S OWN
 /mob/proc/resolveAdjacentClick(atom/A,obj/item/W,params,used_hand)
@@ -602,7 +502,7 @@
 				adf = round(adf * CLICK_CD_MOD_AIMED)
 			else if(istype(rmb_intent, /datum/rmb_intent/swift))
 				adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
-			changeNext_move(adf)
+			changeNext_move(adf, src.used_hand)
 
 		UnarmedAttack(A,1,params)
 
@@ -1219,7 +1119,7 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 	return FALSE
 
 /mob/living/try_special_attack(atom/A, list/modifiers)
-	if(!rmb_intent || !cmode || A.loc == src || istype(A, /obj/item/clothing) || istype(A, /obj/item/quiver) || istype(A, /obj/item/storage) || istype(A, /obj/item/rogueweapon/scabbard))
+	if(!rmb_intent || rmb_intent.offhand_click || !cmode || A.loc == src || istype(A, /obj/item/clothing) || istype(A, /obj/item/quiver) || istype(A, /obj/item/storage) || istype(A, /obj/item/rogueweapon/scabbard))
 		return FALSE
 
 	if(next_move > world.time && !rmb_intent?.bypasses_click_cd)

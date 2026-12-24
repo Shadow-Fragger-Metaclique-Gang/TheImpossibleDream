@@ -3,7 +3,7 @@
 	anatomy_type = /datum/anatomy/biped/tough
 	icon = 'icons/roguetown/mob/monster/trolls/trolls.dmi'
 	name = "troll"
-	mob_size = MOB_SIZE_LARGE
+	mob_size = MOB_SIZE_HUGE
 	desc = "Elven legends say these monsters were servants of Dendor tasked to guard his realm; nowadays they are sometimes found in the company of orcs. It's said that fire curbs their almost magical regeneration."
 	icon_state = "troll"
 	icon_living = "troll"
@@ -14,6 +14,7 @@
 	threat_point = THREAT_ELITE
 	ambush_faction = "trolls"
 	blood_toll_bucket = STATS_KILLED_TROLLMINOTAUR
+	footstep_type = FOOTSTEP_MOB_HEAVY
 	emote_hear = null
 	emote_see = null
 	verb_say = "groans"
@@ -59,11 +60,8 @@
 	attack_sound = list('sound/combat/wooshes/blunt/wooshhuge (1).ogg','sound/combat/wooshes/blunt/wooshhuge (2).ogg','sound/combat/wooshes/blunt/wooshhuge (3).ogg')
 	melee_damage_lower = 70
 	melee_damage_upper = 100
-	armor_penetration = 40
+	blunt_intent = /datum/intent/simple/troll_punch
 	environment_smash = ENVIRONMENT_SMASH_STRUCTURES
-	wall_damage = 350
-	rock_damage = 350
-	breach_speed = 2
 	scent_range = 4
 
 	STACON = 16
@@ -88,8 +86,6 @@
 	move_base_delay = 1.14 SECONDS
 	run_multiplier = 1
 
-	quake_range = 4
-
 	var/critvuln = FALSE
 	var/knockback = 3
 
@@ -109,10 +105,6 @@
 	if(!knockback || !iscarbon(victim) || QDELETED(victim) || victim.anchored || victim.buckled)
 		return
 	INVOKE_ASYNC(victim, TYPE_PROC_REF(/mob/living/carbon, knocked_flying), src, knockback)
-
-/mob/living/simple_animal/hostile/retaliate/rogue/troll/Moved()
-	. = ..()
-	quake_step()
 
 /mob/living/simple_animal/hostile/retaliate/rogue/troll/death(gibbed)
 	..()
@@ -163,6 +155,21 @@
 	name = "remains"
 	gender = PLURAL
 	icon_state = "Trolld"
+
+/datum/intent/simple/troll_punch
+	name = "troll punch"
+	icon_state = "instrike"
+	attack_verb = list("punches", "pounds", "clobbers", "slams a fist into")
+	animname = "strike"
+	blade_class = BCLASS_BLUNT
+	hitsound = "punch_hard"
+	chargetime = 0
+	penfactor = 0
+	swingdelay = 0
+	candodge = TRUE
+	canparry = TRUE
+	item_d_type = "blunt"
+	clickcd = TROLL_ATTACK_SPEED
 
 /datum/intent/unarmed/claw/troll
 	clickcd = TROLL_ATTACK_SPEED

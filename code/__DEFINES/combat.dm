@@ -491,6 +491,7 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 /* COMBAT DEFINES for NON ARMOR VALUES */
 
 #define BASE_PARRY_STAMINA_DRAIN 5 // Unmodified stamina drain for parry, now a var instead of setting on simplemobs
+#define HUGE_PARRY_DRAIN_MULT 3
 #define BAD_GUARD_FATIGUE_DRAIN 20 //Percentage of your green bar lost on letting a guard expire.
 #define EXPOSED_INTEG_MOD 2.5	//Multiplier for melee integrity / simple-mob damage if we hit an Exposed target.
 #define VULN_INTEG_MOD 1.3		//Multiplier for melee integrity / simple-mob damage if we hit a Vulnerable target.
@@ -637,6 +638,7 @@ Medical defines
 #define ACC_SHORT_WEAPON_BONUS 10		//SHORT weapons, and unarmed, aim better.
 #define ACC_AIMED_BONUS 20				//AIMED stance.
 #define ACC_SWIFT_PENALTY 20			//SWIFT stance.
+#define ACC_OFFHAND_PENALTY 20
 #define ACC_GRABBED_BONUS 10			//Target is held in a passive grab.
 #define ACC_AGGRESSIVE_GRAB_BONUS 20	//Target is held in an aggressive grab or better.
 #define ACC_PRONE_TARGET_BONUS 30		//Target is off their feet.

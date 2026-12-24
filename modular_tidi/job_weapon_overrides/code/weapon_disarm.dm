@@ -33,9 +33,7 @@
 	if(H.mind)
 		if(I.associated_skill)
 			probby -= H.get_skill_level(I.associated_skill) * 5
-	var/obj/item/mainhand = user.get_active_held_item()
-	var/obj/item/offhand = user.get_inactive_held_item()
-	if(weapon.wielded || (HAS_TRAIT(user, TRAIT_DUALWIELDER) && istype(offhand, mainhand)))
+	if(weapon.wielded)
 		probby += 20
 	if(H.has_status_effect(/datum/status_effect/debuff/exposed) || H.has_status_effect(/datum/status_effect/debuff/baited) || H.IsOffBalanced())//this is so you dont need to be a STR beast wrestle chud to disarm with any reliability
 		probby += 40

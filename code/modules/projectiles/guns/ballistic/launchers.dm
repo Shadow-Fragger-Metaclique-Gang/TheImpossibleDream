@@ -122,9 +122,9 @@
 		return 0
 	if(!user.client)
 		return max(0, (npc_spread_baseline_per - user.STAPER) * npc_spread_per_point)
-	if(user.client.chargedprog >= 100)
-		return user.client.charge_hold_instability * RANGED_HOLD_SPREAD_MAX
-	return uncharged_spread - (uncharged_spread * (user.client.chargedprog / 100))
+	if(user.used_intent?.chargedprog >= 100)
+		return user.used_intent.charge_hold_instability * RANGED_HOLD_SPREAD_MAX
+	return uncharged_spread - (uncharged_spread * (user.used_intent?.chargedprog / 100))
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/proc/apply_ranged_accuracy(obj/projectile/BB, mob/living/user)
 	if(!BB || !user)
@@ -134,9 +134,9 @@
 	BB.steady_aim = steady_aim
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/proc/apply_early_release_penalty(obj/projectile/BB, mob/living/user)
-	if(!BB || !user?.client || user.client.chargedprog >= 100)
+	if(!BB || !user?.client || user.used_intent?.chargedprog >= 100)
 		return
-	BB.damage *= (user.client.chargedprog / 100)
+	BB.damage *= (user.used_intent?.chargedprog / 100)
 	BB.embedchance *= early_release_embed_mult
 	BB.aim_peak -= early_release_acc_penalty
 

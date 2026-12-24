@@ -391,23 +391,25 @@
 			SEND_SIGNAL(M, COMSIG_MOB_AFTERATTACK_SUCCESS, src, affecting)
 			affecting.bodypart_attacked_by(M.a_intent.blade_class, damage - armor, M, dam_zone, crit_message = TRUE)
 		*/
-		var/ap = (M.d_type == "blunt") ? 0 : M.armor_penetration
+		var/datum/intent/strike = M.choose_strike(src, affecting, damage)
+		var/strike_type = M.strike_damage_type(strike)
+		var/ap = M.strike_penetration(strike, strike_type)
 		start_harm(M, null, TRUE)
-		var/armor = run_armor_check(affecting, M.d_type, armor_penetration = ap, damage = damage)
+		var/armor = run_armor_check(affecting, strike_type, armor_penetration = ap, damage = damage)
 		next_attack_msg.Cut()
 
-		var/actual_damage = armor_reduced_damage(damage, armor, M.d_type)
+		var/actual_damage = armor_reduced_damage(damage, armor, strike_type)
 		describe_harm(dam_zone, damage, armor, ap, actual_damage)
 		var/nodmg = FALSE
-		if(!apply_damage(actual_damage, M.melee_damage_type, affecting, 0, wounds_handled = !!(affecting && M.a_intent.blade_class)))
+		if(!apply_damage(actual_damage, M.melee_damage_type, affecting, 0, wounds_handled = !!(affecting && strike.blade_class)))
 			nodmg = TRUE
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
 			SEND_SIGNAL(M, COMSIG_MOB_AFTERATTACK_SUCCESS, src, affecting)
-			affecting.bodypart_attacked_by(M.a_intent.blade_class, actual_damage, M, dam_zone, crit_message = TRUE)
+			affecting.bodypart_attacked_by(strike.blade_class, actual_damage, M, dam_zone, crit_message = TRUE)
 		// [/SURREALIS-EDIT]
 		finish_harm(M)
-		var/attack_verb = pick(M.a_intent.attack_verb)
+		var/attack_verb = pick(strike.attack_verb)
 		var/hit_area = parse_zone(affecting.body_zone, affecting)
 		visible_message(span_danger("\The [M] [attack_verb] [src] in the [span_combatsecondarybp(hit_area)]![next_attack_msg.Join()]"), \
 					span_danger("\The [M] [attack_verb] me in the [span_userdanger(hit_area)]![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)

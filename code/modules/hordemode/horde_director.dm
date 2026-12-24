@@ -960,7 +960,7 @@ SUBSYSTEM_DEF(horde)
 /datum/controller/subsystem/horde/proc/bars_spawning(atom/spot)
 	return enabled && istype(get_area(spot), /area/rogue/indoors/horde_lodge)
 
-/datum/controller/subsystem/horde/proc/building_of(turf/objective)
+/datum/controller/subsystem/horde/proc/building_of(turf/objective) as /datum/horde_building
 	. = buildings[objective]
 	if(!.)
 		. = new /datum/horde_building(objective, max(yard, haven_margin, spawn_clearance), building_limit)

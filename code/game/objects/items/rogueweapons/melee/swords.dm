@@ -563,7 +563,7 @@
 			return FALSE
 		if(obj_broken)
 			return FALSE
-		if((owner.client?.chargedprog == 100 && owner.used_intent?.tranged) || prob(40)) // let's give it a 40% coverage, it's still something thinner than a shield
+		if(owner.holding_ranged_charge() || prob(40)) // let's give it a 40% coverage, it's still something thinner than a shield
 			owner.visible_message(span_danger("[owner] expertly blocks [hitby] with [src]!"))
 			src.take_damage(floor(damage / 4))
 			return TRUE

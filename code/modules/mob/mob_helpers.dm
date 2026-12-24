@@ -567,7 +567,7 @@
 			a_intent.afterchange()
 		used_intent = a_intent
 	if(hud_used?.action_intent)
-		hud_used.action_intent.switch_intent(r_index,l_index,oactive)
+		hud_used.action_intent.switch_intent(r_index,l_index)
 
 /mob/proc/apply_intent_customizations(datum/intent/intent)
 	return
@@ -621,9 +621,9 @@
 		apply_intent_customizations(intent)
 	if(hud_used?.action_intent)
 		if(active_hand_index == 1)
-			hud_used.action_intent.update_icon(possible_a_intents,possible_offhand_intents,oactive)
+			hud_used.action_intent.update_icon(possible_a_intents,possible_offhand_intents)
 		else
-			hud_used.action_intent.update_icon(possible_offhand_intents,possible_a_intents,oactive)
+			hud_used.action_intent.update_icon(possible_offhand_intents,possible_a_intents)
 	var/obj/item/active_item = get_active_held_item()
 	if(active_item)
 		var/intent_index = 1
@@ -778,7 +778,6 @@
 		return
 	var/mob/living/L = src
 	var/client/client = L.client
-	L.dualwield_attack_count = 0
 	if(L.IsSleeping() || L.surrendering)
 		if(cmode)
 			playsound_local(src, 'sound/misc/comboff.ogg', 100)
@@ -824,6 +823,18 @@
 	var/last_aimhchange = 0
 	var/aimheight = 11
 	var/cmode_music = list('sound/music/cmode/towner/combat_towner.ogg') //This should minimize the lag it creates by picking from multiple ones
+
+/mob/living/proc/preload_combat_music(client/listener = client)
+	if(!listener)
+		return
+	var/music = length(cmode_music_override) ? cmode_music_override : cmode_music
+	if(!music)
+		return
+	if(!islist(music))
+		listener << load_resource(music, 0)
+		return
+	for(var/track in music)
+		listener << load_resource(track, 0)
 
 /mob/proc/cmode_change(input) // change cmode music, and shift into it immediately if we're already in cmode.
 	cmode_music = input

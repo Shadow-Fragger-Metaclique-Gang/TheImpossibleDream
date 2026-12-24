@@ -564,7 +564,7 @@
 /mob/living/carbon/human/proc/try_bind(obj/item/used_weapon, mob/living/user, vuln_exception = FALSE)	//user is the attacker in this context
 	if(!used_weapon)
 		return
-	if(!user.get_active_held_item())
+	if(!user.get_used_held_item())
 		return
 	if(istype(used_weapon.associated_skill, /datum/skill/combat/unarmed))
 		return
@@ -608,7 +608,7 @@
 			changeNext_move(CLICK_CD_FAST)
 			// [/SURREALIS-EDIT]
 
-			var/obj/item/rogueweapon/RW = user.get_active_held_item()
+			var/obj/item/rogueweapon/RW = user.get_used_held_item()
 			if(RW)
 				RW.take_damage(RW.sharpness ? (INTEG_PARRY_DECAY) : (INTEG_PARRY_DECAY_NOSHARP), BRUTE, used_weapon.d_type)
 				RW.remove_bintegrity((SHARPNESS_ONHIT_DECAY), user)

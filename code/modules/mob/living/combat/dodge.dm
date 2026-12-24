@@ -34,15 +34,13 @@
 		var/mob/living/simple_animal/beast = src
 		if(beast.is_winded())
 			return FALSE
-	var/paired_swing = user?.dualwield_processing
-	if(!paired_swing && world.time < last_dodge + dodgetime)
+	if(world.time < last_dodge + dodgetime)
 		return FALSE
 	if(has_status_effect(/datum/status_effect/debuff/riposted))
 		return FALSE
 	if(has_status_effect(/datum/status_effect/debuff/exposed) || has_status_effect(/datum/status_effect/debuff/vulnerable))
 		return FALSE
-	if(!paired_swing)
-		last_dodge = world.time
+	last_dodge = world.time
 	if(src.loc == user.loc)
 		return FALSE
 	if(attack_intent)
@@ -171,7 +169,7 @@
 		defender_skill = get_wskill(defender_mainhand, /datum/skill/combat/unarmed)
 	if(ishuman(user))
 		attacker_human = user
-		attacker_weapon = attacker_human.get_active_held_item()
+		attacker_weapon = attacker_human.get_used_held_item()
 		attacker_skill = attacker_human.get_wskill(attacker_weapon, /datum/skill/combat/unarmed)
 	var/prob2defend = attacker.defprob
 	var/ignore_DE_bonus = FALSE
@@ -391,27 +389,10 @@
 			def_roll = floor(def_roll / 2)
 		if(HAS_TRAIT(src, TRAIT_NODEF))
 			def_roll = -99
-		var/defender_dualw = HAS_TRAIT(src, TRAIT_DUALWIELDER) && defender_human.can_dualwield(defender_mainhand, defender_offhand)
-		var/obj/item/attacker_mainhand = attacker.get_active_held_item()
-		var/obj/item/attacker_offhand = attacker.get_inactive_held_item()
-		var/attacker_dualw = attacker_mainhand && attacker_offhand && HAS_TRAIT(attacker, TRAIT_DUALWIELDER) && istype(attacker_mainhand, attacker_offhand)
 		var/no_defense = HAS_TRAIT(src, TRAIT_NODEF)
 		var/dodge_success = !no_defense && !contest_won(atk_natural, atk_roll, def_roll)
-		var/dualw_penalty = FALSE
-		if(defender_dualw && !attacker_dualw)
-			if(dodge_success)
-				def_roll -= 4
-				dualw_penalty = TRUE
-				dodge_success = !contest_won(atk_natural, atk_roll, def_roll)
-		else if(attacker_dualw && !defender_dualw)
-			def_roll -= 4
-			dualw_penalty = TRUE
-			dodge_success = !no_defense && !contest_won(atk_natural, atk_roll, def_roll)
 		if(src.client?.prefs.showrolls)
-			var/text = "Dodge Roll: [def_roll] vs [HAS_TRAIT(user, TRAIT_DECEIVING_MEEKNESS) ? "???" : atk_roll]"
-			if(dualw_penalty)
-				text += " (Disadvantage -4)"
-			to_chat(src, span_info(text))
+			to_chat(src, span_info("Dodge Roll: [def_roll] vs [HAS_TRAIT(user, TRAIT_DECEIVING_MEEKNESS) ? "???" : atk_roll]"))
 		if(!dodge_success)
 			return FALSE
 		drained = 10
@@ -456,7 +437,7 @@
 	if(get_dist(src, user) <= user.used_intent?.reach)	//We are still in range of the attacker's weapon post-dodge
 		var/probclip = 50
 		var/obj/item/defender_clip_weapon = defender.get_active_held_item()
-		var/obj/item/attacker_clip_weapon = attacker.get_active_held_item()
+		var/obj/item/attacker_clip_weapon = attacker.get_used_held_item()
 		if(defender_clip_weapon)
 			if(defender_clip_weapon.wlength > WLENGTH_NORMAL)
 				probclip += (defender_clip_weapon.wlength - WLENGTH_NORMAL) * 10	//if wlength isn't standardised this might skyrocket it to >100%

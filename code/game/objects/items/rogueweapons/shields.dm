@@ -68,7 +68,7 @@
 			return FALSE
 		if(obj_broken) // No blocking with a broken shield you fool
 			return FALSE
-		if((owner.client?.chargedprog == 100 && owner.used_intent?.tranged) || prob(coverage))
+		if(owner.holding_ranged_charge() || prob(coverage))
 			owner.visible_message(span_danger("[owner] expertly blocks [hitby] with [src]!"))
 			src.take_damage(floor(damage / 4))
 			return TRUE
@@ -100,7 +100,7 @@
 	item_d_type = "blunt"
 
 /datum/intent/shield/block/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return

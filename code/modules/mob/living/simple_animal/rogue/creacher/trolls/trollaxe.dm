@@ -16,6 +16,7 @@
 	melee_damage_lower = 90 // More damage compared to the normal troll
 	melee_damage_upper = 120
 	base_intents = list(/datum/intent/simple/troll_axe)
+	blunt_intent = /datum/intent/simple/troll_axe/haft
 	attack_sound = list('sound/combat/wooshes/blunt/wooshhuge (1).ogg','sound/combat/wooshes/blunt/wooshhuge (2).ogg','sound/combat/wooshes/blunt/wooshhuge (3).ogg')
 	loot = list(/obj/item/rogueweapon/stoneaxe/woodcut/troll)
 
@@ -32,3 +33,11 @@
 	penfactor = 0
 	// [/SURREALIS-EDIT]
 	swingdelay = 3
+
+/datum/intent/simple/troll_axe/haft
+	name = "troll axe haft"
+	attack_verb = list("bashes the haft of its axe into", "clubs", "batters")
+	animname = "strike"
+	blade_class = BCLASS_BLUNT
+	hitsound = "punch_hard"
+	item_d_type = "blunt"

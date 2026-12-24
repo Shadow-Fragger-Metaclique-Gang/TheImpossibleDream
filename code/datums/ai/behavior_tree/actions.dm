@@ -83,10 +83,6 @@
 		user.face_atom(target)
 
 	if(user.in_throw_mode)
-		if(modifiers["right"])
-			if(user.oactive)
-				user.throw_item(target, TRUE)
-				return
 		user.throw_item(target)
 		return
 
@@ -102,7 +98,7 @@
 			adf = round(adf * CLICK_CD_MOD_AIMED)
 		else if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 			adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
-		user.changeNext_move(adf)
+		user.changeNext_move(adf, user.active_hand_index)
 
 	if(W && ismob(target))
 		if(!user.used_intent.noaa)

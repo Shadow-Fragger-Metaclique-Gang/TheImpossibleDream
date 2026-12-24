@@ -84,7 +84,6 @@
 		H = hud_used.hand_slots["[held_index]"]
 		if(H)
 			H.update_hand_vis()
-	oactive = FALSE
 	update_a_intents()
 	return TRUE
 
