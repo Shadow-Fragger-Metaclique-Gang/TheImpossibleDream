@@ -71,24 +71,6 @@
 		blood_spray(get_dir(src, hit_atom))
 	return TRUE
 
-/mob/living/proc/dodge_turf_away_from(atom/threat)
-	var/static/list/away_north = list(NORTH, WEST, EAST)
-	var/static/list/away_south = list(SOUTH, WEST, EAST)
-	var/static/list/away_east = list(EAST, SOUTH, NORTH)
-	var/static/list/away_west = list(WEST, NORTH, SOUTH)
-	var/list/dirry
-	var/dx = x - threat.x
-	var/dy = y - threat.y
-	if(abs(dx) < abs(dy))
-		dirry = (dy > 0) ? away_north : away_south
-	else
-		dirry = (dx > 0) ? away_east : away_west
-	for(var/dodge_dir in shuffle(dirry))
-		var/turf/turfcheck = get_step(src, dodge_dir)
-		if(check_dodge_turf(turfcheck))
-			return turfcheck
-	return null
-
 /mob/living/carbon/human/proc/try_parry_pointblank_ranged(obj/projectile/P)
 	if(!isliving(P.firer) || !P.fired_from)
 		return FALSE

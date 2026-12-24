@@ -1,3 +1,9 @@
+#define FIND_DODGE_TURF(dodge_turf, attacker) \
+	var/turf/dodge_turf = fixedeye ? get_step(src, turn(dir, 180)) : null; \
+	if(!check_dodge_turf(dodge_turf)) { \
+		dodge_turf = dodge_turf_away_from(attacker); \
+	}
+
 /mob/living/simple_animal
 	// Pseudo dodge expert system for simple animals that let you exhausts them with normal attacks
 	var/dodge_fatigue = 0
@@ -34,70 +40,60 @@
 		var/mob/living/simple_animal/beast = src
 		if(beast.is_winded())
 			return FALSE
+	if(has_status_effect(/datum/status_effect/debuff/riposted) || has_status_effect(/datum/status_effect/debuff/exposed) || has_status_effect(/datum/status_effect/debuff/vulnerable))
+		return FALSE
+	var/recovering = dodgetime > 0 ? clamp(1 - ((world.time - last_dodge) / dodgetime), 0, 1) : 0
+	last_dodge = world.time
+	if(loc == user.loc || !candodge || HAS_TRAIT(src, TRAIT_NODEF) || (attack_intent && !attack_intent.candodge))
+		return FALSE
+	FIND_DODGE_TURF(dodge_turf, user)
+	if(!dodge_turf)
+		to_chat(src, span_boldwarning("There's nowhere to dodge to!"))
+		return FALSE
+	if(!do_dodge(user, dodge_turf, recovering))
+		return FALSE
+	flash_fullscreen("blackflash2")
+	earn_stat(STATKEY_SPD, GROWTH_DODGE)
+	user.aftermiss()
+	return TRUE
+
+/mob/living/simple_animal/hostile/retaliate/rogue/mudcrab/cabbit/undead/attempt_dodge(datum/intent/attack_intent, mob/living/user)
+	if(pulledby || pulling)
+		return FALSE
 	if(has_status_effect(/datum/status_effect/debuff/riposted))
 		return FALSE
 	if(has_status_effect(/datum/status_effect/debuff/exposed) || has_status_effect(/datum/status_effect/debuff/vulnerable))
 		return FALSE
-	var/recovering = dodgetime > 0 ? clamp(1 - ((world.time - last_dodge) / dodgetime), 0, 1) : 0
-	last_dodge = world.time
 	if(src.loc == user.loc)
 		return FALSE
-	if(attack_intent)
-		if(!attack_intent.candodge)
-			return FALSE
+	if(attack_intent && !attack_intent.candodge)
+		return FALSE
 	if(HAS_TRAIT(src, TRAIT_NODEF))
 		return FALSE
-	if(candodge)
-		var/list/dirry = list()
-		var/dx = x - user.x
-		var/dy = y - user.y
-		if(abs(dx) < abs(dy))
-			if(dy > 0)
-				dirry += NORTH
-				dirry += WEST
-				dirry += EAST
-			else
-				dirry += SOUTH
-				dirry += WEST
-				dirry += EAST
-		else
-			if(dx > 0)
-				dirry += EAST
-				dirry += SOUTH
-				dirry += NORTH
-			else
-				dirry += WEST
-				dirry += NORTH
-				dirry += SOUTH
-		var/turf/dodge_turf
-		if(fixedeye)
-			var/dodgedir = turn(dir, 180)
-			var/turf/turfcheck = get_step(src, dodgedir)
-			if(turfcheck)
-				if(check_dodge_turf(turfcheck))
-					dodge_turf = turfcheck
-		if(!dodge_turf)
-			for(var/dodge_dir in shuffle(dirry.Copy()))
-				var/turf/turfcheck = get_step(src, dodge_dir)
-				if(turfcheck)
-					if(check_dodge_turf(turfcheck))
-						dodge_turf = turfcheck
-						break
-		if(pulledby)
-			return FALSE
-		if(!dodge_turf)
-			to_chat(src, span_boldwarning("There's nowhere to dodge to!"))
-			return FALSE
-		else
-			if(do_dodge(user, dodge_turf, recovering))
-				flash_fullscreen("blackflash2")
-				earn_stat(STATKEY_SPD, GROWTH_DODGE)
-				user.aftermiss()
-				return TRUE
-			else
-				return FALSE
-	else
+	if(!candodge)
 		return FALSE
+
+	FIND_DODGE_TURF(turfy, user)
+	if(!turfy)
+		to_chat(src, span_boldwarning("There's nowhere to dodge to!"))
+		return FALSE
+
+	if(!prob(dodge_prob - ((dodgetime > 0 ? clamp(1 - ((world.time - last_dodge) / dodgetime), 0, 1) : 0) * SIMPLEMOB_DODGE_RECOVERY_PENALTY)))
+		return FALSE
+
+	last_dodge = world.time
+	dodgecd = TRUE
+	playsound(src, 'sound/combat/dodge.ogg', 100, FALSE)
+
+	if(!HAS_TRAIT(src, TRAIT_DODGE_NO_MOVE))
+		throw_at(turfy, 1, 2, src, FALSE)
+
+	src.visible_message(span_warning("<b>[src]</b> nimbly dodges [user]'s attack!"))
+	flash_fullscreen("blackflash2")
+	user.aftermiss()
+
+	dodgecd = FALSE
+	return TRUE
 
 /mob/living/proc/check_dodge_turf(turf/check_turf)
 	if(!check_turf)
@@ -108,6 +104,20 @@
 		if(AM.density)
 			return FALSE
 	return TRUE
+
+/mob/living/proc/dodge_turf_away_from(atom/threat)
+	var/dx = x - threat.x
+	var/dy = y - threat.y
+	var/away_dirs = ALL_CARDINALS & ~(abs(dx) < abs(dy) ? (dy > 0 ? SOUTH : NORTH) : (dx > 0 ? WEST : EAST))
+	var/turf/chosen
+	var/open_turfs = 0
+	for(var/dodge_dir in GLOB.cardinals)
+		if(!(away_dirs & dodge_dir))
+			continue
+		var/turf/candidate = get_step(src, dodge_dir)
+		if(check_dodge_turf(candidate) && rand(1, ++open_turfs) == 1)
+			chosen = candidate
+	return chosen
 
 /mob/living/proc/combat_sidestep(atom/target, list/offsets, prefer_flank = FALSE)
 	if(QDELETED(target) || !isturf(loc) || !isturf(target.loc))
@@ -491,3 +501,5 @@
 //			if(T.landsound)
 //				playsound(T, T.landsound, 100, FALSE)
 	return TRUE
+
+#undef FIND_DODGE_TURF
