@@ -12,6 +12,8 @@ const UBEND_EPSILON: i32 = 10;
 const CLEANUP_INTERVAL: u32 = 50;
 const VIS_REGION_INTERVAL: u32 = 4;
 const DEFAULT_BAND_EDGES: [i32; 6] = [20, 30, 40, 55, 60, 95];
+pub const SOFT_KIND: u32 = 1 << 8;
+pub const ALL_KINDS: u32 = 0xFFFF;
 
 pub const OP_ADD: i32 = 1;
 pub const OP_SET: i32 = 2;
@@ -95,6 +97,14 @@ pub struct Engine {
     report_queue: VecDeque<u32>,
     report_queued: HashSet<u32>,
     report_forced: HashSet<u32>,
+    report_edges: Vec<(i32, u32)>,
+    soft_hold: i32,
+    soft_margin: i32,
+    soft_held: VecDeque<(u32, u32)>,
+    soft_holding: HashSet<u32>,
+    soft_due: HashSet<u32>,
+    vis_floor: i32,
+    vis_stale: HashSet<u32>,
     mats: Vec<String>,
     mat_ids: HashMap<String, usize>,
     mat_rgb: Vec<u32>,
@@ -226,6 +236,10 @@ impl Engine {
                 }
             }
             "max_deltas" => self.max_deltas = v,
+            "vis_floor" => self.vis_floor = v.max(0),
+            "report_edge" => self.add_report_edge(v),
+            "soft_hold" => self.soft_hold = v.max(0),
+            "soft_margin" => self.soft_margin = v.max(0),
             "fixed_mats" => self.fixed_mats = v.max(0) as usize,
             _ => match name.strip_prefix("band").and_then(|n| n.parse::<usize>().ok()) {
                 Some(n @ 1..=6) if name.len() == 5 => self.band_edges[n - 1] = v,
@@ -1462,11 +1476,17 @@ impl Engine {
             let rgb = self.blend_rgb(c);
             let sent = self.vis_sent.get(&k).copied().unwrap_or(-1);
             let wanted = over.unwrap_or(-1);
-            if live == vis_band && dom == vis_mat && sent == wanted {
+            let shown = if sent >= 0 { sent } else { c.fluidsum };
+            let display = over.unwrap_or(c.fluidsum);
+            let alike = self.vis_floor > 0 && self.display_class(shown) == self.display_class(display);
+            if live == vis_band && dom == vis_mat && (sent == wanted || alike) {
+                if sent != wanted {
+                    self.vis_stale.insert(k);
+                }
                 self.band_pending.remove(&k);
                 continue;
             }
-            let snap = vis_band == 0 && live > 0;
+            let snap = (vis_band == 0 && live > 0) || (!alike && self.vis_stale.contains(&k));
             if !snap {
                 let held = self.band_pending.get_mut(&k).expect("pending band");
                 *held += 1;
@@ -1485,6 +1505,7 @@ impl Engine {
                 dom as f32,
                 rgb as f32,
             ]);
+            self.vis_stale.remove(&k);
             if self.vis_regions {
                 bands.push(wanted as f32);
                 if wanted >= 0 {
@@ -1500,12 +1521,103 @@ impl Engine {
         }
     }
 
-    fn sum_changed(&self, k: u32) -> bool {
+    fn report_class(&self, sum: i32) -> usize {
+        self.report_edges.partition_point(|edge| edge.0 <= sum)
+    }
+
+    fn edges_between(&self, low: i32, high: i32) -> &[(i32, u32)] {
+        let from = self.report_edges.partition_point(|edge| edge.0 <= low);
+        let to = self.report_edges.partition_point(|edge| edge.0 <= high);
+        &self.report_edges[from..to.max(from)]
+    }
+
+    fn soft_crossed(&self, last: i32, sum: i32) -> bool {
+        let (low, high) = if sum > last {
+            (last, sum - self.soft_margin)
+        } else {
+            (sum + self.soft_margin, last)
+        };
+        self.edges_between(low, high).iter().any(|edge| edge.1 == SOFT_KIND)
+    }
+
+    fn crossing(&self, k: u32, soft_due: bool) -> Option<u32> {
+        let last = self.last_reported.get(&k).copied().unwrap_or(0);
         let sum = self.cell(k).fluidsum;
-        match self.last_reported.get(&k) {
-            None => sum != 0,
-            Some(last) => sum != *last,
+        if sum == last {
+            return None;
         }
+        if self.report_edges.is_empty() {
+            return Some(0);
+        }
+        let mut kinds = 0;
+        let mut hard = false;
+        for edge in self.edges_between(last.min(sum), last.max(sum)) {
+            kinds |= edge.1;
+            hard |= edge.1 != SOFT_KIND;
+        }
+        (hard || (soft_due && self.soft_crossed(last, sum))).then_some(kinds)
+    }
+
+    fn hold_soft(&mut self, k: u32) {
+        let last = self.last_reported.get(&k).copied().unwrap_or(0);
+        if self.soft_crossed(last, self.cell(k).fluidsum) && self.soft_holding.insert(k) {
+            self.soft_held
+                .push_back((self.tick_count.wrapping_add(self.soft_hold as u32), k));
+        }
+    }
+
+    fn display_class(&self, depth: i32) -> usize {
+        if depth <= self.vis_floor {
+            0
+        } else {
+            self.report_class(depth)
+        }
+    }
+
+    fn add_report_edge(&mut self, packed: i32) {
+        let (depth, kinds) = (packed & 0xFF, (packed >> 8) as u32);
+        match self.report_edges.binary_search_by_key(&depth, |edge| edge.0) {
+            Ok(at) => {
+                let before = self.report_edges[at].1;
+                self.report_edges[at].1 |= kinds;
+                if before != SOFT_KIND || self.report_edges[at].1 == SOFT_KIND {
+                    return;
+                }
+            }
+            Err(at) => {
+                self.report_edges.insert(at, (depth, kinds));
+                if kinds == SOFT_KIND {
+                    return;
+                }
+            }
+        }
+        let known: Vec<u32> = self.last_reported.keys().copied().chain(self.wet.iter().copied()).collect();
+        for k in known {
+            if self.crossing(k, false).is_some() {
+                self.queue_report(k);
+            }
+            if self.vis_sent.contains_key(&k) {
+                self.band_pending.entry(k).or_insert(0);
+            }
+        }
+    }
+
+    fn queue_report(&mut self, k: u32) {
+        if self.report_queued.insert(k) {
+            self.report_queue.push_back(k);
+        }
+    }
+
+    pub fn held_count(&self) -> usize {
+        self.soft_held.len()
+    }
+
+    pub fn display_depth(&self, x: i32, y: i32, z: i32) -> i32 {
+        if !self.in_bounds(x, y, z) {
+            return 0;
+        }
+        let k = key(x, y, z);
+        self.vis_override(k).unwrap_or(self.cell(k).fluidsum)
     }
 
     pub fn tick(&mut self, out: &mut Vec<f32>) {
@@ -1548,10 +1660,24 @@ impl Engine {
 
         let emit: Vec<u32> = self.touched.iter().copied().collect();
         for k in emit {
-            if (self.sum_changed(k) || self.report_forced.contains(&k)) && self.report_queued.insert(k) {
-                self.report_queue.push_back(k);
+            if self.report_forced.contains(&k) || self.crossing(k, self.soft_hold == 0).is_some() {
+                self.queue_report(k);
+            } else if self.soft_hold > 0 {
+                self.hold_soft(k);
             }
         }
+        while let Some(&(due, k)) = self.soft_held.front() {
+            if self.tick_count.wrapping_sub(due) >= 1 << 31 {
+                break;
+            }
+            self.soft_held.pop_front();
+            self.soft_holding.remove(&k);
+            if self.crossing(k, true).is_some() {
+                self.soft_due.insert(k);
+                self.queue_report(k);
+            }
+        }
+        let wide = !self.report_edges.is_empty();
         let mut reported: Vec<f32> = Vec::new();
         let mut budget = if self.max_deltas > 0 { self.max_deltas } else { -1 };
         while budget != 0 {
@@ -1559,9 +1685,13 @@ impl Engine {
                 break;
             };
             self.report_queued.remove(&k);
-            if !self.report_forced.remove(&k) && !self.sum_changed(k) {
-                continue;
-            }
+            let forced = self.report_forced.remove(&k);
+            let due = self.soft_due.remove(&k) || self.soft_hold == 0;
+            let kinds = match self.crossing(k, due) {
+                _ if forced => ALL_KINDS,
+                Some(kinds) => kinds,
+                None => continue,
+            };
             if budget > 0 {
                 budget -= 1;
             }
@@ -1572,12 +1702,15 @@ impl Engine {
                 self.last_reported.insert(k, sum);
             }
             reported.extend_from_slice(&[key_x(k) as f32, key_y(k) as f32, key_z(k) as f32, sum as f32]);
+            if wide {
+                reported.push(kinds as f32);
+            }
         }
         self.refresh_vis_regions();
         let mut bands: Vec<f32> = Vec::new();
         self.update_vis_bands(&mut bands);
 
-        out.push((reported.len() / 4) as f32);
+        out.push((reported.len() / if wide { 5 } else { 4 }) as f32);
         out.extend_from_slice(&reported);
         out.push((events.len() / 7) as f32);
         out.extend_from_slice(&events);
@@ -1688,6 +1821,7 @@ impl Engine {
 
     pub fn is_idle(&self) -> bool {
         self.active.is_empty()
+            && self.soft_held.is_empty()
             && self.edited.is_empty()
             && self.report_queue.is_empty()
             && self.band_pending.is_empty()

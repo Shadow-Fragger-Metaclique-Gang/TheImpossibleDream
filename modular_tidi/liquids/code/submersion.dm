@@ -38,7 +38,7 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	if(isopenspace(src))
 		var/turf/bed = liquid_bed_below()
 		return bed ? bed.fluid_depth() : 0
-	return LIQUID_DEPTH(src)
+	return LIQUID_REPORTED(src)
 
 /turf/proc/visual_fluid_depth()
 	if(isopenspace(src))
@@ -47,7 +47,7 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	var/datum/liquid_cell/cell = liquid_cell
 	if(!cell)
 		return 0
-	return cell.vis_depth >= 0 ? cell.vis_depth : cell.depth
+	return cell.vis_depth >= 0 ? cell.vis_depth : cell.reported_depth
 
 /turf/open/water/visual_fluid_depth()
 	return WATER_TIER_FLUID_DEPTH(drawn_tier)
@@ -57,7 +57,7 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 
 /turf/proc/submersion_line()
 	var/depth = visual_fluid_depth()
-	if(depth <= SUBMERSION_PRONE_FLUID_THRESHOLD)
+	if(!DEPTH_REACHES(depth, SUBMERSION_PRONE_FLUID_THRESHOLD + 1))
 		return 0
 	return isopenspace(src) ? SUBMERSION_LINE_SURFACE : SUBMERSION_WATERLINE(depth)
 
@@ -70,14 +70,14 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 			return SUBMERSION_NONE
 		return prone ? SUBMERSION_FULL : SUBMERSION_PARTIAL
 	if(isopenspace(T))
-		if(T.fluid_depth() < SUBMERSION_FLUID_THRESHOLD)
+		if(!DEPTH_REACHES(T.fluid_depth(), SUBMERSION_FLUID_THRESHOLD))
 			return SUBMERSION_NONE
 		return prone ? SUBMERSION_FULL : SUBMERSION_PARTIAL
-	var/depth = LIQUID_DEPTH(T)
-	if(prone && depth > SUBMERSION_PRONE_FLUID_THRESHOLD)
+	var/depth = LIQUID_REPORTED(T)
+	if(prone && DEPTH_REACHES(depth, SUBMERSION_PRONE_FLUID_THRESHOLD + 1))
 		return SUBMERSION_FULL
-	if(depth >= SUBMERSION_FLUID_THRESHOLD)
-		return depth > FLUID_BAND_EDGE_6 ? SUBMERSION_FULL : SUBMERSION_PARTIAL
+	if(DEPTH_REACHES(depth, SUBMERSION_FLUID_THRESHOLD))
+		return DEPTH_REACHES(depth, FLUID_BAND_EDGE_6 + 1) ? SUBMERSION_FULL : SUBMERSION_PARTIAL
 	return SUBMERSION_NONE
 
 /mob/living/proc/compute_submersion_line(turf/T = loc)
@@ -430,7 +430,25 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 /obj/structure/stairs/update_submersion_cut()
 	clear_submersion_cut()
 	var/turf/T = loc
-	layer = isturf(T) && T.fluid_depth() > SUBMERSION_PRONE_FLUID_THRESHOLD ? WATER_OVERLAY_LAYER - 0.01 : initial(layer)
+	layer = isturf(T) && DEPTH_REACHES(T.fluid_depth(), SUBMERSION_PRONE_FLUID_THRESHOLD + 1) ? WATER_OVERLAY_LAYER - 0.01 : initial(layer)
+
+/turf/proc/has_submersible()
+	if(locate(/mob/living) in src)
+		return TRUE
+	for(var/obj/thing in src)
+		if(!iseffect(thing))
+			return TRUE
+	if((locate(/mob/living) in get_step(src, EAST)) || (locate(/mob/living) in get_step(src, WEST)))
+		return TRUE
+	var/turf/above = GET_TURF_ABOVE(src)
+	if(!above || !isopenspace(above))
+		return FALSE
+	if(locate(/mob/living) in above)
+		return TRUE
+	for(var/obj/thing in above)
+		if(!iseffect(thing))
+			return TRUE
+	return FALSE
 
 /turf/proc/refresh_submersion()
 	for(var/mob/living/L in src)
@@ -561,7 +579,7 @@ GLOBAL_LIST_INIT(submersion_waterlines, submersion_waterline_table())
 	var/turf/T = loc
 	if(submersion_cut || submersion_whole)
 		update_submersion_cut()
-	else if(isturf(T) && (istype(T, /turf/open/water) || LIQUID_DEPTH(T) > SUBMERSION_PRONE_FLUID_THRESHOLD))
+	else if(isturf(T) && (istype(T, /turf/open/water) || LIQUID_REACHES(T, SUBMERSION_PRONE_FLUID_THRESHOLD + 1)))
 		if(pulledby && SUBMERSION_GLIDES(src, OldLoc))
 			addtimer(CALLBACK(src, PROC_REF(update_submersion_cut)), SUBMERSION_GLIDE_TIME(src), TIMER_UNIQUE)
 		else

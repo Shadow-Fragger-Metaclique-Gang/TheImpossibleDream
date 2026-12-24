@@ -483,7 +483,7 @@
 
 /datum/liquid_debug_view/proc/overlay_label(turf/T)
 	var/datum/liquid_cell/cell = T.liquid_cell
-	var/depth = cell.depth
+	var/depth = LIQUID_DEPTH(T)
 	var/color = "#b0b0b8"
 	switch(depth)
 		if(21 to 40)
@@ -520,7 +520,7 @@
 	if(center)
 		for(var/turf/T as anything in RANGE_TURFS(overlay_range, center))
 			var/datum/liquid_cell/cell = T.liquid_cell
-			if(!cell || (!cell.depth && !cell.source_rate && !cell.sink_rate))
+			if(!cell || (!DEPTH_REACHES(cell.reported_depth, MIN_FLUID_VOLUME) && !cell.source_rate && !cell.sink_rate))
 				continue
 			var/image/I = image(null, T)
 			I.plane = POINT_PLANE
@@ -575,7 +575,7 @@
 		set_turf_flow(T, flow_dir_choice)
 
 /datum/liquid_debug_view/proc/is_water_body_member(turf/T)
-	return T && (LIQUID_DEPTH(T) >= MIN_FLUID_VOLUME || istype(T, /turf/open/water))
+	return T && (LIQUID_REACHES(T, MIN_FLUID_VOLUME) || istype(T, /turf/open/water))
 
 /datum/liquid_debug_view/proc/select_water_body(turf/origin)
 	clear_flow_selection()

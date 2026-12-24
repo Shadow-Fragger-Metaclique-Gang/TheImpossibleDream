@@ -29,6 +29,9 @@ SUBSYSTEM_DEF(liquid)
 	var/woken = TRUE
 	var/list/sources = list()
 	var/list/sinks = list()
+	var/list/watched_depths = new /list(DEPTH_WATCH_SLOTS)
+	var/list/watched_kinds = new /list(DEPTH_WATCH_SLOTS)
+	var/list/pending_edges = list()
 
 /datum/controller/subsystem/liquid/Initialize()
 	if(!impossible_rust_load() || !start_engine())
@@ -99,15 +102,63 @@ SUBSYSTEM_DEF(liquid)
 		"vis_hold_ticks" = LIQUID_VIS_HOLD_TICKS,
 		"vis_regions" = TRUE,
 		"fixed_mats" = length(subtypesof(/datum/liquid)),
+		"vis_floor" = SUBMERSION_PRONE_FLUID_THRESHOLD,
+		"soft_hold" = LIQUID_WATERLINE_HOLD_TICKS,
+		"soft_margin" = LIQUID_WATERLINE_MARGIN,
 	)
 	for(var/key in config)
-		liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_config")(key, config[key]), "liquid_config [key]")
+		if(!liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_config")(key, config[key]), "liquid_config [key]"))
+			return FALSE
+	for(var/depth in 1 to MAX_FLUID_VOLUME)
+		var/kinds = depth_kinds(depth)
+		if(kinds)
+			watch_depth(depth, kinds)
+	flush_depth_edges()
 	live = TRUE
 	pending_mats.Cut()
 	if(length(pending_edits))
 		flush_pending_edits("liquid_edit startup")
 	log_world("Liquids: engine live ([length(GLOB.liquid_mat_ids)] liquids, [world.maxx]x[world.maxy]x[world.maxz])")
 	return TRUE
+
+/datum/controller/subsystem/liquid/proc/depth_kinds(depth)
+	. = 0
+	var/below = depth - 1
+	if((depth >= MIN_FLUID_VOLUME) != (below >= MIN_FLUID_VOLUME))
+		. |= LIQUID_CROSSED_WET
+	if((depth >= LIQUID_DOUSE_THRESHOLD) != (below >= LIQUID_DOUSE_THRESHOLD))
+		. |= LIQUID_CROSSED_DOUSE
+	if(FLUID_LEVEL_FROM_SUM(depth) != FLUID_LEVEL_FROM_SUM(below))
+		. |= LIQUID_CROSSED_LEVEL
+	if(LIQUID_TIER_FOR(depth) != LIQUID_TIER_FOR(below))
+		. |= LIQUID_CROSSED_TIER
+	if((depth >= SUBMERSION_FLUID_THRESHOLD) != (below >= SUBMERSION_FLUID_THRESHOLD))
+		. |= LIQUID_CROSSED_SWIM
+	if(IMMERSION_STATE(depth) != IMMERSION_STATE(below))
+		. |= LIQUID_CROSSED_IMMERSION
+	if(SUBMERSION_WATERLINE(depth) != SUBMERSION_WATERLINE(below))
+		. |= LIQUID_CROSSED_WATERLINE
+
+/datum/controller/subsystem/liquid/proc/watch_depth(edge, kinds = LIQUID_CROSSED_QUERY)
+	if(kinds != LIQUID_CROSSED_WATERLINE)
+		watched_depths[edge + 1] = TRUE
+	if((watched_kinds[edge + 1] & kinds) == kinds)
+		return TRUE
+	watched_kinds[edge + 1] |= kinds
+	if(edge >= MIN_FLUID_VOLUME)
+		pending_edges += edge + kinds * 256
+	return TRUE
+
+/datum/controller/subsystem/liquid/proc/flush_depth_edges()
+	var/list/edges = pending_edges
+	pending_edges = list()
+	for(var/edge in edges)
+		var/result = call_ext(IMPOSSIBLE_RUST, "byond:liquid_config")("report_edge", edge)
+		if(liquid_busy(result))
+			pending_edges += edge
+		else
+			liquid_check(result, "liquid_config report_edge")
+	woken = TRUE
 
 /datum/controller/subsystem/liquid/proc/register_mat(path)
 	var/id = call_ext(IMPOSSIBLE_RUST, "byond:liquid_register_mat")("[path]")
@@ -157,7 +208,7 @@ SUBSYSTEM_DEF(liquid)
 		engine_idle = res[length(res)] == 1
 		result_queue += list(res)
 		delta_backlog += res[1]
-		apply_tail(res, 2 + res[1] * 4)
+		apply_tail(res, 2 + res[1] * LIQUID_DELTA_WIDTH)
 	if(length(band_queue))
 		drain_bands()
 		if(state != SS_RUNNING)
@@ -174,6 +225,8 @@ SUBSYSTEM_DEF(liquid)
 		for(var/turf/T as anything in redraws)
 			update_cell_image(T)
 	sync_z_levels()
+	if(length(pending_edges))
+		flush_depth_edges()
 	if(length(pending_mats))
 		register_pending_mats()
 	if(length(pending_edits) && !length(pending_mats) && engine_zn >= world.maxz)
@@ -224,48 +277,46 @@ SUBSYSTEM_DEF(liquid)
 				return
 			var/turf/T = locate(res[result_cursor], res[result_cursor + 1], res[result_cursor + 2])
 			if(T)
-				apply_total(T, res[result_cursor + 3])
-			result_cursor += 4
+				var/sum = res[result_cursor + 3]
+				var/kinds = res[result_cursor + 4]
+				var/datum/liquid_cell/cell = T.liquid_cell || T.get_liquid_cell()
+				var/old_sum = cell.reported_depth
+				cell.reported_depth = sum
+				cell.synced = TRUE
+				if(kinds & LIQUID_CROSSED_WET)
+					if(sum >= MIN_FLUID_VOLUME)
+						if(old_sum < MIN_FLUID_VOLUME)
+							wet_count++
+							if(!T.liquid_art)
+								add_puddle(T, cell)
+					else if(old_sum >= MIN_FLUID_VOLUME)
+						wet_count--
+						remove_puddle(cell)
+				if(kinds & LIQUID_CROSSED_DOUSE)
+					if(sum < LIQUID_DOUSE_THRESHOLD)
+						cell.doused = FALSE
+					else if(!cell.doused)
+						cell.doused = TRUE
+						T.douse_contents()
+				if((kinds & LIQUID_CROSSED_BASIN) && sum > old_sum)
+					wake_art_basins(T, cell, sum)
+				if(kinds & LIQUID_CROSSED_SWIM)
+					nav_mark_dirty(GET_TURF_ABOVE(T))
+				if(kinds & (LIQUID_CROSSED_TIER | LIQUID_CROSSED_IMMERSION | LIQUID_CROSSED_WATERLINE))
+					if(istype(T, /turf/open/water))
+						var/turf/open/water/W = T
+						if((kinds & LIQUID_CROSSED_TIER) && W.sync_water_tier())
+							refresh_submersion_around(T)
+					else if((kinds & (LIQUID_CROSSED_IMMERSION | LIQUID_CROSSED_WATERLINE)) && T.has_submersible())
+						refresh_submersion_around(T)
+				if((kinds & LIQUID_CROSSED_LEVEL) && (cell.band <= FLUID_EMPTY || !T.liquid_overlay))
+					update_cell_image(T)
+			result_cursor += LIQUID_DELTA_WIDTH
 			result_deltas_left--
 			delta_backlog--
 		result_queue.Cut(1, 2)
 		result_deltas_left = -1
 		result_cursor = 0
-
-/datum/controller/subsystem/liquid/proc/apply_total(turf/T, sum)
-	var/datum/liquid_cell/cell = T.liquid_cell || T.get_liquid_cell()
-	var/old_sum = cell.depth
-	var/old_level = FLUID_LEVEL_FROM_SUM(old_sum)
-	cell.depth = sum
-	cell.synced = TRUE
-	if(sum >= MIN_FLUID_VOLUME)
-		if(old_sum < MIN_FLUID_VOLUME)
-			wet_count++
-			if(!T.liquid_art)
-				add_puddle(T, cell)
-	else if(old_sum >= MIN_FLUID_VOLUME)
-		wet_count--
-		remove_puddle(cell)
-	if(sum > old_sum && (cell.basin_level || sum >= LIQUID_TIER_2_DEPTH))
-		wake_art_basins(T, cell, sum)
-	if((old_sum >= SUBMERSION_FLUID_THRESHOLD) != (sum >= SUBMERSION_FLUID_THRESHOLD))
-		nav_mark_dirty(GET_TURF_ABOVE(T))
-	if(istype(T, /turf/open/water))
-		var/turf/open/water/W = T
-		if(W.sync_water_tier())
-			refresh_submersion_around(T)
-	else if(max(old_sum, sum, cell.vis_depth) > SUBMERSION_PRONE_FLUID_THRESHOLD)
-		var/old_visual = cell.vis_depth >= 0 ? cell.vis_depth : old_sum
-		var/new_visual = cell.vis_depth >= 0 ? cell.vis_depth : sum
-		if(SUBMERSION_SIGNATURE(old_sum) != SUBMERSION_SIGNATURE(sum) || SUBMERSION_SIGNATURE(old_visual) != SUBMERSION_SIGNATURE(new_visual))
-			refresh_submersion_around(T)
-	if(sum < LIQUID_DOUSE_THRESHOLD)
-		cell.doused = FALSE
-	else if(!cell.doused)
-		cell.doused = TRUE
-		T.douse_contents()
-	if(FLUID_LEVEL_FROM_SUM(sum) != old_level && (cell.band <= FLUID_EMPTY || !T.liquid_overlay))
-		update_cell_image(T)
 
 /datum/controller/subsystem/liquid/proc/apply_tail(list/res, cur)
 	var/n_event = res[cur++]
@@ -341,10 +392,10 @@ SUBSYSTEM_DEF(liquid)
 /datum/controller/subsystem/liquid/proc/apply_band(turf/T, band, mat, rgb, vis = -1)
 	var/datum/liquid_cell/cell = T.liquid_cell || T.get_liquid_cell()
 	if(cell.vis_depth != vis)
-		var/old_visual = cell.vis_depth >= 0 ? cell.vis_depth : cell.depth
+		var/old_visual = cell.vis_depth >= 0 ? cell.vis_depth : cell.reported_depth
 		cell.vis_depth = vis
-		var/new_visual = vis >= 0 ? vis : cell.depth
-		if(SUBMERSION_SIGNATURE(old_visual) != SUBMERSION_SIGNATURE(new_visual) && !istype(T, /turf/open/water))
+		var/new_visual = vis >= 0 ? vis : cell.reported_depth
+		if(SUBMERSION_SIGNATURE(old_visual) != SUBMERSION_SIGNATURE(new_visual) && !istype(T, /turf/open/water) && T.has_submersible())
 			refresh_submersion_around(T)
 	if(cell.band == band && cell.band_mat == mat && cell.band_rgb == rgb)
 		return
@@ -355,7 +406,8 @@ SUBSYSTEM_DEF(liquid)
 	cell.band = band
 	cell.band_mat = mat
 	cell.band_rgb = rgb
-	cell.band_color = rgb ? "#[num2hex(rgb, 6)]" : null
+	if(old_rgb != rgb)
+		cell.band_color = rgb ? "#[num2hex(rgb, 6)]" : null
 	if(mat_changed)
 		track_reactive(T, mat)
 	update_cell_image(T)

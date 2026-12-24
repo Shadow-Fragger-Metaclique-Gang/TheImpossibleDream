@@ -54,7 +54,7 @@
 
 /turf/proc/adopt_liquid_cell(datum/liquid_cell/carried)
 	var/datum/liquid_cell/cell = get_liquid_cell()
-	cell.depth = carried.depth
+	cell.reported_depth = carried.reported_depth
 	cell.band = carried.band
 	cell.band_mat = carried.band_mat
 	cell.band_color = carried.band_color
@@ -69,13 +69,13 @@
 	if(carried.basin_level && !cell.basin_level)
 		liquid_edit(LIQUID_OP_SET_BASIN, src, 0, 0)
 		liquid_edit(LIQUID_OP_CLEAR, src)
-		cell.depth = 0
-		if(carried.depth >= MIN_FLUID_VOLUME)
+		cell.reported_depth = 0
+		if(DEPTH_REACHES(carried.reported_depth, MIN_FLUID_VOLUME))
 			SSliquid.wet_count--
 	else if(carried.basin_type && cell.basin_type && carried.basin_type != cell.basin_type)
 		liquid_edit(LIQUID_OP_CLEAR, src)
 	cell.puddle_index ||= carried.puddle_index
-	if(cell.depth < MIN_FLUID_VOLUME)
+	if(!DEPTH_REACHES(cell.reported_depth, MIN_FLUID_VOLUME))
 		SSliquid.remove_puddle(cell)
 		return
 	if(liquid_art)

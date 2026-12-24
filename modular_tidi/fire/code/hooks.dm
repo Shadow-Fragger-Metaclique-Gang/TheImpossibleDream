@@ -81,6 +81,23 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 		fire_queue(FIRE_OP_IGNITE, src, 1)
 		SSfire.blame_tile(src, culprit)
 
+/turf/proc/splash_burning_oil(mob/living/culprit)
+	if(liquid_douse_depth())
+		return
+	if(!SSfire.live)
+		if(!(locate(/obj/effect/hotspot) in src))
+			new /obj/effect/hotspot(src, null, null, null, culprit)
+		return
+	fire_queue(FIRE_OP_MIN_FUEL, src, FIRE_OIL_SPLASH_FUEL)
+	fire_queue(FIRE_OP_IGNITE, src, FIRE_OIL_SPLASH_LEVEL)
+	SSfire.blame_tile(src, culprit)
+
+/turf/closed/splash_burning_oil(mob/living/culprit)
+	if(!SSfire.live || burn_power <= 0)
+		return
+	fire_queue(FIRE_OP_IGNITE, src, FIRE_OIL_SPLASH_LEVEL)
+	SSfire.blame_tile(src, culprit)
+
 /turf/proc/catch_spark()
 	if(SSfire.live && ignite_liquid())
 		fire_queue(FIRE_OP_IGNITE, src, 1)

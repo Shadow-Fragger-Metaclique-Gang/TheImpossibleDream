@@ -1,7 +1,10 @@
 /mob/living/proc/burn_on_tile(level)
 	if(HAS_TRAIT(src, TRAIT_NOFIRE) || has_status_effect(/datum/status_effect/buff/emberward))
 		return
-	var/blamed = resume_harm(SSfire.arsonists[loc], "burning ground") || face_hazard("burning ground")
+	var/datum/harm_source/arsonist = SSfire.arsonists[loc]
+	if(arsonist && HAS_TRAIT(src, TRAIT_BOMBER_EXPERT) && arsonist.get_mob() == src)
+		return
+	var/blamed = resume_harm(arsonist, "burning ground") || face_hazard("burning ground")
 	switch(level)
 		if(FIRE_EMBERS)
 			step_on_embers()

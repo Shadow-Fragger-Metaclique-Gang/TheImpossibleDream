@@ -22,8 +22,7 @@
 	return wetness <= 0
 
 /turf/proc/swimmable_depth()
-	var/depth = LIQUID_DEPTH(src)
-	if(!depth)
+	if(!LIQUID_REACHES(src, MIN_FLUID_VOLUME))
 		return 0
 	var/swimmable = 0
 	var/list/amounts = liquid_amounts()
@@ -75,7 +74,7 @@
 	holder.add_overlay(edges)
 
 /turf/open/water/proc/sync_water_tier()
-	var/tier = LIQUID_TIER_FOR(liquid_cell.depth)
+	var/tier = LIQUID_TIER_FOR(liquid_cell.reported_depth)
 	if(tier == drawn_tier)
 		return FALSE
 	var/sheet_changed = !tier != !drawn_tier

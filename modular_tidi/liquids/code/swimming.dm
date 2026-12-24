@@ -7,7 +7,7 @@
 	return below
 
 /turf/proc/surface_swimmable()
-	return fluid_depth() >= SUBMERSION_FLUID_THRESHOLD
+	return DEPTH_REACHES(fluid_depth(), SUBMERSION_FLUID_THRESHOLD)
 
 /turf/open/transparent/openspace/proc/swim_bed()
 	var/turf/bed = liquid_bed_below()
@@ -103,7 +103,7 @@
 		bed = liquid_bed_below()
 		if(!bed?.surface_swimmable())
 			return null
-	else if(LIQUID_DEPTH(src) < SUBMERSION_FLUID_THRESHOLD || !surface_swimmable())
+	else if(!LIQUID_REACHES(src, SUBMERSION_FLUID_THRESHOLD) || !surface_swimmable())
 		return null
 	if(platform_atom_count > 0)
 		return null

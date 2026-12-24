@@ -206,7 +206,7 @@
 		source = null
 		for(var/direction in GLOB.cardinals)
 			var/turf/neighbor = get_step(T, direction)
-			if(!LIQUID_DEPTH(neighbor))
+			if(!LIQUID_REACHES(neighbor, MIN_FLUID_VOLUME))
 				continue
 			var/list/neighbor_amounts = neighbor.liquid_amounts()
 			var/neighbor_total = neighbor.quench_total(neighbor_amounts)
@@ -257,7 +257,7 @@
 	return FALSE
 
 /turf/proc/ignite_liquid()
-	if(liquid_cell?.depth < LIQUID_FLAMMABLE_MIN)
+	if(!LIQUID_REACHES(src, LIQUID_FLAMMABLE_MIN))
 		return FALSE
 	var/list/amounts = liquid_amounts()
 	if(quench_total(amounts) >= LIQUID_DOUSE_THRESHOLD)
@@ -296,7 +296,7 @@
 /datum/controller/subsystem/liquid/proc/reactive_neighbors(turf/T, list/found)
 	for(var/direction in GLOB.cardinals)
 		var/turf/neighbor = get_step(T, direction)
-		if(!neighbor || neighbor.liquid_art || reactive_turfs[neighbor] || LIQUID_DEPTH(neighbor) < MIN_FLUID_VOLUME)
+		if(!neighbor || neighbor.liquid_art || reactive_turfs[neighbor] || !LIQUID_REACHES(neighbor, MIN_FLUID_VOLUME))
 			continue
 		var/list/amounts = neighbor.liquid_amounts()
 		for(var/path in amounts)
@@ -312,7 +312,7 @@
 	var/list/inactive
 	var/list/spread
 	for(var/turf/T as anything in reactive_turfs)
-		if(!LIQUID_DEPTH(T))
+		if(!LIQUID_REACHES(T, MIN_FLUID_VOLUME))
 			LAZYADD(inactive, T)
 			continue
 		var/list/amounts = T.liquid_amounts()
@@ -363,7 +363,7 @@
 		return
 	if(!AM.anchored && !AM.throwing && (liquid_cell?.flow_dir || isopenspace(src)) && current_dir())
 		SSliquid.currents[src] = TRUE
-	if(!liquid_cell || liquid_cell.depth < MIN_FLUID_VOLUME || AM.throwing || QDELETED(AM))
+	if(!liquid_cell || !DEPTH_REACHES(liquid_cell.reported_depth, MIN_FLUID_VOLUME) || AM.throwing || QDELETED(AM))
 		return
 	if(AM.is_burning())
 		var/douse = liquid_douse_depth()
@@ -371,7 +371,7 @@
 			AM.liquid_douse(douse)
 	if(liquid_art)
 		return
-	var/depth = liquid_cell.depth
+	var/depth = LIQUID_DEPTH(src)
 	var/touches = isliving(AM) && !PLATFORM_OVER_LIQUID(src)
 	var/list/amounts = liquid_amounts()
 	for(var/path in amounts)

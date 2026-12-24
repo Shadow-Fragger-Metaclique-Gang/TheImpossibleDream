@@ -25,7 +25,7 @@
 	var/turf/here = loc
 	if(isturf(here) && here.liquid_overlay == src)
 		here.liquid_overlay = null
-		if(LIQUID_DEPTH(here) > 0)
+		if(LIQUID_REACHES(here, MIN_FLUID_VOLUME))
 			SSliquid.redraw_queue[here] = TRUE
 	return ..()
 
@@ -176,7 +176,7 @@
 		return
 	var/obj/effect/liquid/overlay = T.ensure_liquid_overlay()
 	var/ncolor = cell_vis_color(cell)
-	if(!ncolor && cell?.depth)
+	if(!ncolor && cell && DEPTH_REACHES(cell.reported_depth, MIN_FLUID_VOLUME))
 		var/datum/liquid/most = T.dominant_liquid()
 		ncolor = most?.color
 

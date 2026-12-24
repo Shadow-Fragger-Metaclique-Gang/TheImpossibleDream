@@ -51,7 +51,7 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 	return depth
 
 /turf/proc/liquid_douse_depth()
-	if(liquid_cell?.depth < LIQUID_DOUSE_THRESHOLD || istype(src, /turf/open/water))
+	if(!LIQUID_REACHES(src, LIQUID_DOUSE_THRESHOLD) || istype(src, /turf/open/water))
 		return 0
 	var/depth = dousing_depth()
 	return depth >= LIQUID_DOUSE_THRESHOLD ? depth : 0
@@ -180,8 +180,7 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 		var/turf/open/T = puddles[i]
 		if(!istype(T) || istype(T, /turf/open/water) || !T.liquid_absorption)
 			continue
-		var/depth = LIQUID_DEPTH(T)
-		if(depth < MIN_FLUID_VOLUME || depth > LIQUID_ABSORPTION_MAX_DEPTH)
+		if(!LIQUID_REACHES(T, MIN_FLUID_VOLUME) || LIQUID_REACHES(T, LIQUID_ABSORPTION_MAX_DEPTH + 1))
 			continue
 		var/datum/liquid/fluid = T.band_liquid()
 		if(!fluid)
@@ -202,8 +201,7 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 		var/turf/open/T = puddles[i]
 		if(!istype(T) || istype(T, /turf/open/water))
 			continue
-		var/depth = LIQUID_DEPTH(T)
-		if(depth < MIN_FLUID_VOLUME || depth >= LIQUID_EVAP_THRESHOLD)
+		if(!LIQUID_REACHES(T, MIN_FLUID_VOLUME) || LIQUID_REACHES(T, LIQUID_EVAP_THRESHOLD))
 			continue
 		if(!is_day || !T.outdoor_effect || T.outdoor_effect.weatherproof)
 			evaporation_heat ||= heated_turfs()

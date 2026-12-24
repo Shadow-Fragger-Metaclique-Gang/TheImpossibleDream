@@ -127,11 +127,11 @@
 	return bed
 
 /turf/proc/is_flooded()
-	return LIQUID_DEPTH(src) > LIQUID_TIER_2_DEPTH || is_liquid_bed()
+	return LIQUID_REACHES(src, LIQUID_TIER_2_DEPTH + 1) || is_liquid_bed()
 
 /turf/proc/current_dir()
 	var/turf/bed = isopenspace(src) ? liquid_bed_below() : src
-	if(!bed?.liquid_cell?.flow_dir || istype(bed, /turf/open/water) || LIQUID_DEPTH(bed) < SUBMERSION_FLUID_THRESHOLD)
+	if(!bed?.liquid_cell?.flow_dir || istype(bed, /turf/open/water) || !LIQUID_REACHES(bed, SUBMERSION_FLUID_THRESHOLD))
 		return 0
 	return bed.liquid_cell.flow_dir
 

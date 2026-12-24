@@ -33,6 +33,8 @@
 #define FIRE_CATCH_LIGHT 12
 #define FIRE_CATCH_DENSE 3
 #define FIRE_CATCH_GREASY 1
+#define FIRE_OIL_SPLASH_FUEL 20
+#define FIRE_OIL_SPLASH_LEVEL 2
 
 #define OBJECT_BURNS(O) ((O).fuel_left > 0 && (O).max_integrity && !((O).resistance_flags & (FIRE_PROOF|INDESTRUCTIBLE)))
 

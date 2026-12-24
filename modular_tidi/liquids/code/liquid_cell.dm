@@ -1,5 +1,5 @@
 /datum/liquid_cell
-	var/depth = 0
+	var/reported_depth = 0
 	var/band = -1
 	var/band_mat = 0
 	var/band_color
@@ -146,6 +146,8 @@
 	var/datum/liquid_cell/cell = get_liquid_cell()
 	cell.basin_level = level
 	cell.basin_type = liquid_type
+	SSliquid.watch_depth(level, LIQUID_CROSSED_BASIN)
+	SSliquid.watch_depth(level + 1, LIQUID_CROSSED_BASIN)
 	liquid_edit(LIQUID_OP_SET_BASIN, src, mat, level)
 	SSliquid.track_liquid(src, liquid_type)
 	refresh_liquid_surface()

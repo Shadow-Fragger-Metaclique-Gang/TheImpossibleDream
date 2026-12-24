@@ -213,7 +213,7 @@
 	fragile = TRUE
 	prob2fail = 5
 	var/spawn_shard = FALSE
-	/// Radius of the weak fire left behind
+	/// Radius of the burning oil left behind
 	var/firerange = 3
 
 /obj/item/explosive/fused/bottle/get_mechanics_examine(mob/user)
@@ -263,11 +263,10 @@
 	explosion(T, light_impact_range = 2, smoke = (tripcrit > 0), adminlog = FALSE, soundin = BOMB_SOUND, bomb_owner = thrower)
 
 	var/spread = (lit || forced) ? firerange : 1 // all credits to ryon!!!
-	for(var/turf/open/O in dview(spread, T))
-		if(istransparentturf(O) || cheap_hypotenuse(O.x, O.y, T.x, T.y) > spread || (locate(/obj/effect/curtain_fire) in O))
+	for(var/turf/O in dview(spread, T))
+		if(istransparentturf(O) || cheap_hypotenuse(O.x, O.y, T.x, T.y) > spread)
 			continue
-		var/obj/effect/curtain_fire/weak/F = new(O)
-		F.caster_ref = WEAKREF(thrower)
+		O.splash_burning_oil(thrower)
 
 /obj/item/explosive/fused/powder
 	abstract_type = /obj/item/explosive/fused/powder
@@ -687,14 +686,6 @@
 		hit_any = TRUE
 
 	return hit_any
-
-/obj/effect/curtain_fire/weak
-	name = "spilt flames"
-	desc = "A thin film of burning bottle-fire."
-	icon_state = "1"
-	lifetime = 10 SECONDS
-	tick_damage = 15
-	ignite_strength = 1
 
 #undef MT_BOMB_HIT
 #undef BOMB_HIT_IMMUNITY_DURATION

@@ -31,7 +31,7 @@
 	below?.take_seepage(seepage)
 
 /turf/proc/take_seepage(amount)
-	if(density || liquid_cell?.basin_level || LIQUID_DEPTH(src) >= MAX_FLUID_VOLUME || (liquid_terrain() & LIQUID_TERRAIN_BLOCKS))
+	if(density || liquid_cell?.basin_level || LIQUID_REACHES(src, MAX_FLUID_VOLUME) || (liquid_terrain() & LIQUID_TERRAIN_BLOCKS))
 		return
 	add_liquid(WATER, amount)
 

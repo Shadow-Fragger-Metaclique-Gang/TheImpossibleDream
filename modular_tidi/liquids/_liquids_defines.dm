@@ -55,8 +55,12 @@
 	(sum) <= FLUID_BAND_EDGE_6 ? FLUID_FULL : \
 	FLUID_OVERFLOW )
 
-#define LIQUID_DEPTH(T) ((T)?.liquid_cell ? (T).liquid_cell.depth : 0)
-#define LIQUID_LEVEL(T) FLUID_LEVEL_FROM_SUM(LIQUID_DEPTH(T))
+#define DEPTH_WATCH_SLOTS 258
+#define LIQUID_DEPTH(T) ((T) && SSliquid.live ? call_ext(IMPOSSIBLE_RUST, "byond:liquid_total")((T).x, (T).y, (T).z) : 0)
+#define LIQUID_REPORTED(T) ((T)?.liquid_cell ? (T).liquid_cell.reported_depth : 0)
+#define DEPTH_REACHES(depth, edge) ((SSliquid.watched_depths[(edge) + 1] || SSliquid.watch_depth(edge)) && (depth) >= (edge))
+#define LIQUID_REACHES(T, edge) DEPTH_REACHES(LIQUID_REPORTED(T), edge)
+#define LIQUID_LEVEL(T) FLUID_LEVEL_FROM_SUM(LIQUID_REPORTED(T))
 
 #define FLUID_FLAMMABLE (1<<0)
 #define FLUID_CONDUCTIVE (1<<1)
@@ -66,6 +70,18 @@
 #define WATER /datum/liquid/water
 
 #define LIQUID_VIS_HOLD_TICKS 4
+#define LIQUID_WATERLINE_HOLD_TICKS 5
+#define LIQUID_WATERLINE_MARGIN 1
+#define LIQUID_DELTA_WIDTH 5
+#define LIQUID_CROSSED_WET (1<<0)
+#define LIQUID_CROSSED_DOUSE (1<<1)
+#define LIQUID_CROSSED_LEVEL (1<<2)
+#define LIQUID_CROSSED_TIER (1<<3)
+#define LIQUID_CROSSED_SWIM (1<<4)
+#define LIQUID_CROSSED_IMMERSION (1<<5)
+#define LIQUID_CROSSED_BASIN (1<<6)
+#define LIQUID_CROSSED_QUERY (1<<7)
+#define LIQUID_CROSSED_WATERLINE (1<<8)
 #define LIQUID_APPLY_DELTAS_PER_FIRE 400
 #define LIQUID_APPLY_BANDS_PER_FIRE 400
 #define LIQUID_UBEND_RATE 10
@@ -109,7 +125,8 @@
 #define SUBMERSION_WHOLE_OPACITY 0.45
 #define SUBMERSION_LINE_COVERED 100
 #define SUBMERSION_LINE_SURFACE (world.icon_size / 2)
-#define COVERED_BY_LIQUID(T) (LIQUID_DEPTH(T) > FLUID_BAND_EDGE_6 && !(T).liquid_art && !isopenspace(T) && !PLATFORM_OVER_LIQUID(T))
+#define IMMERSION_STATE(depth) (((depth) > SUBMERSION_PRONE_FLUID_THRESHOLD) + ((depth) >= SUBMERSION_FLUID_THRESHOLD) + ((depth) > FLUID_BAND_EDGE_6))
+#define COVERED_BY_LIQUID(T) (LIQUID_REACHES(T, FLUID_BAND_EDGE_6 + 1) && !(T).liquid_art && !isopenspace(T) && !PLATFORM_OVER_LIQUID(T))
 #define UNDERWATER_LOOP_VOLUME 0.5
 #define SUBMERSION_EXEMPT_FLIGHT (1<<0)
 #define SUBMERSION_EXEMPT_THROWN (1<<1)

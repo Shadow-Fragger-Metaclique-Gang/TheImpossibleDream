@@ -1,8 +1,8 @@
 /turf/proc/conducts_shock()
 	var/turf/holder = src
-	if(isopenspace(src) && LIQUID_DEPTH(src) < SHOCK_CONDUCT_MIN_DEPTH)
+	if(isopenspace(src) && !LIQUID_REACHES(src, SHOCK_CONDUCT_MIN_DEPTH))
 		holder = liquid_bed_below()
-	if(!holder || LIQUID_DEPTH(holder) < SHOCK_CONDUCT_MIN_DEPTH)
+	if(!holder || !LIQUID_REACHES(holder, SHOCK_CONDUCT_MIN_DEPTH))
 		return FALSE
 	var/list/amounts = holder.liquid_amounts()
 	for(var/path in amounts)
