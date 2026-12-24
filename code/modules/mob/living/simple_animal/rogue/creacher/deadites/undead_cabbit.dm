@@ -15,7 +15,7 @@
 	maxHealth = CABBIT_HEALTH_UNDEAD
 	head_butcher = /obj/item/natural/head/cabbit/undead
 	dodgetime = 1
-	dodge_prob = 90
+	dodge_bonus = 8
 	aggressive = 1
 	cmode = 1
 	melee_damage_upper = 12

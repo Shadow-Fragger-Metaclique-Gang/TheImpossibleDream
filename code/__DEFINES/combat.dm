@@ -604,20 +604,13 @@ Medical defines
 #define MAX_DODGE_START 0	// We start at (presumed) 90%
 #define MAX_DODGE_FLOOR -15
 
-// Mbos dodge with a different speed based curve meant to not be overly oppressive for melee players
-#define SIMPLEMOB_DODGE_BASE 20
-#define SIMPLEMOB_DODGE_PER_SPD 3
-#define SIMPLEMOB_DODGE_PER_SKILL 4
-#define SIMPLEMOB_DODGE_CAP 45
-#define SIMPLEMOB_DODGE_RECOVERY_PENALTY 40
-
 // We reduce the dodge chances of simple mobs if they dodge consecutively
-#define SIMPLEMOB_DODGE_FATIGUE_PER_DODGE 5
-#define SIMPLEMOB_DODGE_FATIGUE_MAX 20
+#define SIMPLEMOB_DODGE_FATIGUE_PER_DODGE 1
+#define SIMPLEMOB_DODGE_FATIGUE_MAX 4
 /// Nothing recovers until they stop dodging for a while
 #define SIMPLEMOB_DODGE_RECOVERY_DELAY (6 SECONDS)
 /// Points recovered
-#define SIMPLEMOB_DODGE_FATIGUE_REGEN 5
+#define SIMPLEMOB_DODGE_FATIGUE_REGEN 1
 #define SIMPLEMOB_WINDED_DURATION (4 SECONDS)
 
 #define DODGE_EXPERT_BASE_CAP 90	//What a Dodge Expert with SPD above 10 is hardset to, before max_dodge is added on top.
