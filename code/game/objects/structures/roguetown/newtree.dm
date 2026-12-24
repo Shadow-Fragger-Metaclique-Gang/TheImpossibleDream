@@ -209,27 +209,27 @@
 				if(prob(50))
 					if(!locate(/obj/structure) in NB)
 						var/obj/structure/flora/newbranch/T = new(NB)
-						T.dir = D
+						T.setDir(D)
 					if(!locate(/obj/structure) in NT)
 						var/obj/structure/flora/newbranch/connector/TC = new(NT)
-						TC.dir = D
+						TC.setDir(D)
 				else
 					if(!locate(/obj/structure) in NB)
 						new /obj/structure/flora/newleaf(NB)
 					if(!locate(/obj/structure) in NT)
 						var/obj/structure/flora/newbranch/TC = new(NT)
-						TC.dir = D
+						TC.setDir(D)
 			else
 				if(!locate(/obj/structure) in NT)
 					var/obj/structure/flora/newbranch/TC = new(NT)
-					TC.dir = D
+					TC.setDir(D)
 		else
 			if(prob(70))
 				if(isopenturf(NT))
 					if(!istype(loc, /turf/open/transparent/openspace)) //must be lowest
 						if(!locate(/obj/structure) in NT)
 							var/obj/structure/flora/newbranch/leafless/T = new(NT)
-							T.dir = D
+							T.setDir(D)
 
 
 /obj/structure/flora/newtree/proc/build_leafs()
@@ -338,6 +338,7 @@
 	static_debris = list(/obj/item/grown/log/tree/stick = 1)
 	density = FALSE
 	max_integrity = 30
+	var/obj/effect/branch_overhead/overhead
 
 /obj/structure/flora/newbranch/update_overlays()
 	. = ..()
@@ -352,6 +353,53 @@
 		base_state = "leaf-[FLORA_SEASON_SPRING]-[leaf_variant]"
 		register_seasonal_flora(mapload)
 	update_icon()
+	if(isopenturf(loc) && !istype(loc, /turf/open/transparent/openspace))
+		overhead = new(loc)
+		overhead.branch = src
+		update_overhead()
+		RegisterSignal(loc, COMSIG_TURF_CHANGE, PROC_REF(on_turf_change))
+
+/obj/structure/flora/newbranch/Destroy()
+	QDEL_NULL(overhead)
+	return ..()
+
+/obj/structure/flora/newbranch/setDir(newdir)
+	. = ..()
+	update_overhead()
+
+/obj/structure/flora/newbranch/update_submersion_cut()
+	. = ..()
+	update_overhead()
+
+/obj/structure/flora/newbranch/proc/update_overhead()
+	if(!overhead)
+		return
+	overhead.icon_state = icon_state
+	overhead.dir = dir
+	overhead.alpha = (submersion_cut || submersion_whole) ? 0 : 255
+
+/obj/structure/flora/newbranch/proc/on_turf_change(turf/source, path)
+	SIGNAL_HANDLER
+	if(!ispath(path, /turf/open/transparent/openspace))
+		return
+	QDEL_NULL(overhead)
+	UnregisterSignal(source, COMSIG_TURF_CHANGE)
+
+/obj/effect/branch_overhead
+	name = "branch"
+	icon = 'icons/roguetown/misc/tree.dmi'
+	icon_state = "branch-end1"
+	plane = GAME_PLANE_UPPER
+	layer = ABOVE_ALL_MOB_LAYER
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	vis_flags = VIS_HIDE
+	var/obj/structure/flora/newbranch/branch
+
+/obj/effect/branch_overhead/Destroy()
+	if(branch)
+		branch.overhead = null
+		branch = null
+	return ..()
 
 /obj/structure/flora/newbranch/connector
 	icon_state = "branch-extend"
