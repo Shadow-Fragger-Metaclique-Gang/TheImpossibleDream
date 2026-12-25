@@ -156,7 +156,6 @@ GLOBAL_LIST_EMPTY(strata_origins)
 	var/aquifer_frequency = 3
 	var/aquifer_span_min = 6
 	var/aquifer_span_max = 14
-	var/aquifer_heavy_chance = 20
 	var/aquifer_clearance = 14
 	var/datum/strata_rng/rng
 	var/turf/origin
@@ -207,22 +206,19 @@ GLOBAL_LIST_EMPTY(strata_origins)
 			var/distance = rng.between(4, starter_radius)
 			carve(deposit, round(origin.x + cos(angle) * distance), round(origin.y + sin(angle) * distance), origin.z)
 	var/ores = placed
-	generate_aquifers(rock_count)
+	generate_aquifers()
 	log_world("Ore strata [name] seed [seed]: [ores] ore turfs and [placed - ores] aquifer turfs in [rock_count] rock")
 	rng = null
 
-/area/rogue/under/strata/proc/generate_aquifers(rock_count)
-	var/count = round(aquifer_frequency * rock_count / 10000 + rng.next())
+/area/rogue/under/strata/proc/generate_aquifers()
+	var/bottom_rock = 0
+	for(var/turf/closed/mineral/rock in block(locate(min_x, min_y, min_z), locate(max_x, max_y, min_z)))
+		if(rock.type == host_rock && rock.loc == src)
+			bottom_rock++
+	var/count = round(aquifer_frequency * bottom_rock / 10000 + rng.next())
 	for(var/i in 1 to count)
-		var/turf_type = rng.chance(aquifer_heavy_chance) ? /turf/closed/mineral/rogue/aquifer/heavy : /turf/closed/mineral/rogue/aquifer
-		var/x = rng.between(min_x, max_x)
-		var/y = rng.between(min_y, max_y)
-		var/z = rng.between(min_z, max_z)
 		var/span = rng.between(aquifer_span_min, aquifer_span_max)
-		var/angle = rng.next() * 360
-		carve_seam(turf_type, x, y, z, span, span * (0.4 + rng.next() * 0.4), angle)
-		if(z > min_z && rng.chance(40))
-			carve_seam(turf_type, x, y, z - 1, span * 0.7, span * 0.35, angle)
+		carve_seam(/turf/closed/mineral/rogue/aquifer/heavy, rng.between(min_x, max_x), rng.between(min_y, max_y), min_z, span, span * (0.4 + rng.next() * 0.4), rng.next() * 360)
 
 /area/rogue/under/strata/proc/holds_aquifer(turf/closed/mineral/rock)
 	if(origin && rock.z == origin.z && get_dist(rock, origin) <= aquifer_clearance)
