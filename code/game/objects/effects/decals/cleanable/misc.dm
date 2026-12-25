@@ -1,7 +1,10 @@
+/obj/effect/decal/cleanable/dirt
+	var/tiles_with_floor = TRUE
+
 /obj/effect/decal/cleanable/dirt/Initialize(mapload)
 	. = ..()
 	var/turf/T = get_turf(src)
-	if(T.tiled_dirt)
+	if(tiles_with_floor && T.tiled_dirt)
 		icon = 'icons/effects/dirt.dmi'
 		icon_state = ""
 		QUEUE_SMOOTH(src)
@@ -42,6 +45,7 @@
 	resistance_flags = FLAMMABLE
 	beauty = -100
 	alpha = 200
+	tiles_with_floor = FALSE
 
 /obj/effect/decal/cleanable/dirt/cobweb/cobweb2
 	icon_state = "cobweb2"

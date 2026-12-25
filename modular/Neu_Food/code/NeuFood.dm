@@ -118,6 +118,7 @@
 	current_step = 1
 	cut_overlays()
 	name = initial(name)
+	restore_quality_name()
 	icon = initial(icon)
 	icon_state = initial(icon_state)
 
@@ -227,11 +228,12 @@
 		fried_type = active_recipe.result_type
 		finish_preparation(user)
 		return
-	finalize_cooking()
+	finalize_cooking(user)
 
 /obj/item/reagent_containers/food/snacks/rogue/proc/finish_preparation(mob/living/user)
 	prepped_recipe = active_recipe
 	name = "raw [active_recipe.name]"
+	roll_cook_quality(user)
 	var/list/cook_hints = get_cook_hints()
 	to_chat(user, span_nicegreen("[name] is prepared.[length(cook_hints) ? " [cook_hints.Join(" ")]" : " It is ready to be cooked."]"))
 	active_recipe = null
@@ -247,15 +249,19 @@
 			deep_fried_type = result
 		// TODO: COOK_BOIL later
 
-/obj/item/reagent_containers/food/snacks/rogue/proc/finalize_cooking()
+/obj/item/reagent_containers/food/snacks/rogue/proc/finalize_cooking(mob/living/user)
 	var/res_type = active_recipe.result_type
 	var/amount = max(1, active_recipe.result_amount)
 	var/turf/T = get_turf(src)
+	var/tier = roll_skill_quality(user ? user.get_skill_level(/datum/skill/craft/cooking) : SKILL_LEVEL_NONE)
 	cut_overlays()
 	for(var/i in 1 to amount)
-		var/obj/item/reagent_containers/food/snacks/rogue/result = new res_type(T)
+		var/obj/item/reagent_containers/food/snacks/result = new res_type(T)
+		var/obj/item/reagent_containers/food/snacks/rogue/dish = result
+		if(istype(dish))
+			dish.inherit_recipe_base(src)
 		if(istype(result))
-			result.inherit_recipe_base(src)
+			result.set_cook_quality(tier)
 	active_recipe = null
 	qdel(src)
 

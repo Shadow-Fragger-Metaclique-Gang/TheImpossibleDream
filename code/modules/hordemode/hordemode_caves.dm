@@ -32,6 +32,11 @@
 		/obj/structure/flora/rogueshroom = 8,
 		/obj/structure/glowshroom = 3,
 	)
+	fringe_chance = 2
+	fringe = list(
+		/obj/effect/decal/cleanable/dirt/cobweb = 3,
+		/obj/structure/fluff/walldeco/vinez = 2,
+	)
 
 /datum/cave_biome/weeping
 	area_type = /area/rogue/under/cavewet/horde
@@ -50,6 +55,16 @@
 		/obj/structure/flora/rogueshroom = 20,
 		/obj/structure/roguerock = 20,
 		/obj/structure/glowshroom = 6,
+	)
+	fringe_chance = 4
+	fringe = list(
+		/obj/structure/fluff/walldeco/vinez = 5,
+		/obj/effect/decal/cleanable/dirt/cobweb = 1,
+	)
+	shore_chance = 30
+	shore = list(
+		/obj/structure/flora/tinymushrooms = 6,
+		/obj/item/natural/stone = 3,
 	)
 
 /datum/cave_biome/fungal
@@ -70,6 +85,11 @@
 		/obj/structure/flora/mushroomcluster = 22,
 		/obj/structure/flora/rogueshroom/happy/random = 5,
 	)
+	fringe_chance = 4
+	fringe = list(
+		/obj/structure/fluff/walldeco/vinez = 5,
+		/obj/structure/fluff/walldeco/vinez/glow = 1,
+	)
 
 /datum/cave_biome/silk
 	area_type = /area/rogue/under/cave/spider/horde
@@ -85,6 +105,10 @@
 	bulk = list(
 		/obj/structure/roguerock = 30,
 		/obj/structure/flora/rogueshroom = 10,
+	)
+	fringe_chance = 12
+	fringe = list(
+		/obj/effect/decal/cleanable/dirt/cobweb = 1,
 	)
 
 /datum/cave_biome/ember
@@ -102,6 +126,15 @@
 	bulk = list(
 		/obj/structure/roguerock = 30,
 		/obj/item/natural/rock = 10,
+	)
+	fringe_chance = 1.5
+	fringe = list(
+		/obj/structure/fluff/walldeco/vinez/red = 4,
+		/obj/structure/fluff/walldeco/vinez/glow/red = 1,
+	)
+	shore_chance = 15
+	shore = list(
+		/obj/item/natural/stone = 1,
 	)
 
 /datum/cave_biome/underdark
@@ -125,6 +158,17 @@
 		/obj/structure/flora/mushroomcluster = 26,
 		/obj/structure/flora/rogueshroom/happy/random = 12,
 		/obj/structure/roguerock = 16,
+	)
+	fringe_chance = 3
+	fringe = list(
+		/obj/structure/fluff/walldeco/vinez/blue = 5,
+		/obj/structure/fluff/walldeco/vinez/glow/blue = 1,
+		/obj/effect/decal/cleanable/dirt/cobweb = 1,
+	)
+	shore_chance = 10
+	shore = list(
+		/obj/item/natural/stone = 3,
+		/obj/effect/decal/remains/human = 2,
 	)
 
 /area/rogue/under/cave/horde

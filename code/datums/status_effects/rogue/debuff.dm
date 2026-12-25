@@ -196,6 +196,16 @@
 		C.add_nausea(200)
 	return ..()
 
+/datum/status_effect/debuff/berry_sickness
+	id = "berry_sickness"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/berry_sickness
+	effectedstats = list(STATKEY_STR = -1, STATKEY_CON = -1, STATKEY_WIL = -1)
+	duration = 10 MINUTES
+
+/atom/movable/screen/alert/status_effect/debuff/berry_sickness
+	name = "Upset Stomach"
+	desc = "I ate too many jacksberries."
+
 /datum/status_effect/debuff/bleeding
 	id = "bleedingt1"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/bleedingt1

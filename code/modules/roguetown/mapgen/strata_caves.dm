@@ -13,6 +13,26 @@
 	var/list/scatter = list()
 	var/bulk_chance = 4
 	var/list/bulk = list()
+	var/fringe_chance = 0
+	var/list/fringe = list()
+	var/shore_chance = 0
+	var/list/shore = list()
+	var/list/bunches = list(
+		/obj/structure/flora/tinymushrooms = 9,
+		/obj/structure/flora/roguegrass = 6,
+		/obj/structure/spider/stickyweb/solo = 6,
+		/obj/structure/flora/rogueshroom = 5,
+		/obj/structure/glowshroom = 5,
+		/obj/structure/flora/mushroomcluster = 4,
+		/obj/item/natural/stone = 4,
+		/obj/structure/flora/roguegrass/thorn_bush = 3,
+		/obj/effect/decal/remains/human = 3,
+	)
+	var/list/alone = list(
+		/obj/structure/flora/roguegrass = 50,
+		/obj/item/natural/stone = 50,
+		/obj/effect/decal/remains/human = 40,
+	)
 
 /area/rogue/under/strata
 	var/cave_seed = 0
@@ -28,6 +48,17 @@
 	var/cave_shape = "min_bsp=28;room_fill=56;corridor=1;loops=35;noise=37;coherence=6;steps=5"
 	var/list/turf/cave_landings = list()
 	var/cave_floors = 0
+	var/cave_blend = 3
+	var/cave_blend_share = 50
+	var/cave_outcrop = 55
+	var/cave_rubble_chance = 14
+	var/list/cave_rubble = list(
+		/obj/structure/roguerock = 5,
+		/obj/item/natural/stone = 5,
+		/obj/item/natural/rock = 2,
+	)
+	var/cave_path_reach = 40
+	var/cave_path_stub = 8
 
 /area/rogue/under/strata/proc/generate_caves()
 	if(!length(cave_biomes))
@@ -90,7 +121,7 @@
 	for(var/stair in splittext(rows[levels * world.maxy + 1], ";"))
 		if(stair)
 			carve_cave_stair(splittext(stair, ","), bottom, top)
-	dress_caves(roomy, narrow)
+	dress_caves(roomy, narrow, wet)
 	cave_floors = length(roomy) + length(narrow)
 	log_world("Caves [name] seed [cave_seed]: [cave_floors] floor turfs, [length(wet)] pool turfs and [length(cave_landings)] mouths on [levels] levels in [(REALTIMEOFDAY - started) / 10]s")
 
@@ -117,31 +148,40 @@
 	return cells.Join()
 
 /area/rogue/under/strata/proc/paint_caves(list/rows, offset, z, list/datum/cave_biome/biomes, list/areas, list/roomy, list/narrow, list/wet)
-	var/list/regions = list()
-	for(var/kind in 1 to length(biomes))
-		regions += list(list())
+	var/width = world.maxx
+	var/list/kinds = new /list(width * world.maxy)
 	for(var/cell_y in 1 to world.maxy)
 		var/row = rows[offset + cell_y]
 		for(var/cell_x in 1 to length(row))
 			var/code = text2ascii(row, cell_x)
 			if(code == CAVE_ROCK || code == CAVE_SHAFT)
 				continue
-			var/narrows = code >= 97
+			var/kind = code - (code >= 97 ? 96 : (code < 65 ? 47 : 64))
+			kinds[(cell_y - 1) * width + cell_x] = kind > CAVE_PATCHED ? kind - CAVE_PATCHED : kind
+	var/list/lenders = blend_biomes(kinds, width)
+	var/list/regions = list()
+	for(var/kind in 1 to length(biomes))
+		regions += list(list())
+	for(var/cell_y in 1 to world.maxy)
+		var/row = rows[offset + cell_y]
+		for(var/cell_x in 1 to length(row))
+			var/kind = kinds[(cell_y - 1) * width + cell_x]
+			if(!kind)
+				continue
+			var/code = text2ascii(row, cell_x)
 			var/pooled = code < 65
-			var/kind = code - (narrows ? 96 : (pooled ? 47 : 64))
-			var/patched = kind > CAVE_PATCHED
-			if(patched)
-				kind -= CAVE_PATCHED
+			var/patched = !pooled && code - (code >= 97 ? 96 : 64) > CAVE_PATCHED
 			var/datum/cave_biome/biome = biomes[kind]
+			var/datum/cave_biome/look = pooled ? biome : biomes[lenders[(cell_y - 1) * width + cell_x] || kind]
 			var/turf/spot = locate(cell_x, cell_y, z)
-			spot = spot.ChangeTurf(patched ? biome.patch_type : biome.floor_type, null, CHANGETURF_DEFER_CHANGE | CHANGETURF_IGNORE_AIR)
+			spot = spot.ChangeTurf((patched && look.patch_type) || look.floor_type, null, CHANGETURF_DEFER_CHANGE | CHANGETURF_IGNORE_AIR)
 			regions[kind] += spot
 			if(pooled)
 				wet[spot] = biome.pool
-			else if(narrows)
-				narrow[spot] = biome
+			else if(code >= 97)
+				narrow[spot] = look
 			else
-				roomy[spot] = biome
+				roomy[spot] = look
 	for(var/kind in 1 to length(biomes))
 		if(!length(regions[kind]))
 			continue
@@ -149,6 +189,39 @@
 		var/area/cave = new biome.area_type
 		cave.contents += regions[kind]
 		areas[kind] = cave
+
+/area/rogue/under/strata/proc/blend_biomes(list/kinds, width)
+	var/list/lenders = new /list(length(kinds))
+	if(cave_blend <= 0)
+		return lenders
+	var/list/steps = new /list(length(kinds))
+	var/list/offsets = list(1, -1, width, -width)
+	var/list/frontier = list()
+	for(var/index in 1 to length(kinds))
+		if(!kinds[index])
+			continue
+		for(var/offset in offsets)
+			if(index + offset < 1 || index + offset > length(kinds) || !kinds[index + offset] || kinds[index + offset] == kinds[index])
+				continue
+			lenders[index] = kinds[index + offset]
+			steps[index] = 1
+			frontier += index
+			break
+	var/cursor = 1
+	while(cursor <= length(frontier))
+		var/index = frontier[cursor++]
+		if(steps[index] >= cave_blend)
+			continue
+		for(var/offset in offsets)
+			if(index + offset < 1 || index + offset > length(kinds) || steps[index + offset] || kinds[index + offset] != kinds[index])
+				continue
+			steps[index + offset] = steps[index] + 1
+			lenders[index + offset] = lenders[index]
+			frontier += index + offset
+	for(var/index in frontier)
+		if(!prob(cave_blend_share / steps[index]))
+			lenders[index] = null
+	return lenders
 
 /area/rogue/under/strata/proc/fill_cave_pool(turf/spot, pool)
 	switch(pool)
@@ -181,35 +254,225 @@
 	var/turf/landing = get_step(shaft, direction)
 	var/turf/approach = get_step(landing, direction)
 	for(var/turf/ground as anything in RANGE_TURFS(2, shaft))
-		for(var/obj/growth in ground)
-			if(isstructure(growth) || isitem(growth))
-				qdel(growth)
+		clear_cave_ground(ground)
 	for(var/turf/ground as anything in RANGE_TURFS(1, shaft))
 		if(ground != shaft && ground != landing)
 			ground.ChangeTurf(host_rock, null, CHANGETURF_IGNORE_AIR)
 	for(var/turf/ground as anything in list(landing, approach))
 		ground.ChangeTurf(/turf/open/floor/rogue/dirt/road)
+	for(var/turf/ground as anything in RANGE_TURFS(4, shaft))
+		if(get_dist(ground, shaft) < 2 || !cave_mouth_ground(ground) || cave_mouth_lane(ground, landing, direction))
+			continue
+		if(get_dist(ground, shaft) == 2)
+			if(prob(cave_outcrop))
+				ground.ChangeTurf(host_rock, null, CHANGETURF_IGNORE_AIR)
+		else if(prob(cave_rubble_chance))
+			var/rubble = pickweight(cave_rubble)
+			new rubble(ground)
+	seal_cave_pockets(shaft)
+	wear_cave_path(get_step(approach, direction), direction)
 
-/area/rogue/under/strata/proc/dress_caves(list/roomy, list/narrow)
+/area/rogue/under/strata/proc/clear_cave_ground(turf/ground)
+	for(var/obj/growth in ground)
+		if(!isstructure(growth) && !isitem(growth))
+			continue
+		if(istype(growth, /obj/structure/flora/newtree))
+			for(var/turf/above = GET_TURF_ABOVE(ground), above, above = GET_TURF_ABOVE(above))
+				var/obj/structure/flora/newtree/trunk = locate() in above
+				if(!trunk)
+					break
+				qdel(trunk)
+		qdel(growth)
+
+/area/rogue/under/strata/proc/cave_mouth_ground(turf/open/floor/rogue/ground)
+	if(!istype(ground) || !istype(ground.loc, /area/rogue/outdoors/woods/procedural))
+		return FALSE
+	if(SURFACE_OF(ground) != /turf/open/floor/rogue/grass && SURFACE_OF(ground) != /turf/open/floor/rogue/dirt)
+		return FALSE
+	return !ground.is_flooded() && !ground.is_blocked_turf(TRUE)
+
+/area/rogue/under/strata/proc/cave_mouth_lane(turf/ground, turf/landing, direction)
+	if(direction & (EAST|WEST))
+		return abs(ground.y - landing.y) <= 1 && (ground.x - landing.x) * ((direction & EAST) ? 1 : -1) >= 1
+	return abs(ground.x - landing.x) <= 1 && (ground.y - landing.y) * ((direction & NORTH) ? 1 : -1) >= 1
+
+/area/rogue/under/strata/proc/cave_walkable(turf/ground)
+	return !ground.density && !isopenspace(ground) && !ground.is_blocked_turf(TRUE)
+
+/area/rogue/under/strata/proc/seal_cave_pockets(turf/shaft)
+	var/list/reached = list()
+	var/list/frontier = list()
+	for(var/turf/ground as anything in RANGE_TURFS(5, shaft))
+		if(get_dist(ground, shaft) == 5 && cave_walkable(ground))
+			reached[ground] = TRUE
+			frontier += ground
+	var/cursor = 1
+	while(cursor <= length(frontier))
+		var/turf/here = frontier[cursor++]
+		for(var/direction in GLOB.cardinals)
+			var/turf/next = get_step(here, direction)
+			if(next && !reached[next] && get_dist(next, shaft) < 5 && cave_walkable(next))
+				reached[next] = TRUE
+				frontier += next
+	for(var/turf/ground as anything in RANGE_TURFS(4, shaft))
+		if(!reached[ground] && cave_mouth_ground(ground))
+			ground.ChangeTurf(host_rock, null, CHANGETURF_IGNORE_AIR)
+
+/area/rogue/under/strata/proc/wear_cave_path(turf/from, direction)
+	if(!cave_mouth_ground(from))
+		return
+	var/list/came = list()
+	var/list/paces = list()
+	var/list/frontier = list(from)
+	var/turf/goal
+	came[from] = from
+	paces[from] = 0
+	var/cursor = 1
+	while(cursor <= length(frontier) && !goal)
+		var/turf/here = frontier[cursor++]
+		if(paces[here] >= cave_path_reach)
+			break
+		var/turn = rand(0, 3)
+		for(var/i in 1 to 4)
+			var/turf/next = get_step(here, GLOB.cardinals[(turn + i) % 4 + 1])
+			if(!next || came[next])
+				continue
+			if(is_surface(next, /turf/open/floor/rogue/dirt/road))
+				if(get_dist(next, from) > 2)
+					came[next] = here
+					goal = next
+					break
+				continue
+			if(!cave_mouth_ground(next))
+				continue
+			came[next] = here
+			paces[next] = paces[here] + 1
+			frontier += next
+	if(!goal)
+		var/turf/ahead = from
+		for(var/pace in 1 to cave_path_stub)
+			if(!cave_mouth_ground(ahead))
+				break
+			pave_cave_path(ahead)
+			ahead = get_step(ahead, direction)
+		return
+	var/turf/back = came[goal]
+	while(back)
+		pave_cave_path(back)
+		if(back == from)
+			break
+		back = came[back]
+
+/area/rogue/under/strata/proc/pave_cave_path(turf/ground)
+	for(var/obj/structure/flora/roguegrass/growth in ground)
+		qdel(growth)
+	ground.ChangeTurf(/turf/open/floor/rogue/dirt/road)
+
+/area/rogue/under/strata/proc/dress_caves(list/roomy, list/narrow, list/wet)
+	var/list/grown = list()
+	var/list/solid = list()
 	var/list/crowded = list()
 	for(var/turf/spot as anything in roomy)
-		var/datum/cave_biome/biome = roomy[spot]
-		if(!prob(biome.bulk_chance) || crowded[spot])
-			scatter_cave(spot, biome)
+		if(grown[spot])
 			continue
-		var/growth = pickweight(biome.bulk)
-		new growth(spot)
-		for(var/turf/near as anything in RANGE_TURFS(2, spot))
-			crowded[near] = TRUE
+		var/datum/cave_biome/biome = roomy[spot]
+		if(prob(biome.bulk_chance) && !crowded[spot] && grow_cave_bunch(spot, biome, pickweight(biome.bulk), TRUE, roomy, narrow, grown, solid, crowded))
+			continue
+		if(prob(biome.scatter_chance))
+			grow_cave_bunch(spot, biome, pickweight(biome.scatter), FALSE, roomy, narrow, grown, solid, crowded)
 	for(var/turf/spot as anything in narrow)
-		if(!(locate(/obj/structure/stairs) in spot))
-			scatter_cave(spot, narrow[spot])
+		var/datum/cave_biome/biome = narrow[spot]
+		if(prob(biome.fringe_chance))
+			dress_cave_wall(spot, pickweight(biome.fringe))
+		if(grown[spot])
+			continue
+		if(prob(biome.shore_chance) && cave_poolside(spot, wet))
+			var/growth = pickweight(biome.shore)
+			new growth(spot)
+			grown[spot] = TRUE
+			continue
+		if(prob(biome.scatter_chance))
+			grow_cave_bunch(spot, biome, pickweight(biome.scatter), FALSE, roomy, narrow, grown, solid, crowded)
 
-/area/rogue/under/strata/proc/scatter_cave(turf/spot, datum/cave_biome/biome)
-	if(!prob(biome.scatter_chance))
+/area/rogue/under/strata/proc/cave_poolside(turf/spot, list/wet)
+	if(locate(/obj/structure/stairs) in spot)
+		return FALSE
+	for(var/direction in GLOB.cardinals)
+		if(wet[get_step(spot, direction)])
+			return TRUE
+	return FALSE
+
+/area/rogue/under/strata/proc/dress_cave_wall(turf/spot, kind)
+	var/walls = 0
+	for(var/direction in GLOB.cardinals)
+		if(isclosedturf(get_step(spot, direction)))
+			walls |= direction
+	if(!walls)
 		return
-	var/growth = pickweight(biome.scatter)
-	new growth(spot)
+	if(ispath(kind, /obj/effect/decal/cleanable/dirt/cobweb))
+		if(!(walls & (NORTH|SOUTH)) || !(walls & (EAST|WEST)))
+			return
+		var/obj/effect/decal/cleanable/dirt/cobweb/web = new kind(spot)
+		web.setDir((walls & NORTH) ? ((walls & WEST) ? SOUTH : NORTH) : ((walls & WEST) ? EAST : WEST))
+		return
+	var/list/sides = list()
+	for(var/direction in GLOB.cardinals)
+		if(walls & direction)
+			sides += direction
+	var/side = pick(sides)
+	var/obj/growth = new kind(spot)
+	growth.pixel_x = (side == EAST) ? 32 : ((side == WEST) ? -32 : 0)
+	growth.pixel_y = (side == NORTH) ? 32 : ((side == SOUTH) ? -32 : 0)
+
+/area/rogue/under/strata/proc/grow_cave_bunch(turf/spot, datum/cave_biome/biome, growth, bulky, list/roomy, list/narrow, list/grown, list/solid, list/crowded)
+	var/size = 1
+	var/mean = biome.bunches[growth]
+	if(mean && !prob(biome.alone[growth]))
+		if(!prob(100 / mean))
+			return FALSE
+		size = max(1, round(-mean * log(rand(1, 1000) / 1000), 1))
+	var/reach = CEILING(sqrt(size), 1)
+	var/placed = 0
+	for(var/attempt in 1 to size * 3)
+		var/turf/place = attempt == 1 ? spot : locate(spot.x + round((rand() + rand() - 1) * reach, 1), spot.y + round((rand() + rand() - 1) * reach, 1), spot.z)
+		if(!place || grown[place] || (roomy[place] != biome && (bulky || narrow[place] != biome)))
+			continue
+		if(locate(/obj/structure/stairs) in place)
+			continue
+		if(bulky)
+			if(cave_growth_splits(place, roomy, narrow, solid))
+				continue
+			solid[place] = TRUE
+			for(var/turf/near as anything in RANGE_TURFS(2, place))
+				crowded[near] = TRUE
+		new growth(place)
+		grown[place] = TRUE
+		if(++placed >= size)
+			break
+	return TRUE
+
+/area/rogue/under/strata/proc/cave_growth_splits(turf/spot, list/roomy, list/narrow, list/solid)
+	var/static/list/ring = list(NORTH, NORTHEAST, EAST, SOUTHEAST, SOUTH, SOUTHWEST, WEST, NORTHWEST)
+	var/open = 0
+	for(var/i in 1 to 8)
+		var/turf/near = get_step(spot, ring[i])
+		if(near && (roomy[near] || narrow[near]) && !solid[near])
+			open |= 1 << (i - 1)
+	if(open == 255)
+		return FALSE
+	var/start = 0
+	while(open & (1 << start))
+		start++
+	var/pieces = 0
+	var/reached = FALSE
+	for(var/offset in 1 to 8)
+		var/bit = (start + offset) % 8
+		if(!(open & (1 << bit)))
+			pieces += reached
+			reached = FALSE
+		else if(!(bit % 2))
+			reached = TRUE
+	return pieces > 1
 
 #undef CAVE_ROCK
 #undef CAVE_SHAFT

@@ -58,6 +58,40 @@
 		tier++
 	return tier
 
+/proc/item_quality_prefix(tier)
+	switch(tier)
+		if(ITEM_QUALITY_LOOTED)
+			return ITEM_QUALITY_PREFIX_LOOTED
+		if(ITEM_QUALITY_RUINED)
+			return ITEM_QUALITY_PREFIX_RUINED
+		if(ITEM_QUALITY_AWFUL)
+			return ITEM_QUALITY_PREFIX_AWFUL
+		if(ITEM_QUALITY_CRUDE)
+			return ITEM_QUALITY_PREFIX_CRUDE
+		if(ITEM_QUALITY_ROUGH)
+			return ITEM_QUALITY_PREFIX_ROUGH
+		if(ITEM_QUALITY_FINE)
+			return ITEM_QUALITY_PREFIX_FINE
+		if(ITEM_QUALITY_FLAWLESS)
+			return ITEM_QUALITY_PREFIX_FLAWLESS
+		if(ITEM_QUALITY_MASTERWORK)
+			return ITEM_QUALITY_PREFIX_MASTERWORK
+	return null
+
+/proc/meal_quality_stress(tier)
+	if(tier < ITEM_QUALITY_ROUGH)
+		return /datum/stressevent/meal_quality/crude
+	switch(tier)
+		if(ITEM_QUALITY_ROUGH)
+			return /datum/stressevent/meal_quality/rough
+		if(ITEM_QUALITY_FINE)
+			return /datum/stressevent/meal_quality/fine
+		if(ITEM_QUALITY_FLAWLESS)
+			return /datum/stressevent/meal_quality/flawless
+		if(ITEM_QUALITY_MASTERWORK)
+			return /datum/stressevent/meal_quality/masterwork
+	return null
+
 // PSEUDORANDOMIZATION PROCS
 // Intended to be uses in loops
 

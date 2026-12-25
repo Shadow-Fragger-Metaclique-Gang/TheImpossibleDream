@@ -398,7 +398,7 @@
 	icon_state = "berries"
 	tastes = list("berry" = 1)
 	bitesize = 5
-	list_reagents = list(/datum/reagent/consumable/nutriment = 3, /datum/reagent/water = 5)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 1, /datum/reagent/water = 1)
 	faretype = FARE_NEUTRAL
 	dropshrink = 0.75
 	var/color_index = "good"
@@ -432,6 +432,11 @@
 		)
 
 /obj/item/reagent_containers/food/snacks/grown/berries/rogue/On_Consume(mob/living/eater)
+	var/mob/living/carbon/glutton = eater
+	if(istype(glutton))
+		glutton.add_nausea(JACKBERRY_BITE_NAUSEA)
+		if(glutton.nausea >= JACKBERRY_SICK_NAUSEA)
+			glutton.apply_status_effect(/datum/status_effect/debuff/berry_sickness)
 	..()
 	update_icon()
 
@@ -454,7 +459,7 @@
 	seed = /obj/item/seeds/berryrogue/poison
 	icon_state = "berries"
 	tastes = list("berry" = 1)
-	list_reagents = list(/datum/reagent/berrypoison = 5, /datum/reagent/consumable/nutriment = 3, /datum/reagent/water = 5)
+	list_reagents = list(/datum/reagent/berrypoison = 5, /datum/reagent/consumable/nutriment = 1, /datum/reagent/water = 1)
 	juice_results = list(/datum/reagent/berrypoison = 5, /datum/reagent/consumable/juice/jackberry = JUICE_YIELD)
 	color_index = "bad"
 

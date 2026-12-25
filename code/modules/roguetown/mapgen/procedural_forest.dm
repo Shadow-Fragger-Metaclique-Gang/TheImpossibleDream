@@ -11,6 +11,12 @@
 #define SPAN_FROM 2
 #define SPAN_UNTIL 3
 #define SPAN_OVERHANG 4
+#define FOREST_SHORE "shore"
+#define FOREST_TRAIL "trail"
+#define FOREST_TRAILSIDE "trailside"
+#define FOREST_GLADE "glade"
+#define FOREST_EDGE "edge"
+#define FOREST_DEEP "deep"
 
 /area/rogue/outdoors/woods/procedural
 	name = "The Wild Wood"
@@ -64,8 +70,66 @@
 	)
 	var/list/dense_undergrowth = list(
 		/obj/structure/flora/roguetree/stump,
+		/obj/structure/flora/roguetree/stump/log,
 		/obj/item/natural/rock,
 	)
+	var/thicket_reach = 6
+	var/canopy_step = 1
+	var/shore_reach = 2
+	var/trailside_reach = 2
+	var/dirt_density = 0.55
+	var/dirt_share = 35
+	var/bank_dirt_bonus = 0.2
+	var/list/bunches = list(
+		/obj/structure/flora/roguegrass = 5,
+		/obj/structure/flora/roguegrass/bush = 3,
+		/obj/structure/flora/roguegrass/bush/westleach = 2,
+		/obj/structure/flora/roguegrass/herb/random = 3,
+		/obj/item/grown/log/tree/stick = 2,
+		/obj/item/natural/stone = 3,
+		/obj/structure/flora/roguetree/stump = 2,
+	)
+	var/list/habitats = list(
+		/obj/structure/flora/roguegrass = list(FOREST_GLADE = 5, FOREST_SHORE = 14, FOREST_EDGE = 3, FOREST_DEEP = 2, FOREST_TRAILSIDE = 1),
+		/obj/structure/flora/roguegrass/bush = list(FOREST_EDGE = 8, FOREST_DEEP = 2, FOREST_GLADE = 1),
+		/obj/structure/flora/roguegrass/bush/westleach = list(FOREST_EDGE = 5, FOREST_GLADE = 2),
+		/obj/structure/flora/roguegrass/herb/random = list(FOREST_GLADE = 8, FOREST_EDGE = 2, FOREST_SHORE = 2),
+		/obj/item/grown/log/tree/stick = list(FOREST_DEEP = 5, FOREST_EDGE = 3, FOREST_TRAILSIDE = 3, FOREST_TRAIL = 2),
+		/obj/item/natural/stone = list(FOREST_SHORE = 6, FOREST_TRAIL = 3, FOREST_TRAILSIDE = 2, FOREST_DEEP = 2, FOREST_GLADE = 1),
+		/obj/structure/flora/roguetree/stump = list(FOREST_TRAILSIDE = 8, FOREST_EDGE = 3, FOREST_DEEP = 2),
+		/obj/item/natural/rock = list(FOREST_SHORE = 4, FOREST_DEEP = 3, FOREST_GLADE = 1),
+	)
+	var/list/anywhere = list(FOREST_GLADE = 1, FOREST_SHORE = 1, FOREST_EDGE = 1, FOREST_DEEP = 1, FOREST_TRAILSIDE = 1)
+	var/list/variants = list(
+		/obj/structure/flora/roguegrass = list(
+			FOREST_GLADE = list(
+				/obj/structure/flora/roguegrass = 81,
+				/obj/structure/flora/roguegrass/ausbushes/lavendergrass = 6,
+				/obj/structure/flora/roguegrass/ausbushes/ppflowers = 5,
+				/obj/structure/flora/roguegrass/ausbushes/ywflowers = 5,
+				/obj/structure/flora/roguegrass/ausbushes/brflowers = 3,
+			),
+			FOREST_SHORE = list(
+				/obj/structure/flora/roguegrass = 30,
+				/obj/structure/flora/roguegrass/water = 40,
+				/obj/structure/flora/roguegrass/water/reeds = 30,
+			),
+		),
+		/obj/structure/flora/roguetree/stump = list(
+			FOREST_DEEP = list(
+				/obj/structure/flora/roguetree/stump = 60,
+				/obj/structure/flora/roguetree/stump/log = 40,
+			),
+		),
+	)
+	var/list/bank_growth = list(
+		/obj/structure/flora/roguegrass/water/reeds,
+	)
+	var/hive_type = /obj/structure/beehive/wild
+	var/hive_spacing = 110
+	var/hive_seclusion = 24
+	var/hive_forage = 6
+	var/hives_made = 0
 
 /area/rogue/outdoors/woods/procedural/proc/generate_forest()
 	var/list/turfs_by_z = list()
@@ -118,35 +182,188 @@
 
 	var/thicket = rustg_cnoise_generate("[thicket_fill]", "4", "4", "4", "[width]", "[height]")
 	var/seed = "[rand(1, 1000000)]"
+	var/list/wooded = new /list(width * height)
+	for(var/i in 1 to min(length(thicket), width * height))
+		wooded[i] = text2ascii(thicket, i) == 49
 	var/list/order = list()
+	var/list/boundary = list()
+	var/list/banks = list()
+	var/list/verges = list()
+	var/list/busy = list()
+	var/list/home = new /list(width * height)
+	var/list/spots = list(FOREST_SHORE = list(), FOREST_TRAIL = list(), FOREST_TRAILSIDE = list(), FOREST_GLADE = list(), FOREST_EDGE = list(), FOREST_DEEP = list())
 	for(var/i in 1 to length(cells))
-		if(cells[i] == FOREST_CELL_OPEN)
-			order += i
+		switch(cells[i])
+			if(FOREST_CELL_OUTSIDE)
+				busy += i
+				continue
+			if(FOREST_CELL_TRAIL)
+				busy += i
+				home[i] = FOREST_TRAIL
+				spots[FOREST_TRAIL] += i
+				continue
+			if(FOREST_CELL_OPEN)
+				order += i
+			else
+				continue
+		var/edged = FALSE
+		var/wet = FALSE
+		var/worn = FALSE
+		for(var/direction in GLOB.cardinals)
+			var/next = beside(i, direction, width, height)
+			if(!next)
+				continue
+			if(!wooded[next] != !wooded[i])
+				edged = TRUE
+			if(FOREST_IS_WATER(cells[next]))
+				wet = TRUE
+			else if(cells[next] == FOREST_CELL_TRAIL)
+				worn = TRUE
+		if(edged)
+			boundary += i
+		if(wet)
+			banks += i
+		if(worn)
+			verges += i
 	shuffle_inplace(order)
+	var/list/depth = spread_from(boundary, width, height, thicket_reach)
+	var/list/reach = spread_from(banks, width, height, shore_reach)
+	var/list/wear = spread_from(verges, width, height, trailside_reach)
+	var/list/wanted = list()
+	var/list/soil = list()
+	var/list/richness = new /list(width * height)
+	var/dirt_cells = 0
 
 	for(var/index in order)
 		var/cell_x = (index - 1) % width
 		var/cell_y = round((index - 1) / width)
-		var/turf/open/floor/ground = locate(min_x + cell_x, min_y + cell_y, z)
-		var/in_thicket = length(thicket) >= index && copytext(thicket, index, index + 1) == "1"
+		var/in_thicket = wooded[index]
+		var/deep = depth[index] || thicket_reach + 1
 		var/density = clamp(text2num(rustg_noise_get_at_coordinates(seed, "[cell_x / 14]", "[cell_y / 14]")) || 0, 0, 1)
 		if(!no_trees[index] && prob(in_thicket ? thicket_tree_chance * (0.35 + density) : glade_tree_chance) && can_place_solid(cells, width, height, cell_x, cell_y))
 			cells[index] = FOREST_CELL_SOLID
 			if(prob(80))
-				new /obj/structure/flora/newtree(ground, rand(canopy_min, canopy_max))
+				new /obj/structure/flora/newtree(locate(min_x + cell_x, min_y + cell_y, z), in_thicket ? clamp(canopy_min + round((deep - 1) / canopy_step) + (prob(30) ? pick(-1, 1) : 0), canopy_min, canopy_max) : rand(canopy_min, canopy_max))
 			else
-				new /obj/structure/flora/roguetree(ground)
+				new /obj/structure/flora/roguetree(locate(min_x + cell_x, min_y + cell_y, z))
 			continue
-		if(in_thicket && density > 0.55 && prob(35))
-			ground.ChangeTurf(/turf/open/floor/rogue/dirt)
-		if(!prob(in_thicket ? undergrowth_chance : undergrowth_chance * 0.6))
+		home[index] = reach[index] ? FOREST_SHORE : (wear[index] ? FOREST_TRAILSIDE : (deep <= 1 ? FOREST_EDGE : (in_thicket ? FOREST_DEEP : FOREST_GLADE)))
+		spots[home[index]] += index
+		if(in_thicket && density > dirt_density)
+			dirt_cells++
+		if(in_thicket || reach[index] == 1)
+			soil += index
+			richness[index] = density + (reach[index] == 1 ? bank_dirt_bonus : 0)
+		if(prob(in_thicket ? undergrowth_chance : undergrowth_chance * 0.6))
+			wanted[pickweight(undergrowth)]++
+
+	lay_dirt(soil, richness, round(dirt_cells * dirt_share / 100), width, min_x, min_y, z)
+	var/list/taken = grow_undergrowth(cells, no_trees, home, spots, reach, wanted, width, height, min_x, min_y, z)
+	place_hives(cells, no_trees, home, wooded, taken, order, busy, width, height, min_x, min_y, z)
+
+/area/rogue/outdoors/woods/procedural/proc/spread_from(list/frontier, width, height, limit)
+	var/list/steps = new /list(width * height)
+	for(var/index in frontier)
+		steps[index] = 1
+	var/cursor = 1
+	while(cursor <= length(frontier))
+		var/index = frontier[cursor++]
+		if(steps[index] >= limit)
 			continue
-		var/growth = pickweight(undergrowth)
-		if(growth in dense_undergrowth)
+		for(var/direction in GLOB.cardinals)
+			var/next = beside(index, direction, width, height)
+			if(next && !steps[next])
+				steps[next] = steps[index] + 1
+				frontier += next
+	return steps
+
+/area/rogue/outdoors/woods/procedural/proc/lay_dirt(list/soil, list/richness, amount, width, min_x, min_y, z)
+	if(amount <= 0)
+		return
+	var/list/tally = new /list(101 + round(bank_dirt_bonus * 100))
+	for(var/index in soil)
+		tally[round(richness[index] * 100) + 1]++
+	var/cutoff = length(tally)
+	var/spare = amount
+	while(cutoff > 1 && tally[cutoff] <= spare)
+		spare -= tally[cutoff]
+		cutoff--
+	for(var/index in soil)
+		var/bucket = round(richness[index] * 100) + 1
+		if(bucket < cutoff || (bucket == cutoff && --spare < 0))
+			continue
+		var/turf/open/floor/ground = locate(min_x + (index - 1) % width, min_y + round((index - 1) / width), z)
+		ground.ChangeTurf(/turf/open/floor/rogue/dirt)
+
+/area/rogue/outdoors/woods/procedural/proc/grow_undergrowth(list/cells, list/no_trees, list/home, list/spots, list/reach, list/wanted, width, height, min_x, min_y, z)
+	var/list/taken = new /list(width * height)
+	for(var/growth in wanted)
+		var/list/likes = habitats[growth] || anywhere
+		var/list/odds = list()
+		for(var/habitat in likes)
+			if(length(spots[habitat]))
+				odds[habitat] = likes[habitat] * length(spots[habitat])
+		if(!length(odds))
+			continue
+		var/left = wanted[growth]
+		var/mean = bunches[growth]
+		for(var/attempt in 1 to left * 3)
+			if(left <= 0)
+				break
+			var/habitat = pickweight(odds)
+			var/list/looks = variants[growth]?[habitat]
+			left -= grow_bunch(cells, no_trees, home, reach, taken, likes, pick(spots[habitat]), looks ? pickweight(looks) : growth, mean ? min(left, max(1, round(-mean * log(rand(1, 1000) / 1000), 1))) : 1, width, height, min_x, min_y, z)
+	return taken
+
+/area/rogue/outdoors/woods/procedural/proc/grow_bunch(list/cells, list/no_trees, list/home, list/reach, list/taken, list/likes, seed, kind, size, width, height, min_x, min_y, z)
+	var/dense = (kind in dense_undergrowth)
+	var/bankside = (kind in bank_growth)
+	var/span = CEILING(sqrt(size), 1)
+	. = 0
+	for(var/attempt in 1 to size * 3)
+		var/cell_x = (seed - 1) % width + (attempt == 1 ? 0 : round((rand() + rand() - 1) * span, 1))
+		var/cell_y = round((seed - 1) / width) + (attempt == 1 ? 0 : round((rand() + rand() - 1) * span, 1))
+		if(cell_x < 0 || cell_y < 0 || cell_x >= width || cell_y >= height)
+			continue
+		var/index = cell_x + cell_y * width + 1
+		if(taken[index] || !home[index] || !likes[home[index]] || (bankside && reach[index] != 1))
+			continue
+		if(dense)
 			if(no_trees[index] || !can_place_solid(cells, width, height, cell_x, cell_y))
 				continue
 			cells[index] = FOREST_CELL_SOLID
-		new growth(ground)
+		taken[index] = kind
+		new kind(locate(min_x + cell_x, min_y + cell_y, z))
+		if(++. >= size)
+			break
+
+/area/rogue/outdoors/woods/procedural/proc/place_hives(list/cells, list/no_trees, list/home, list/wooded, list/taken, list/order, list/busy, width, height, min_x, min_y, z)
+	var/list/herbs = list()
+	for(var/index in order)
+		if(ispath(taken[index], /obj/structure/flora/roguegrass/herb))
+			herbs += index
+	if(!hive_type || !length(herbs))
+		return
+	var/list/forage = spread_from(herbs, width, height, hive_forage)
+	var/list/traffic = spread_from(busy, width, height, hive_seclusion)
+	var/list/hives = list()
+	for(var/index in order)
+		if(home[index] != FOREST_EDGE || wooded[index] || taken[index] || no_trees[index] || !forage[index] || traffic[index])
+			continue
+		var/cell_x = (index - 1) % width
+		var/cell_y = round((index - 1) / width)
+		var/crowded = FALSE
+		for(var/hive in hives)
+			if(max(abs((hive - 1) % width - cell_x), abs(round((hive - 1) / width) - cell_y)) < hive_spacing)
+				crowded = TRUE
+				break
+		if(crowded || !can_place_solid(cells, width, height, cell_x, cell_y))
+			continue
+		cells[index] = FOREST_CELL_SOLID
+		hives += index
+		new hive_type(locate(min_x + cell_x, min_y + cell_y, z))
+	hives_made += length(hives)
+	log_world("Forest [name] level [z]: [length(hives)] wild hives")
 
 /area/rogue/outdoors/woods/procedural/proc/can_place_solid(list/cells, width, height, cell_x, cell_y)
 	for(var/offset_y in -1 to 1)
@@ -744,3 +961,9 @@
 #undef SPAN_FROM
 #undef SPAN_UNTIL
 #undef SPAN_OVERHANG
+#undef FOREST_SHORE
+#undef FOREST_TRAIL
+#undef FOREST_TRAILSIDE
+#undef FOREST_GLADE
+#undef FOREST_EDGE
+#undef FOREST_DEEP

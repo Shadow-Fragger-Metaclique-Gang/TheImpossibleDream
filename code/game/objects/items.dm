@@ -1887,24 +1887,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 			skill_level = crafter.get_skill_level(skill_path)
 		tier = roll_skill_quality(skill_level)
 	item_quality = tier
-	var/prefix
-	switch(tier)
-		if(ITEM_QUALITY_LOOTED)
-			prefix = ITEM_QUALITY_PREFIX_LOOTED
-		if(ITEM_QUALITY_RUINED)
-			prefix = ITEM_QUALITY_PREFIX_RUINED
-		if(ITEM_QUALITY_AWFUL)
-			prefix = ITEM_QUALITY_PREFIX_AWFUL
-		if(ITEM_QUALITY_CRUDE)
-			prefix = ITEM_QUALITY_PREFIX_CRUDE
-		if(ITEM_QUALITY_ROUGH)
-			prefix = ITEM_QUALITY_PREFIX_ROUGH
-		if(ITEM_QUALITY_FINE)
-			prefix = ITEM_QUALITY_PREFIX_FINE
-		if(ITEM_QUALITY_FLAWLESS)
-			prefix = ITEM_QUALITY_PREFIX_FLAWLESS
-		if(ITEM_QUALITY_MASTERWORK)
-			prefix = ITEM_QUALITY_PREFIX_MASTERWORK
+	var/prefix = item_quality_prefix(tier)
 	if(prefix)
 		name = "[prefix] [name]"
 	if(!sellprice && !initial(sellprice) && !static_price)
