@@ -345,7 +345,7 @@
 
 /datum/rmb_intent/dual
 	name = "dual"
-	desc = "(RMB) Acts with the hand opposite my active hand, the same as a left click would. Each hand recovers separately. Attacking with my non-dominant hand while the other hand is still recovering is less accurate."
+	desc = "(RMB) Acts with the hand opposite my active hand as if left clicking with it. Attacking with my non-dominant hand while the other hand is still recovering is less accurate."
 	icon_state = "rmbdual"
 	offhand_click = TRUE
 
