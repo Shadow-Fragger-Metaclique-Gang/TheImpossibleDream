@@ -105,6 +105,8 @@ SUBSYSTEM_DEF(liquid)
 		"vis_floor" = SUBMERSION_PRONE_FLUID_THRESHOLD,
 		"soft_hold" = LIQUID_WATERLINE_HOLD_TICKS,
 		"soft_margin" = LIQUID_WATERLINE_MARGIN,
+		"seep_head" = MAX_FLUID_VOLUME,
+		"seep_pulse" = LIQUID_SEEP_PULSE,
 	)
 	for(var/key in config)
 		if(!liquid_check(call_ext(IMPOSSIBLE_RUST, "byond:liquid_config")(key, config[key]), "liquid_config [key]"))

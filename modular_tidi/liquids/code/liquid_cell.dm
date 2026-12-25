@@ -14,6 +14,7 @@
 	var/synced = FALSE
 	var/vis_depth = -1
 	var/puddle_index = 0
+	var/seep_ticks = 0
 
 /turf
 	var/datum/liquid_cell/liquid_cell

@@ -28,6 +28,7 @@ pub const OP_SET_TERRAIN: i32 = 10;
 pub const OP_TAKE: i32 = 11;
 pub const OP_PUT: i32 = 12;
 pub const OP_SET_BASIN: i32 = 13;
+pub const OP_SET_AQUIFER: i32 = 14;
 
 #[derive(Clone, Default)]
 struct Cell {
@@ -54,6 +55,7 @@ pub fn accepts_edit(op: i32, valid_mat: bool, b: i32) -> bool {
         OP_SET => valid_mat && b >= 0,
         OP_SET_SOURCE => valid_mat,
         OP_CLEAR | OP_CLEAR_SOURCE | OP_SET_SINK | OP_CLEAR_SINK | OP_SET_FLOW_DIR | OP_SET_TERRAIN | OP_SET_BASIN => true,
+        OP_SET_AQUIFER => valid_mat || b <= 0,
         _ => false,
     }
 }
@@ -78,6 +80,14 @@ fn unkey(k: u32) -> (i32, i32, i32) {
     (key_x(k), key_y(k), key_z(k))
 }
 
+#[derive(Clone, Copy)]
+struct Seep {
+    mat: u16,
+    every: u16,
+    due: u32,
+    pulses: u32,
+}
+
 #[derive(Default)]
 pub struct Engine {
     pub grid: Grid,
@@ -90,6 +100,10 @@ pub struct Engine {
     last_fall_tick: HashMap<u32, u32>,
     sources: BTreeSet<u32>,
     sinks: BTreeSet<u32>,
+    seeps: BTreeMap<u32, Seep>,
+    seep_head: i32,
+    seep_pulse: i32,
+    seeps_open: bool,
     basins: BTreeSet<u32>,
     wet: BTreeSet<u32>,
     last_reported: HashMap<u32, i32>,
@@ -146,6 +160,8 @@ impl Engine {
             mat_rgb: vec![0],
             mat_flow: vec![1000],
             evap_rate: 1,
+            seep_head: MAX,
+            seep_pulse: MAX / 7,
             fall_min_amt: 10,
             fall_cooldown_ticks: 20,
             ubend_rate: 10,
@@ -237,6 +253,8 @@ impl Engine {
             }
             "max_deltas" => self.max_deltas = v,
             "vis_floor" => self.vis_floor = v.max(0),
+            "seep_head" => self.seep_head = v.clamp(1, MAX),
+            "seep_pulse" => self.seep_pulse = v.clamp(1, MAX),
             "report_edge" => self.add_report_edge(v),
             "soft_hold" => self.soft_hold = v.max(0),
             "soft_margin" => self.soft_margin = v.max(0),
@@ -525,6 +543,23 @@ impl Engine {
                 }
                 OP_PUT => {
                     self.cell_mut(k).mix.put(a as usize, b);
+                }
+                OP_SET_AQUIFER => {
+                    if valid_a && b > 0 {
+                        let due = self.seeps.get(&k).map_or(self.tick_count.wrapping_add(1), |seep| seep.due);
+                        let pulses = self.seeps.get(&k).map_or(0, |seep| seep.pulses);
+                        self.seeps.insert(
+                            k,
+                            Seep {
+                                mat: a as u16,
+                                every: b.min(u16::MAX as i32) as u16,
+                                due,
+                                pulses,
+                            },
+                        );
+                    } else {
+                        self.seeps.remove(&k);
+                    }
                 }
                 OP_SET_BASIN => {
                     let c = self.cell_mut(k);
@@ -972,6 +1007,115 @@ impl Engine {
             self.touch(k);
             self.update_cell(k);
         }
+    }
+
+    fn absorb(&mut self, k: u32, amount: i32) {
+        let total = self.cell(k).fluidsum;
+        let amount = amount.min(total);
+        if amount <= 0 {
+            return;
+        }
+        let mut removed = 0;
+        let mut next = self.cell(k).mix.next_with_vol(0);
+        while let Some(m) = next {
+            next = self.cell(k).mix.next_with_vol(m);
+            let share = (amount * self.cell(k).mix.vol(m) as i32) / total;
+            if share > 0 {
+                removed += self.cell_mut(k).mix.reduce(m, share);
+            }
+        }
+        let mut next = self.cell(k).mix.next_with_vol(0);
+        while let Some(m) = next {
+            next = self.cell(k).mix.next_with_vol(m);
+            if removed >= amount {
+                break;
+            }
+            removed += self.cell_mut(k).mix.reduce(m, amount - removed);
+        }
+        self.drained_mass += removed as i64;
+        self.recompute_sum(k);
+        self.activate(k);
+        self.touch(k);
+        self.wake_neighbors(k);
+    }
+
+    fn landing_room(&self, x: i32, y: i32, z: i32) -> Option<i32> {
+        let mut landing = None;
+        let mut level = z;
+        loop {
+            let bz = self.grid.z_below(level);
+            if bz == 0 || !self.in_bounds(x, y, bz) || self.grid.blocks_flow(x, y, bz) {
+                break;
+            }
+            landing = Some(key(x, y, bz));
+            if !self.grid.is_openspace(x, y, bz) {
+                break;
+            }
+            level = bz;
+        }
+        landing.map(|k| {
+            let c = self.cell(k);
+            (MAX - (c.fluidsum + c.buf_sum)).max(0)
+        })
+    }
+
+    fn seep_interval(k: u32, seep: Seep) -> u32 {
+        let (low, high) = ((seep.every as u32 / 7).max(1), seep.every as u32 * 2);
+        let mut h = k
+            .wrapping_mul(374761393)
+            .wrapping_add(seep.pulses.wrapping_mul(668265263));
+        h = (h ^ (h >> 13)).wrapping_mul(1274126177);
+        h ^= h >> 16;
+        low + h % (high - low + 1)
+    }
+
+    fn process_seeps(&mut self) {
+        let keys: Vec<u32> = self.seeps.keys().copied().collect();
+        let mut open = false;
+        for k in keys {
+            let (x, y, z) = unkey(k);
+            if self.grid.blocks_flow(x, y, z) || self.is_basin(k) || self.cell(k).is_source {
+                continue;
+            }
+            let falls = self.grid.is_openspace(x, y, z).then(|| self.landing_room(x, y, z)).flatten();
+            let keep = match falls {
+                Some(room) if room > 0 => None,
+                Some(_) => Some(0),
+                None => Some(self.seep_head),
+            };
+            if let Some(keep) = keep {
+                let sum = self.cell(k).fluidsum;
+                if sum > keep {
+                    self.absorb(k, sum - keep);
+                }
+                if self.cell(k).fluidsum >= keep {
+                    if let Some(above) = self.open_above(x, y, z) {
+                        let stacked = self.cell(above).fluidsum;
+                        self.absorb(above, stacked);
+                    }
+                }
+            }
+            let c = self.cell(k);
+            let room = keep.map_or(self.seep_pulse, |keep| keep - c.fluidsum).min(MAX - (c.fluidsum + c.buf_sum));
+            open |= room > 0;
+            let seep = self.seeps[&k];
+            if self.tick_count.wrapping_sub(seep.due) >= 1 << 31 {
+                continue;
+            }
+            let due = self.tick_count.wrapping_add(Self::seep_interval(k, seep));
+            if let Some(entry) = self.seeps.get_mut(&k) {
+                entry.due = due;
+                entry.pulses = entry.pulses.wrapping_add(1);
+            }
+            let amount = self.seep_pulse.min(room);
+            if amount > 0 {
+                self.cell_mut(k).mix.add_vol(seep.mat as usize, amount);
+                self.recompute_sum(k);
+                self.activate(k);
+                self.touch(k);
+            }
+        }
+        self.seeps_open = open;
     }
 
     fn sink_mats(&self, k: u32) -> Vec<usize> {
@@ -1644,6 +1788,7 @@ impl Engine {
         let pressure_order: Vec<u32> = self.active.iter().copied().collect();
         self.process_pressure(&pressure_order, &mut events);
         self.process_sources();
+        self.process_seeps();
         self.process_sinks();
         self.process_basins();
         self.equalize_columns();
@@ -1822,6 +1967,7 @@ impl Engine {
     pub fn is_idle(&self) -> bool {
         self.active.is_empty()
             && self.soft_held.is_empty()
+            && !self.seeps_open
             && self.edited.is_empty()
             && self.report_queue.is_empty()
             && self.band_pending.is_empty()

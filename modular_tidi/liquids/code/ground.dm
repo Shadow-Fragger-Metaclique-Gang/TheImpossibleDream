@@ -144,8 +144,6 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 	if(world.time >= next_rain)
 		next_rain = world.time + RAIN_INJECT_INTERVAL
 		inject_rain()
-	if(world.time >= next_seep && length(seeping))
-		seep_aquifers()
 
 /datum/controller/subsystem/liquid/proc/fire_turfs()
 	var/list/turfs = list()

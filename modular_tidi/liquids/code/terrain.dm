@@ -32,6 +32,7 @@
 	var/datum/liquid_cell/carried = liquid_cell
 	var/obj/effect/liquid/old_overlay = liquid_overlay
 	var/was_dense = density
+	var/was_aquifer = istype(src, /turf/closed/mineral/rogue/aquifer)
 	. = ..()
 	var/turf/changed = .
 	if(!changed)
@@ -44,8 +45,10 @@
 	if(was_dense != changed.density)
 		var/turf/above = GET_TURF_ABOVE(changed)
 		above?.set_floor_breach(!changed.density)
-	if(was_dense && !changed.density)
-		changed.expose_aquifers()
+	if(was_dense != changed.density)
+		changed.update_seep()
+	if(was_aquifer || istype(changed, /turf/closed/mineral/rogue/aquifer))
+		changed.update_seep_around()
 	changed.refresh_submersion()
 	changed.refresh_liquid_surface()
 	if(isopenspace(changed))
@@ -58,6 +61,7 @@
 	cell.band = carried.band
 	cell.band_mat = carried.band_mat
 	cell.band_color = carried.band_color
+	cell.seep_ticks = carried.seep_ticks
 	if(carried.source_rate && !cell.source_rate)
 		SSliquid.sources -= src
 		liquid_edit(LIQUID_OP_CLEAR_SOURCE, src)
