@@ -589,6 +589,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 				if(limb.cremation_progress >= 50)
 					if(limb.status == BODYPART_ORGANIC) //Non-organic limbs don't burn
 						limb.skeletonize()
+						limb.charred_bone = TRUE
 						should_update_body = TRUE
 //						limb.drop_limb()
 //						limb.visible_message(span_warning("[src]'s [limb.name] crumbles into ash!"))
@@ -607,6 +608,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			if(head.cremation_progress >= 20)
 				if(head.status == BODYPART_ORGANIC) //Non-organic limbs don't burn
 					head.skeletonize()
+					head.charred_bone = TRUE
 					should_update_body = TRUE
 //					head.drop_limb()
 //					head.visible_message(span_warning("[src]'s head crumbles into ash!"))
@@ -624,6 +626,8 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 		//		visible_message(span_warning("[src]'s body crumbles into a pile of ash!"))
 		//		dust(TRUE, TRUE)
 				chest.skeletonized = TRUE
+				chest.charred_bone = TRUE
+				chest.cremation_progress = 0
 				if(ishuman(src))
 					var/mob/living/carbon/human/H = src
 					qdel(H.underwear)
@@ -632,6 +636,12 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 					if(dna && dna.species && !(NOBLOOD in dna.species.species_traits))
 						blood_volume = 0
 					dna.species.species_traits |= NOBLOOD
+	else if(chest)
+		chest.cremation_progress += rand(2, 5)
+		if(chest.cremation_progress >= CORPSE_ASH_PROGRESS)
+			visible_message(span_warning("[src]'s body crumbles into a pile of ash!"))
+			dust(TRUE, TRUE)
+			return
 
 	if(should_update_body)
 		update_body()

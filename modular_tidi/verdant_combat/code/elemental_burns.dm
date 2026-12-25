@@ -28,16 +28,19 @@ GLOBAL_LIST_INIT(destructible_organ_slots, list(
 	var/burn_chance = calculate_crit_chance(damage_dividend, dam, resistance, base_multiplier = 25, dam_divisor = 2.5, resistance_penalty = 12, armor_resistance = armor_resistance)
 	. = try_add_crit_wound(elemental_burn_wound(bclass), damage_dividend, dam, resistance, burn_chance, CRIT_BURN_DIVISOR, CRIT_BURN_THRESHOLD)
 	if(. && bclass != BCLASS_FROST)
-		queue_charred_bone()
+		queue_charred_bone(bclass != BCLASS_ACID)
 
-/obj/item/bodypart/proc/burn_to_bone(datum/harm_source/culprit, harm_means)
+/obj/item/bodypart/proc/burn_to_bone(datum/harm_source/culprit, harm_means, charred = TRUE)
 	if(!owner || skeletonized || (owner.status_flags & GODMODE))
 		return
 	var/mob/living/carbon/victim = owner
 	var/blamed = victim.resume_harm(culprit, "burns", harm_means)
-	victim.visible_message(span_danger("<B>[victim]'s [name] burns down to charred bone!</B>"), span_userdanger("My [name] burns down to charred bone!"))
+	if(charred)
+		victim.visible_message(span_danger("<B>[victim]'s [name] burns down to charred bone!</B>"), span_userdanger("My [name] burns down to charred bone!"))
+	else
+		victim.visible_message(span_danger("<B>[victim]'s [name] is eaten down to bare bone!</B>"), span_userdanger("My [name] is eaten down to bare bone!"))
 	skeletonize()
-	charred_bone = TRUE
+	charred_bone = charred
 	var/lost_vital_organ = FALSE
 	for(var/slot in GLOB.destructible_organ_slots)
 		var/obj/item/organ/organ = victim.getorganslot(slot)
@@ -54,6 +57,25 @@ GLOBAL_LIST_INIT(destructible_organ_slots, list(
 	update_limb()
 	update_disabled()
 	victim.update_body()
+
+/mob/living/carbon/proc/waste_corpse(zone, amount, burns)
+	var/obj/item/bodypart/part = get_bodypart(zone)
+	if(!part || !part.is_organic_limb())
+		return FALSE
+	part.cremation_progress = max(part.cremation_progress, 0) + amount
+	if(!part.skeletonized)
+		if(part.cremation_progress >= CORPSE_BONE_PROGRESS)
+			part.cremation_progress = 0
+			part.burn_to_bone(null, null, burns)
+		return FALSE
+	if(part.cremation_progress < CORPSE_ASH_PROGRESS)
+		return FALSE
+	if(zone != BODY_ZONE_CHEST)
+		part.drop_limb(FALSE, TRUE)
+		return FALSE
+	visible_message(span_warning(burns ? "[src]'s body crumbles into a pile of ash!" : "[src]'s body dissolves down to a heap of bones!"))
+	dust(burns, TRUE)
+	return TRUE
 
 /obj/item/bodypart/proc/random_burnable_organ()
 	var/list/candidates = list()

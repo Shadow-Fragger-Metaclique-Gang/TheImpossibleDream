@@ -10,6 +10,7 @@
 		{ "Up": true, "Down": true },
 		{ "Up": true, "Down": true },
 		{ "Up": true, "Down": true },
+		{ "Up": true, "Down": true },
 		{ "Down": true }
 	],
 	"space_empty_levels": 0,

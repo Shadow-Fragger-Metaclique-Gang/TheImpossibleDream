@@ -32,7 +32,9 @@
 		return
 	if(L.movement_type & FLYING)
 		return
-	L.SoakMob(FULL_BODY)
+	var/turf/bed = swim_surface_bed()
+	if(bed.liquid_douse_depth())
+		L.SoakMob(FULL_BODY)
 	if(istype(oldLoc, type))
 		playsound(AM, pick('sound/foley/watermove (1).ogg','sound/foley/watermove (2).ogg'), 100, FALSE)
 	else

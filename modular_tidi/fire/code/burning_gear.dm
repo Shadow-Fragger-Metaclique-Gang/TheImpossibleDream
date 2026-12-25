@@ -121,7 +121,43 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 /obj/item/clothing/proc/burnt_out(zone)
 	return obj_broken || get_zone_integrity_ratio(zone) <= 0
 
+/obj/item/clothing
+	var/scorch = 0
+	var/unscorched_color
+
+/obj/item/clothing/proc/add_scorch(amount)
+	if(round(clamp(scorch + amount, 0, 1) * GEAR_SCORCH_STEPS) == round(scorch * GEAR_SCORCH_STEPS))
+		scorch = clamp(scorch + amount, 0, 1)
+		return
+	if(!round(scorch * GEAR_SCORCH_STEPS))
+		unscorched_color = color
+	scorch = clamp(scorch + amount, 0, 1)
+	show_scorch()
+	update_slot_icon()
+
+/obj/item/clothing/proc/show_scorch()
+	if(islist(unscorched_color))
+		return
+	color = round(scorch * GEAR_SCORCH_STEPS) ? BlendRGB(unscorched_color || "#ffffff", GEAR_SCORCH_COLOR, round(scorch * GEAR_SCORCH_STEPS) / GEAR_SCORCH_STEPS * GEAR_SCORCH_DEPTH) : unscorched_color
+
+/obj/item/clothing/update_atom_colour()
+	. = ..()
+	if(round(scorch * GEAR_SCORCH_STEPS))
+		unscorched_color = color
+		show_scorch()
+
+/obj/item/clothing/obj_fix(mob/user, full_repair = TRUE)
+	. = ..()
+	if(full_repair && scorch)
+		add_scorch(-scorch)
+
+/obj/item/clothing/fire_act(added, maxstacks)
+	. = ..()
+	if(resistance_flags & ON_FIRE)
+		add_scorch(GEAR_SCORCH_LIT)
+
 /obj/item/clothing/proc/burn_zone(zone, fraction)
+	add_scorch(fraction * GEAR_SCORCH_RATE)
 	if(!has_zone_integrity(zone))
 		take_damage(max(1, max_integrity * (1 - integrity_failure) * fraction), BURN, "fire", FALSE, null, 100)
 		return
@@ -158,6 +194,29 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 		new /obj/effect/temp_visual/fire_flash(get_turf(src))
 	if(blamed)
 		pause_harm()
+
+/mob/living/proc/engulf(zone)
+	return set_alight(GEAR_ENGULF_STRENGTH, zone)
+
+/mob/living/carbon/human/engulf(zone)
+	if(QDELETED(src) || HAS_TRAIT(src, TRAIT_NOFIRE) || ("lava" in weather_immunities) || has_status_effect(/datum/status_effect/buff/emberward))
+		return FALSE
+	zone = check_zone(zone || pick(GLOB.gear_fire_zones))
+	if(!get_bodypart(zone))
+		return FALSE
+	var/obj/item/clothing/layer = next_layer(zone)
+	var/list/stats = layer?.fire_material() ? GLOB.gear_fire_materials[layer.fire_material()] : null
+	if(layer && !stats)
+		return FALSE
+	var/blamed = !live_harm_source() && face_hazard("fire")
+	var/datum/status_effect/fire_handler/fire_stacks/gear/fire = gear_fire()
+	if(layer)
+		fire?.light_gear(layer, zone, stats[3])
+	else
+		fire?.light_skin(zone, SKIN_FLAME_TICKS + GEAR_ENGULF_STRENGTH)
+	if(blamed)
+		pause_harm()
+	return !!fire
 
 /mob/living/proc/catch_fire(strength, zone)
 	var/datum/status_effect/fire_handler/fire_stacks/afterburn/burn = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/afterburn)
@@ -257,10 +316,10 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 		return TRUE
 	return ..()
 
-/obj/item/bodypart/proc/queue_charred_bone()
+/obj/item/bodypart/proc/queue_charred_bone(charred = TRUE)
 	if(!burn_was_maxed || skeletonized || !is_organic_limb())
 		return
-	addtimer(CALLBACK(src, PROC_REF(burn_to_bone), owner.live_harm_source(), owner.damage_record?.means), 0)
+	addtimer(CALLBACK(src, PROC_REF(burn_to_bone), owner.live_harm_source(), owner.damage_record?.means, charred), 0)
 
 /obj/item/bodypart/proc/char_in_flames(damage)
 	queue_charred_bone()

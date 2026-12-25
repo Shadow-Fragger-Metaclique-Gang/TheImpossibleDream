@@ -55,11 +55,15 @@
 	clawfootstep = FOOTSTEP_WATER
 	heavyfootstep = FOOTSTEP_WATER
 	var/flows = FALSE
+	var/bed_liquid = WATER
+	var/bed_rate = LIQUID_BED_SOURCE_RATE
 
 /turf/open/floor/rogue/water_bed/Initialize(mapload)
 	. = ..()
-	set_liquid(WATER, MAX_FLUID_VOLUME)
-	make_liquid_source(LIQUID_BED_SOURCE_RATE, WATER)
+	set_liquid(bed_liquid, MAX_FLUID_VOLUME)
+	make_liquid_source(bed_rate, bed_liquid)
+	if(bed_liquid != WATER)
+		SSliquid.reactive_turfs -= src
 	if(flows)
 		set_liquid_flow(dir)
 
@@ -70,6 +74,32 @@
 	. = ..()
 	if(flows)
 		set_liquid_flow(dir)
+
+/turf/open/floor/rogue/water_bed/lava
+	name = "lava bed"
+	desc = "Scorched rock under molten stone."
+	light_outer_range = 4
+	light_power = 0.75
+	light_color = LIGHT_COLOR_LAVA
+	bed_liquid = /datum/liquid/lava
+	bed_rate = LIQUID_HAZARD_SOURCE_RATE
+
+/turf/open/floor/rogue/water_bed/lava/Initialize(mapload)
+	. = ..()
+	SSliquid.lava_beds[src] = TRUE
+
+/turf/open/floor/rogue/water_bed/lava/Destroy()
+	SSliquid.lava_beds -= src
+	return ..()
+
+/turf/open/floor/rogue/water_bed/acid
+	name = "acid bed"
+	desc = "Pitted rock under a pool of acid."
+	light_outer_range = 4
+	light_power = 1
+	light_color = "#56ff0d"
+	bed_liquid = /datum/liquid/acid
+	bed_rate = LIQUID_HAZARD_SOURCE_RATE
 
 /turf/open/floor/rogue/water_bed/river
 	name = "river bottom"

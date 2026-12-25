@@ -20,21 +20,82 @@
 		return FALSE
 	return TRUE
 
-/proc/scorch_mob(mob/living/L, tox_loss, oxy_loss, ignite, message)
-	var/def_zone_random = pick(BODY_ZONE_CHEST, BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_ARM, BODY_ZONE_R_LEG)
+GLOBAL_LIST_INIT(liquid_zone_heights, list(BODY_ZONE_L_LEG = 0, BODY_ZONE_R_LEG = 0, BODY_ZONE_L_ARM = LIQUID_ARM_HEIGHT, BODY_ZONE_R_ARM = LIQUID_ARM_HEIGHT, BODY_ZONE_CHEST = LIQUID_CHEST_HEIGHT, BODY_ZONE_HEAD = LIQUID_HEAD_HEIGHT))
+
+/mob/living/proc/liquid_reach()
+	var/turf/T = loc
+	if(!isturf(T))
+		return -1
+	if(!(mobility_flags & MOBILITY_STAND))
+		return SUBMERSION_LINE_COVERED
+	return compute_submersion_line(T)
+
+/turf/proc/scalding()
+	var/datum/liquid_cell/cell = liquid_cell
+	if(!cell)
+		return FALSE
+	var/datum/liquid/fluid = cell.source_type ? GLOB.liquid_types[cell.source_type] : ((cell.band_mat >= 1 && cell.band_mat <= length(GLOB.liquid_mat_paths)) ? GLOB.liquid_types[GLOB.liquid_mat_paths[cell.band_mat]] : null)
+	return fluid && !fluid.swimmable
+
+/turf/proc/swimmers_turf()
+	var/turf/above = GET_TURF_ABOVE(src)
+	return (above && isopenspace(above) && above.swim_surface_bed() == src) ? above : null
+
+/proc/scorch_mob(mob/living/L, strike, wasting, tox_loss, oxy_loss, ignite, message)
+	var/reach = L.liquid_reach()
+	if(reach < 0)
+		return
 	L.face_hazard(ignite ? "lava" : "acid")
-	L.adjustFireLoss(30)
+	if(!iscarbon(L))
+		L.adjustFireLoss(30)
+		if(tox_loss)
+			L.adjustToxLoss(tox_loss)
+		L.adjustOxyLoss(oxy_loss)
+		if(ignite)
+			L.engulf()
+		arcyne_strike(L, L, null, strike, pick(BODY_ZONE_CHEST, BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_ARM, BODY_ZONE_R_LEG), BCLASS_BURN, AP_BSTEEL, ignite ? "lava" : "acid", TRUE, FALSE, FALSE, BURN, 0, 0, 10)
+		to_chat(L, span_userdanger(message))
+		if(prob(50))
+			L.emote("superagony")
+		if(!L.mind && L.getFireLoss() > 300)
+			L.dust(TRUE, FALSE, TRUE)
+		return
+	var/mob/living/carbon/victim = L
+	var/corpse = victim.stat == DEAD
+	for(var/zone in GLOB.liquid_zone_heights)
+		if(GLOB.liquid_zone_heights[zone] > reach)
+			continue
+		if(corpse)
+			if(victim.waste_corpse(zone, wasting, ignite))
+				return
+			continue
+		var/obj/item/bodypart/part = victim.get_bodypart(zone)
+		if(!part)
+			continue
+		if(ignite && !part.skeletonized && part.get_damage() >= part.max_damage)
+			part.burn_to_bone(victim.live_harm_source(), "lava")
+		else
+			arcyne_strike(victim, victim, null, strike, zone, ignite ? BCLASS_BURN : BCLASS_ACID, AP_BSTEEL, ignite ? "lava" : "acid", TRUE, TRUE, FALSE, BURN, 0, TRUE, 10)
+		if(QDELETED(victim))
+			return
+		if(ignite)
+			victim.engulf(zone)
+	if(corpse)
+		return
 	if(tox_loss)
-		L.adjustToxLoss(tox_loss)
-	L.adjustOxyLoss(oxy_loss)
-	if(ignite)
-		L.fire_act(99, 99)
-	arcyne_strike(L, L, null, 70, def_zone_random, BCLASS_BURN, AP_BSTEEL, "acid", TRUE, FALSE, FALSE, BURN, 0, 0, 10)
-	to_chat(L, span_userdanger(message))
-	if(prob(50))
-		L.emote("superagony")
-	if(!L.mind && L.getFireLoss() > 300)
-		L.dust(TRUE, FALSE, TRUE)
+		victim.adjustToxLoss(tox_loss)
+	victim.adjustOxyLoss(oxy_loss)
+	to_chat(victim, span_userdanger(message))
+	if(victim.stat == CONSCIOUS && prob(50))
+		victim.emote("superagony")
+
+/proc/lava_kindle(turf/level)
+	if(!level || !SSfire.live)
+		return
+	var/turf/open/near = get_step(level, pick(GLOB.cardinals))
+	if(!istype(near) || isopenspace(near) || near.liquid_art || LIQUID_REACHES(near, MIN_FLUID_VOLUME))
+		return
+	near.expose_to_flame(TRUE)
 
 /proc/lava_scorch(atom/movable/thing)
 	if(!lava_will_burn(thing))
@@ -56,7 +117,7 @@
 		var/obj/item/clothing/H = C.get_item_by_slot(SLOT_HEAD)
 		if(S && H && S.clothing_flags & LAVAPROTECT && H.clothing_flags & LAVAPROTECT)
 			return TRUE
-	scorch_mob(L, 0, 30, TRUE, "THE LAVA BURNS!")
+	scorch_mob(L, LAVA_ZONE_STRIKE, LAVA_CORPSE_WASTING, 0, 30, TRUE, "THE LAVA BURNS!")
 	return TRUE
 
 /proc/acid_scorch(atom/movable/thing)
@@ -82,15 +143,24 @@
 		var/mob/living/mount = buckle_check
 		if("lava" in mount.weather_immunities)
 			return TRUE
+	var/reach = L.liquid_reach()
 	for(var/obj/item/clothing/C in L.contents)
 		if(C.resistance_flags & (ACID_PROOF|INDESTRUCTIBLE))
+			continue
+		if(reach < SUBMERSION_LINE_COVERED && !acid_reaches(C, reach))
 			continue
 		C.obj_integrity -= C.max_integrity * 0.1
 		if(C.obj_integrity <= 0)
 			to_chat(L, span_danger("Your [C.name] is destroyed by the acid!"))
 			qdel(C)
-	scorch_mob(L, 15, 15, FALSE, "THE ACID BURNS!")
+	scorch_mob(L, ACID_ZONE_STRIKE, ACID_CORPSE_WASTING, 15, 15, FALSE, "THE ACID BURNS!")
 	return TRUE
+
+/proc/acid_reaches(obj/item/clothing/worn, reach)
+	for(var/zone in GLOB.liquid_zone_heights)
+		if(GLOB.liquid_zone_heights[zone] <= reach && zone2covered(zone, worn.body_parts_covered_dynamic))
+			return TRUE
+	return FALSE
 
 /mob/living/carbon/human/proc/try_attach_leech(deep)
 	var/turf/T = loc
@@ -145,6 +215,7 @@
 /datum/liquid/lava/on_enter(atom/movable/AM, turf/T, amount, depth)
 	if(iseffect(AM) || lava_bridged(T) || !lava_scorch(AM))
 		return
+	SSliquid.rouse(T)
 	if(ishuman(AM))
 		playsound(T, 'sound/misc/lava_death.ogg', 100, FALSE)
 
@@ -155,27 +226,41 @@
 		return FALSE
 	if(lava_bridged(T))
 		return TRUE
+	var/busy = !T.liquid_cell?.source_rate
 	for(var/atom/movable/thing as anything in T)
-		if(!iseffect(thing))
-			lava_scorch(thing)
-	return TRUE
+		if(!iseffect(thing) && lava_scorch(thing))
+			busy = TRUE
+	var/turf/surface = T.swimmers_turf()
+	if(surface && !lava_bridged(surface))
+		for(var/mob/living/swimmer in surface)
+			if(lava_scorch(swimmer))
+				busy = TRUE
+	if(!T.liquid_cell?.source_rate)
+		lava_kindle(T)
+	return busy
 
 /datum/liquid/acid
 	reactive = TRUE
 
 /datum/liquid/acid/on_enter(atom/movable/AM, turf/T, amount, depth)
-	if(!iseffect(AM) && !lava_bridged(T))
-		acid_scorch(AM)
+	if(!iseffect(AM) && !lava_bridged(T) && acid_scorch(AM))
+		SSliquid.rouse(T)
 
 /datum/liquid/acid/react(turf/T, amount, list/amounts)
 	if(amount >= LIQUID_OBSIDIAN_DISSOLVE_COST)
 		dissolve_obsidian(T)
 	if(lava_bridged(T))
 		return TRUE
+	var/busy = !T.liquid_cell?.source_rate
 	for(var/atom/movable/thing as anything in T)
-		if(!iseffect(thing))
-			acid_scorch(thing)
-	return TRUE
+		if(!iseffect(thing) && acid_scorch(thing))
+			busy = TRUE
+	var/turf/surface = T.swimmers_turf()
+	if(surface && !lava_bridged(surface))
+		for(var/mob/living/swimmer in surface)
+			if(acid_scorch(swimmer))
+				busy = TRUE
+	return busy
 
 /datum/liquid/murk/on_enter(atom/movable/AM, turf/T, amount, depth)
 	if(ishuman(AM))
@@ -283,6 +368,18 @@
 /datum/controller/subsystem/liquid
 	var/list/reactive_turfs = list()
 	var/next_reaction = 0
+	var/list/lava_beds = list()
+	var/next_kindle = 0
+
+/datum/controller/subsystem/liquid/proc/rouse(turf/T)
+	var/turf/pool = isopenspace(T) ? T.swim_surface_bed() : T
+	if(pool)
+		reactive_turfs[pool] = TRUE
+
+/datum/controller/subsystem/liquid/proc/kindle_shores()
+	next_kindle = world.time + LIQUID_REACTION_INTERVAL
+	for(var/turf/bed as anything in lava_beds)
+		lava_kindle(GET_TURF_ABOVE(bed))
 
 /datum/controller/subsystem/liquid/proc/track_reactive(turf/T, mat)
 	if(mat)
@@ -296,7 +393,7 @@
 /datum/controller/subsystem/liquid/proc/reactive_neighbors(turf/T, list/found)
 	for(var/direction in GLOB.cardinals)
 		var/turf/neighbor = get_step(T, direction)
-		if(!neighbor || neighbor.liquid_art || reactive_turfs[neighbor] || !LIQUID_REACHES(neighbor, MIN_FLUID_VOLUME))
+		if(!neighbor || neighbor.liquid_art || reactive_turfs[neighbor] || neighbor.liquid_cell?.source_rate || !LIQUID_REACHES(neighbor, MIN_FLUID_VOLUME))
 			continue
 		var/list/amounts = neighbor.liquid_amounts()
 		for(var/path in amounts)
@@ -345,6 +442,8 @@
 		if(M.stat == DEAD || !M.reagents)
 			continue
 		var/turf/T = M.loc
+		if(isopenspace(T))
+			T = M.submersion_exempt ? null : T.swim_surface_bed()
 		if(!isturf(T) || !T.liquid_cell?.puddle_index)
 			continue
 		var/depth = LIQUID_DEPTH(T)
@@ -364,6 +463,8 @@
 	if(!AM.anchored && !AM.throwing && (liquid_cell?.flow_dir || isopenspace(src)) && current_dir())
 		SSliquid.currents[src] = TRUE
 	if(!liquid_cell || !DEPTH_REACHES(liquid_cell.reported_depth, MIN_FLUID_VOLUME) || AM.throwing || QDELETED(AM))
+		if(isopenspace(src) && isliving(AM) && !AM.throwing && !QDELETED(AM))
+			surface_touch(AM)
 		return
 	if(AM.is_burning())
 		var/douse = liquid_douse_depth()
@@ -383,3 +484,17 @@
 			return
 		if(touches)
 			fluid.touch(AM, amounts[path], depth)
+
+/turf/proc/surface_touch(mob/living/swimmer)
+	var/turf/bed = swim_surface_bed()
+	if(!bed || swimmer.submersion_exempt || (swimmer.movement_type & FLYING))
+		return
+	var/list/amounts = bed.liquid_amounts()
+	for(var/path in amounts)
+		var/datum/liquid/fluid = GLOB.liquid_types[path]
+		if(!fluid || amounts[path] < MIN_FLUID_VOLUME)
+			continue
+		fluid.on_enter(swimmer, src, amounts[path], LIQUID_REPORTED(bed))
+		if(QDELETED(swimmer) || swimmer.loc != src)
+			return
+		fluid.touch(swimmer, amounts[path], LIQUID_REPORTED(bed))

@@ -1,5 +1,6 @@
 /area/rogue/under/strata/horde
 	cave_mouths = 5
+	cave_bedrock = 1
 	cave_biomes = list(
 		/datum/cave_biome/hollows,
 		/datum/cave_biome/weeping,
@@ -177,6 +178,8 @@
 	floor_type = /turf/open/floor/rogue/dirt
 	patch_type = /turf/open/floor/rogue/stone/naturalstone
 	patch_cover = 30
+	pool = "a"
+	pool_cover = 4
 	scatter_chance = 24
 	scatter = list(
 		/obj/structure/flora/tinymushrooms = 50,

@@ -11,6 +11,7 @@ pub struct Params {
     pub w: i32,
     pub h: i32,
     pub levels: usize,
+    pub solid: usize,
     pub seed: u64,
     pub border: i32,
     pub rim: i32,
@@ -23,6 +24,7 @@ pub struct Params {
     pub link_gap: i32,
     pub tunnel_max: usize,
     pub pocket_min: usize,
+    pub island_min: usize,
     pub region: i32,
     pub pool_min: i32,
     pub pool_max: i32,
@@ -50,6 +52,7 @@ impl Params {
             w: num("w", 0)?,
             h: num("h", 0)?,
             levels,
+            solid: (num("solid", 0)?.max(0) as usize).min(levels - 1),
             seed: num("seed", 1)?.max(1) as u64,
             border: num("border", 4)?.max(1),
             rim: num("rim", 2)?,
@@ -62,6 +65,7 @@ impl Params {
             link_gap: num("link_gap", 40)?,
             tunnel_max: num("tunnel_max", 24)?.max(1) as usize,
             pocket_min: num("pocket_min", 40)?.max(1) as usize,
+            island_min: num("island_min", 400)?.max(1) as usize,
             region: num("region", 56)?.max(8),
             pool_min: num("pool_min", 10)?,
             pool_max: num("pool_max", 60)?,
@@ -134,6 +138,7 @@ pub struct Stack {
     pub levels: Vec<Level>,
     pub stairs: Vec<Stair>,
     pub rooms: Vec<Room>,
+    pub solid: usize,
 }
 
 struct Grid {
@@ -158,6 +163,15 @@ impl Grid {
     fn around(&self, index: usize, reach: i32) -> impl Iterator<Item = usize> + '_ {
         let (x, y) = self.xy(index);
         (-reach..=reach).flat_map(move |dy| (-reach..=reach).filter_map(move |dx| self.at(x + dx, y + dy)))
+    }
+
+    fn labels(&self, open: &[bool]) -> (Vec<usize>, usize) {
+        let pieces = self.pieces(open);
+        let mut labels = vec![0usize; open.len()];
+        for (number, piece) in pieces.iter().enumerate() {
+            piece.iter().for_each(|index| labels[*index] = number + 1);
+        }
+        (labels, pieces.len())
     }
 
     fn pieces(&self, open: &[bool]) -> Vec<Vec<usize>> {
@@ -244,8 +258,8 @@ impl Stack {
                 }
             }
             let below = levels.last().map(|lower| lower.open.as_slice());
-            let mut open = bsp::carve(params.w, params.h, &allowed, below, &params.shape, &mut rng);
-            join(&grid, &mut open, &allowed, params.pocket_min);
+            let mut open = if level < params.solid { vec![false; size] } else { bsp::carve(params.w, params.h, &allowed, below, &params.shape, &mut rng) };
+            join(&grid, &mut open, &allowed, params.pocket_min, params.island_min);
             let biome = biomes(&grid, &params.mix[level], params.region, &mut rng);
             levels.push(Level {
                 patch: patches(&grid, &biome, &params.patches, &mut rng),
@@ -259,9 +273,10 @@ impl Stack {
                 room: vec![0; size],
             });
         }
-        let mut stack = Stack { w: params.w, h: params.h, levels, stairs: Vec::new(), rooms: Vec::new() };
-        for lower in 0..params.levels - 1 {
+        let mut stack = Stack { w: params.w, h: params.h, levels, stairs: Vec::new(), rooms: Vec::new(), solid: params.solid };
+        for lower in params.solid..params.levels - 1 {
             stack.link(&grid, params, lower, None, &mut rng);
+            stack.bridge(&grid, params, lower, &mut rng);
         }
         if params.mouths > 0 {
             let surface: Vec<bool> = (0..size).map(|index| !taken(params.levels, index)).collect();
@@ -421,7 +436,12 @@ impl Stack {
         rng.shuffle(&mut sites);
         let clear = params.keep_top + 8;
         let mut made: Vec<(i32, i32)> = Vec::new();
-        for (gap, room) in [(params.link_gap, 3), (params.link_gap, 2), (params.link_gap / 2, 2), (params.link_gap / 4, 2)] {
+        let (labels, count) = grid.labels(&self.levels[lower].open);
+        let mut served = vec![surface.is_none(); count + 1];
+        for (gap, room, spread) in [(params.link_gap, 3, true), (params.link_gap, 2, true), (params.link_gap / 2, 2, true), (params.link_gap / 4, 2, true), (params.link_gap, 3, false), (params.link_gap, 2, false), (params.link_gap / 2, 2, false), (params.link_gap / 4, 2, false)] {
+            if spread && surface.is_none() {
+                continue;
+            }
             for (stair, dir, dx, dy) in &sites {
                 if made.len() >= wanted {
                     return;
@@ -430,18 +450,80 @@ impl Stack {
                 if params.keep_x >= 0 && (x - params.keep_x).abs().max((y - params.keep_y).abs()) <= clear {
                     continue;
                 }
+                let island = grid.at(x - dx, y - dy).map_or(0, |back| labels[back]);
+                if spread && served[island] {
+                    continue;
+                }
                 if made.iter().any(|(mx, my)| (mx - x).abs().max((my - y).abs()) < gap) {
                     continue;
                 }
-                if self.place_stair(grid, params, lower, surface.map(|ground| (ground, room)), (x, y), (*dx, *dy)) {
+                if self.place_stair(grid, params, lower, surface.map(|ground| (ground, room)), (x, y), (*dx, *dy), None) {
                     self.stairs.push(Stair { level: lower, x, y, dir: *dir });
                     made.push((x, y));
+                    served[island] = true;
                 }
             }
         }
     }
 
-    fn place_stair(&mut self, grid: &Grid, params: &Params, lower: usize, surface: Option<(&[bool], i32)>, at: (i32, i32), ahead: (i32, i32)) -> bool {
+    fn bridge(&mut self, grid: &Grid, params: &Params, lower: usize, rng: &mut Rng) {
+        let upper = lower + 1;
+        let pieces = grid.pieces(&self.levels[upper].open);
+        if pieces.len() < 2 {
+            return;
+        }
+        let (labels, count) = grid.labels(&self.levels[upper].open);
+        let mut served = vec![false; count + 1];
+        for stair in self.stairs.iter().filter(|stair| stair.level == lower) {
+            let landing = DIRS.iter().find(|(dir, _, _)| *dir == stair.dir).and_then(|(_, dx, dy)| grid.at(stair.x + dx, stair.y + dy));
+            if let Some(landing) = landing {
+                served[labels[landing]] = true;
+            }
+        }
+        let clear = params.keep_top + 8;
+        for piece in &pieces {
+            let island = labels[piece[0]];
+            if served[island] {
+                continue;
+            }
+            let mut near = vec![false; labels.len()];
+            let mut ring: VecDeque<(usize, usize)> = piece.iter().map(|index| (*index, 0)).collect();
+            piece.iter().for_each(|index| near[*index] = true);
+            while let Some((index, steps)) = ring.pop_front() {
+                if steps >= params.tunnel_max / 3 {
+                    continue;
+                }
+                for next in grid.beside(index) {
+                    if !near[next] {
+                        near[next] = true;
+                        ring.push_back((next, steps + 1));
+                    }
+                }
+            }
+            let mut sites: Vec<(usize, u8, i32, i32)> = (0..labels.len())
+                .filter(|index| near[*index] && !self.levels[lower].open[*index])
+                .flat_map(|index| DIRS.iter().map(move |(dir, dx, dy)| (index, *dir, *dx, *dy)))
+                .collect();
+            rng.shuffle(&mut sites);
+            let mut joined = false;
+            for (stair, dir, dx, dy) in sites {
+                let (x, y) = grid.xy(stair);
+                if params.keep_x >= 0 && (x - params.keep_x).abs().max((y - params.keep_y).abs()) <= clear {
+                    continue;
+                }
+                if self.place_stair(grid, params, lower, None, (x, y), (dx, dy), Some((&labels, island))) {
+                    self.stairs.push(Stair { level: lower, x, y, dir });
+                    joined = true;
+                    break;
+                }
+            }
+            if !joined {
+                piece.iter().for_each(|index| self.levels[upper].open[*index] = false);
+            }
+        }
+    }
+
+    fn place_stair(&mut self, grid: &Grid, params: &Params, lower: usize, surface: Option<(&[bool], i32)>, at: (i32, i32), ahead: (i32, i32), island: Option<(&[usize], usize)>) -> bool {
         let side = (ahead.1, ahead.0);
         let spot = |forward: i32, across: i32| grid.at(at.0 + ahead.0 * forward + side.0 * across, at.1 + ahead.1 * forward + side.1 * across);
         let (Some(stair), Some(back), Some(landing)) = (spot(0, 0), spot(-1, 0), spot(1, 0)) else {
@@ -470,7 +552,7 @@ impl Stack {
                 return false;
             }
             let passable = |cell: usize| above.allowed[cell] && !above.reserved[cell] && !shaft.contains(&cell);
-            let Some(path) = grid.tunnel(&[landing], |cell| above.open[cell], passable, params.tunnel_max) else {
+            let Some(path) = grid.tunnel(&[landing], |cell| above.open[cell] && island.map_or(true, |(labels, wanted)| labels[cell] == wanted), passable, params.tunnel_max) else {
                 return false;
             };
             let above = &mut self.levels[lower + 1];
@@ -502,8 +584,8 @@ impl Stack {
                     break;
                 }
                 let wanted = rng.between(params.pool_min, params.pool_max.min(budget));
-                let blob = self.blob(grid, level, seed, *pool == b'w', wanted, rng);
-                if (blob.len() as i32) < params.pool_min || !self.sink(grid, level, &blob, *pool == b'w') {
+                let blob = self.blob(grid, level, seed, level > 0, wanted, rng);
+                if (blob.len() as i32) < params.pool_min || !self.sink(grid, level, &blob, level > 0) {
                     continue;
                 }
                 budget -= blob.len() as i32;
@@ -609,7 +691,7 @@ impl Stack {
 
     pub fn linked(&self, mouths: bool) -> bool {
         let top = self.levels.len() - 1;
-        (0..top + usize::from(mouths)).all(|lower| self.stairs.iter().any(|stair| stair.level == lower))
+        (self.solid..top + usize::from(mouths)).all(|lower| self.stairs.iter().any(|stair| stair.level == lower))
     }
 
     pub fn reachable(&self) -> (usize, usize) {
@@ -653,7 +735,7 @@ impl Stack {
     }
 }
 
-fn join(grid: &Grid, open: &mut [bool], allowed: &[bool], pocket_min: usize) {
+fn join(grid: &Grid, open: &mut [bool], allowed: &[bool], pocket_min: usize, island_min: usize) {
     let mut pieces = grid.pieces(open);
     pieces.sort_by_key(|piece| std::cmp::Reverse(piece.len()));
     if pieces.is_empty() {
@@ -667,6 +749,7 @@ fn join(grid: &Grid, open: &mut [bool], allowed: &[bool], pocket_min: usize) {
     }
     for piece in &pieces[1..joinable] {
         match grid.tunnel(piece, |index| main[index], |index| allowed[index], open.len()) {
+            None if piece.len() >= island_min => piece.iter().for_each(|index| main[*index] = true),
             None => piece.iter().for_each(|index| open[*index] = false),
             Some(path) => {
                 for index in path {
@@ -683,7 +766,7 @@ fn join(grid: &Grid, open: &mut [bool], allowed: &[bool], pocket_min: usize) {
     }
     let stray: Vec<Vec<usize>> = grid.pieces(open);
     if let Some(largest) = stray.iter().map(Vec::len).max() {
-        for piece in stray.iter().filter(|piece| piece.len() < largest) {
+        for piece in stray.iter().filter(|piece| piece.len() < largest.min(island_min)) {
             piece.iter().for_each(|index| open[*index] = false);
         }
     }

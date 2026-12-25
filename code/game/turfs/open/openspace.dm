@@ -104,7 +104,8 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 
 /turf/open/transparent/openspace/can_traverse_safely(atom/movable/traveler)
 	var/mob/living/swimmer = traveler
-	return isliving(swimmer) && swim_bed() && swimmer.dares_swim()
+	var/turf/bed = swim_bed()
+	return isliving(swimmer) && bed && !bed.scalding() && swimmer.dares_swim()
 
 /turf/open/transparent/openspace/proc/CanCoverUp()
 	return can_cover_up

@@ -66,6 +66,7 @@
 	var/list/cave_mix = list()
 	var/cave_links = 5
 	var/cave_mouths = 0
+	var/cave_bedrock = 0
 	var/cave_mouth_margin = 16
 	var/cave_keep_top = 26
 	var/cave_keep_deep = 22
@@ -103,8 +104,8 @@
 		bottom = min(bottom, rock.z)
 		top = max(top, rock.z)
 	var/levels = top - bottom + 1
-	if(levels < 1 || length(cave_mix) != levels)
-		stack_trace("[type] has [levels] rock levels but [length(cave_mix)] cave mixes")
+	if(levels <= cave_bedrock || length(cave_mix) != levels - cave_bedrock)
+		stack_trace("[type] has [levels] rock levels, [cave_bedrock] of them solid, but [length(cave_mix)] cave mixes")
 		return
 	var/list/datum/cave_biome/biomes = list()
 	var/list/pools = list()
@@ -116,9 +117,9 @@
 		pools += biome.pool
 		cover += biome.pool_cover
 		patches += biome.patch_type ? biome.patch_cover : 0
-	var/list/settings = list("w=[world.maxx]", "h=[world.maxy]", "levels=[levels]", "seed=[cave_seed]", "links=[cave_links]", "mouths=[cave_mouths]", "keep_top=[cave_keep_top]", "keep_deep=[cave_keep_deep]", "pools=[pools.Join()]", "cover=[cover.Join(",")]", "patches=[patches.Join(",")]", cave_shape)
+	var/list/settings = list("w=[world.maxx]", "h=[world.maxy]", "levels=[levels]", "solid=[cave_bedrock]", "seed=[cave_seed]", "links=[cave_links]", "mouths=[cave_mouths]", "keep_top=[cave_keep_top]", "keep_deep=[cave_keep_deep]", "pools=[pools.Join()]", "cover=[cover.Join(",")]", "patches=[patches.Join(",")]", cave_shape)
 	for(var/level in 1 to levels)
-		var/list/mix = cave_mix[level]
+		var/list/mix = cave_mix[max(level - cave_bedrock, 1)]
 		settings += "mix[level - 1]=[mix.Join(",")]"
 	for(var/turf/candidate as anything in GLOB.strata_origins)
 		if(candidate.z >= bottom && candidate.z <= top)
@@ -159,7 +160,7 @@
 		for(var/area/cave as anything in areas[level])
 			cave?.ambush_budget = cave_budget_top + cave_budget_step * (levels - level)
 	for(var/turf/spot as anything in wet)
-		fill_cave_pool(spot, wet[spot])
+		fill_cave_pool(spot, wet[spot], spot.z > bottom)
 	for(var/stair in splittext(rows[levels * world.maxy + 1], ";"))
 		if(stair)
 			carve_cave_stair(splittext(stair, ","), bottom, top)
@@ -272,14 +273,20 @@
 			lenders[index] = null
 	return lenders
 
-/area/rogue/under/strata/proc/fill_cave_pool(turf/spot, pool)
+/area/rogue/under/strata/proc/fill_cave_pool(turf/spot, pool, deep)
 	switch(pool)
 		if("w")
 			spot.carve_water(/turf/open/floor/rogue/water_bed, /turf/open/water/cleanshallow/deep)
 		if("l")
-			spot.ChangeTurf(/turf/open/lava, null, CHANGETURF_IGNORE_AIR)
+			if(deep)
+				spot.carve_water(/turf/open/floor/rogue/water_bed/lava, /turf/open/lava)
+			else
+				spot.ChangeTurf(/turf/open/lava, null, CHANGETURF_IGNORE_AIR)
 		if("a")
-			spot.ChangeTurf(/turf/open/lava/acid, null, CHANGETURF_IGNORE_AIR)
+			if(deep)
+				spot.carve_water(/turf/open/floor/rogue/water_bed/acid, /turf/open/lava/acid)
+			else
+				spot.ChangeTurf(/turf/open/lava/acid, null, CHANGETURF_IGNORE_AIR)
 
 /area/rogue/under/strata/proc/carve_cave_stair(list/stair, bottom, top)
 	var/direction = text2num(stair[4])

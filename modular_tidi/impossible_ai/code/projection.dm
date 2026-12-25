@@ -10,7 +10,7 @@
 		code |= NAV_CELL_LOS_SOFT
 	if(isopenspace(src))
 		code |= NAV_CELL_OPENSPACE
-	var/rank = istype(src, /turf/open/lava) ? NAV_RANK_UNSAFE : (density && nav_breakable() ? NAV_RANK_BREAKABLE : 0)
+	var/rank = (istype(src, /turf/open/lava) || (liquid_cell && scalding())) ? NAV_RANK_UNSAFE : (density && nav_breakable() ? NAV_RANK_BREAKABLE : 0)
 	for(var/atom/movable/thing as anything in contents)
 		if(thing.opacity)
 			code |= NAV_CELL_LOS_SOFT
@@ -28,8 +28,9 @@
 		rank = nav_diggable() ? NAV_RANK_SOLID : 0
 	switch(rank)
 		if(0)
-			if(isopenspace(src) && swim_surface_bed())
-				code |= NAV_CLASS_SWIM
+			var/turf/bed = isopenspace(src) ? swim_surface_bed() : null
+			if(bed)
+				code |= bed.scalding() ? NAV_CLASS_UNSAFE : NAV_CLASS_SWIM
 		if(NAV_RANK_UNSAFE)
 			code |= NAV_CLASS_UNSAFE
 		if(NAV_RANK_SOLID)
