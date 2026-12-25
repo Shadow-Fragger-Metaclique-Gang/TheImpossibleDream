@@ -1,5 +1,11 @@
 #ifndef IMPOSSIBLE_RUST
-#define IMPOSSIBLE_RUST "ImpossibleRust"
+/var/__impossible_rust
+
+/proc/__detect_impossible_rust()
+	return __impossible_rust = (world.system_type == UNIX ? "./libImpossibleRust.so" : "ImpossibleRust")
+
+#define IMPOSSIBLE_RUST (__impossible_rust || __detect_impossible_rust())
+#define IMPOSSIBLE_RUST_FILE (world.system_type == UNIX ? "libImpossibleRust.so" : "ImpossibleRust.dll")
 #endif
 
 #define INIT_ORDER_NAV 24

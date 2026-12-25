@@ -7,7 +7,7 @@ GLOBAL_VAR_INIT(impossible_rust_unavailable, FALSE)
 	if(GLOB.impossible_rust_unavailable)
 		return FALSE
 	GLOB.impossible_rust_unavailable = TRUE
-	if(world.system_type != MS_WINDOWS || !fexists("[IMPOSSIBLE_RUST].dll"))
+	if(!fexists(IMPOSSIBLE_RUST_FILE))
 		log_world("ImpossibleRust: library not present, liquids disabled")
 		return FALSE
 	var/version
