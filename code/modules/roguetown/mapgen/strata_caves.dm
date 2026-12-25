@@ -17,6 +17,8 @@
 	var/list/fringe = list()
 	var/shore_chance = 0
 	var/list/shore = list()
+	var/scene_chance = 0
+	var/list/scenes = list()
 	var/list/bunches = list(
 		/obj/structure/flora/tinymushrooms = 9,
 		/obj/structure/flora/roguegrass = 6,
@@ -33,6 +35,30 @@
 		/obj/item/natural/stone = 50,
 		/obj/effect/decal/remains/human = 40,
 	)
+
+/datum/cave_room
+	var/datum/cave_biome/biome
+	var/turf/center
+	var/size = 0
+	var/exits = 0
+	var/far = 0
+	var/clear = 0
+	var/list/turf/cells = list()
+
+/datum/cave_scene
+	var/min_clear = 3
+	var/dead_end = FALSE
+	var/far = 0
+	var/reach = 3
+	var/floor
+	var/floor_reach = 1
+	var/list/heart = list()
+	var/list/fill = list()
+	var/rim_chance = 0
+	var/list/rim = list()
+
+/datum/cave_scene/proc/fits(datum/cave_room/room)
+	return room.clear >= min_clear && room.far >= far && (!dead_end || room.exits == 1)
 
 /area/rogue/under/strata
 	var/cave_seed = 0
@@ -59,6 +85,8 @@
 	)
 	var/cave_path_reach = 40
 	var/cave_path_stub = 8
+	var/list/cave_finds = list()
+	var/list/cave_scene_sites = list()
 
 /area/rogue/under/strata/proc/generate_caves()
 	if(!length(cave_biomes))
@@ -107,13 +135,27 @@
 		stack_trace("Cave generation failed: [plan]")
 		return
 	var/list/rows = splittext(plan, "\n")
+	var/list/datum/cave_room/rooms = list()
+	if(length(rows) >= levels * world.maxy * 2 + 2)
+		for(var/entry in splittext(rows[levels * world.maxy * 2 + 2], ";"))
+			if(!entry)
+				continue
+			var/list/fields = splittext(entry, ",")
+			var/datum/cave_room/room = new
+			room.center = locate(text2num(fields[3]) + 1, text2num(fields[4]) + 1, bottom + text2num(fields[2]))
+			room.size = text2num(fields[5])
+			room.exits = text2num(fields[6])
+			room.far = text2num(fields[7])
+			room.biome = biomes[text2num(fields[8]) + 1]
+			room.clear = text2num(fields[9])
+			rooms += room
 	var/list/areas = list()
 	var/list/roomy = list()
 	var/list/narrow = list()
 	var/list/wet = list()
 	for(var/level in 1 to levels)
 		areas += list(new /list(length(biomes)))
-		paint_caves(rows, (level - 1) * world.maxy, bottom + level - 1, biomes, areas[level], roomy, narrow, wet)
+		paint_caves(rows, (level - 1) * world.maxy, bottom + level - 1, biomes, areas[level], roomy, narrow, wet, rooms, (levels + level - 1) * world.maxy + 1)
 		for(var/area/cave as anything in areas[level])
 			cave?.ambush_budget = cave_budget_top + cave_budget_step * (levels - level)
 	for(var/turf/spot as anything in wet)
@@ -121,9 +163,9 @@
 	for(var/stair in splittext(rows[levels * world.maxy + 1], ";"))
 		if(stair)
 			carve_cave_stair(splittext(stair, ","), bottom, top)
-	dress_caves(roomy, narrow, wet)
+	dress_caves(roomy, narrow, wet, rooms)
 	cave_floors = length(roomy) + length(narrow)
-	log_world("Caves [name] seed [cave_seed]: [cave_floors] floor turfs, [length(wet)] pool turfs and [length(cave_landings)] mouths on [levels] levels in [(REALTIMEOFDAY - started) / 10]s")
+	log_world("Caves [name] seed [cave_seed]: [cave_floors] floor turfs, [length(wet)] pool turfs, [length(rooms)] rooms, [length(cave_scene_sites)] scenes and [length(cave_landings)] mouths on [levels] levels in [(REALTIMEOFDAY - started) / 10]s")
 
 /area/rogue/under/strata/proc/plan_rock(z)
 	var/width = world.maxx
@@ -147,7 +189,7 @@
 			cells[(ground.y - 1) * width + ground.x] = "0"
 	return cells.Join()
 
-/area/rogue/under/strata/proc/paint_caves(list/rows, offset, z, list/datum/cave_biome/biomes, list/areas, list/roomy, list/narrow, list/wet)
+/area/rogue/under/strata/proc/paint_caves(list/rows, offset, z, list/datum/cave_biome/biomes, list/areas, list/roomy, list/narrow, list/wet, list/datum/cave_room/rooms, room_offset)
 	var/width = world.maxx
 	var/list/kinds = new /list(width * world.maxy)
 	for(var/cell_y in 1 to world.maxy)
@@ -178,10 +220,17 @@
 			regions[kind] += spot
 			if(pooled)
 				wet[spot] = biome.pool
-			else if(code >= 97)
+				continue
+			if(code >= 97)
 				narrow[spot] = look
 			else
 				roomy[spot] = look
+			if(!length(rooms))
+				continue
+			var/owner = (text2ascii(rows[room_offset + cell_y], cell_x * 2 - 1) - 48) * 75 + text2ascii(rows[room_offset + cell_y], cell_x * 2) - 48
+			if(owner > 0 && owner <= length(rooms))
+				var/datum/cave_room/room = rooms[owner]
+				room.cells += spot
 	for(var/kind in 1 to length(biomes))
 		if(!length(regions[kind]))
 			continue
@@ -368,10 +417,11 @@
 		qdel(growth)
 	ground.ChangeTurf(/turf/open/floor/rogue/dirt/road)
 
-/area/rogue/under/strata/proc/dress_caves(list/roomy, list/narrow, list/wet)
+/area/rogue/under/strata/proc/dress_caves(list/roomy, list/narrow, list/wet, list/datum/cave_room/rooms)
 	var/list/grown = list()
 	var/list/solid = list()
 	var/list/crowded = list()
+	stage_caves(rooms, roomy, narrow, grown, solid, crowded)
 	for(var/turf/spot as anything in roomy)
 		if(grown[spot])
 			continue
@@ -393,6 +443,80 @@
 			continue
 		if(prob(biome.scatter_chance))
 			grow_cave_bunch(spot, biome, pickweight(biome.scatter), FALSE, roomy, narrow, grown, solid, crowded)
+
+/area/rogue/under/strata/proc/stage_caves(list/datum/cave_room/rooms, list/roomy, list/narrow, list/grown, list/solid, list/crowded)
+	var/list/scenes = list()
+	for(var/datum/cave_room/room as anything in rooms)
+		if(!room.center || !length(room.cells))
+			continue
+		var/chosen
+		for(var/find in cave_finds)
+			scenes[find] ||= new find
+			var/datum/cave_scene/scene = scenes[find]
+			if(scene.fits(room) && prob(cave_finds[find]))
+				chosen = find
+				break
+		if(!chosen && prob(room.biome.scene_chance))
+			var/list/fitting = list()
+			for(var/kind in room.biome.scenes)
+				scenes[kind] ||= new kind
+				var/datum/cave_scene/scene = scenes[kind]
+				if(scene.fits(room))
+					fitting[kind] = room.biome.scenes[kind]
+			if(length(fitting))
+				chosen = pickweight(fitting)
+		if(!chosen)
+			continue
+		stage_cave_scene(scenes[chosen], room, roomy, narrow, grown, solid, crowded)
+		cave_scene_sites[room.center] = chosen
+
+/area/rogue/under/strata/proc/stage_cave_scene(datum/cave_scene/scene, datum/cave_room/room, list/roomy, list/narrow, list/grown, list/solid, list/crowded)
+	var/list/rings = list()
+	for(var/ring in 0 to scene.reach)
+		rings += list(list())
+	for(var/turf/spot as anything in room.cells)
+		if(abs(spot.x - room.center.x) > scene.reach || abs(spot.y - room.center.y) > scene.reach || grown[spot] || (locate(/obj/structure/stairs) in spot))
+			continue
+		if(round(sqrt((spot.x - room.center.x) ** 2 + (spot.y - room.center.y) ** 2), 1) <= scene.reach)
+			rings[round(sqrt((spot.x - room.center.x) ** 2 + (spot.y - room.center.y) ** 2), 1) + 1] += spot
+	if(scene.floor)
+		for(var/ring in 1 to min(scene.floor_reach, scene.reach) + 1)
+			for(var/turf/spot as anything in rings[ring])
+				spot.ChangeTurf(scene.floor, null, CHANGETURF_IGNORE_AIR)
+	for(var/kind in scene.heart)
+		for(var/piece in 1 to scene.heart[kind])
+			for(var/list/ring as anything in rings)
+				if(place_cave_piece(kind, ring, roomy, narrow, grown, solid, crowded))
+					break
+	if(scene.rim_chance)
+		for(var/turf/spot as anything in rings[scene.reach + 1])
+			if(prob(scene.rim_chance))
+				place_cave_piece(pickweight(scene.rim), list(spot), roomy, narrow, grown, solid, crowded)
+	for(var/list/ring as anything in rings)
+		for(var/turf/spot as anything in ring)
+			if(grown[spot])
+				continue
+			for(var/kind in scene.fill)
+				if(prob(scene.fill[kind]))
+					place_cave_piece(kind, list(spot), roomy, narrow, grown, solid, crowded)
+					break
+
+/area/rogue/under/strata/proc/place_cave_piece(kind, list/spots, list/roomy, list/narrow, list/grown, list/solid, list/crowded)
+	var/atom/sample = kind
+	for(var/attempt in 1 to min(length(spots), 6))
+		var/turf/place = pick(spots)
+		if(grown[place])
+			continue
+		if(initial(sample.density) || ispath(kind, /obj/structure/flora/rogueshroom))
+			if(cave_growth_splits(place, roomy, narrow, solid))
+				continue
+			solid[place] = TRUE
+			for(var/turf/near as anything in RANGE_TURFS(2, place))
+				crowded[near] = TRUE
+		new kind(place)
+		grown[place] = TRUE
+		return TRUE
+	return FALSE
 
 /area/rogue/under/strata/proc/cave_poolside(turf/spot, list/wet)
 	if(locate(/obj/structure/stairs) in spot)

@@ -26,6 +26,9 @@ pub struct Params {
     pub region: i32,
     pub pool_min: i32,
     pub pool_max: i32,
+    pub room_clear: i32,
+    pub room_min: usize,
+    pub room_alcove: usize,
     pub pools: Vec<u8>,
     pub cover: Vec<i32>,
     pub patches: Vec<i32>,
@@ -62,6 +65,9 @@ impl Params {
             region: num("region", 56)?.max(8),
             pool_min: num("pool_min", 10)?,
             pool_max: num("pool_max", 60)?,
+            room_clear: num("room_clear", 3)?.max(2),
+            room_min: num("room_min", 40)?.max(1) as usize,
+            room_alcove: num("room_alcove", 24)?.max(0) as usize,
             pools: fields.get("pools").unwrap_or(&".").bytes().collect(),
             cover: nums(fields.get("cover").unwrap_or(&"0"))?,
             patches: fields.get("patches").map_or(Ok(Vec::new()), |text| nums(text))?,
@@ -99,6 +105,17 @@ pub struct Stair {
     pub dir: u8,
 }
 
+pub struct Room {
+    pub level: usize,
+    pub x: i32,
+    pub y: i32,
+    pub size: usize,
+    pub exits: usize,
+    pub far: usize,
+    pub kind: u8,
+    pub clear: i32,
+}
+
 pub struct Level {
     pub open: Vec<bool>,
     pub allowed: Vec<bool>,
@@ -108,6 +125,7 @@ pub struct Level {
     pub bed: Vec<bool>,
     pub patch: Vec<bool>,
     pub biome: Vec<u8>,
+    pub room: Vec<u16>,
 }
 
 pub struct Stack {
@@ -115,6 +133,7 @@ pub struct Stack {
     pub h: i32,
     pub levels: Vec<Level>,
     pub stairs: Vec<Stair>,
+    pub rooms: Vec<Room>,
 }
 
 struct Grid {
@@ -237,9 +256,10 @@ impl Stack {
                 hole: vec![false; size],
                 pool: vec![false; size],
                 bed: vec![false; size],
+                room: vec![0; size],
             });
         }
-        let mut stack = Stack { w: params.w, h: params.h, levels, stairs: Vec::new() };
+        let mut stack = Stack { w: params.w, h: params.h, levels, stairs: Vec::new(), rooms: Vec::new() };
         for lower in 0..params.levels - 1 {
             stack.link(&grid, params, lower, None, &mut rng);
         }
@@ -250,7 +270,146 @@ impl Stack {
         for level in 0..params.levels {
             stack.flood(&grid, params, level, &mut rng);
         }
+        for level in 0..params.levels {
+            stack.chambers(&grid, params, level);
+        }
         Ok(stack)
+    }
+
+    fn chambers(&mut self, grid: &Grid, params: &Params, level: usize) {
+        let here = &self.levels[level];
+        let size = here.open.len();
+        let dry: Vec<bool> = (0..size).map(|index| here.open[index] && !here.pool[index]).collect();
+        let floor: Vec<bool> = (0..size).map(|index| dry[index] && !here.reserved[index]).collect();
+        let mut clear = vec![-1i32; size];
+        let mut queue: VecDeque<usize> = (0..size).filter(|index| !floor[*index]).collect();
+        queue.iter().for_each(|index| clear[*index] = 0);
+        while let Some(index) = queue.pop_front() {
+            for near in grid.around(index, 1) {
+                if clear[near] < 0 {
+                    clear[near] = clear[index] + 1;
+                    queue.push_back(near);
+                }
+            }
+        }
+        let mut far = vec![NOWHERE; size];
+        for stair in &self.stairs {
+            let foot = if stair.level == level {
+                grid.at(stair.x, stair.y)
+            } else if stair.level + 1 == level {
+                DIRS.iter().find(|(dir, _, _)| *dir == stair.dir).and_then(|(_, dx, dy)| grid.at(stair.x + dx, stair.y + dy))
+            } else {
+                None
+            };
+            if let Some(index) = foot.filter(|index| far[*index] == NOWHERE) {
+                far[index] = 0;
+                queue.push_back(index);
+            }
+        }
+        while let Some(index) = queue.pop_front() {
+            for next in grid.beside(index) {
+                if dry[next] && far[next] == NOWHERE {
+                    far[next] = far[index] + 1;
+                    queue.push_back(next);
+                }
+            }
+        }
+        let core: Vec<bool> = clear.iter().map(|steps| *steps >= params.room_clear).collect();
+        let pieces = grid.pieces(&core);
+        let mut owner = vec![0usize; size];
+        let mut members: Vec<Vec<usize>> = pieces.clone();
+        let mut spread: VecDeque<(usize, i32)> = VecDeque::new();
+        for (number, piece) in pieces.iter().enumerate() {
+            for index in piece {
+                owner[*index] = number + 1;
+                spread.push_back((*index, 1));
+            }
+        }
+        while let Some((index, steps)) = spread.pop_front() {
+            if steps >= params.room_clear {
+                continue;
+            }
+            for near in grid.around(index, 1) {
+                if floor[near] && owner[near] == 0 {
+                    owner[near] = owner[index];
+                    members[owner[index] - 1].push(near);
+                    spread.push_back((near, steps + 1));
+                }
+            }
+        }
+        let mut door = vec![0usize; size];
+        let mut seen = vec![0usize; size];
+        let mut stamp = 0;
+        let mut exits = vec![0usize; pieces.len()];
+        for number in 0..pieces.len() {
+            let id = number + 1;
+            let doors: Vec<usize> = members[number].iter().flat_map(|index| grid.beside(*index)).filter(|next| dry[*next] && owner[*next] != id).collect();
+            doors.iter().for_each(|index| door[*index] = id);
+            for start in doors {
+                if door[start] != id {
+                    continue;
+                }
+                door[start] = 0;
+                let mut cluster = vec![start];
+                let mut cursor = 0;
+                while cursor < cluster.len() {
+                    for near in grid.around(cluster[cursor], 1) {
+                        if door[near] == id {
+                            door[near] = 0;
+                            cluster.push(near);
+                        }
+                    }
+                    cursor += 1;
+                }
+                stamp += 1;
+                cluster.iter().for_each(|index| seen[*index] = stamp);
+                let mut beyond = cluster;
+                let mut cursor = 0;
+                let mut leads_on = false;
+                while cursor < beyond.len() && !leads_on {
+                    let index = beyond[cursor];
+                    cursor += 1;
+                    leads_on = owner[index] != 0 || here.reserved[index] || beyond.len() > params.room_alcove;
+                    for next in grid.beside(index) {
+                        if dry[next] && owner[next] != id && seen[next] != stamp {
+                            seen[next] = stamp;
+                            beyond.push(next);
+                        }
+                    }
+                }
+                if leads_on {
+                    exits[number] += 1;
+                } else {
+                    for index in beyond {
+                        owner[index] = id;
+                        members[number].push(index);
+                    }
+                }
+            }
+        }
+        let mut ids = vec![0u16; size];
+        let mut found = Vec::new();
+        for (number, piece) in pieces.iter().enumerate() {
+            if members[number].len() < params.room_min || self.rooms.len() + found.len() >= 5600 {
+                continue;
+            }
+            let (sum_x, sum_y) = piece.iter().fold((0, 0), |sum, index| (sum.0 + grid.xy(*index).0, sum.1 + grid.xy(*index).1));
+            let (mid_x, mid_y) = (sum_x / piece.len() as i32, sum_y / piece.len() as i32);
+            let Some(center) = piece.iter().copied().min_by_key(|index| {
+                let (x, y) = grid.xy(*index);
+                (-clear[*index], (x - mid_x).pow(2) + (y - mid_y).pow(2))
+            }) else {
+                continue;
+            };
+            let mut tally = [0usize; 16];
+            members[number].iter().for_each(|index| tally[here.biome[*index] as usize & 15] += 1);
+            let kind = (0..16).max_by_key(|kind| (tally[*kind], std::cmp::Reverse(*kind))).unwrap_or(0) as u8;
+            found.push(Room { level, x: grid.xy(center).0, y: grid.xy(center).1, size: members[number].len(), exits: exits[number], far: far[center], kind, clear: clear[center] });
+            let id = (self.rooms.len() + found.len()) as u16;
+            members[number].iter().for_each(|index| ids[*index] = id);
+        }
+        self.levels[level].room = ids;
+        self.rooms.extend(found);
     }
 
     fn link(&mut self, grid: &Grid, params: &Params, lower: usize, surface: Option<&[bool]>, rng: &mut Rng) {
@@ -409,7 +568,7 @@ impl Stack {
 
     pub fn encode(&self) -> String {
         let grid = Grid { w: self.w, h: self.h };
-        let mut text = String::with_capacity((self.w * self.h + 1) as usize * self.levels.len() + 256);
+        let mut text = String::with_capacity((self.w * self.h + 1) as usize * self.levels.len() * 3 + 256 + self.rooms.len() * 40);
         for level in &self.levels {
             for index in 0..level.open.len() {
                 let kind = level.biome[index] + if level.patch[index] { PATCHED } else { 0 };
@@ -431,6 +590,19 @@ impl Stack {
         }
         for stair in &self.stairs {
             text.push_str(&format!("{},{},{},{};", stair.level, stair.x, stair.y, stair.dir));
+        }
+        text.push('\n');
+        for level in &self.levels {
+            for index in 0..level.room.len() {
+                text.push((b'0' + (level.room[index] / 75) as u8) as char);
+                text.push((b'0' + (level.room[index] % 75) as u8) as char);
+                if (index + 1) % self.w as usize == 0 {
+                    text.push('\n');
+                }
+            }
+        }
+        for (number, room) in self.rooms.iter().enumerate() {
+            text.push_str(&format!("{},{},{},{},{},{},{},{},{};", number + 1, room.level, room.x, room.y, room.size, room.exits, room.far.min(9999), room.kind, room.clear));
         }
         text
     }

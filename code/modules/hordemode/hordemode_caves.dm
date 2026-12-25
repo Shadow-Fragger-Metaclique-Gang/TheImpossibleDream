@@ -13,6 +13,102 @@
 		list(2, 3, 4, 4, 1, 1),
 		list(6, 4, 3, 2, 0, 0),
 	)
+	cave_finds = list(
+		/datum/cave_scene/stash = 100,
+	)
+
+/datum/cave_scene/stash
+	dead_end = TRUE
+	far = 40
+	reach = 2
+	floor = /turf/open/floor/rogue/dirt
+	heart = list(
+		/obj/structure/closet/dirthole/closed/loot = 1,
+		/obj/effect/decal/remains/human = 3,
+	)
+	fill = list(
+		/obj/item/natural/stone = 15,
+	)
+
+/datum/cave_scene/ossuary
+	heart = list(
+		/obj/effect/decal/remains/human = 5,
+	)
+	fill = list(
+		/obj/effect/decal/remains/human = 10,
+		/obj/item/natural/stone = 12,
+	)
+
+/datum/cave_scene/rockfall
+	heart = list(
+		/obj/structure/roguerock = 3,
+		/obj/item/natural/rock = 2,
+	)
+	fill = list(
+		/obj/structure/roguerock = 8,
+		/obj/item/natural/stone = 25,
+	)
+
+/datum/cave_scene/stinger_bed
+	min_clear = 4
+	reach = 2
+	heart = list(
+		/obj/structure/glowshroom = 6,
+	)
+	fill = list(
+		/obj/structure/glowshroom = 45,
+	)
+
+/datum/cave_scene/drip_garden
+	heart = list(
+		/obj/structure/flora/rogueshroom = 2,
+	)
+	fill = list(
+		/obj/structure/flora/tinymushrooms = 35,
+	)
+
+/datum/cave_scene/grove
+	min_clear = 4
+	reach = 4
+	heart = list(
+		/obj/structure/flora/mushroomcluster = 3,
+		/obj/structure/flora/rogueshroom = 4,
+	)
+	fill = list(
+		/obj/structure/flora/rogueshroom = 6,
+		/obj/structure/flora/tinymushrooms = 40,
+	)
+
+/datum/cave_scene/fairy_ring
+	heart = list(
+		/obj/structure/flora/mushroomcluster/cute = 1,
+	)
+	rim_chance = 85
+	rim = list(
+		/obj/structure/flora/tinymushrooms/cute = 1,
+	)
+
+/datum/cave_scene/nest
+	min_clear = 4
+	reach = 6
+	heart = list(
+		/obj/structure/spider/cocoon = 3,
+		/obj/effect/decal/remains/human = 2,
+	)
+	fill = list(
+		/obj/structure/spider/stickyweb = 40,
+		/obj/effect/decal/remains/human = 4,
+	)
+
+/datum/cave_scene/corpse_garden
+	heart = list(
+		/obj/effect/decal/remains/human = 3,
+		/obj/structure/flora/rogueshroom/happy = 3,
+	)
+	fill = list(
+		/obj/effect/decal/remains/human = 6,
+		/obj/structure/flora/tinymushrooms = 20,
+	)
 
 /datum/cave_biome/hollows
 	area_type = /area/rogue/under/cave/horde
@@ -24,7 +120,6 @@
 		/obj/structure/flora/tinymushrooms = 10,
 		/obj/effect/decal/remains/human = 4,
 		/obj/structure/flora/roguegrass/herb/random = 4,
-		/obj/structure/closet/dirthole/closed/loot = 2,
 	)
 	bulk = list(
 		/obj/structure/roguerock = 30,
@@ -36,6 +131,11 @@
 	fringe = list(
 		/obj/effect/decal/cleanable/dirt/cobweb = 3,
 		/obj/structure/fluff/walldeco/vinez = 2,
+	)
+	scene_chance = 25
+	scenes = list(
+		/datum/cave_scene/ossuary = 3,
+		/datum/cave_scene/rockfall = 2,
 	)
 
 /datum/cave_biome/weeping
@@ -66,6 +166,11 @@
 		/obj/structure/flora/tinymushrooms = 6,
 		/obj/item/natural/stone = 3,
 	)
+	scene_chance = 25
+	scenes = list(
+		/datum/cave_scene/stinger_bed = 2,
+		/datum/cave_scene/drip_garden = 3,
+	)
 
 /datum/cave_biome/fungal
 	area_type = /area/rogue/under/cave/horde/fungal
@@ -90,6 +195,11 @@
 		/obj/structure/fluff/walldeco/vinez = 5,
 		/obj/structure/fluff/walldeco/vinez/glow = 1,
 	)
+	scene_chance = 35
+	scenes = list(
+		/datum/cave_scene/grove = 3,
+		/datum/cave_scene/fairy_ring = 2,
+	)
 
 /datum/cave_biome/silk
 	area_type = /area/rogue/under/cave/spider/horde
@@ -109,6 +219,11 @@
 	fringe_chance = 12
 	fringe = list(
 		/obj/effect/decal/cleanable/dirt/cobweb = 1,
+	)
+	scene_chance = 30
+	scenes = list(
+		/datum/cave_scene/nest = 3,
+		/datum/cave_scene/ossuary = 1,
 	)
 
 /datum/cave_biome/ember
@@ -135,6 +250,11 @@
 	shore_chance = 15
 	shore = list(
 		/obj/item/natural/stone = 1,
+	)
+	scene_chance = 20
+	scenes = list(
+		/datum/cave_scene/rockfall = 3,
+		/datum/cave_scene/ossuary = 2,
 	)
 
 /datum/cave_biome/underdark
@@ -169,6 +289,11 @@
 	shore = list(
 		/obj/item/natural/stone = 3,
 		/obj/effect/decal/remains/human = 2,
+	)
+	scene_chance = 25
+	scenes = list(
+		/datum/cave_scene/corpse_garden = 3,
+		/datum/cave_scene/ossuary = 2,
 	)
 
 /area/rogue/under/cave/horde
