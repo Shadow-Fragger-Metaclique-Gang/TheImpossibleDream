@@ -42,7 +42,7 @@
 		return
 	to_chat(H, span_suicide("A growing cold seeps into my body - through the ravaged wound of my [limb_name]!"))
 	H.infected = TRUE
-	H.apply_status_effect(/datum/status_effect/zombie_infection, 5 MINUTES, FALSE)
+	H.apply_status_effect(/datum/status_effect/zombie_infection, 5 MINUTES)
 
 GLOBAL_LIST_INIT(animal_to_undead, list(
 	/mob/living/simple_animal/hostile/retaliate/rogue/saiga = /mob/living/simple_animal/hostile/retaliate/rogue/saiga/undead,

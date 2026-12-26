@@ -894,13 +894,10 @@ GLOBAL_DATUM_INIT(arrow_probe, /obj/projectile/bullet, new)
 		aim_at = pawn.get_ranged_lead_turf(target, locked_turf, bow.chambered?.BB?.speed) || target
 	if(arc_level)
 		var/turf/aim = get_turf(aim_at)
-		if(prob(pawn.get_arc_scatter_chance()))
+		if(prob(bow.get_npc_arc_miss_chance(pawn)))
 			aim_at = pawn.npc_wide_mark(aim, target, arc_level)
 		else
 			aim_at = pawn.npc_arc_mark(aim, arc_level) || pawn.npc_arc_mark(get_turf(target), arc_level) || target
 	bow.npc_force_arc = !!arc_level
-	var/bonus_spread = 0
-	if(!HAS_TRAIT(pawn, TRAIT_CONJURED_SUMMON))
-		bonus_spread = ARCHER_NPC_BASE_SPREAD + (max(0, ARCHER_NPC_SPREAD_BASELINE - pawn.STAPER) * ARCHER_NPC_SPREAD_PER_POINT)
-	bow.process_fire(aim_at, pawn, TRUE, null, "", bonus_spread)
+	bow.process_fire(aim_at, pawn, TRUE, null, "")
 	bow.npc_force_arc = FALSE

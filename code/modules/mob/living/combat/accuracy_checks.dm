@@ -204,9 +204,6 @@
 		error += (ARCHER_NPC_AIM_BASELINE - aim_stat) * ARCHER_NPC_LEAD_ERROR_PER_POOR
 	return CLAMP(error, ARCHER_NPC_LEAD_ERROR_FLOOR, ARCHER_NPC_LEAD_ERROR_CEILING)
 
-/mob/living/proc/get_arc_scatter_chance()
-	return CLAMP(ARCHER_NPC_ARC_MISS_CHANCE + (ARCHER_NPC_AIM_BASELINE - STAPER) * ARCHER_NPC_ARC_MISS_PER_POINT, ARCHER_NPC_ARC_MISS_FLOOR, 100)
-
 /mob/living/proc/scatter_aim_turf(turf/aim, atom/reference, tiles)
 	if(!isturf(aim) || tiles <= 0)
 		return aim
