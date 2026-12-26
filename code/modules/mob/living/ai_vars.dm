@@ -10,6 +10,12 @@
 // AI HELPER PROCS FOR MOBS
 // ==============================================================================
 
+/mob/living
+	var/turf/post
+	var/scent_range = 0
+	var/list/post_area
+	var/patrol_pace = FALSE
+
 /mob/living/proc/RunAI()
 	set waitfor = FALSE
 	if(!ai_root || stat == DEAD)
@@ -89,43 +95,34 @@
 	if(!ai_root)
 		return FALSE
 
-	// Null safety - can't path if we're not in the world
 	if(!src || !get_turf(src))
 		return FALSE
 
-	// NPCs should not move while knocked down
 	if(IsKnockdown() || IsParalyzed())
 		return FALSE
 
-	// Check if we recently failed to path to this destination (EARLY CHECK to avoid expensive operations)
-	// Only apply cooldown for static destinations (turfs/objects), not moving targets (mobs)
+	// Don't retry a failed path for 2 seconds. For mobs, this only applies while they stay on the same turf.
 	if(ai_root.blackboard && !ismob(destination))
 		var/failed_path_dest = ai_root.blackboard[AIBLK_FAILED_PATH_DEST]
 		var/failed_path_time = ai_root.blackboard[AIBLK_FAILED_PATH_TIME]
 		if(failed_path_dest == destination && failed_path_time && world.time - failed_path_time < 2 SECONDS)
-			// We recently failed to path here, don't spam pathfinding logic
 			return FALSE
 	if(ai_root.blackboard && ismob(destination))
 		if(ai_root.blackboard[AIBLK_FAILED_PATH_DEST] == destination && ai_root.failed_path_turf == get_turf(destination) && world.time - ai_root.blackboard[AIBLK_FAILED_PATH_TIME] < 2 SECONDS)
 			return FALSE
 
-	// Don't repath if we are already going there and have a path
+	// Keep the current path if the destination hasn't moved
 	if(ai_root.move_destination == destination && length(ai_root.path))
-		// For moving targets (mobs), check if they've moved to a different turf
 		if(ismob(destination) || isobj(destination))
 			var/turf/path_end = ai_root.path[length(ai_root.path)]
 			var/turf/dest_turf = get_turf(destination)
-			// Null check - if destination is in null space now, clear path
 			if(!dest_turf)
 				ai_root.path = null
 				ai_root.move_destination = null
 				return FALSE
 			if(path_end == dest_turf || ai_root.path_goal_turf == dest_turf)
-				// Target hasn't moved, path is still valid
 				return TRUE
-			// Target has moved, fall through to recalculate path
 		else
-			// Static destination, path is still valid
 			return TRUE
 
 	if(ai_root.target && (ai_root.move_destination == ai_root.target || ai_root.move_destination == get_turf(ai_root.target)))
@@ -134,36 +131,32 @@
 			ai_root.move_destination = null
 			return FALSE
 
-	// For a 1 step path to static destinations, just set it directly for performance
-	// For mob/obj targets, only skip pathfinding if we're already adjacent
-	if(get_dist(src, destination) <= 1)
+	// If the destination is one tile away, skip the pathfinder
+	if(destination.z == z && get_dist(src, destination) <= 1)
 		var/turf/T = get_turf(destination)
 		if(T && get_turf(src) != T)
 			var/target = ai_root.target
 			var/obj_target = ai_root.obj_target
 			// Only the target counts as a moving goal
 			if(destination != target && destination != obj_target)
-				// Static destination - create simple 1-step path
 				var/has_dense_object = FALSE
 				for(var/atom/A in T)
 					if(A.density)
 						has_dense_object = TRUE
 						break
 
-				if(!T.density && !has_dense_object && T.CanPass(src, T))
+				if(!T.density && !has_dense_object && T.CanPass(src, T) && T.can_traverse_safely(src))
 					ai_root.path = list(T)
 					ai_root.move_destination = T
 					SSai.claim_turf(T, src)
 					return TRUE
 			else
-				// Moving target - only skip pathfinding if already adjacent
 				if(target && Adjacent(ai_root.target) || obj_target && Adjacent(ai_root.obj_target))
 					ai_root.path = null
 					ai_root.move_destination = null
 					return FALSE
-				// Not adjacent but distance 1 (e.g., diagonal) - fall through to A_Star
 
-		// Can't reach destination
+		// Already on the destination turf
 		else
 			ai_root.path = null
 			ai_root.move_destination = null
@@ -172,7 +165,6 @@
 	var/turf/start_turf = get_turf(src)
 	var/turf/dest_turf = get_turf(destination)
 
-	// Null safety - if either turf is invalid, we can't path
 	if(!start_turf || !dest_turf)
 		ai_root.path = null
 		ai_root.move_destination = null
@@ -189,7 +181,6 @@
 	if(length(ai_root.path) > 0)
 		ai_root.move_destination = destination
 		ai_claim_path_end(ai_root.path)
-		// Clear failed path tracking since we succeeded
 		if(ai_root.blackboard)
 			ai_root.blackboard -= AIBLK_FAILED_PATH_DEST
 			ai_root.blackboard -= AIBLK_FAILED_PATH_TIME
@@ -199,7 +190,6 @@
 		ai_root.path = null
 		return FALSE
 	else
-		// Path failed - remember this failure to prevent spam repathing
 		if(ai_root.blackboard)
 			ai_root.blackboard[AIBLK_FAILED_PATH_DEST] = destination
 			ai_root.blackboard[AIBLK_FAILED_PATH_TIME] = world.time
@@ -208,23 +198,20 @@
 		ai_root.path = null
 		return FALSE
 
-// Check if mob can switch to a new target (respects delay to prevent thrashing)
+// Returns TRUE if at least switch_delay has passed since the last target switch
 /mob/living/proc/can_switch_target(atom/new_target, switch_delay = 2 SECONDS)
 	if(!ai_root) return FALSE
 
-	// If we have no current target, we can always switch
 	if(!ai_root.target) return TRUE
 
-	// If new target is same as current, no switch needed (return TRUE to allow reassignment)
 	if(ai_root.target == new_target) return TRUE
 
-	// Check last target switch time in blackboard
 	var/last_switch = ai_root.blackboard[AIBLK_LAST_TARGET_SWITCH_TIME]
 	if(!last_switch) return TRUE
 
 	return (world.time - last_switch) >= switch_delay
 
-// Record a target switch to enforce delay
+// Saves the time of the last target switch for can_switch_target()
 /mob/living/proc/record_target_switch()
 	if(ai_root)
 		ai_root.blackboard[AIBLK_LAST_TARGET_SWITCH_TIME] = world.time

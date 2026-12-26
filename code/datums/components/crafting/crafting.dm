@@ -283,7 +283,7 @@
 	if(check_contents(R, contents))
 		if(check_tools(user, R, contents))
 			if(R.craftsound)
-				playsound(T, R.craftsound, 100, TRUE)
+				playsound(user, R.craftsound, 100, TRUE)
 			var/time2use = 10
 			for(var/i = 1 to 100)
 				if(do_after(user, time2use, target = user))
@@ -448,6 +448,7 @@
 							amt2raise = round(amt2raise * R.xp_modifier)
 							if(amt2raise > 0)
 								user.mind.add_sleep_experience(R.skillcraft, amt2raise, FALSE)
+					user.earn_stat(STATKEY_INT, GROWTH_CRAFT)
 					holder.reset_pseudo_chance()
 					return TRUE
 				return FALSE

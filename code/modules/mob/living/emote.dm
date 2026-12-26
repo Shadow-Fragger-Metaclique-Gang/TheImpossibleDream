@@ -121,6 +121,7 @@
 		return FALSE
 	L.suicide_log()
 	L.visible_message(span_danger("[L] suddenly collapses, dead!"))
+	L.face_hazard("suicide")
 	L.death()
 	return TRUE
 
@@ -579,7 +580,7 @@
 			if(target.show_redflash())
 				target.flash_fullscreen("redflash1")
 			to_chat(target, span_smallred("Ouch...")) // note that this doesn't deal real pain to prevent people from. like. spamming kisses to paincrit? as funny as that would be
-	playsound(target.loc, pick('sound/vo/kiss (1).ogg','sound/vo/kiss (2).ogg'), 100, FALSE, -1)
+	playsound(target, pick('sound/vo/kiss (1).ogg','sound/vo/kiss (2).ogg'), 100, FALSE, -1)
 	if(user.mind)
 		record_round_statistic(STATS_KISSES_MADE)
 
@@ -635,7 +636,7 @@
 			if(target.show_redflash())
 				target.flash_fullscreen("redflash1")
 			to_chat(target, span_smallred("Ouch..."))
-	playsound(target.loc, pick("sound/vo/lick.ogg"), 100, FALSE, -1)
+	playsound(target, pick("sound/vo/lick.ogg"), 100, FALSE, -1)
 
 /datum/emote/living/spit
 	key = "spit"
@@ -667,9 +668,9 @@
 	if(!user || !target)
 		return
 	if(user.gender == MALE)
-		playsound(target.loc, pick('sound/vo/male/gen/spit.ogg'), 100, FALSE, -1)
+		playsound(target, pick('sound/vo/male/gen/spit.ogg'), 100, FALSE, -1)
 	else
-		playsound(target.loc, pick('sound/vo/female/gen/spit.ogg'), 100, FALSE, -1)
+		playsound(target, pick('sound/vo/female/gen/spit.ogg'), 100, FALSE, -1)
 
 
 /datum/emote/living/hug
@@ -691,7 +692,7 @@
 	if(!user || !target)
 		return
 	if(ishuman(target))
-		playsound(target.loc, pick('sound/vo/hug.ogg'), 100, FALSE, -1)
+		playsound(target, pick('sound/vo/hug.ogg'), 100, FALSE, -1)
 		if(HAS_TRAIT(target, TRAIT_CAUSTIC) && (get_location_accessible(user, BODY_ZONE_CHEST) || get_location_accessible(user, BODY_ZONE_L_ARM) || get_location_accessible(user, BODY_ZONE_R_ARM)) && (get_location_accessible(target, BODY_ZONE_CHEST) || get_location_accessible(target, BODY_ZONE_L_ARM) || get_location_accessible(target, BODY_ZONE_R_ARM))) // basically if you both leave chest/arms uncovered. owie
 			if(user.show_redflash())
 				user.flash_fullscreen("redflash1")
@@ -708,11 +709,12 @@
 	key = "hold"
 	key_third_person = "holds"
 	message = null
+	mute_time = 0
 
 /mob/living/carbon/human/verb/emote_hold()
 	set name = "Hold Breath"
 	set category = "Emotes"
-	emote("hold", intentional = TRUE)
+	toggle_breath()
 
 /datum/emote/living/holdbreath/can_run_emote(mob/living/user, status_check = TRUE, intentional)
 	. = ..()
@@ -725,22 +727,7 @@
 		return FALSE
 
 	var/mob/living/carbon/human/H = user
-	var/is_holding = HAS_TRAIT(H, TRAIT_HOLDBREATH)
-
-	if(is_holding)
-		REMOVE_TRAIT(H, TRAIT_HOLDBREATH, "[type]")
-		H.visible_message(
-			span_notice("[H] stops holding [H.p_their()] breath."),
-			span_notice("You stop holding your breath.")
-		)
-	else
-		ADD_TRAIT(H, TRAIT_HOLDBREATH, "[type]")
-		H.visible_message(
-			span_notice("[H] begins to hold [H.p_their()] breath."),
-			span_notice("You begin to hold your breath.")
-		)
-
-	return TRUE
+	return H.toggle_breath()
 
 
 /datum/emote/living/slap
@@ -782,7 +769,7 @@
 			if(user.show_redflash())
 				user.flash_fullscreen("redflash1")
 			to_chat(user, span_smallred("Ouch..."))
-		playsound(target.loc, 'sound/foley/slap.ogg', 100, TRUE, -1)
+		playsound(target, 'sound/foley/slap.ogg', 100, TRUE, -1)
 
 /datum/emote/living/pinch
 	key = "pinch"

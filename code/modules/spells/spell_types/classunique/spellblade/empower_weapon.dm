@@ -61,7 +61,7 @@
 	M.consume_stacks(stacks_burned)
 
 	H.apply_status_effect(/datum/status_effect/buff/empowered_strike)
-	playsound(get_turf(H), 'sound/magic/antimagic.ogg', 60, TRUE)
+	playsound(H, 'sound/magic/antimagic.ogg', 60, TRUE)
 	H.visible_message(
 		span_danger("[H]'s weapon flares with a violent red glow!"),
 		span_notice("I channel [stacks_burned] momentum into my weapon. The next strike will not be denied."))
@@ -120,7 +120,7 @@
 
 /datum/status_effect/buff/empowered_strike/proc/consume_empower(mob/living/hit_target)
 	REMOVE_TRAIT(owner, TRAIT_EMPOWERED_UNARMED, "empowered_strike")
-	playsound(get_turf(owner), 'sound/magic/antimagic.ogg', 40, TRUE)
+	playsound(owner, 'sound/magic/antimagic.ogg', 40, TRUE)
 	owner.visible_message(
 		span_danger("[owner]'s empowered strike blazes through!"),
 		span_notice("My empowered strike lands true!"))

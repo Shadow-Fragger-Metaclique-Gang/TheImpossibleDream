@@ -215,25 +215,54 @@
  */
 
 /turf/open
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	var/water_level = 0
 	var/last_water_update
 	var/max_water = 500
+	*/
+	var/wetness = 0
+	var/last_water_update
+	var/max_wetness = 500
+	// [/SURREALIS-EDIT]
 
 /turf/open/proc/add_water(amt)
 	if(!amt)
 		return
 	var/shouldupdate = FALSE
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	if(water_level <= 0)
 		if(amt > 0)
 			shouldupdate = TRUE
 	var/newwater = water_level + amt
 	if(newwater >= max_water)
 		water_level = max_water
+	*/
+	if(wetness <= 0)
+		if(amt > 0)
+			shouldupdate = TRUE
+	var/newwater = wetness + amt
+	if(newwater >= max_wetness)
+		wetness = max_wetness
+	// [/SURREALIS-EDIT]
 	else
+		// [SURREALIS-EDIT] - LIQUIDS
+		// SURREALIS-EDIT - ORIGINAL
+		/*
 		water_level = newwater
 	water_level = round(water_level)
 	if(water_level > 0)
 		START_PROCESSING(SSwaterlevel, src)
+		*/
+		wetness = newwater
+	wetness = round(wetness)
+	if(wetness > 0)
+		// START_PROCESSING(SSwaterlevel, src) // SURREALIS-EDIT - ORIGINAL
+		SSliquid.wet_ground[src] = TRUE
+		// [/SURREALIS-EDIT]
 	if(shouldupdate)
 		update_water()
 
@@ -303,13 +332,18 @@
 	if(!istype(M))
 		return
 	if(method == TOUCH)
-		M.adjust_fire_stacks(-(reac_volume / 10))
 		// [SURREALIS-ADD] - VRCOMBAT
-		if(reac_volume >= 15 && M.fire_stacks > 0 && !HAS_TRAIT(M, TRAIT_NO_EXTINGUISH))
-			M.set_fire_stacks(0)
-			M.extinguish_mob()
+		if(reac_volume >= 15)
+			if(M.fire_stacks > 0 && !HAS_TRAIT(M, TRAIT_NO_EXTINGUISH))
+				M.set_fire_stacks(0)
+				M.extinguish_mob()
+			M.SoakMob(FULL_BODY)
 		// [/SURREALIS-ADD]
-		M.SoakMob(FULL_BODY)
+		else
+			M.adjust_fire_stacks(-(reac_volume / 10))
+			var/datum/status_effect/fire_handler/fire_stacks/gear/gear_flames = M.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
+			gear_flames?.splash(reac_volume)
+			M.SoakMob(FULL_BODY & ~CHEST)
 //		for(var/obj/effect/decal/cleanable/blood/target in M)
 //			qdel(target)
 	..()

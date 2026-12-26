@@ -9,4 +9,4 @@
 		return
 	// Home Alone 2 Marv scream on a 5% dice roll
 	if(prob(5))
-		playsound(get_turf(src), 'modular_tidi/sexcon/sounds/masomoans/agony/electroscreammarv.ogg', 80, FALSE, 2)
+		playsound(src, 'modular_tidi/sexcon/sounds/masomoans/agony/electroscreammarv.ogg', 80, FALSE, 2)

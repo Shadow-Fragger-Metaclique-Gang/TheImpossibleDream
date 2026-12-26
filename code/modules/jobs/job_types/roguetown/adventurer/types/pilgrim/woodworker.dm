@@ -9,7 +9,8 @@
 	traits_applied = list(TRAIT_HOMESTEAD_EXPERT, TRAIT_MASTER_CARPENTER)
 	cmode_music = 'sound/music/cmode/towner/combat_towner2.ogg'
 
-	category_tags = list(CTAG_PILGRIM, CTAG_TOWNER)
+	category_tags = list(CTAG_PILGRIM, CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_TRADESMAN
 	subclass_spells = list(/obj/effect/proc_holder/spell/self/run_for_it)
 	subclass_stats = list(
 		STATKEY_STR = 2,

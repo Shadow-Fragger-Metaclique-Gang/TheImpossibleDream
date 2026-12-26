@@ -82,7 +82,7 @@
 		active = TRUE
 		to_chat(user, span_notice("I grip [i] lightly, and it abruptly lights up with shining light"))
 		i.light_system = MOVABLE_LIGHT
-		if(!i.GetComponent(/datum/component/overlay_lighting))
+		if(!i.GetExactComponent(/datum/component/overlay_lighting))
 			i.AddComponent(/datum/component/overlay_lighting)
 		i.set_light_range(10)
 		i.set_light_power(1)

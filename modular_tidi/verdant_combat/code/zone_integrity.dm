@@ -112,9 +112,7 @@ GLOBAL_LIST_INIT(canonical_integrity_zones, list(
 		sync_zone_basis()
 	return zone_integrity[zone]
 
-/// Integrity fraction: the ONE definition of "how intact is this", used everywhere.
-/// 1 = pristine, 0 = broken. Non-zoned items break at integrity_failure, so the fraction is
-/// measured over the usable range above that threshold. Zones break at 0, so a zone's raw ratio already fits.
+/// Returns the item's remaining integrity from 0 (broken) to 1 (undamaged). For items without zone integrity, 0 is the integrity_failure threshold.
 /obj/item/proc/get_integrity_fraction()
 	if(obj_broken || !max_integrity)
 		return 0
@@ -131,8 +129,7 @@ GLOBAL_LIST_INIT(canonical_integrity_zones, list(
 		return 0
 	return get_overall_zone_ratio()
 
-/// Integrity fraction for a specific body zone. Falls back to the whole-item fraction for
-/// items (or zones) without per-zone integrity, e.g. helmets and masks.
+/// Returns the integrity fraction of a body zone, or of the whole item if it has no integrity for that zone.
 /obj/item/clothing/proc/get_zone_integrity_ratio(def_zone)
 	if(!zone_integrity || !istext(def_zone))
 		return get_integrity_fraction()
@@ -268,7 +265,7 @@ GLOBAL_LIST_INIT(integrity_display_zones, list(BODY_ZONE_CHEST, BODY_ZONE_PRECIS
 		text += "\n  <b>[capitalize(get_zone_name(zone))]:</b> [percent]% ([floor(get_zone_integrity(zone))])"
 	return text
 
-/// Sets obj_integrity. Zoned clothing distributes the change across its zones so both always agree.
+/// Sets obj_integrity. For clothing with zone integrity, the change is divided between the zones.
 /obj/proc/set_integrity(value)
 	obj_integrity = clamp(value, 0, max_integrity)
 
@@ -302,7 +299,7 @@ GLOBAL_LIST_INIT(integrity_display_zones, list(BODY_ZONE_CHEST, BODY_ZONE_PRECIS
 	else
 		update_overall_integrity(TRUE)
 
-/// Sets max_integrity. Zoned clothing rescales its zones and keeps obj_integrity derived from them.
+/// Sets max_integrity. For clothing with zone integrity, the zones are rescaled and obj_integrity is recalculated from them.
 /obj/proc/set_max_integrity(new_max)
 	max_integrity = new_max
 
@@ -335,7 +332,6 @@ GLOBAL_LIST_INIT(integrity_display_zones, list(BODY_ZONE_CHEST, BODY_ZONE_PRECIS
 	update_overall_integrity(TRUE)
 	return obj_integrity - old_integrity
 
-/// Inverse of get_integrity_fraction(): 0 puts the item at its break threshold, 1 at max.
 /obj/item/proc/integrity_needs_repair()
 	return max_integrity && obj_integrity < max_integrity
 
@@ -349,6 +345,7 @@ GLOBAL_LIST_INIT(integrity_display_zones, list(BODY_ZONE_CHEST, BODY_ZONE_PRECIS
 			return TRUE
 	return FALSE
 
+/// Sets the item's integrity from a fraction, where 0 is the integrity_failure threshold and 1 is max_integrity.
 /obj/item/proc/set_integrity_fraction(fraction)
 	var/break_threshold = max_integrity * integrity_failure
 	obj_integrity = break_threshold + (max_integrity - break_threshold) * clamp(fraction, 0, 1)

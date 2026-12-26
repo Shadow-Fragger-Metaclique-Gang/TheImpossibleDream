@@ -78,6 +78,15 @@
 	layer = ABOVE_ALL_MOB_LAYER
 	plane = GAME_PLANE_UPPER
 
+/// Registers the fountain's continuous water ambience when initialized
+/obj/structure/well/fountain/Initialize(mapload)
+	. = ..()
+	SSpoint_ambience.register_source(src, /datum/point_ambience_category/water)
+
+/obj/structure/well/fountain/Destroy()
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/water)
+	return ..()
+
 /obj/structure/well/fountain/onbite(mob/user)
 	if(isliving(user))
 		var/mob/living/L = user

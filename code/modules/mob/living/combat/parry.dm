@@ -43,8 +43,8 @@
 		if(!istype(rmb_intent, /datum/rmb_intent/riposte))
 			return FALSE
 	*/
-	var/obj/item/mainhand = get_active_held_item()
-	var/obj/item/offhand = get_inactive_held_item()
+	var/obj/item/mainhand = get_active_held_item() || null
+	var/obj/item/offhand = get_inactive_held_item() || null
 	var/skill_cooldown_reduction = 0
 	if(mainhand && mainhand.can_parry && mainhand.associated_skill)
 		skill_cooldown_reduction = max(skill_cooldown_reduction, defender.get_wskill(mainhand))
@@ -54,8 +54,10 @@
 		skill_cooldown_reduction = defender.get_skill_level(/datum/skill/combat/unarmed)
 	var/actual_parry_cooldown = max(setparrytime - skill_cooldown_reduction, 0)
 
-	var/paired_swing = user?.dualwield_processing
-	if(!paired_swing && world.time < (last_parry + actual_parry_cooldown))
+	var/off_index = parry_offhand_index()
+	var/main_ready = parry_hand_ready(active_hand_index, actual_parry_cooldown)
+	var/off_ready = off_index && parry_hand_ready(off_index, actual_parry_cooldown)
+	if(!main_ready && !off_ready)
 		return FALSE
 	// [/SURREALIS-EDIT]
 	if(has_status_effect(/datum/status_effect/debuff/exposed) || has_status_effect(/datum/status_effect/debuff/vulnerable))
@@ -69,20 +71,18 @@
 	if(attack_intent && !attack_intent.canparry)
 		return FALSE
 
+	// [SURREALIS-EDIT] - VRCOMBAT
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	if(!paired_swing)
 		last_parry = world.time
-		// [SURREALIS-EDIT] - VRCOMBAT
-		// SURREALIS-EDIT - ORIGINAL
-		/*
 		if(!istype(rmb_intent, /datum/rmb_intent/riposte))
 			var/parrytime = setparrytime
 			parrytime -= get_tempo_bonus(TEMPO_TAG_PARRYCD_BONUS)
 			changeNext_def(parrytime)
 
 	var/drained = BASE_PARRY_STAMINA_DRAIN
-		*/
-		changeNext_def(actual_parry_cooldown)
-
+	*/
 	var/drained = BASE_PARRY_STAMINA_DRAIN
 	if(istype(rmb_intent, /datum/rmb_intent/riposte))
 		drained = drained * 0.5
@@ -123,10 +123,10 @@
 		*/
 		mainhand_buckler.bucklerskill(defender)
 
-	if(mainhand && mainhand.can_parry)
+	if(mainhand && mainhand.can_parry && main_ready)
 		mainhand_defense += skill_combat_bonus(defender.get_wskill(mainhand))
 		mainhand_defense += floor(mainhand.wdefense_dynamic / 2)
-	if(offhand && offhand.can_parry)
+	if(offhand && offhand.can_parry && off_ready)
 		offhand_defense += skill_combat_bonus(defender.get_wskill(offhand))
 		offhand_defense += floor(offhand.wdefense_dynamic / 2)
 		// [/SURREALIS-EDIT]
@@ -336,7 +336,7 @@
 
 	var/def_roll = STATIC_DEFENSE_ROLL
 	var/unarmed_defense = skill_combat_bonus(unarmed_skill)
-	if(highest_defense <= unarmed_defense || !(mainhand?.can_parry || offhand?.can_parry))
+	if(highest_defense <= unarmed_defense || !((main_ready && mainhand?.can_parry) || (off_ready && offhand?.can_parry)))
 		defender_skill = unarmed_skill
 		def_roll += unarmed_defense
 		if(!(unarmed_bracers || unarmed_knuckles || unarmed_bandages || HAS_TRAIT(defender, TRAIT_CIVILIZEDBARBARIAN)))
@@ -346,6 +346,13 @@
 		defender_skill = used_weapon ? defender.get_wskill(used_weapon) : unarmed_skill
 		def_roll += highest_defense
 		weapon_parry = TRUE
+
+	if(weapon_parry)
+		mark_parry(used_weapon == offhand ? off_index : active_hand_index, actual_parry_cooldown)
+	else if(!main_ready || (off_ready && mainhand?.can_parry && !offhand?.can_parry))
+		mark_parry(off_index, actual_parry_cooldown)
+	else
+		mark_parry(active_hand_index, actual_parry_cooldown)
 
 	if(used_weapon?.wbalance == WBALANCE_SWIFT && mainhand && !offhand && defender.check_dodge_skill(check_trait = FALSE))
 		def_roll += 2
@@ -408,18 +415,11 @@
 	if(HAS_TRAIT(src, TRAIT_NODEF))
 		def_roll = -99
 
-	var/defender_dualw = HAS_TRAIT(src, TRAIT_DUALWIELDER) && src.can_dualwield(mainhand, offhand)
 	var/no_defense = HAS_TRAIT(src, TRAIT_NODEF)
 	var/parry_status = !no_defense && !contest_won(atk_natural, atk_roll, def_roll)
-	if(parry_status && defender_dualw)
-		def_roll -= 4
-		parry_status = !contest_won(atk_natural, atk_roll, def_roll)
 
 	if(src.client?.prefs.showrolls)
-		var/text = "Parry Roll: [def_roll] Defense vs [HAS_TRAIT(user, TRAIT_DECEIVING_MEEKNESS) ? "???" : atk_roll] Attack"
-		if(defender_dualw)
-			text += " (Disadvantage -4)"
-		to_chat(src, span_info("[text]"))
+		to_chat(src, span_info("Parry Roll: [def_roll] Defense vs [HAS_TRAIT(user, TRAIT_DECEIVING_MEEKNESS) ? "???" : atk_roll] Attack"))
 
 	if(!parry_status)
 		to_chat(src, span_warning("The enemy defeated my parry!"))
@@ -443,6 +443,10 @@
 
 	// [/SURREALIS-EDIT]
 
+	var/crushing = !attacker_weapon && isanimal(attacker) && attacker.mob_size >= MOB_SIZE_HUGE
+	if(crushing && user.STASTR > src.STASTR)
+		drained = drained + ((user.STASTR - src.STASTR) * 3)
+
 	drained = max(drained, 5)
 
 	var/exp_multi = 1
@@ -464,12 +468,12 @@
 	if(weapon_parry == TRUE)
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// if(do_parry(used_weapon, drained, user, untrained_armor)) //show message // SURREALIS-EDIT - ORIGINAL
-		var/parry_result = do_parry(used_weapon, istype(used_weapon, /obj/item/rogueweapon/shield) ? ceil(drained / 2) : drained, user, untrained_armor, balance_diff)
+		var/parry_result = do_parry(used_weapon, istype(used_weapon, /obj/item/rogueweapon/shield) ? ceil(drained / 2) : (crushing ? drained * HUGE_PARRY_DRAIN_MULT : drained), user, untrained_armor, balance_diff)
 		if(parry_result == PARRY_DISARM)
 			if(used_weapon)
 				var/disarm_msg = "<b>[src]</b> parries [user] with [used_weapon]! The [used_weapon.name] flies free from [src]'s grasp!"
 				dropItemToGround(used_weapon, TRUE)
-				playsound(get_turf(src), 'sound/combat/clash_disarm_us.ogg', 100, FALSE)
+				playsound(src, 'sound/combat/clash_disarm_us.ogg', 100, FALSE)
 				visible_message(span_combatsecondary(disarm_msg), span_boldwarning(disarm_msg), vision_distance = COMBAT_MESSAGE_RANGE, ignored_mobs = list(user))
 				to_chat(user, span_boldwarning(disarm_msg))
 			return TRUE
@@ -566,7 +570,7 @@
 
 	if(weapon_parry == FALSE)
 		var/block_arm = get_arm_block_zone(unarmed_knuckles)
-		if(do_unarmed_parry(drained, user, untrained_armor, block_arm, unarmed_bracers))
+		if(do_unarmed_parry(crushing ? drained * HUGE_PARRY_DRAIN_MULT : drained, user, untrained_armor, block_arm, unarmed_bracers))
 			//only gain experience if attacker isn't using a non-combat skill for their weapon
 			if(ispath(attacker_skilltype, /datum/skill/combat))
 				if((mobility_flags & MOBILITY_STAND) && !isanimal(attacker))
@@ -618,7 +622,7 @@
 		if(stamina_held)
 // [/SURREALIS-EDIT]
 			if(parry_weapon)
-				playsound(get_turf(src), pick(parry_weapon.parrysound), 100, FALSE)
+				playsound(src, pick(parry_weapon.parrysound), 100, FALSE)
 			if(src.client)
 				record_round_statistic(STATS_PARRIES)
 				log_combat(src, user, "parried")
@@ -653,7 +657,7 @@
 			return FALSE //crush through
 	else
 		if(parry_weapon)
-			playsound(get_turf(src), pick(parry_weapon.parrysound), 100, FALSE)
+			playsound(src, pick(parry_weapon.parrysound), 100, FALSE)
 		return TRUE
 
 /mob/proc/do_unarmed_parry(parrydrain as num, mob/living/user, untrained_armor = FALSE, block_arm, obj/item/bracers)
@@ -669,7 +673,7 @@
 		// if(defender_human.stamina_add(parrydrain)) // SURREALIS-EDIT - ORIGINAL
 		if(defender_human.stamina_add(parrydrain, skill_used = /datum/skill/combat/unarmed))
 		// [/SURREALIS-EDIT]
-			playsound(get_turf(src), pick(parry_sound), 100, FALSE)
+			playsound(src, pick(parry_sound), 100, FALSE)
 			var/parry_msg = "<b>[src]</b> parries [user]!"
 			if(block_arm)
 				parry_msg = "<b>[src]</b> blocks [user] with [bracers ? "[p_their()] [bracers.name]" : "[p_their()] [parse_zone(block_arm)]"]!"
@@ -687,8 +691,33 @@
 		if(src.client)
 			record_round_statistic(STATS_PARRIES)
 			log_combat(src, user, "parried")
-		playsound(get_turf(src), pick(parry_sound), 100, FALSE)
+		playsound(src, pick(parry_sound), 100, FALSE)
 		return TRUE
+
+/mob/living/proc/parry_offhand_index()
+	if(two_handing())
+		return 0
+	var/off_index = get_inactive_hand_index()
+	if(off_index && has_hand_for_held_index(off_index))
+		return off_index
+	return 0
+
+/mob/living/proc/parry_hand_ready(hand, cooldown = parrydelay)
+	return world.time >= min(last_parry, (hand % 2) ? last_lparry : last_rparry) + cooldown
+
+/mob/living/proc/parry_available()
+	if(parry_hand_ready(active_hand_index))
+		return TRUE
+	var/off_index = parry_offhand_index()
+	return off_index && parry_hand_ready(off_index)
+
+/mob/living/proc/mark_parry(hand, cooldown)
+	last_parry = world.time
+	if(two_handing() || (hand % 2))
+		last_lparry = world.time
+	if(two_handing() || !(hand % 2))
+		last_rparry = world.time
+	changeNext_def(cooldown)
 
 /mob/living/proc/pick_bind_sfx(wbalance)
 	switch(wbalance)

@@ -21,6 +21,8 @@
 	werewolf_infection_probability = 0
 	/// Whether or not we can be surgically set
 	var/can_set = TRUE
+	var/replaces_dislocation = /datum/wound/dislocation
+	var/hampering = FALSE
 	/// Emote we use when applied
 	var/gain_emote = "paincrit"
 	// [SURREALIS-ADD] - VRCOMBAT
@@ -42,7 +44,7 @@
 
 /datum/wound/fracture/get_visible_name(mob/user)
 	. = ..()
-	if(passive_healing)
+	if(!can_set)
 		. += " <span class='green'>(set)</span>"
 
 /datum/wound/fracture/can_stack_with(datum/wound/other)
@@ -52,7 +54,28 @@
 
 /datum/wound/fracture/on_bodypart_gain(obj/item/bodypart/affected)
 	. = ..()
+	var/datum/wound/dislocated = affected.has_wound(replaces_dislocation, TRUE)
+	if(dislocated)
+		qdel(dislocated)
 	affected.temporary_crit_paralysis(20 SECONDS)
+	update_mending()
+	if(!affected.splint)
+		hamper_limb(affected)
+
+/datum/wound/fracture/proc/update_mending()
+	if(!bodypart_owner?.can_splint())
+		return
+	var/mending = !can_set && bodypart_owner.splint
+	passive_healing = mending ? 0.1 : 0
+	if(mending)
+		sleep_healing = 0.1
+	else
+		sleep_healing = (HAS_TRAIT(owner, TRAIT_ZOMBIE_IMMUNE) || HAS_TRAIT(owner, TRAIT_DEATHLESS)) ? 0.5 : 0
+
+/datum/wound/fracture/proc/hamper_limb(obj/item/bodypart/affected)
+	if(hampering)
+		return
+	hampering = TRUE
 	ADD_TRAIT(affected, TRAIT_FINGERLESS, "[type]")
 	ADD_TRAIT(affected, TRAIT_BRITTLE, "[type]")
 	switch(affected.body_zone)
@@ -67,6 +90,12 @@
 
 /datum/wound/fracture/on_bodypart_loss(obj/item/bodypart/affected)
 	. = ..()
+	stop_hampering(affected)
+
+/datum/wound/fracture/proc/stop_hampering(obj/item/bodypart/affected)
+	if(!hampering)
+		return
+	hampering = FALSE
 	REMOVE_TRAIT(affected, TRAIT_FINGERLESS, "[type]")
 	REMOVE_TRAIT(affected, TRAIT_BRITTLE, "[type]")
 	if(!affected.owner)
@@ -109,18 +138,21 @@
 	. = ..()
 	fatal = FALSE
 
-/datum/wound/fracture/proc/set_bone()
+/datum/wound/fracture/proc/set_bone(by_hand = FALSE)
 	if(!can_set)
 		return FALSE
-	sleep_healing = max(sleep_healing, 1)
-	passive_healing = max(passive_healing, 1)
-	heal_wound(initial(whp)/1.6) //heal a little more than of maximum fracture
 	can_set = FALSE
+	if(bodypart_owner?.can_splint())
+		update_mending()
+	else
+		sleep_healing = max(sleep_healing, 1)
+		passive_healing = max(passive_healing, 1)
+	if(!by_hand)
+		heal_wound(initial(whp)/1.6) //heal a little more than of maximum fracture
 	return TRUE
 
 /datum/wound/fracture/head
 	name = "cranial fracture"
-	check_name = span_bone("<B>SKULLCRACK</B>")
 	severity = WOUND_SEVERITY_FATAL
 	crit_message = list(
 		"The skull cracks!",
@@ -176,7 +208,6 @@
 
 /datum/wound/fracture/head/shatter
 	name = "shattered skull"
-	check_name = span_bone("<B>SKULLSHATTER</B>")
 	paralysis = TRUE
 	shatter_wound = TRUE
 
@@ -199,7 +230,6 @@
 
 /datum/wound/fracture/head/brain/shatter
 	name = "shattered cranium"
-	check_name = span_bone("<B>SKULLSHATTER</B>")
 	paralysis = TRUE
 	shatter_wound = TRUE
 
@@ -302,8 +332,9 @@
 	REMOVE_TRAIT(affected, TRAIT_GARGLE_SPEECH, "[type]")
 
 /datum/wound/fracture/neck
+	replaces_dislocation = /datum/wound/dislocation/neck
 	name = "cervical fracture"
-	check_name = span_bone("<B>NECK</B>")
+	check_name = span_bone("<B>SPINE FRACTURE</B>")
 	crit_message = list(
 		"The spine snaps!",
 		"The spine cracks!",
@@ -317,7 +348,6 @@
 
 /datum/wound/fracture/neck/shatter
 	name = "shattered spine"
-	check_name = span_bone("<B>NECKSHATTER</B>")
 	whp = 100
 	shatter_wound = TRUE
 
@@ -342,7 +372,6 @@
 
 /datum/wound/fracture/chest
 	name = "rib fracture"
-	check_name = span_bone("<B>RIBS</B>")
 	crit_message = list(
 		"The ribs shatter in a splendid way!",
 		"The ribs are smashed!",
@@ -395,7 +424,6 @@
 
 /datum/wound/fracture/groin
 	name = "pelvic fracture"
-	check_name = span_bone("<B>PELVIS</B>")
 	crit_message = list(
 		"The pelvis shatters in a magnificent way!",
 		"The pelvis is smashed!",

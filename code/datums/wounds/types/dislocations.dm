@@ -27,6 +27,9 @@
 /datum/wound/dislocation/can_stack_with(datum/wound/other)
 	if(istype(other, /datum/wound/dislocation) && (type == other.type))
 		return FALSE
+	var/datum/wound/fracture/bone = other
+	if(istype(bone) && bone.replaces_dislocation == type)
+		return FALSE
 	return TRUE
 
 /datum/wound/dislocation/on_bodypart_gain(obj/item/bodypart/affected)
@@ -68,6 +71,27 @@
 		return FALSE
 	qdel(src)
 	return TRUE
+
+/datum/wound/wrenched
+	name = "wrenched limb"
+	whp = null
+	bleed_rate = null
+	woundpain = 100
+	mob_overlay = ""
+	sewn_overlay = ""
+	disabling = TRUE
+	sleep_healing = 0
+	damage_kind = null
+	healable_by_miracles = FALSE
+	qdel_on_droplimb = TRUE
+
+/datum/wound/wrenched/can_stack_with(datum/wound/other)
+	return other.type != type
+
+/datum/wound/wrenched/on_bodypart_gain(obj/item/bodypart/affected)
+	. = ..()
+	var/numb_for = rand(5, 15) SECONDS
+	QDEL_IN(src, numb_for)
 
 /datum/wound/dislocation/neck
 	name = "cervical dislocation"

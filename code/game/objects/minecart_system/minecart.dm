@@ -87,6 +87,7 @@
 	ASSERT(momentum_mod >= 1)
 	var/cartdamage = damage_mod * momentum //we calculate the damage mod * the speed we're going
 	cartdamage = CLAMP(cartdamage, 0, 100) //we max the damage at 100
+	smacked.face_hazard("crushed")
 	if(!smacked.apply_damage(cartdamage, BRUTE, BODY_ZONE_CHEST))
 		return
 	if(obj_integrity <= max_integrity * 0.05)

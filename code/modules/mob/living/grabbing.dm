@@ -207,6 +207,9 @@
 		combat_modifier += 0.15
 	switch(user.used_intent.type)
 		if(/datum/intent/grab/upgrade)
+			if(!user.cmode && limb_grabbed?.get_loose_bone() && !(M == user && limb_grabbed.held_index && user.get_item_for_held_index(limb_grabbed.held_index) == src))
+				set_loose_bone(M, user)
+				return TRUE
 			if(!(M.status_flags & CANPUSH) || HAS_TRAIT(M, TRAIT_PUSHIMMUNE))
 				to_chat(user, span_warning("Can't get a grip!"))
 				return FALSE
@@ -266,6 +269,7 @@
 							C.emote("choke")
 					// [SURREALIS-EDIT] - VRCOMBAT
 					// C.adjustOxyLoss(choke_damage) // SURREALIS-EDIT - ORIGINAL
+					C.strangled_by(user)
 					C.adjustChokeOxyLoss(choke_damage)
 					// [/SURREALIS-EDIT]
 					C.visible_message(span_danger("[user] [pick("chokes", "strangles")] [C][chokehold ? " with a chokehold" : ""]!"), \
@@ -567,7 +571,7 @@
 			C.visible_message(span_notice("[user] twists [limb_grabbed] of [C], popping it out of the socket!"), span_notice("I pop [limb_grabbed] from [src]."))
 			limb_grabbed.drop_limb()
 			return
-	playsound(C.loc, "genblunt", 100, FALSE, -1)
+	playsound(C, "genblunt", 100, FALSE, -1)
 	C.next_attack_msg.Cut()
 	// [SURREALIS-ADD] - NEW_SPECIES
 	var/doll_joint_held = isdoll(C) && C.getarmor(sublimb_grabbed, "blunt") > 1
@@ -577,6 +581,7 @@
 	damage = C.armor_reduced_damage(damage, armor_block, null)
 	if(isdoll(C) && !doll_joint_held)
 		damage = 0
+	C.start_harm(user)
 	C.apply_damage(damage, BRUTE, limb_grabbed, 0)
 	// [/SURREALIS-EDIT]
 	limb_grabbed.bodypart_attacked_by(BCLASS_TWIST, damage, user, sublimb_grabbed, crit_message = TRUE)
@@ -662,12 +667,14 @@
 	var/armor_block_user = H.run_armor_check(Hhead, "blunt")
 	var/damage = H.get_punch_dmg()
 	C.next_attack_msg.Cut()
-	playsound(C.loc, "genblunt", 100, FALSE, -1)
+	playsound(C, "genblunt", 100, FALSE, -1)
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// C.apply_damage(damage*1.5, , Chead, armor_block) // SURREALIS-EDIT - ORIGINAL
+	C.start_harm(H)
 	C.apply_damage(C.armor_reduced_damage(damage*1.5, armor_block, null), , Chead, 0)
 	// [/SURREALIS-EDIT]
 	Chead.bodypart_attacked_by(BCLASS_SMASH, damage*1.5, H, crit_message=TRUE)
+	H.start_harm(H)
 	H.apply_damage(damage, BRUTE, Hhead, armor_block_user)
 	Hhead.bodypart_attacked_by(BCLASS_SMASH, damage/1.2, H, crit_message=TRUE)
 	C.stop_pulling(TRUE)
@@ -688,7 +695,7 @@
 	var/mob/living/M = grabbed
 	var/damage = rand(5,10)
 	var/obj/item/I = sublimb_grabbed
-	playsound(M.loc, "genblunt", 100, FALSE, -1)
+	playsound(M, "genblunt", 100, FALSE, -1)
 	M.apply_damage(damage, BRUTE, limb_grabbed)
 	M.visible_message(span_danger("[user] twists [I] in [M]'s wound!"), \
 					span_userdanger("[user] twists [I] in my wound!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
@@ -697,7 +704,7 @@
 /obj/item/grabbing/proc/removeembeddeditem(mob/living/user) //implies limb_grabbed and sublimb are things
 	var/mob/living/M = grabbed
 	var/obj/item/bodypart/L = limb_grabbed
-	playsound(M.loc, "genblunt", 100, FALSE, -1)
+	playsound(M, "genblunt", 100, FALSE, -1)
 	log_combat(user, M, "itemremovedgrab [sublimb_grabbed] ")
 	if(iscarbon(M))
 		var/mob/living/carbon/C = M
@@ -767,7 +774,7 @@
 							return FALSE
 						if(C.mobility_flags & MOBILITY_STAND)
 							return
-						playsound(C.loc, T.attacked_sound, 100, FALSE, -1)
+						playsound(C, T.attacked_sound, 100, FALSE, -1)
 						smashlimb(T, user)
 				else if(isclosedturf(T))
 					if(iscarbon(grabbed))
@@ -776,7 +783,7 @@
 							return FALSE
 						if(!(C.mobility_flags & MOBILITY_STAND))
 							return
-						playsound(C.loc, T.attacked_sound, 100, FALSE, -1)
+						playsound(C, T.attacked_sound, 100, FALSE, -1)
 						smashlimb(T, user)
 
 /obj/item/grabbing/attack_obj(obj/O, mob/living/user)
@@ -800,7 +807,7 @@
 					var/mob/living/carbon/C = grabbed
 					if(!C.Adjacent(O))
 						return FALSE
-					playsound(C.loc, O.attacked_sound, 100, FALSE, -1)
+					playsound(C, O.attacked_sound, 100, FALSE, -1)
 					smashlimb(O, user)
 
 
@@ -827,7 +834,7 @@
 	if(C.apply_damage(damage, BRUTE, limb_grabbed, 0))
 	// [/SURREALIS-EDIT]
 		limb_grabbed.bodypart_attacked_by(BCLASS_BLUNT, damage, user, sublimb_grabbed, crit_message = TRUE)
-		playsound(C.loc, "smashlimb", 100, FALSE, -1)
+		playsound(C, "smashlimb", 100, FALSE, -1)
 	else
 		C.next_attack_msg += VISMSG_ARMOR_BLOCKED
 	C.visible_message(span_danger("[user] smashes [C]'s [limb_grabbed] into [A]![C.next_attack_msg.Join()]"), \
@@ -992,6 +999,7 @@
 		var/mob/living/living = src
 		living.Knockdown(stun_duration)
 		living.set_resting(FALSE, silent = TRUE)
+		living.underwater_float_restart()
 		animate(src, pixel_x = 0, pixel_y = 0, transform = src.transform.Turn(-turn), time = 3, easing = LINEAR_EASING, flags=ANIMATION_PARALLEL)
 	else
 		spawn(stun_duration + total_time)

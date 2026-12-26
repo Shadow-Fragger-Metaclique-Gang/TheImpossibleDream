@@ -24593,9 +24593,6 @@
 /obj/structure/chair/wood/rogue/chair3{
 	dir = 8
 	},
-/obj/effect/landmark/start/mercenary{
-	dir = 8
-	},
 /turf/open/floor/rogue/stone/tile,
 /area/rogue/indoors/town/tavern)
 "bKH" = (
@@ -29136,7 +29133,7 @@
 /turf/open/floor/rogue/stone/concrete,
 /area/rogue/indoors/town/pestra_sanctum)
 "cMK" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/blocks/stonered,
 /area/rogue/under/underdark/north)
 "cML" = (
@@ -45871,7 +45868,7 @@
 /turf/open/floor/rogue/stone/cobble,
 /area/rogue/outdoors/beach)
 "guZ" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/stone/naturalstone,
 /area/rogue/outdoors/beach/north)
 "gvb" = (
@@ -46870,9 +46867,6 @@
 /turf/open/floor/rogue/wood/ruined/spiral,
 /area/rogue/under/underdark/south)
 "gGB" = (
-/obj/effect/landmark/start/mercenarylate{
-	dir = 1
-	},
 /obj/effect/landmark/start/trader,
 /turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors/mountains)
@@ -49324,7 +49318,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/beach/forest/south)
 "hjD" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/cave/east)
 "hjK" = (
@@ -49525,7 +49519,7 @@
 /turf/open/floor/rogue/stone/cobble,
 /area/rogue/under/cave/menageriedungeon)
 "hlz" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/stone/cobble/mossy,
 /area/rogue/under/underdark/north)
 "hlF" = (
@@ -51052,9 +51046,6 @@
 	dir = 4
 	},
 /obj/machinery/light/rogue/candle/l,
-/obj/effect/landmark/start/mercenary{
-	dir = 4
-	},
 /turf/open/floor/rogue/stone/tile,
 /area/rogue/indoors/town/tavern)
 "hFY" = (
@@ -57710,7 +57701,7 @@
 /turf/open/floor/rogue/stone/concrete,
 /area/rogue/under/cave/dungeon1/gethsmane/inner)
 "jfV" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/water/swamp,
 /area/rogue/under/underdark/north)
 "jfW" = (
@@ -61085,7 +61076,6 @@
 /area/rogue/under/cave/his_vault/three)
 "jWR" = (
 /obj/effect/landmark/latejoin,
-/obj/effect/landmark/start/mercenarylate,
 /obj/effect/landmark/start/courtagent,
 /turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/outdoors/town)
@@ -63477,7 +63467,7 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/under/town/sewer)
 "kAH" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/cave/east)
 "kAJ" = (
@@ -70255,7 +70245,7 @@
 /turf/open/floor/rogue/stone/cobblerock,
 /area/rogue/under/underdark/south)
 "mei" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/underdark/north)
 "mej" = (
@@ -91245,7 +91235,7 @@
 /area/rogue/outdoors/rtfield)
 "qYl" = (
 /obj/item/roguegear,
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/metal,
 /area/rogue/under/underdark/north)
 "qYm" = (
@@ -93975,7 +93965,7 @@
 /turf/open/floor/rogue/wood/turned/nosmooth,
 /area/rogue/outdoors/mountains)
 "rDD" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/under/underdark/north)
 "rDE" = (
@@ -101337,7 +101327,6 @@
 /area/rogue/outdoors/mountains/decap/minotaurfort)
 "tlG" = (
 /obj/structure/chair/wood/rogue/chair3,
-/obj/effect/landmark/start/mercenary,
 /turf/open/floor/rogue/stone/tile,
 /area/rogue/indoors/town/tavern)
 "tlR" = (
@@ -111272,9 +111261,6 @@
 /obj/structure/chair/wood/rogue/chair3{
 	dir = 4
 	},
-/obj/effect/landmark/start/mercenary{
-	dir = 4
-	},
 /turf/open/floor/rogue/stone/tile,
 /area/rogue/indoors/town/tavern)
 "vDM" = (
@@ -120977,7 +120963,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town)
 "xRq" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/metal,
 /area/rogue/under/underdark/north)
 "xRs" = (
@@ -122272,7 +122258,7 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/under/cave/taricheamanor)
 "yhx" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/carbon/human/species/skeleton/npc/archer,
 /turf/open/floor/rogue/stone/churchmarble,
 /area/rogue/under/underdark/north)
 "yhy" = (

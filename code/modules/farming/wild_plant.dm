@@ -37,7 +37,7 @@
 
 	for(var/direction in dirs)
 		var/turf/open/turf = get_step(src, direction)
-		if(!istype(turf, /turf/open/floor/rogue/dirt) && !istype(turf, /turf/open/floor/rogue/grass) && !istype(turf, /turf/open/floor/rogue/snow))
+		if(!is_dirt_floor(turf) && !is_surface(turf, /turf/open/floor/rogue/grass) && !is_surface(turf, /turf/open/floor/rogue/snow))
 			continue
 		var/obj/structure/wild_plant/plant = locate(/obj/structure/wild_plant) in turf
 		if(plant)

@@ -75,16 +75,17 @@
 	var/flag_color = "#ffffff"
 	var/mutable_appearance/flag_overlay
 	var/list/authorized_jobs = list()
+	var/townsfolk_authorized = FALSE
 
 /obj/item/mini_flagpole/proc/can_use(mob/user)
-	if(!length(authorized_jobs))
+	if(!length(authorized_jobs) && !townsfolk_authorized)
 		return TRUE
 
 	if(!iscarbon(user))
 		return FALSE
 
 	var/user_job = user.job
-	if(user_job in authorized_jobs)
+	if((user_job in authorized_jobs) || (townsfolk_authorized && user.mind?.is_townsfolk()))
 		return TRUE
 
 	to_chat(user, span_alert("You do not have the power to manipulate this flagpole."))
@@ -172,7 +173,7 @@
 	name = "fisher miniature flagpole"
 	controlled_role = "fisher"
 	flag_color = "#006400" // Dark Green
-	authorized_jobs = list("Towner")
+	townsfolk_authorized = TRUE
 
 /obj/item/mini_flagpole/university
 	name = "university miniature flagpole"
@@ -183,7 +184,8 @@
 	name = "innkeeper miniature flagpole"
 	controlled_role = "innkeeper"
 	flag_color = "#800020" // Burgundy
-	authorized_jobs = list("Towner", "Innkeeper", "Tapster", "Cook")
+	authorized_jobs = list("Innkeeper", "Tapster", "Cook")
+	townsfolk_authorized = TRUE
 
 /obj/item/mini_flagpole/tailor
 	name = "tailor miniature flagpole"

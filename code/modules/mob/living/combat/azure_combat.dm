@@ -22,6 +22,7 @@
 				visible_message(span_suicide("[src] catches [H]'s bite and smashes [p_their()] fist into [H.p_their()] mouth!"))
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// if(affecting && H.apply_damage(force, BRUTE, affecting, armor_block)) // SURREALIS-EDIT - ORIGINAL
+			H.start_harm(src, IM)
 			if(affecting && H.apply_damage(H.armor_reduced_damage(force, armor_block, null), BRUTE, affecting, 0))
 			// [/SURREALIS-EDIT]
 				affecting.bodypart_attacked_by(BCLASS_BLUNT, force, crit_message = TRUE, weapon = IM, zone_precise = BODY_ZONE_PRECISE_MOUTH)
@@ -563,7 +564,7 @@
 /mob/living/carbon/human/proc/try_bind(obj/item/used_weapon, mob/living/user, vuln_exception = FALSE)	//user is the attacker in this context
 	if(!used_weapon)
 		return
-	if(!user.get_active_held_item())
+	if(!user.get_used_held_item())
 		return
 	if(istype(used_weapon.associated_skill, /datum/skill/combat/unarmed))
 		return
@@ -607,7 +608,7 @@
 			changeNext_move(CLICK_CD_FAST)
 			// [/SURREALIS-EDIT]
 
-			var/obj/item/rogueweapon/RW = user.get_active_held_item()
+			var/obj/item/rogueweapon/RW = user.get_used_held_item()
 			if(RW)
 				RW.take_damage(RW.sharpness ? (INTEG_PARRY_DECAY) : (INTEG_PARRY_DECAY_NOSHARP), BRUTE, used_weapon.d_type)
 				RW.remove_bintegrity((SHARPNESS_ONHIT_DECAY), user)

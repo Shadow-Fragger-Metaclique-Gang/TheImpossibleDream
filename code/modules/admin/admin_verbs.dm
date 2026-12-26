@@ -198,6 +198,10 @@ GLOBAL_PROTECT(admin_verbs_debug)
 	return list(
 	/client/proc/debug_variables_verb,		/*allows us to -see- the variables of any instance in the game. +VAREDIT needed to modify*/
 	/client/proc/display_tags,
+	/client/proc/check_sound_tokens,
+	/client/proc/check_sound_area,
+	/client/proc/point_ambience_mode,
+	/client/proc/point_ambience_server,
 	/client/proc/restart_controller,
 	/client/proc/cmd_controller_view_ui,
 	/client/proc/cmd_admin_list_open_jobs,
@@ -350,6 +354,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 				add_verb(src, /client/proc/play_web_sound)
 		if(rights & R_SPAWN)
 			add_verb(src, GLOB.admin_verbs_spawn)
+		add_horde_verbs()
 		init_verbs()
 
 /client/proc/remove_admin_verbs()
@@ -368,6 +373,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 		GLOB.admin_verbs_sounds,
 		/client/proc/play_web_sound,
 		GLOB.admin_verbs_spawn,
+		/client/proc/horde_menu,
 		/*Debug verbs added by "show debug verbs"*/
 		GLOB.admin_verbs_debug_mapping,
 		/client/proc/disable_debug_verbs,
@@ -571,12 +577,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	var/minute = clamp((input(usr, "Minute (0-59)", "Set Station Time") as null|num) || 0, 0, 59)
 	hour = clamp(hour, 0, 23)
 	var/target = (hour * 36000) + (minute * 600)
-	var/elapsed = (world.time - SSticker.round_start_time) * SSticker.station_time_rate_multiplier
-	SSticker.gametime_offset = ((target - elapsed) % 864000 + 864000) % 864000
-	SSnightshift.check_nightshift()
-	SSoutdoor_effects.get_time_of_day()
-	for(var/atom/movable/screen/fullscreen/lighting_backdrop/sunlight/SP in SSoutdoor_effects.sunlighting_planes)
-		SSoutdoor_effects.transition_sunlight_color(SP)
+	SSticker.set_station_clock(target)
 	world << "[ckey] set the station time to [hour]:[minute < 10 ? "0[minute]" : minute]."
 
 /client/proc/stresstest_chat()

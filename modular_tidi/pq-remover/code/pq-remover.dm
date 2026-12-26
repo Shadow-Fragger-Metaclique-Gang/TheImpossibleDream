@@ -100,9 +100,6 @@
 /datum/job/roguetown/marshal
 	min_pq = 0
 
-/datum/job/roguetown/mercenary
-	min_pq = 0
-
 /datum/job/roguetown/veteran
 	min_pq = 0
 

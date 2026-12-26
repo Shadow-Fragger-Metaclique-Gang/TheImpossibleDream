@@ -32,9 +32,16 @@
 /datum/component/skill_bind/proc/already_glows(obj/item/I)
 	if(I.GetComponent(/datum/component/conjured_item))
 		return TRUE
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	for(var/filter_name in I.filter_data)
 		var/list/params = I.filter_data[filter_name]
 		if(params?["type"] == "outline" || params?["type"] == "drop_shadow")
+	*/
+	for(var/list/params as anything in I.filter_data)
+		if(params["type"] == "outline" || params["type"] == "drop_shadow")
+	// [/SURREALIS-EDIT]
 			return TRUE
 	return FALSE
 

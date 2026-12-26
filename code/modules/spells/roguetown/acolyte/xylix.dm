@@ -53,11 +53,13 @@
 	user.alpha = 255
 	var/mob/living/simple_animal/hostile/rogue/xylixdouble/double = new(T, user)
 	double.appearance = user.appearance
+	double.render_target = initial(double.render_target)
 	double.name = user.name
 	double.summoner = user.name
+	double.set_summoned_by(user)
 	user.alpha = saved_alpha
-	animate(user, alpha = 0, time = 0 SECONDS, easing = EASE_IN)
 	user.mob_timers[MT_INVISIBILITY] = world.time + 7 SECONDS
+	user.start_hiding()
 	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living/carbon/human, update_sneak_invis), TRUE), 7 SECONDS)
 	addtimer(CALLBACK(user, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[user] fades back into view."), span_notice("You become visible again.")), 7 SECONDS)
 	return TRUE
@@ -303,7 +305,6 @@
 	var/turf/user_turf
 	var/mutable_appearance/tile_effect
 	var/mutable_appearance/target_effect
-	var/datum/looping_sound/invokeshadow/shadowloop
 	var/static/list/sounds = list('sound/magic/xylix_slip1.ogg','sound/magic/xylix_slip2.ogg','sound/magic/xylix_slip3.ogg','sound/magic/xylix_slip4.ogg')
 
 //Resets the tile and turf effects.
@@ -508,7 +509,7 @@
 		revert_cast()
 		return FALSE
 	var/mob/living/vendettatarget = A
-	playsound(get_turf(vendettatarget), 'sound/combat/clash_struck.ogg', 80, TRUE, soundping = TRUE)
+	playsound(vendettatarget, 'sound/combat/clash_struck.ogg', 80, TRUE, soundping = TRUE)
 	if(vendettatarget != user)
 		user.visible_message("[user] locks eyes with [vendettatarget].")
 		to_chat(user, span_notice("I have formed a Vendetta against [vendettatarget], our battle shall be dramatic!"))

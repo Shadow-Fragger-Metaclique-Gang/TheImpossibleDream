@@ -22,6 +22,9 @@
 	init_faith()
 
 /mob/living/Destroy()
+	clear_sneak_sight()
+	QDEL_NULL(look_eye)
+	QDEL_NULL(terrain_memory)
 	cancel_disconnected_admin_alert()
 	surgeries = null
 	if(LAZYLEN(status_effects))
@@ -51,6 +54,9 @@
 	sharedSoullinks = null
 	if(craftingthing)
 		QDEL_NULL(craftingthing)
+	QDEL_NULL(damage_record)
+	QDEL_NULL(stench)
+	harm_identity = null
 	QDEL_LIST(simple_wounds)
 	if(simple_embedded_objects)
 		for(var/obj/item/embedded as anything in simple_embedded_objects)
@@ -74,9 +80,11 @@
 		points += "!"
 	visible_message(span_danger("[src] falls down[points]"), \
 					span_danger("I fall down[points]"))
-	if(!isgroundlessturf(T))
+	if(!isgroundlessturf(T) && !T.surface_swimmable())
 		playsound(src.loc, 'sound/foley/zfall.ogg', 100, FALSE)
+		face_hazard("fall")
 		ZImpactDamage(T, levels)
+		pause_harm()
 		record_round_statistic(STATS_MOAT_FALLERS)
 	return ..()
 
@@ -526,7 +534,7 @@
 			return
 
 		log_combat(src, target, "grabbed", addition="passive grab")
-		playsound(src.loc, 'sound/combat/shove.ogg', 50, TRUE, -1)
+		playsound(src, 'sound/combat/shove.ogg', 50, TRUE, -1)
 		if(iscarbon(target))
 			var/mob/living/carbon/C = target
 			var/obj/item/grabbing/O = new()
@@ -587,7 +595,7 @@
 	else
 		if(!supress_message)
 			var/sound_to_play = 'sound/combat/shove.ogg'
-			playsound(src.loc, sound_to_play, 50, TRUE, -1)
+			playsound(src, sound_to_play, 50, TRUE, -1)
 		var/obj/item/grabbing/O = new(src)
 		O.name = "[AM.name]"
 		O.grabbed = AM
@@ -756,7 +764,10 @@
 	if (InCritical() || health <= 0 || (blood_volume < BLOOD_VOLUME_SURVIVE))
 		log_message("Has [whispered ? "whispered his final words" : "succumbed to death"] while in [InFullCritical() ? "hard":"soft"] critical with [round(health, 0.1)] points of health!", LOG_ATTACK)
 
-		if(istype(src.loc, /turf/open/water) && !HAS_TRAIT(src, TRAIT_NOBREATH) && lying && client)
+		// [SURREALIS-EDIT] - LIQUIDS
+		// if(istype(src.loc, /turf/open/water) && !HAS_TRAIT(src, TRAIT_NOBREATH) && lying && client) // SURREALIS-EDIT - ORIGINAL
+		if((istype(src.loc, /turf/open/water) || is_submerged()) && !HAS_TRAIT(src, TRAIT_NOBREATH) && lying && client)
+		// [/SURREALIS-EDIT]
 			record_round_statistic(STATS_PEOPLE_DROWNED)
 
 		adjustOxyLoss(201)
@@ -973,6 +984,7 @@
 	if(full_heal)
 		fully_heal(admin_revive = admin_revive, break_restraints = admin_revive)
 	if(stat == DEAD && (admin_revive || can_be_revived())) //in some cases you can't revive (e.g. no brain)
+		clear_damage_record()
 		GLOB.dead_mob_list -= src	//If any more forms of revival are added, better to use a proc to do this - easier to search
 		GLOB.alive_mob_list += src
 		set_suicide(FALSE)
@@ -1023,6 +1035,7 @@
 
 /// proc used to completely heal a mob. admin_revive = TRUE is used in other procs, for example mob/living/carbon/fully_heal()
 /mob/living/proc/fully_heal(admin_revive = FALSE, break_restraints = FALSE)
+	clear_damage_record()
 	restore_blood()
 	setToxLoss(0, 0) //zero as second argument not automatically call updatehealth().
 	setOxyLoss(0, 0)
@@ -1166,7 +1179,8 @@
 	var/olddir = dir
 	..()
 	if(olddir != dir)
-		stop_looking()
+		if(!look_levels)
+			stop_looking()
 		if(client)
 			update_vision_cone()
 
@@ -1327,22 +1341,35 @@
 
 
 /mob/proc/stop_attack(message = FALSE)
-	used_intent?.on_charge_cancel()
 	if(atkswinging)
 		atkswinging = FALSE
 		if(message)
 			to_chat(src, span_warning("Attack stopped."))
 	if(client)
-		client.charging = 0
-		client.chargedprog = 0
-		client.tcompare = null //so we don't shoot the attack off
-		client.mouse_pointer_icon = 'icons/effects/mousemice/human.dmi'
-		STOP_PROCESSING(SSmousecharge, client)
+		client.cancel_charges()
 	if(used_intent)
 		used_intent.on_mouse_up()
 	if(mmb_intent)
 		mmb_intent.on_mouse_up()
+	if(istype(a_intent) && a_intent != used_intent)
+		a_intent.on_mouse_up()
+	if(istype(o_intent) && o_intent != used_intent)
+		o_intent.on_mouse_up()
 	update_warning()
+
+/mob/proc/holding_ranged_charge()
+	if(istype(a_intent) && a_intent.tranged && a_intent.chargedprog == 100)
+		return TRUE
+	if(istype(o_intent) && o_intent.tranged && o_intent.chargedprog == 100)
+		return TRUE
+	return used_intent?.tranged && used_intent.chargedprog == 100
+
+/mob/proc/drawing_ranged_charge()
+	if(istype(a_intent) && a_intent.charging && a_intent.tranged && !a_intent.tshield)
+		return TRUE
+	if(istype(o_intent) && o_intent.charging && o_intent.tranged && !o_intent.tshield)
+		return TRUE
+	return used_intent?.charging && used_intent.tranged && !used_intent.tshield
 
 /mob/living/stop_attack(message = FALSE)
 	..()
@@ -1361,7 +1388,7 @@
 		// or movement, so we need to explicitly break it.
 		stop_all_doing()
 		. = TRUE
-	if(client?.charging && used_intent?.tranged && !used_intent.tshield)
+	if(drawing_ranged_charge())
 		stop_attack()
 		. = TRUE
 	if(.)
@@ -1386,7 +1413,7 @@
 			visible_message(span_warning("[src] roughly breaks free, slamming [L] down!"), \
 				span_warning("I roughly break free, slamming [L] down!"), null, null, L)
 			log_combat(src, L, "broke pacifist grab & combat punished")
-			playsound(src.loc, 'sound/combat/tf2crit.ogg', 50, TRUE, -1) // free dopamine shot for ruining a grappler pacifist's day
+			playsound(src, 'sound/combat/tf2crit.ogg', 50, TRUE, -1) // free dopamine shot for ruining a grappler pacifist's day
 			L.Knockdown(20)
 		else
 			visible_message(span_warning("[src] easily slips free from [L]'s careful grip!"), \
@@ -1394,7 +1421,7 @@
 			log_combat(src, L, "broke pacifist grab")
 
 		L.changeNext_move(CLICK_CD_GRABBING)
-		playsound(src.loc, 'sound/combat/grabbreak.ogg', 50, TRUE, -1)
+		playsound(src, 'sound/combat/grabbreak.ogg', 50, TRUE, -1)
 		L.stop_pulling()
 		return TRUE
 
@@ -1478,10 +1505,11 @@
 				gcord = L.get_inactive_held_item()
 			visible_message(span_warning("[src] struggles to break free from [L]'s [gcord]!"), \
 						span_warning("I struggle against [L]'s [gcord]![rchance]"), null, null, L)
-		playsound(src.loc, 'sound/combat/grabstruggle.ogg', 50, TRUE, -1)
+		playsound(src, 'sound/combat/grabstruggle.ogg', 50, TRUE, -1)
 		if(!HAS_TRAIT(src, TRAIT_GARROTED))
 			to_chat(pulledby, span_warning("[src] struggles against my grip!"))
 		return FALSE
+	earn_stat(STATKEY_SPD, GROWTH_CLIMB)
 	if(!HAS_TRAIT(src, TRAIT_GARROTED))
 		visible_message(span_warning("[src] breaks free of [L]'s grip!"), \
 						span_notice("I break free of [L]'s grip!"), null, null, L)
@@ -1501,7 +1529,7 @@
 		gcord.wipeslate(src)
 	log_combat(L, src, "broke grab")
 	L.changeNext_move(agg_grab ? CLICK_CD_GRABBING : CLICK_CD_GRABBING + 1 SECONDS)
-	playsound(src.loc, 'sound/combat/grabbreak.ogg', 50, TRUE, -1)
+	playsound(src, 'sound/combat/grabbreak.ogg', 50, TRUE, -1)
 	L.stop_pulling()
 	return TRUE
 
@@ -1733,7 +1761,7 @@
 	var/pixel_y_diff = rand(-amplitude/3, amplitude/3)
 	var/final_pixel_x = get_standard_pixel_x_offset(lying)
 	var/final_pixel_y = get_standard_pixel_y_offset(lying)
-	animate(src, pixel_x = pixel_x + pixel_x_diff, pixel_y = pixel_y + pixel_y_diff , time = 2, loop = 6)
+	animate(src, pixel_x = pixel_x + pixel_x_diff, pixel_y = pixel_y + pixel_y_diff , time = 2, loop = 6, tag = "jitter")
 	animate(pixel_x = final_pixel_x , pixel_y = final_pixel_y , time = 2)
 	setMovetype(movement_type & ~FLOATING) // If we were without gravity, the bouncing animation got stopped, so we make sure to restart it in next life().
 
@@ -1781,7 +1809,7 @@
 		return FALSE
 	if(user != null && src == user)
 		return FALSE
-	if(invisibility || alpha == 0)//cloaked
+	if(invisibility || alpha == 0 || hidden_from(user))//cloaked
 		return FALSE
 	return TRUE
 
@@ -1911,6 +1939,8 @@
 	var/datum/status_effect/fire_handler/fire_stacks/sunder/blessed/blessed_sunder = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 	if(blessed_sunder?.on_fire)
 		remove_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
+	remove_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
+	remove_status_effect(/datum/status_effect/fire_handler/fire_stacks/afterburn)
 
 /**
  * Handles effects happening when mob is on normal fire
@@ -1981,6 +2011,19 @@
 	if(!prob(25))
 		return
 
+	var/datum/status_effect/fire_handler/worn_fire = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
+	var/mob/living/catcher = spread_to
+	var/mob/living/carrier = src
+	if(!worn_fire)
+		worn_fire = spread_to.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
+		catcher = src
+		carrier = spread_to
+	if(worn_fire)
+		var/blamed = catcher.resume_harm(worn_fire.harm_source || carrier.get_harm_source(), "fire")
+		catcher.set_alight(1)
+		if(blamed)
+			catcher.pause_harm()
+
 	var/datum/status_effect/fire_handler/fire_stacks/fire_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks)
 	var/datum/status_effect/fire_handler/fire_stacks/their_fire_status = spread_to.has_status_effect(/datum/status_effect/fire_handler/fire_stacks)
 	if(fire_status && fire_status.on_fire)
@@ -1991,8 +2034,11 @@
 			spread_to.set_fire_stacks(firesplit, fire_type)
 			return
 
+		var/datum/harm_source/arsonist = fire_status.harm_source || get_harm_source()
 		adjust_fire_stacks(-fire_stacks / 2, fire_status.type)
+		spread_to.resume_harm(arsonist, "fire")
 		spread_to.adjust_fire_stacks(fire_stacks, fire_status.type)
+		spread_to.pause_harm()
 		if(spread_to.ignite_mob())
 			log_message("bumped into [key_name(spread_to)] and set them on fire.", LOG_ATTACK)
 		return
@@ -2000,8 +2046,11 @@
 	if(!their_fire_status || !their_fire_status.on_fire)
 		return
 
+	var/datum/harm_source/arsonist = their_fire_status.harm_source || spread_to.get_harm_source()
 	spread_to.adjust_fire_stacks(-spread_to.fire_stacks / 2, their_fire_status.type)
+	resume_harm(arsonist, "fire")
 	adjust_fire_stacks(spread_to.fire_stacks, their_fire_status.type)
+	pause_harm()
 	ignite_mob()
 
 //Mobs on Fire end
@@ -2126,6 +2175,8 @@
 	else
 		if(layer == LYING_MOB_LAYER)
 			layer = initial(layer)
+	if(look_levels && look_interrupted())
+		stop_looking()
 	update_cone_show()
 	update_transform()
 	lying_prev = lying
@@ -2370,20 +2421,12 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 			probby = (max(probby, 5))
 			if(prob(probby))
 				marked = TRUE
-				if(M.m_intent == MOVE_INTENT_SNEAK || M.mob_timers[MT_INVISIBILITY] > world.time)
-					emote("huh")
-					to_chat(M, span_danger("[src] sees me! I'm found!"))
-					M.mob_timers[MT_INVISIBILITY] = world.time
-					M.mob_timers[MT_FOUNDSNEAK] = world.time
-					M.update_sneak_invis(reset = TRUE)
-			else
-				if(M.m_intent == MOVE_INTENT_SNEAK || M.mob_timers[MT_INVISIBILITY] > world.time)
-					if(M.client?.prefs.showrolls)
-						to_chat(M, span_warning("[src] didn't find me... [probby]%"))
-					else
-						to_chat(M, span_warning("[src] didn't find me."))
-				else
-					marked = TRUE
+				spot_mob(M)
+				if((M.m_intent == MOVE_INTENT_SNEAK || M.rogue_sneaking) && !M.sneak_spotters?[src])
+					earn_stat(STATKEY_PER, GROWTH_FIND)
+					M.add_sneak_spotter(src)
+			else if(M.m_intent != MOVE_INTENT_SNEAK && !M.rogue_sneaking)
+				marked = TRUE
 			if(marked)
 				if(ishuman(src))
 					var/mob/living/carbon/human/H = src
@@ -2563,17 +2606,91 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	flick_overlay(I, list(C), 30)
 
 
+/atom/movable/look_eye
+	name = ""
+	invisibility = INVISIBILITY_ABSTRACT
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	anchored = TRUE
+
+/atom/movable/look_eye/Initialize(mapload, mob/living/looker)
+	. = ..()
+	RegisterSignal(looker, COMSIG_MOVABLE_UPDATE_GLIDE_SIZE, PROC_REF(match_glide))
+
+/atom/movable/look_eye/proc/match_glide(datum/source, new_glide_size)
+	SIGNAL_HANDLER
+	glide_size = new_glide_size
+
+/mob/living
+	var/look_levels = 0
+	var/look_dx = 0
+	var/look_dy = 0
+	var/atom/movable/look_eye/look_eye
+
+/mob/living/proc/find_look_turf(levels)
+	var/turf/here = get_turf(src)
+	if(here && levels < 0)
+		here = locate(here.x + look_dx, here.y + look_dy, here.z)
+	if(!here)
+		return null
+	for(var/i in 1 to abs(levels))
+		var/turf/next = get_step_multiz(here, levels > 0 ? UP : DOWN)
+		var/turf/opening = levels > 0 ? next : here
+		if(!next || !istransparentturf(opening))
+			return
+		here = next
+		. = here
+
+/mob/living/proc/set_look(levels)
+	var/turf/seen = find_look_turf(levels)
+	if(!seen)
+		stop_looking()
+		return
+	look_levels = levels
+	if(!look_eye)
+		look_eye = new(null, src)
+	look_eye.glide_size = glide_size
+	look_eye.loc = seen
+	if(client.eye != look_eye)
+		reset_perspective(look_eye)
+		update_cone_show()
+
+/mob/living/proc/follow_look()
+	if(!client || client.eye != look_eye || !isturf(loc))
+		stop_looking()
+		return
+	set_look(look_levels)
+
+/mob/living/proc/look_interrupted()
+	return incapacitated(ignore_restraints = TRUE) || IsKnockdown()
+
+/mob/living/proc/shift_look(direction)
+	if(look_interrupted() || eyesclosed)
+		return
+	var/shown = look_eye ? look_eye.z - z : 0
+	var/wanted = shown + direction
+	if(!wanted)
+		stop_looking()
+		return
+	var/turf/farther = find_look_turf(wanted)
+	if(!farther || farther.z == look_eye?.z)
+		to_chat(src, span_warning("I can't see any [direction > 0 ? "higher" : "lower"]."))
+		return
+	set_look(wanted)
+
 /mob/proc/look_up()
 	return
 
 /mob/living/look_up()
+	if(look_levels)
+		shift_look(1)
+		return
 	if(client.perspective != MOB_PERSPECTIVE)
 		stop_looking()
 		return
 	if(client.pixel_x || client.pixel_y)
 		stop_looking()
 		return
-	if(!can_look_up())
+	if(!can_look_up() || IsKnockdown())
 		return
 
 //	changeNext_move(CLICK_CD_MELEE)
@@ -2614,8 +2731,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 
 
 
-	reset_perspective(ceiling)
-	update_cone_show()
+	set_look(1)
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking)) //We stop looking up if we move.
 
 /mob/living/proc/look_further(turf/T)
@@ -2681,6 +2797,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 		visible_message(message)
 	else
 		to_chat(src, message)
+	weather_scroll()?.shift(world.icon_size * _x - client.pixel_x, world.icon_size * _y - client.pixel_y, ttime, LINEAR_EASING, FALSE)
 	animate(client, pixel_x = world.icon_size*_x, pixel_y = world.icon_size*_y, ttime)
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 	update_cone_show()
@@ -2689,13 +2806,16 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	return
 
 /mob/living/look_down(turf/T)
+	if(look_levels)
+		shift_look(-1)
+		return
 	if(client.pixel_x || client.pixel_y)
 		stop_looking()
 		return
 	if(client.perspective != MOB_PERSPECTIVE)
 		stop_looking()
 		return
-	if(!can_look_up())
+	if(!can_look_up() || IsKnockdown())
 		return
 	if(!istype(T))
 		return
@@ -2716,19 +2836,21 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	else
 		to_chat(src, span_info("[src] looks down through [T]."))
 
-	if(!do_after(src, ttime, target = src))
+	if(!do_after(src, ttime, target = src) || look_interrupted())
 		return
 
 	changeNext_move(CLICK_CD_MELEE)
-	reset_perspective(OS)
-	update_cone_show()
+	look_dx = T.x - x
+	look_dy = T.y - y
+	set_look(-1)
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 
 /mob/living/proc/stop_looking()
-	if(!client)
+	look_levels = 0
+	if(!client || (!client.pixel_x && !client.pixel_y && client.perspective == MOB_PERSPECTIVE && client.eye == client.mob))
+		QDEL_NULL(look_eye)
 		return
-	if(!client.pixel_x && !client.pixel_y && client.perspective == MOB_PERSPECTIVE && client.eye == client.mob)
-		return
+	weather_scroll()?.shift(-client.pixel_x, -client.pixel_y, 2, SINE_EASING, FALSE)
 	animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
 	if(client)
 		client.pixel_x = 0
@@ -2741,9 +2863,11 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 			var/obj/item/bodypart/head/dullahan/head = species.my_head
 			reset_perspective(head)
 			update_cone_show()
+			QDEL_NULL(look_eye)
 			return
 	reset_perspective()
 	update_cone_show()
+	QDEL_NULL(look_eye)
 //	UnregisterSignal(src, COMSIG_MOVABLE_PRE_MOVE)
 
 /**

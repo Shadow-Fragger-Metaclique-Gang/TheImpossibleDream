@@ -95,8 +95,8 @@ TWIRL CODE
 	if(crit)
 		user.flash_fullscreen("whiteflash3")
 		user.Unconscious(5 SECONDS)
-		playsound(get_turf(user), 'sound/combat/tf2crit.ogg', 100, FALSE)
-	playsound(get_turf(user), fumble_sound, 100, FALSE)
+		playsound(user, 'sound/combat/tf2crit.ogg', 100, FALSE)
+	playsound(user, fumble_sound, 100, FALSE)
 	user.dropItemToGround(src, TRUE)
 
 #undef TWIRL_FLOURISH_CHANCE_PER_FOR

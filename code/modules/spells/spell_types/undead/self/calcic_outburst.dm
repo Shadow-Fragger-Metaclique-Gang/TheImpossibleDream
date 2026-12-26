@@ -47,12 +47,12 @@
 		exp_light -= 2
 		exp_flash -= 2
 
-	playsound(get_turf(target), 'sound/magic/antimagic.ogg', 100)
+	playsound(target, 'sound/magic/antimagic.ogg', 100)
 	target.visible_message(
 		span_danger("[target] begins to shake violently, a blindingly bright light beginning to emanate from them!")
 	)
 
-	explosion((user == target) ? get_turf(user) : get_turf(target), 1, exp_heavy, exp_light, exp_flash, 0, flame_range = exp_fire, soundin = 'sound/misc/explode/incendiary (1).ogg')
+	explosion((user == target) ? get_turf(user) : get_turf(target), 1, exp_heavy, exp_light, exp_flash, 0, flame_range = exp_fire, soundin = 'sound/misc/explode/incendiary (1).ogg', culprit = user)
 	if(lich_antag && user.stat != DEAD && lich_antag.consume_phylactery(0) && user == target) // Use phylactery at 0 timer. Die if none.
 		return TRUE
 
@@ -99,7 +99,7 @@
 	user.Jitter(7 SECONDS) //Makes you shake + Telegraphs a bit more with a scream
 	user.emote("scream")
 
-	playsound(get_turf(user), 'sound/magic/charging_lightning.ogg', 100) //Unique que a sapper has popped off
+	playsound(user, 'sound/magic/charging_lightning.ogg', 100) //Unique que a sapper has popped off
 	user.apply_status_effect(/datum/status_effect/buff/sapper_exploding) //We want this fucker to glow because holy shit this is strong now, it also does -2 con, so from 5 -> 3. Hit them or BOLT IT.
 	user.visible_message(
 		span_danger("[user] begins to shake and convulse violently, slowly beginning to glow in a violently blinding light that emanates from them!")
@@ -110,7 +110,7 @@
 
 /obj/effect/proc_holder/spell/proc/sapper_explode(mob/living/user)
 
-	explosion(get_turf(user), extreme_impact_range = 3, heavy_impact_range = 4, light_impact_range = 5, flash_range = 5, flame_range = 3, smoke = TRUE, soundin = 'sound/misc/explode/incendiary (1).ogg') //This will destroy walls and absolutely FUCK UP people nearby.
+	explosion(get_turf(user), extreme_impact_range = 3, heavy_impact_range = 4, light_impact_range = 5, flash_range = 5, flame_range = 3, smoke = TRUE, soundin = 'sound/misc/explode/incendiary (1).ogg', culprit = user) //This will destroy walls and absolutely FUCK UP people nearby.
 	playsound(get_turf(user), 'sound/magic/soulshot.ogg', 100) //Extra AURA
 
 	user.gib(no_brain = TRUE, no_organs = TRUE)

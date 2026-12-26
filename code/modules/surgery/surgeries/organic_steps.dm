@@ -129,7 +129,7 @@
 	. = ..()
 	if(!.)
 		return
-	return length(bodypart.wounds)
+	return bodypart.has_open_wounds()
 
 /datum/surgery_step/cauterize/preop(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
 	display_results(user, target, span_notice("I begin to cauterize the wounds on [target]'s [parse_zone(target_zone)]..."),
@@ -149,10 +149,15 @@
 		for(var/datum/wound/bleeder in bodypart.wounds)
 			bleeder.cauterize_wound()
 		*/
+		var/surgical = istype(tool, /obj/item/rogueweapon/surgery/cautery)
+		var/cured_infection = FALSE
 		for(var/datum/wound/bleeder as anything in bodypart.wounds?.Copy())
-			bleeder.cauterize_wound(surgical = (tool?.tool_behaviour == TOOL_CAUTERY), user = user)
+			if(bleeder.cauterize_wound(surgical = surgical, user = user) && istype(bleeder, /datum/wound/infection))
+				cured_infection = TRUE
 		// bodypart.receive_damage(burn = 25) //painful, but the wounds go away eh? // SURREALIS-EDIT - ORIGINAL
-		bodypart.cauterize_burn(25)
+		bodypart.cauterize_burn(cautery_burn_damage(user, surgical))
+		if(!cured_infection)
+			roll_infection(user, target, target_zone, tool, intent, bodypart)
 		// [/SURREALIS-EDIT]
 	if (target.has_status_effect(/datum/status_effect/buff/ozium))
 		target.emote ("groan")

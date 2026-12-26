@@ -7,7 +7,7 @@
 #define SOUND_MIDI				(1<<1)
 #define SOUND_AMBIENCE			(1<<2)
 #define SOUND_LOBBY				(1<<3)
-#define SOUND_INSTRUMENTS		(1<<7)
+#define SOUND_UPLOADED_SONGS	(1<<7)
 #define SOUND_PRAYERS			(1<<9)
 #define ANNOUNCE_LOGIN			(1<<10)
 #define COMBOHUD_LIGHTING		(1<<14)
@@ -19,7 +19,16 @@
 #define TOGGLE_FULLSCREEN		(1<<20)
 #define SCHIZO_VOICE			(1<<21)
 
-#define TOGGLES_DEFAULT (SOUND_ADMINHELP|SOUND_MIDI|SOUND_AMBIENCE|SOUND_LOBBY|SOUND_INSTRUMENTS|SOUND_PRAYERS|TOGGLE_FULLSCREEN)
+#define TOGGLES_DEFAULT (SOUND_ADMINHELP|SOUND_MIDI|SOUND_AMBIENCE|SOUND_LOBBY|SOUND_UPLOADED_SONGS|SOUND_PRAYERS|TOGGLE_FULLSCREEN)
+
+/**
+ * Point ambience preferences stored separately from the main preference flags.
+ *
+ * These flags disable features when set, so existing saves with a zero value keep ambience enabled.
+ */
+#define SOUND_DISABLE_POINT_AMBIENCE	(1<<0)
+/// Disables ambience from sconces, standing torches and held torches
+#define SOUND_DISABLE_TORCH_AMBIENCE	(1<<1)
 
 //Combat toggles
 #define FLOATING_TEXT			(1<<0)

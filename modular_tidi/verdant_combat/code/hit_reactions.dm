@@ -42,14 +42,18 @@
 		throw_power += 25
 	var/throw_damage_bonus = floor(actual_damage / 2)
 	if(throw_power + throw_damage_bonus >= 50 || (!cmode && user.cmode && throw_power + throw_damage_bonus >= 25))
-		throw_power = max(floor(throw_power / 10) - 3, 1)
-		var/turf/target_turf = get_ranged_target_turf(get_turf(src), get_dir(get_turf(user), get_turf(src)), throw_power)
-		smash_knockback_flying = TRUE
-		if(!throw_at(target_turf, throw_power, throw_power, src, spin = FALSE, callback = CALLBACK(src, PROC_REF(end_smash_knockback))))
-			smash_knockback_flying = FALSE
+		knocked_flying(user, max(floor(throw_power / 10) - 3, 1))
+
+/mob/living/carbon/proc/knocked_flying(mob/living/user, distance)
+	var/turf/target_turf = get_ranged_target_turf(get_turf(src), get_dir(get_turf(user), get_turf(src)) || user.dir, distance)
+	smash_knockback_flying = TRUE
+	knockback_source = user.get_harm_owner().get_harm_source()
+	if(!throw_at(target_turf, distance, distance, src, spin = FALSE, callback = CALLBACK(src, PROC_REF(end_smash_knockback))))
+		smash_knockback_flying = FALSE
 
 /mob/living/carbon
 	var/smash_knockback_flying = FALSE
+	var/datum/harm_source/knockback_source
 
 /mob/living/carbon/proc/end_smash_knockback()
 	smash_knockback_flying = FALSE
@@ -59,29 +63,13 @@
 		return FALSE
 	smash_knockback_flying = FALSE
 	var/tiles_left = min(max(throwingdatum.maxrange - throwingdatum.dist_travelled, 0) + 1, SMASH_IMPACT_MAX_TILES)
+	resume_harm(knockback_source, "knockback")
 	take_bodypart_damage(tiles_left * SMASH_IMPACT_DAMAGE_PER_TILE, check_armor = TRUE)
+	pause_harm()
 	playsound(src, "genblunt", 100, TRUE)
 	if(isclosedturf(hit_atom) && blood_volume && !(NOBLOOD in dna?.species?.species_traits))
 		blood_spray(get_dir(src, hit_atom))
 	return TRUE
-
-/mob/living/proc/dodge_turf_away_from(atom/threat)
-	var/static/list/away_north = list(NORTH, WEST, EAST)
-	var/static/list/away_south = list(SOUTH, WEST, EAST)
-	var/static/list/away_east = list(EAST, SOUTH, NORTH)
-	var/static/list/away_west = list(WEST, NORTH, SOUTH)
-	var/list/dirry
-	var/dx = x - threat.x
-	var/dy = y - threat.y
-	if(abs(dx) < abs(dy))
-		dirry = (dy > 0) ? away_north : away_south
-	else
-		dirry = (dx > 0) ? away_east : away_west
-	for(var/dodge_dir in shuffle(dirry))
-		var/turf/turfcheck = get_step(src, dodge_dir)
-		if(check_dodge_turf(turfcheck))
-			return turfcheck
-	return null
 
 /mob/living/carbon/human/proc/try_parry_pointblank_ranged(obj/projectile/P)
 	if(!isliving(P.firer) || !P.fired_from)
@@ -127,7 +115,7 @@
 		if(parry_result == PARRY_DISARM)
 			var/disarm_msg = "<b>[src]</b> bats away [shooter]'s [P.fired_from.name]! The [parry_weapon.name] flies free from [src]'s grasp!"
 			dropItemToGround(parry_weapon, TRUE)
-			playsound(get_turf(src), 'sound/combat/clash_disarm_us.ogg', 100, FALSE)
+			playsound(src, 'sound/combat/clash_disarm_us.ogg', 100, FALSE)
 			visible_message(span_boldwarning(disarm_msg), span_boldwarning(disarm_msg))
 			P.setAngle(rand(0, 359))
 			return TRUE
@@ -153,7 +141,7 @@
 	var/recoil_damage = (damage - actual_damage) * 0.5
 	if(recoil_damage <= 0)
 		return
-	var/obj/item/bodypart/punching_hand = hand_bodyparts[active_hand_index]
+	var/obj/item/bodypart/punching_hand = hand_bodyparts[used_hand]
 	if(!HAS_TRAIT(src, TRAIT_NOPAIN) && COOLDOWN_FINISHED(src, recoil_pain_cooldown))
 		COOLDOWN_START(src, recoil_pain_cooldown, PUNCH_RECOIL_PAIN_COOLDOWN)
 		emote("pain", forced = TRUE)

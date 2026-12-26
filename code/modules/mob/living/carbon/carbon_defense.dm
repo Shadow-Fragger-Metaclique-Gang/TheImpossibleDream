@@ -79,6 +79,7 @@
 					if(get_active_held_item() == I) //if our attack_hand() picks up the item...
 						visible_message("<span class='warning'>[src] catches [I]!</span>", \
 										"<span class='danger'>I catch [I] in mid-air!</span>")
+						earn_stat(STATKEY_SPD, GROWTH_CLIMB)
 						throw_mode_off()
 						return 1
 	..()
@@ -160,8 +161,9 @@
 			span_hear("I hear shuffling."), null, src)
 		to_chat(src, span_danger("I grab [target]."))
 
-	if(used_limb && target.client && target.hud_used && target.hud_used.zone_select)
-		var/atom/movable/screen/zone_sel/zone_sel = target.hud_used.zone_select
+	var/atom/movable/screen/zone_sel/zone_sel = target.client ? target.hud_used?.zone_select : null
+	// used_limb defaults to the chest even without a grab item. Reading sublimb_grabbed requires I
+	if(I && zone_sel)
 		zone_sel.flash_limb(I.sublimb_grabbed, "#d19e13") // grab = orange
 
 /mob/living/carbon/send_grabbed_message(mob/living/carbon/user)
@@ -261,7 +263,7 @@
 	if(statforce)
 		next_attack_msg.Cut()
 		affecting.bodypart_attacked_by(user.used_intent.blade_class, statforce, crit_message = TRUE, weapon = I)
-		apply_damage(statforce, I.damtype, affecting)
+		apply_damage(statforce, I.damtype, affecting, wounds_handled = TRUE)
 		if(I.damtype == BRUTE && affecting.status == BODYPART_ORGANIC)
 			if(prob(statforce))
 				I.add_mob_blood(src)
@@ -302,7 +304,7 @@
 		if(affecting.should_dismember(user.used_intent?.blade_class, statforce, user, useder, 0, statforce, I) && affecting.dismember(I.damtype, user.used_intent?.blade_class, user, user.zone_selected, vorpal = I.vorpal))
 		// [/SURREALIS-EDIT]
 			I.add_mob_blood(src)
-			playsound(get_turf(src), I.get_dismember_sound(), 80, TRUE)
+			playsound(src, I.get_dismember_sound(), 80, TRUE)
 		return TRUE //successful attack
 
 //ATTACK HAND IGNORING PARENT RETURN VALUE
@@ -395,6 +397,7 @@
 		//Found our victims, now lets shock them all
 		for(var/victim in shocking_queue)
 			var/mob/living/carbon/C = victim
+			C.pass_shock_blame(src)
 			C.electrocute_act(shock_damage*0.75, src, 1, flags)
 	//Stun
 	var/should_stun = (!(flags & SHOCK_TESLA) || siemens_coeff > 0.5) && !(flags & SHOCK_NOSTUN)
@@ -417,7 +420,8 @@
 
 /mob/living/carbon/proc/help_shake_act(mob/living/carbon/M)
 	if(on_fire)
-		to_chat(M, "<span class='warning'>I can't put [p_them()] out with just my bare hands!</span>")
+		if(!pat_out(M))
+			to_chat(M, "<span class='warning'>I can't put [p_them()] out with just my bare hands!</span>")
 		return
 
 //	if(!(mobility_flags & MOBILITY_STAND))
@@ -439,7 +443,7 @@
 	AdjustImmobilized(-60)
 	set_resting(FALSE)
 
-	playsound(loc, 'sound/blank.ogg', 50, TRUE, -1)
+	playsound(src, 'sound/blank.ogg', 50, TRUE, -1)
 
 
 /mob/living/carbon/flash_act(intensity = 1, override_blindness_check = 0, affect_silicon = 0, visual = 0)

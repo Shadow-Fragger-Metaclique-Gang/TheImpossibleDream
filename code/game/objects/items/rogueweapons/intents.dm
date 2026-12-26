@@ -73,6 +73,16 @@
 	/// Changes the item's attack type ("blunt" - area-pressure attack, "slash" - line-pressure attack, "stab" - point-pressure attack)
 	var/item_d_type = "blunt"
 	var/charging_slowdown = 0
+	var/charging = FALSE
+	var/chargedprog = 0
+	var/charge_progress = 0
+	var/charge_goal = 0
+	var/charge_start_time = 0
+	var/charge_start_timeofday = 0
+	var/charge_done = FALSE
+	var/charge_done_time = 0
+	var/charge_hold_instability = 0
+	var/charge_strain_warned = FALSE
 	var/warnoffset = 0
 	/// To make prewarning() respect clickcd!
 	var/last_prewarning_sound = 0
@@ -129,6 +139,11 @@
 
 
 /datum/intent/Destroy()
+	if(charging && mastermob?.client)
+		if(mastermob.client.main_charge == src)
+			mastermob.client.drop_charge(FALSE)
+		if(mastermob.client.off_charge == src)
+			mastermob.client.drop_charge(TRUE)
 	if(istype(chargedloop))
 		chargedloop.stop()
 		QDEL_NULL(chargedloop)
@@ -378,10 +393,38 @@
 			if(!istype(chargedloop))
 				chargedloop = new chargedloop(mastermob)
 
+/datum/intent/proc/begin_charge()
+	charging = TRUE
+	chargedprog = 0
+	charge_progress = 0
+	charge_goal = get_chargetime()
+	charge_start_time = world.time
+	charge_start_timeofday = REALTIMEOFDAY
+	charge_done = FALSE
+	charge_hold_instability = 0
+	charge_strain_warned = FALSE
+
+/datum/intent/proc/paired_gauge_step()
+	if(!charge_done)
+		return min(floor(chargedprog / 25), PAIRED_GAUGE_FULL - 1)
+	if(!charge_hold_instability)
+		return PAIRED_GAUGE_FULL
+	return clamp(floor((1 - charge_hold_instability) * PAIRED_GAUGE_FULL), 0, PAIRED_GAUGE_FULL - 1)
+
+/datum/intent/proc/owner_busy()
+	if(!mastermob)
+		return TRUE
+	if(mastermob.o_intent == src)
+		return !mastermob.hand_ready(mastermob.get_inactive_hand_index())
+	if(mastermob.a_intent == src)
+		return !mastermob.hand_ready(mastermob.active_hand_index)
+	return mastermob.next_move > world.time
+
 /datum/intent/proc/on_charge_start() //what the fuck is going on here lol
-	if(mastermob.curplaying && mastermob.curplaying != src)
+	if(mastermob.curplaying && mastermob.curplaying != src && !mastermob.curplaying.charging)
 		mastermob.curplaying.on_mouse_up()
-	mastermob.curplaying = null
+	if(mastermob.curplaying == src)
+		mastermob.curplaying = null
 	if(mob_light)
 		QDEL_NULL(mob_light)
 	if(chargedloop)
@@ -399,13 +442,13 @@
 /datum/intent/proc/on_charge_cancel()
 	if(!tranged || !mastermob?.client)
 		return
-	if(!mastermob.client.charging)
+	if(!charging)
 		return
 	if(mastermob.stamina >= mastermob.max_stamina)
 		return
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/launcher = masteritem
 	if(istype(launcher))
-		INVOKE_ASYNC(launcher, TYPE_PROC_REF(/obj/item/gun/ballistic/revolver/grenadelauncher, pay_letdown_drain), mastermob, mastermob.client.chargedprog / 100)
+		INVOKE_ASYNC(launcher, TYPE_PROC_REF(/obj/item/gun/ballistic/revolver/grenadelauncher, pay_letdown_drain), mastermob, chargedprog / 100)
 
 /datum/intent/proc/on_mouse_up()
 	if(chargedloop)
@@ -445,41 +488,54 @@
 	noaa = TRUE
 	pointer = 'icons/effects/mousemice/human_give.dmi'
 
+/**
+ * Positional spell-charge loops, active from on_charge_start() until on_mouse_up().
+ *
+ * Tokens track movement during a charge. Native repeat keeps playback active when the charge
+ * outlasts its clip.
+ */
+
 /datum/looping_sound/invokegen
 	mid_sounds = list('sound/magic/charging.ogg')
 	mid_length = 130
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokefire
 	mid_sounds = list('sound/magic/charging_fire.ogg')
 	mid_length = 130
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokelightning
 	mid_sounds = list('sound/magic/charging_lightning.ogg')
 	mid_length = 130
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokeholy
 	mid_sounds = list('sound/magic/holycharging.ogg')
 	mid_length = 320
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokeascendant
 	mid_sounds = list('sound/magic/chargingold.ogg')
 	mid_length = 320
 	volume = 100
 	extra_range = 5
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokeevil // extra ancient sound loop we have
 	mid_sounds = list('sound/magic/chargingold2.ogg')
 	mid_length = 320
 	volume = 100
 	extra_range = 5
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/flailswing
 	mid_sounds = list('sound/combat/wooshes/flail_swing.ogg')
@@ -687,6 +743,25 @@
 /datum/intent/unarmed
 	unarmed = TRUE
 
+/datum/intent/proc/strike_like(strike_type)
+	var/datum/intent/model = new strike_type
+	name = model.name
+	desc = model.desc
+	icon_state = model.icon_state
+	attack_verb = model.attack_verb
+	animname = model.animname
+	hitsound = model.hitsound
+	miss_text = model.miss_text
+	miss_sound = model.miss_sound
+	blade_class = model.blade_class
+	item_d_type = model.item_d_type
+	penfactor = model.penfactor
+	damfactor = model.damfactor
+	intent_intdamage_factor = model.intent_intdamage_factor
+	demolition_mod = model.demolition_mod
+	accuracy_modifier = model.accuracy_modifier
+	qdel(model)
+
 /datum/intent/unarmed/punch
 	name = "punch"
 	icon_state = "inpunch"
@@ -806,6 +881,7 @@
 /datum/intent/unarmed/claw
 	name = "claw"
 	//icon_state
+	icon_state = "inclaw"
 	attack_verb = list("mauls", "scratches", "claws")
 	chargetime = 0
 	animname = "cut"

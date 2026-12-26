@@ -261,9 +261,22 @@ DEFINE_BITFIELD(smoothing_junction, list(
 		return
 
 	var/edge_layer = TURF_DECAL_LAYER
+	var/turf/sheeted
+	if(offset)
+		var/turf/covered = get_step(src, REVERSE_DIR(dir))
+		if(covered?.liquid_bed_below())
+			edge_layer = WATER_BANK_LAYER
+		else if(covered?.draws_water_sheet())
+			edge_layer = WATER_BANK_LAYER
+			sheeted = covered
 
-	if(istype(src, /turf/open/floor/rogue/grass) || istype(src, /turf/open/water))
+	if(ispath(SURFACE_OF(src), /turf/open/floor/rogue/grass) || istype(src, /turf/open/water))
 		edge_layer += 0.0005
+
+	if(sheeted)
+		sheeted.set_bank_edge(dir, icon, add, edge_layer)
+		LAZYADD(bank_edge_dirs, dir)
+		return
 
 	var/image/overlay = image(
 		icon,
@@ -273,10 +286,15 @@ DEFINE_BITFIELD(smoothing_junction, list(
 		pixel_x = offset ? x : 0,
 		pixel_y = offset ? y : 0
 	)
+	overlay.plane = FLOAT_PLANE
 	LAZYADD(neighborlay_list, overlay)
 	add_overlay(overlay)
 
 /turf/proc/remove_neighborlays()
+	for(var/direction in bank_edge_dirs)
+		var/turf/covered = get_step(src, REVERSE_DIR(direction))
+		covered?.clear_bank_edge(direction)
+	bank_edge_dirs = null
 	if(!length(neighborlay_list))
 		return
 	cut_overlay(neighborlay_list)
@@ -328,7 +346,7 @@ DEFINE_BITFIELD(smoothing_junction, list(
 		if(iswallturf(neighbortest) || !neighbortest) //Can't neighbor onto a wall, otherwise we would need a LOT more assets. 	// A neighboring turf may not have completed Initialize().
 			adjacencies["[testing_dir]"] = FALSE
 			continue
-		if(type == neighbortest.type)
+		if(SURFACE_OF(src) == SURFACE_OF(neighbortest))
 			adjacencies["[testing_dir]"] = FALSE
 			continue
 

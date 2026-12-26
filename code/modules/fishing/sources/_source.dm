@@ -387,6 +387,7 @@ GLOBAL_LIST_INIT(specific_fish_icons, generate_specific_fish_icons())
 		fisherman.balloon_alert(fisherman, "caught something!")
 		return
 	fisherman.balloon_alert(fisherman, "caught [reward]!")
+	fisherman.earn_stat(STATKEY_PER, GROWTH_FIND)
 	to_chat(fisherman, span_notice("I caught \a [reward]."))
 	return reward
 

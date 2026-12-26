@@ -89,7 +89,8 @@
 /mob/living/carbon/handle_random_events()//BP/WOUND BASED PAIN
 	//Being sundered will shut off no_pain trait, until the sunder flames wear off.
 	//Werewolves are exempt.
-	if(HAS_TRAIT(src, TRAIT_NOPAIN) && !HAS_TRAIT(src, TRAIT_LYCANRESILENCE) && (!has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || !has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))
+	update_pain_slowdown()
+	if(!feels_pain())
 		return
 	if(!stat)
 		var/painpercent = get_complex_pain() / pain_threshold
@@ -115,6 +116,8 @@
 						return
 					if(prob(probby) && !HAS_TRAIT(src, TRAIT_NOPAINSTUN) && !has_status_effect(/datum/status_effect/buff/psyhealing))
 						Immobilize(10)
+						if(look_levels)
+							stop_looking()
 						emote("painscream")
 						stuttering += 5
 						addtimer(CALLBACK(src, PROC_REF(Stun), 110), 10)
@@ -122,6 +125,8 @@
 						mob_timers["painstun"] = world.time + 160
 					if(prob(probby) && HAS_TRAIT(src, TRAIT_NOPAINSTUN) && !HAS_TRAIT(src, TRAIT_LYCANRESILENCE)	&& (has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))
 						Immobilize(10)
+						if(look_levels)
+							stop_looking()
 						emote("superagony")
 						to_chat(src, span_userdanger("THE SACRED FLAMES, I FEEL PAIN AGAIN!"))
 						stuttering += 5
@@ -147,21 +152,18 @@
 	..()
 	if(HAS_TRAIT(src, TRAIT_NOBREATH))
 		return TRUE
-	if(HAS_TRAIT(src, TRAIT_HOLDBREATH))
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// SURREALIS-EDIT - ORIGINAL
 		/*
-		adjustOxyLoss(10)
 	if(istype(loc, /obj/structure/closet/dirthole))
 		adjustOxyLoss(5)
 		*/
-		adjustChokeOxyLoss(10)
-	if(istype(loc, /obj/structure/closet/dirthole))
+	if(istype(loc, /obj/structure/closet/dirthole) && !keeps_out_fumes())
 		adjustChokeOxyLoss(5)
 		// [/SURREALIS-EDIT]
 	if(istype(loc, /obj/structure/closet/burial_shroud))
 		var/obj/O = loc
-		if(istype(O.loc, /obj/structure/closet/dirthole))
+		if(istype(O.loc, /obj/structure/closet/dirthole) && !keeps_out_fumes())
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// adjustOxyLoss(10) // SURREALIS-EDIT - ORIGINAL
 			adjustChokeOxyLoss(10)
@@ -178,33 +180,44 @@
 	extinguish_mob()
 //[SURREALIS-EDIT] - VRQOL
 ///mob/living/carbon/human/handle_inwater(turf/onturf, extinguish = TRUE, force_drown = FALSE)
-/mob/living/carbon/human/handle_inwater(turf/open/water/onturf, extinguish = TRUE, force_drown = FALSE)
+/mob/living/carbon/human/handle_inwater(turf/onturf, extinguish = TRUE, force_drown = FALSE)
 //[/SURREALIS-EDIT]
 	..()
 
 //[/SURREALIS-ADD] - VRQOL //Only extinguish your whole body in certain circumstances. How the fuck did AP not merge this???????
 	if(is_floor_hazard_immune())
 		return
-	if(lying || onturf.water_level == 3)
+	// [SURREALIS-EDIT] - LIQUIDS
+	// if(lying || onturf.water_level == 3) // SURREALIS-EDIT - ORIGINAL
+	var/tier = onturf.water_tier()
+	if(lying || tier == 3)
 		SoakMob(FULL_BODY)
 	else
-		if(onturf.water_level == 2)
+		// if(onturf.water_level == 2) // SURREALIS-EDIT - ORIGINAL
+		if(tier == 2)
+	// [/SURREALIS-EDIT]
 			SoakMob(BELOW_CHEST)
 //[/SURREALIS-ADD]
 
-	if(!(mobility_flags & MOBILITY_STAND) || force_drown)
-		if (HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_WATERBREATHING))
+	// [SURREALIS-EDIT] - LIQUIDS
+	// if(!(mobility_flags & MOBILITY_STAND) || force_drown) // SURREALIS-EDIT - ORIGINAL
+	// 	if (HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_WATERBREATHING)) // SURREALIS-EDIT - ORIGINAL
+	if(force_drown)
+		if (HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_WATERBREATHING) || is_holding_breath())
+	// [/SURREALIS-EDIT]
 			return TRUE
 		if(stat == DEAD && client)
 			record_round_statistic(STATS_PEOPLE_DROWNED)
 		var/drown_damage = has_world_trait(/datum/world_trait/abyssor_rage) ? 10 : 5
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// adjustOxyLoss(drown_damage) // SURREALIS-EDIT - ORIGINAL
+		face_hazard("drowning")
 		adjustChokeOxyLoss(drown_damage)
+		pause_harm()
 		// [/SURREALIS-EDIT]
 		emote("drown")
 
-	if(istype(onturf, /turf/open/water/sewer) && !HAS_TRAIT(src, TRAIT_HOLDBREATH))
+	if(istype(onturf, /turf/open/water/sewer) && !is_holding_breath())
 		add_stress(/datum/stressevent/sewertouched)
 
 	if(istype(onturf, /turf/open/water/swamp) && HAS_TRAIT(src, TRAIT_NOBLE_UNLANDED))
@@ -215,26 +228,69 @@
 
 	return TRUE
 
-#define BURN_PAIN_WEIGHT 0.6
+/mob/living/carbon/proc/feels_pain()
+	return !HAS_TRAIT(src, TRAIT_NOPAIN) || HAS_TRAIT(src, TRAIT_LYCANRESILENCE) || has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
+
+/mob/living/carbon/proc/felt_pain_percent()
+	if(!feels_pain())
+		return 0
+	return 100 * get_complex_pain() / max(pain_threshold, 1)
+
+/mob/living/carbon/proc/impairing_pain_percent()
+	. = felt_pain_percent()
+	if(!.)
+		return
+	if(has_status_effect(/datum/status_effect/buff/psyhealing))
+		return 0
+	if(!HAS_TRAIT(src, TRAIT_NOPAINSTUN))
+		return
+	if(HAS_TRAIT(src, TRAIT_LYCANRESILENCE))
+		return 0
+	if(!has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && !has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+		return 0
+
+/mob/living/carbon/proc/get_pain_slowdown()
+	if(HAS_TRAIT(src, TRAIT_IGNOREDAMAGESLOWDOWN) || HAS_TRAIT(src, TRAIT_IGNORESLOWDOWN) || HAS_TRAIT(src, TRAIT_IRONMAN))
+		return 0
+	switch(impairing_pain_percent())
+		if(PAIN_EXCRUCIATING to INFINITY)
+			return PAIN_EXCRUCIATING_SLOWDOWN
+		if(PAIN_AGONIZING to PAIN_EXCRUCIATING)
+			return PAIN_AGONIZING_SLOWDOWN
+		if(PAIN_SEVERE to PAIN_AGONIZING)
+			return PAIN_SEVERE_SLOWDOWN
+		if(PAIN_SHARP to PAIN_SEVERE)
+			return PAIN_SHARP_SLOWDOWN
+	return 0
+
+/mob/living/carbon/proc/update_pain_slowdown()
+	var/slow = get_pain_slowdown()
+	if(slow == pain_slowdown)
+		return
+	if(!slow || !add_movespeed_modifier(MOVESPEED_ID_PAIN, override = TRUE, multiplicative_slowdown = slow, blacklisted_movetypes = FLOATING|FLYING))
+		remove_movespeed_modifier(MOVESPEED_ID_PAIN)
+		slow = 0
+	pain_slowdown = slow
+
+/obj/item/bodypart/proc/get_pain()
+	if(!owner || status == BODYPART_ROBOTIC || (skeletonized && !owner.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && !owner.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))
+		return 0
+	. = 0
+	for(var/datum/wound/wound in wounds)
+		if(splint && istype(wound, /datum/wound/fracture))
+			continue
+		. += wound.woundpain
+	. = min(., max_pain_damage)
+	if(HAS_TRAIT(owner, TRAIT_ADRENALINE_RUSH))
+		. *= 0.5
 
 /mob/living/carbon/proc/get_complex_pain()
 	. = 0
-	var/has_adrenaline = HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH)
-	for(var/obj/item/bodypart/limb as anything in bodyparts)
-		if(limb.status == BODYPART_ROBOTIC || limb.skeletonized && !has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && !has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
-			continue //If we're not sundered, skeletonised limbs do not hurt.
-		var/bodypart_pain = ((limb.brute_dam + (limb.burn_dam * BURN_PAIN_WEIGHT)) / limb.max_damage) * limb.max_pain_damage
-		for(var/datum/wound/wound as anything in limb.wounds)
-			bodypart_pain += wound?.woundpain
-		bodypart_pain = min(bodypart_pain, limb.max_pain_damage)
-		if(has_adrenaline)
-			bodypart_pain *= 0.5
-		. += bodypart_pain
+	for(var/obj/item/bodypart/limb in bodyparts)
+		. += limb.get_pain()
 	// [SURREALIS-ADD] - VRCOMBAT
 	. = round(., 0.1)
 	// [/SURREALIS-ADD]
-
-#undef BURN_PAIN_WEIGHT
 
 /mob/living/carbon/human/get_complex_pain()
 	. = ..()
@@ -265,7 +321,10 @@
 /mob/living/carbon/proc/handle_organs()
 	if(stat != DEAD)
 		for(var/obj/item/organ/O as anything in internal_organs)
+			var/blamed = O.harm_source && resume_harm(O.harm_source, "[O.name] damage", O.harm_means)
 			O.on_life()
+			if(blamed)
+				pause_harm()
 	else
 		for(var/obj/item/organ/O as anything in internal_organs)
 			O.on_death()
@@ -534,6 +593,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 				if(limb.cremation_progress >= 50)
 					if(limb.status == BODYPART_ORGANIC) //Non-organic limbs don't burn
 						limb.skeletonize()
+						limb.charred_bone = TRUE
 						should_update_body = TRUE
 //						limb.drop_limb()
 //						limb.visible_message(span_warning("[src]'s [limb.name] crumbles into ash!"))
@@ -552,6 +612,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			if(head.cremation_progress >= 20)
 				if(head.status == BODYPART_ORGANIC) //Non-organic limbs don't burn
 					head.skeletonize()
+					head.charred_bone = TRUE
 					should_update_body = TRUE
 //					head.drop_limb()
 //					head.visible_message(span_warning("[src]'s head crumbles into ash!"))
@@ -569,6 +630,8 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 		//		visible_message(span_warning("[src]'s body crumbles into a pile of ash!"))
 		//		dust(TRUE, TRUE)
 				chest.skeletonized = TRUE
+				chest.charred_bone = TRUE
+				chest.cremation_progress = 0
 				if(ishuman(src))
 					var/mob/living/carbon/human/H = src
 					qdel(H.underwear)
@@ -577,6 +640,12 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 					if(dna && dna.species && !(NOBLOOD in dna.species.species_traits))
 						blood_volume = 0
 					dna.species.species_traits |= NOBLOOD
+	else if(chest)
+		chest.cremation_progress += rand(2, 5)
+		if(chest.cremation_progress >= CORPSE_ASH_PROGRESS)
+			visible_message(span_warning("[src]'s body crumbles into a pile of ash!"))
+			dust(TRUE, TRUE)
+			return
 
 	if(should_update_body)
 		update_body()
@@ -623,6 +692,8 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 	if(!istype(heart))
 		return
 
+	if(status && heart.beating && stat != DEAD)
+		to_chat(src, span_danger("I feel my heart stop beating. Everything is getting cold..."))
 	heart.beating = !status
 
 /// Handles sleep. Mobs with no_sleep trait cannot sleep.
@@ -647,7 +718,6 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			energy_add(5)
 	//Healing while sleeping in a bed
 	if(IsSleeping())
-		dualwield_attack_count = 0
 		if(HAS_TRAIT(src, TRAIT_NOREGEN) || ARTIFICIAL_BODY(src)) // SURREALIS-EDIT - NEW_SPECIES
 			return
 		if(HAS_TRAIT(src, TRAIT_DEATHLESS) || HAS_TRAIT(src, TRAIT_ZOMBIE_IMMUNE)) // To prevent a softlock involving blood loss.

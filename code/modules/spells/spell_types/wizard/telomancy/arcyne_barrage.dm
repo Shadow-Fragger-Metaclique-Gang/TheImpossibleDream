@@ -71,7 +71,7 @@
 	var/pulse_index = 0
 
 	H.visible_message(span_danger("<b>[H] unleashes a storm of arcyne bolts!</b>"))
-	playsound(get_turf(H), 'sound/magic/vlightning.ogg', 100, TRUE)
+	playsound(H, 'sound/magic/vlightning.ogg', 100, TRUE)
 	H.add_movespeed_modifier(ARCYNE_BARRAGE_SLOWDOWN_ID, update = TRUE, priority = 100, multiplicative_slowdown = channel_slowdown, movetypes = GROUND)
 
 	while(world.time < end_time)
@@ -160,7 +160,7 @@
 		var/mob/living/M = target
 		if(M.anti_magic_check())
 			visible_message(span_warning("[src] dissipates harmlessly against [target]!"))
-			playsound(get_turf(target), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(target, 'sound/magic/magic_nulled.ogg', 100)
 			qdel(src)
 			return BULLET_ACT_BLOCK
 	. = ..()

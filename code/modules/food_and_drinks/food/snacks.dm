@@ -90,6 +90,36 @@ All foods are distributed among various categories. Use common sense.
 	//Placeholder for effect that trigger on eating that aren't tied to reagents.
 
 	var/cooked_smell
+	var/cook_quality
+
+/obj/item/reagent_containers/food/snacks/proc/clear_cook_quality()
+	if(isnull(cook_quality))
+		return
+	var/prefix = item_quality_prefix(cook_quality)
+	if(prefix && findtext(name, "[prefix] ") == 1)
+		name = copytext(name, length(prefix) + 2)
+	cook_quality = null
+	has_item_quality = FALSE
+	item_quality = ITEM_QUALITY_STANDARD
+	sellprice = initial(sellprice)
+
+/obj/item/reagent_containers/food/snacks/proc/set_cook_quality(tier)
+	clear_cook_quality()
+	if(isnull(tier))
+		return
+	cook_quality = tier
+	has_item_quality = TRUE
+	apply_quality(null, null, tier)
+
+/obj/item/reagent_containers/food/snacks/proc/roll_cook_quality(mob/living/cook)
+	set_cook_quality(roll_skill_quality(cook ? cook.get_skill_level(/datum/skill/craft/cooking) : SKILL_LEVEL_NONE))
+
+/obj/item/reagent_containers/food/snacks/proc/restore_quality_name()
+	if(isnull(cook_quality))
+		return
+	var/prefix = item_quality_prefix(cook_quality)
+	if(prefix && findtext(name, "[prefix] ") != 1)
+		name = "[prefix] [name]"
 
 
 /datum/intent/food
@@ -188,6 +218,7 @@ GLOBAL_LIST_INIT(food_preserving_locs, typecacheof(list(
 			color = "#6c6897"
 		var/mutable_appearance/rotflies = mutable_appearance('icons/roguetown/mob/rotten.dmi', "rotten")
 		add_overlay(rotflies)
+		clear_cook_quality()
 		if(to_rename)
 			name = "rotten [initial(name)]"
 		eat_effect = /datum/status_effect/debuff/rotfood
@@ -257,6 +288,7 @@ GLOBAL_LIST_INIT(food_preserving_locs, typecacheof(list(
 		if(eat_effect != /datum/status_effect/debuff/burnedfood)
 			if(burning >= burntime)
 				color = burned_color
+				clear_cook_quality()
 				name = "burned [name]"
 				slice_path = null
 				eat_effect = /datum/status_effect/debuff/burnedfood
@@ -342,6 +374,17 @@ GLOBAL_LIST_INIT(food_preserving_locs, typecacheof(list(
 
 		if(HAS_TRAIT(human_eater, TRAIT_VEGAN) && (dish_type & (DISH_MEAT | DISH_EGG | DISH_DAIRY | DISH_POULTRY | DISH_SEAFOOD | DISH_HONEY)))
 			eater.add_stress(/datum/stressevent/vegan)
+
+	if(!isnull(cook_quality) && eat_effect != /datum/status_effect/debuff/uncookedfood && !HAS_TRAIT(eater, TRAIT_NASTY_EATER))
+		var/static/list/quality_events = subtypesof(/datum/stressevent/meal_quality)
+		var/felt = meal_quality_stress(cook_quality)
+		for(var/other in quality_events)
+			if(other != felt)
+				eater.remove_stress(other)
+		if(felt)
+			eater.add_stress(felt)
+		if(cook_quality < ITEM_QUALITY_STANDARD && ispath(eat_effect, /datum/status_effect/buff))
+			apply_effect = FALSE
 
 	if(eat_effect && apply_effect && bitecount >= bitesize)
 		eater.apply_status_effect(eat_effect)
@@ -441,7 +484,7 @@ GLOBAL_LIST_INIT(food_preserving_locs, typecacheof(list(
 		if(reagents && !istype(M, /mob/living/carbon/human/species/familiar/fae)) //Handle ingestion of the reagent.
 			if(M.satiety > -200)
 				M.satiety -= junkiness
-			playsound(M.loc,'sound/misc/eat.ogg', rand(30,60), TRUE)
+			playsound(M,'sound/misc/eat.ogg', rand(30,60), TRUE)
 			if(reagents.total_volume)
 				SEND_SIGNAL(src, COMSIG_FOOD_EATEN, M, user)
 				var/fraction = min(bitesize / reagents.total_volume, 1)
@@ -462,7 +505,7 @@ GLOBAL_LIST_INIT(food_preserving_locs, typecacheof(list(
 						INVOKE_ASYNC(src, PROC_REF(attack), M, user, def_zone)
 						user.changeNext_move(CLICK_CD_MELEE)
 				return TRUE
-		playsound(M.loc,'sound/misc/eat.ogg', rand(30,60), TRUE)
+		playsound(M,'sound/misc/eat.ogg', rand(30,60), TRUE)
 		qdel(src)
 		return FALSE
 
@@ -642,9 +685,9 @@ GLOBAL_LIST_INIT(food_preserving_locs, typecacheof(list(
 		return FALSE
 
 	if(slice_sound)
-		playsound(get_turf(user), 'modular/Neu_Food/sound/slicing.ogg', 60, TRUE, -1) // added some choppy sound
+		playsound(user, 'modular/Neu_Food/sound/slicing.ogg', 60, TRUE, -1) // added some choppy sound
 	if(chopping_sound)
-		playsound(get_turf(user), 'modular/Neu_Food/sound/chopping_block.ogg', 60, TRUE, -1) // added some choppy sound
+		playsound(user, 'modular/Neu_Food/sound/chopping_block.ogg', 60, TRUE, -1) // added some choppy sound
 	if(slice_batch)
 		var/cd = get_skill_speed_divisor(user.get_skill_level(/datum/skill/craft/cooking))
 		if(!do_after(user, 1 SECONDS / cd, target = src))
@@ -685,6 +728,7 @@ GLOBAL_LIST_INIT(food_preserving_locs, typecacheof(list(
 	slice.filling_color = filling_color
 	slice.dish_type |= dish_type // slices of meat pie are still meat, etc.
 	slice.name = slice_name ? slice_name : slice.name
+	slice.set_cook_quality(cook_quality)
 	slice.update_snack_overlays(src)
 //	if(name != initial(name))
 //		slice.name = "slice of [name]"
@@ -733,6 +777,8 @@ GLOBAL_LIST_INIT(food_preserving_locs, typecacheof(list(
 				S.reagents.add_reagent(r_id, amount)
 	S.filling_color = filling_color
 	S.update_snack_overlays(src)
+	if(!isnull(cook_quality))
+		S.set_cook_quality(cook_quality)
 
 /obj/item/reagent_containers/food/snacks/Destroy()
 	STOP_PROCESSING(SSobj, src)
@@ -818,3 +864,6 @@ GLOBAL_LIST_INIT(food_preserving_locs, typecacheof(list(
 	food_quality = GROSS
 	burntime = 0
 	cooktime = 0
+
+/obj/item/reagent_containers/food/snacks/badrecipe/set_cook_quality(tier)
+	return

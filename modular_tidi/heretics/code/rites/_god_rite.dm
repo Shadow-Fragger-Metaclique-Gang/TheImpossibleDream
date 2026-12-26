@@ -148,7 +148,7 @@ GLOBAL_LIST_EMPTY(surrealis_type_icons)
 	var/list/icons = list()
 	for(var/requirement_type in (islist(requirement) ? requirement : list(requirement)))
 		if(ispath(requirement_type, /mob/living))
-			icons |= surrealis_type_icon(/mob/living/simple_animal/hostile/rogue/skeleton)
+			icons |= surrealis_type_icon(/obj/item/skull)
 			continue
 		for(var/atom/candidate as anything in typesof(requirement_type))
 			if(length(icons) >= 8)

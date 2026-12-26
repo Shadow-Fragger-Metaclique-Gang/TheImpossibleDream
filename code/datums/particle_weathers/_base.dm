@@ -7,12 +7,14 @@
 
 
 	spawning = 0
-	width					= 800	// I think this is supposed to be in pixels, but it doesn't match bounds, so idk - 800x800 seems to prevent particle-less edges
-	height					= 800
+	var/list/spawn_box = list(-500, -256, 0, 500, 500, 0)
+	var/list/kill_box = list(-500, -256, -10, 500, 500, 10)
+	var/wander = 64
+	var/follow_x = 1
+	var/follow_y = 1
+	var/list/reach
+	var/mean_life = 1
 	count					= 1200 // max live particles rendered per client
-	//Set bounds to rough screensize + some extra on the side and top movement for "wind"
-	bound1					= list(-500,-256,-10)
-	bound2					= list(500,500,10)
 	lifespan				= 285	// live for 30s max (fadein + lifespan + fade)
 	fade					= 10	// 1s fade out
 	fadein					= 5		// 0.5s fade in
@@ -29,12 +31,14 @@
 	//If we have no severity, just stop spawning
 	if(!severityMod)
 		spawning = 0
+		SSParticleWeather.update_rates()
 		return
 
 	var newSpawning = max(minSpawning, maxSpawning * severityMod)
 
 	//The higher the severity, the faster the change - elastic easing for flappy wind
 	spawning = newSpawning
+	SSParticleWeather.update_rates()
 
 /**
  * Shitty particle weather by Gomble
@@ -296,10 +300,12 @@
 /datum/particle_weather/proc/weather_sound_effect(mob/living/L, outside = TRUE)
 	var/datum/looping_sound/currentSound = currentSounds[L]
 	if(currentSound)
-		//SET VOLUME
+		// Only changed severity needs a channel update. This runs every pass for every listener
 		if(scale_vol_with_severity)
-			currentSound.volume = initial(currentSound.volume) * severityMod()
-		if(!currentSound.loop_started) //don't restart already playing sounds
+			var/severity_volume = initial(currentSound.volume) * severityMod()
+			if(severity_volume != currentSound.volume)
+				currentSound.set_volume(severity_volume)
+		if(!currentSound.is_active()) //don't restart already playing sounds
 			currentSound.start()
 		return
 
@@ -313,7 +319,7 @@
 	if(tempSound)
 		currentSound = new tempSound(L, FALSE, TRUE, CHANNEL_WEATHER)
 		currentSounds[L] = currentSound
-		//SET VOLUME
+		// Nothing is playing yet, so initial volume needs no channel update
 		if(scale_vol_with_severity)
 			currentSound.volume = initial(currentSound.volume) * severityMod()
 		currentSound.start()
@@ -321,8 +327,7 @@
 /datum/particle_weather/proc/stop_weather_sound_effect(mob/living/L)
 	var/datum/looping_sound/currentSound = currentSounds[L]
 	if(currentSound)
-		currentSounds[L] = null
-		currentSound.stop()
+		currentSounds -= L // Remove the key as well as deleting the loop, so the map retains no dead listener entry
 		qdel(currentSound)
 
 /datum/particle_weather/proc/weather_message(mob/living/L)

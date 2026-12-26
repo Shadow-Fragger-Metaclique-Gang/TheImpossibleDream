@@ -97,6 +97,8 @@
 	GLOB.human_list += src
 	unarmed_special = new /datum/special_intent/upper_cut()
 
+	if(mapload && isturf(loc))
+		post = loc
 	if(npc_archetype)
 		init_npc_archetype()
 
@@ -111,18 +113,18 @@
 // [/SURREALIS-REMOVE]
 /mob/living/carbon/human/ZImpactDamage(turf/T, levels)
 	var/obj/item/bodypart/affecting
-	var/dam = levels * rand(10,50)
+	var/dam = levels * rand(20,60)
 	add_stress(/datum/stressevent/felldown)
 	record_round_statistic(STATS_MOAT_FALLERS, -1)
 	record_round_statistic(STATS_ANKLES_BROKEN)
 	var/chat_message
 	switch(rand(1,4))
 		if(1)
-			affecting = get_bodypart(pick(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG))
+			affecting = get_bodypart(pick(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG)) || get_bodypart(BODY_ZONE_CHEST)
 			chat_message = span_danger("I fall on my [LOWER_TEXT(affecting.name)]!")
 		if(2)
-			affecting = get_bodypart(pick(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM))
-			chat_message = span_danger("I fall on my arm!")
+			affecting = get_bodypart(pick(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM)) || get_bodypart(BODY_ZONE_CHEST)
+			chat_message = span_danger("I fall on my [LOWER_TEXT(affecting.name)]!")
 		if(3)
 			affecting = get_bodypart(BODY_ZONE_CHEST)
 			chat_message = span_danger("I fall flat! I'm winded!")
@@ -133,15 +135,22 @@
 			chat_message = span_danger("I fall on my head!")
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// if(affecting && apply_damage(dam, BRUTE, affecting, run_armor_check(affecting, "blunt", damage = dam))) // SURREALIS-EDIT - ORIGINAL
-	if(affecting && apply_damage(armor_reduced_damage(dam, run_armor_check(affecting, "blunt", damage = dam), "blunt"), BRUTE, affecting, 0))
+	var/struck_zone = affecting?.body_zone
+	if(struck_zone == BODY_ZONE_HEAD && prob(50))
+		struck_zone = BODY_ZONE_PRECISE_SKULL
+	var/armor_block = affecting ? run_armor_check(struck_zone, "blunt", damage = dam) : 0
+	var/dealt = max(floor(dam * (100 - clamp(armor_block, 0, 100)) / 100), 0)
+	if(affecting && apply_damage(dealt, BRUTE, affecting, 0, wounds_handled = TRUE))
 	// [/SURREALIS-EDIT]
 		update_damage_overlays()
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// if(levels >= 1) // SURREALIS-EDIT - ORIGINAL
-		if(levels >= 1 && !affecting.crit_immune_to())
+		var/pending_messages = length(next_attack_msg)
+		affecting.overkill_crit = TRUE
+		affecting.bodypart_attacked_by(BCLASS_BLUNT, dealt, null, struck_zone, raw_damage = dam, armor_block = armor_block, no_debuff = TRUE)
+		affecting.overkill_crit = FALSE
+		next_attack_msg.Cut(pending_messages + 1)
 		// [/SURREALIS-EDIT]
-			//absurd damage to guarantee a crit
-			affecting.try_crit(BCLASS_TWIST, 300)
 
 	if(chat_message)
 		to_chat(src, chat_message)
@@ -523,8 +532,7 @@
 
 			var/toxloss = getToxLoss()
 			var/oxyloss = getOxyLoss()
-			var/painpercent = get_complex_pain() / pain_threshold
-			painpercent = painpercent * 100
+			var/painpercent = felt_pain_percent()
 
 
 			var/usedloss = 0
@@ -539,7 +547,7 @@
 				hud_used.bloods.icon_state = "dam0"
 				if(toxloss > 0)
 					var/toxoverlay
-					switch(toxloss)
+					switch(round(toxloss))
 						if(1 to 20)
 							toxoverlay = "toxloss20"
 						if(21 to 49)
@@ -557,7 +565,7 @@
 
 				if(oxyloss > 0)
 					var/oxyoverlay
-					switch(oxyloss)
+					switch(round(oxyloss))
 						if(1 to 20)
 							oxyoverlay = "oxyloss20"
 						if(21 to 49)
@@ -580,7 +588,7 @@
 					hud_used.bloods.icon_state = "damelse"
 			if(painpercent > 0)
 				var/painoverlay
-				switch(painpercent)
+				switch(round(painpercent))
 					if(1 to 29)
 						painoverlay = "painloss20"
 					if(30 to 59)

@@ -39,6 +39,7 @@
 	minimum_distance = 0
 	food_type = list()
 	footstep_type = FOOTSTEP_MOB_BAREFOOT
+	mob_size = MOB_SIZE_HUGE
 	pooptype = null
 	simple_detect_bonus = 20
 	deaggroprob = 0

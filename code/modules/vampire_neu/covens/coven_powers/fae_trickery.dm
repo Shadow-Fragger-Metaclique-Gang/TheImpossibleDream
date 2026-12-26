@@ -26,7 +26,7 @@
 	. = ..()
 	target.visible_message(span_suicide("[target] is disarmed!"),
 					span_boldwarning("I'm disarmed!"))
-	playsound(get_turf(target), 'sound/magic/mockery.ogg', 40, FALSE)
+	playsound(target, 'sound/magic/mockery.ogg', 40, FALSE)
 	var/turnangle = (prob(50) ? 270 : 90)
 	var/turndir = turn(target.dir, turnangle)
 	var/dist = rand(1, owner.get_vampire_generation())
@@ -59,7 +59,7 @@
 	goblin.throw_at(target, 10, 14, owner)
 	owner.visible_message(
 		span_warning("[owner]'s hand glows green, only to launch a goblin at [target]!"))
-	playsound(get_turf(owner), 'sound/magic/clang.ogg', 40, TRUE)
+	playsound(owner, 'sound/magic/clang.ogg', 40, TRUE)
 
 /obj/item/clothing/mask/rogue/goblin_mask
 	name = "goblin"
@@ -101,7 +101,7 @@
 		if(!C.apply_damage(C.armor_reduced_damage(5, C.run_armor_check(used_hand_zone, "stab", armor_penetration = AP_NONE, damage = 5), "stab"), BRUTE, used_hand_zone, 0))
 		// [/SURREALIS-EDIT]
 			to_chat(user, VISMSG_ARMOR_BLOCKED)
-		playsound(get_turf(src), pick('sound/vo/mobs/gob/aggro (1).ogg','sound/vo/mobs/gob/aggro (2).ogg','sound/vo/mobs/gob/aggro (3).ogg','sound/vo/mobs/gob/aggro (4).ogg'), 100, FALSE, -1)
+		playsound(src, pick('sound/vo/mobs/gob/aggro (1).ogg','sound/vo/mobs/gob/aggro (2).ogg','sound/vo/mobs/gob/aggro (3).ogg','sound/vo/mobs/gob/aggro (4).ogg'), 100, FALSE, -1)
 		return
 	if((stat == CONSCIOUS))
 		if(Leap(user))
@@ -260,6 +260,7 @@
 					throw_target = get_edge_target_turf(AM, pick(GLOB.cardinals))
 				else
 					throw_target = get_edge_target_turf(AM, get_dir(AM, oldloc))
+				L.start_harm(owner, src)
 				L.apply_damage(45, BRUTE)
 				L.OffBalance (2 SECONDS)
 				AM.throw_at(throw_target, rand(8,10), 4, owner, spin = TRUE)
@@ -301,6 +302,7 @@
 	..()
 	if(iscarbon(AM) && owner)
 		if(AM != owner)
+			AM.start_harm(owner, src)
 			AM.adjustBruteLoss(35)
 			AM.Knockdown(5)
 			AM.visible_message(span_suicide("[AM] is disarmed!"),

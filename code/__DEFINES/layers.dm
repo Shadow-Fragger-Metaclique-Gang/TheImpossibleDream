@@ -13,11 +13,12 @@
 #define WEATHER_RENDER_TARGET "*WEATHER_OVERLAY_PLANE"
 
 #define OPENSPACE_LAYER 17 //Openspace layer over all
-#define OPENSPACE_PLANE -10 //Openspace plane below all turfs
-#define OPENSPACE_BACKDROP_PLANE -9
+#define OPENSPACE_PLANE -11 //Openspace plane below all turfs
+#define OPENSPACE_BACKDROP_PLANE -10
 
-#define FLOOR_PLANE -8
-#define WALL_PLANE -7
+#define FLOOR_PLANE -9
+#define WALL_PLANE -8
+#define GAME_PLANE_SUNKEN -7
 #define GAME_PLANE_LOWER -6
 #define GAME_PLANE -5
 #define GAME_PLANE_FOV_HIDDEN -4
@@ -25,6 +26,8 @@
 #define GAME_PLANE_HIGHEST -2
 #define WEATHER_EFFECT_PLANE -1
 #define BLACKNESS_PLANE 0
+#define SMOKE_PLANE 1
+#define WEATHER_PARTICLE_PLANE 2
 
 #define SPACE_LAYER 1.8
 //#define TURF_LAYER 2 //For easy recordkeeping; this is a byond define
@@ -71,6 +74,7 @@
 #define HIGH_OBJ_LAYER 3.6
 
 #define BELOW_MOB_LAYER 3.7
+#define WATER_BANK_LAYER 3.71
 #define LYING_MOB_LAYER 3.8
 //#define MOB_LAYER 4 //For easy recordkeeping; this is a byond define
 #define ABOVE_MOB_LAYER 4.1

@@ -223,9 +223,12 @@ SUBSYSTEM_DEF(throwing)
 		var/atom/movable/AM = thing
 		if (AM == thrownthing || (AM == thrower && !ismob(thrownthing)))
 			continue
-		if (AM.density && !(AM.pass_flags & LETPASSTHROW) && !(AM.flags_1 & ON_BORDER_1))
+		if (AM.blocks_throw(thrownthing))
 			finalize(hit=TRUE, target=AM)
 			return TRUE
+
+/atom/movable/proc/blocks_throw(atom/movable/thrown)
+	return density && !((pass_flags | pass_flags_self) & LETPASSTHROW) && !(flags_1 & ON_BORDER_1)
 
 #undef MAX_THROWING_DIST
 #undef MAX_TICKS_TO_MAKE_UP

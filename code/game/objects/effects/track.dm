@@ -147,6 +147,7 @@
 		success = TRUE
 	if(success && user.mind && creator != user)
 		user.mind.add_sleep_experience(/datum/skill/misc/tracking, (user.STAINT*2))
+		user.earn_stat(STATKEY_PER, GROWTH_CRAFT)
 	return success
 
 ///Handles revealing the track, including checking how well the tracker can analyze it.

@@ -1,7 +1,14 @@
 /turf/open/floor/rogue/stone
-
+	worked = TRUE
+	max_integrity = 800
+	footstep = FOOTSTEP_STONE
+	barefootstep = FOOTSTEP_HARD_BAREFOOT
+	clawfootstep = FOOTSTEP_HARD_CLAW
+	heavyfootstep = FOOTSTEP_GENERIC_HEAVY
+	landsound = 'sound/foley/jumpland/stoneland.wav'
 
 /turf/open/floor/rogue/stone/cobblerock
+	substrate = /turf/open/floor/rogue/stone/cobblerock
 	icon_state = "cobblerock"
 	name = "cobbled rock path"
 	desc = "A crude path of lumpy rocks that allows feet and cart wheels alike to escape the treacherous mud."
@@ -23,6 +30,7 @@
 	snowy = TRUE
 
 /turf/open/floor/rogue/stone/cobble
+	substrate = /turf/open/floor/rogue/stone/cobble
 	icon = 'icons/turf/roguefloor_new.dmi'
 	icon_state = "stone-small"
 	name = "cobblestone"
@@ -45,10 +53,8 @@
 	summer_type = /turf/open/floor/rogue/stone/cobble
 	snowy = TRUE
 	prettifyturf = FALSE
-
-/turf/open/floor/rogue/stone/cobble/winter/Initialize(mapload)
-	icon_state = "snowcobblestone[rand(1,3)]"
-	. = ..()
+	variant_state = "snowcobblestone"
+	variant_count = 3
 
 /turf/open/floor/rogue/stone/cobble/mossy
 	icon = 'icons/turf/roguefloor.dmi'
@@ -59,10 +65,8 @@
 
 	neighborlay = "mossystone_edges"
 	winter_type = /turf/open/floor/rogue/stone/cobble/mossy/winter
-
-/turf/open/floor/rogue/stone/cobble/mossy/Initialize(mapload)
-	. = ..()
-	icon_state = "mossystone[rand(1,3)]"
+	variant_state = "mossystone"
+	variant_count = 3
 
 /// No dedicated "snow-mossy" sprite exists yet, so this reuses plain cobble's snowcobblestone
 /// family rather than leaving mossy cobblestone with no Winter look at all.
@@ -71,10 +75,7 @@
 	winter_type = null
 	summer_type = /turf/open/floor/rogue/stone/cobble/mossy
 	snowy = TRUE
-
-/turf/open/floor/rogue/stone/cobble/mossy/winter/Initialize(mapload)
-	. = ..()
-	icon_state = "snowcobblestone[rand(1,3)]"
+	variant_state = "snowcobblestone"
 
 
 /turf/open/floor/rogue/stone/concrete
@@ -230,6 +231,9 @@
 	smoothing_list = SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_STONE + SMOOTH_GROUP_FLOOR_GRASS
 
 /turf/open/floor/rogue/stone/naturalstone
+	worked = FALSE
+	max_integrity = 500
+	landsound = 'sound/foley/jumpland/grassland.wav'
 	name = "rough stone ground"
 	desc = "Rough stone that's been exposed to the air either through erosion or the swing of a pickaxe. A few patchy lichens eke out a living between the cracks."
 	icon_state = "digstone"

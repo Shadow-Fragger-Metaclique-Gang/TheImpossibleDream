@@ -63,6 +63,7 @@
 				close_trap(FALSE)
 				C.visible_message(span_notice("[C] disarms \the [src]."), \
 						span_notice("I disarm \the [src]."))
+				C.earn_stat(STATKEY_PER, GROWTH_FIND)
 				return FALSE
 			else
 				add_mob_blood(C)
@@ -189,6 +190,7 @@
 					snap = FALSE
 			if(snap)
 				close_trap()
+				L.face_hazard("trap")
 				L.visible_message(span_danger("[L] triggers \the [src]."), \
 						span_danger("I trigger \the [src]!"))
 				// [SURREALIS-EDIT] - VRCOMBAT

@@ -34,6 +34,7 @@
 	// [/SURREALIS-EDIT]
 	/// The mob affected by the status effect.
 	var/mob/living/owner
+	var/datum/harm_source/harm_source
 	/// How many of the effect can be on one mob, and/or what happens when you try to add a duplicate.
 	var/status_type = STATUS_EFFECT_UNIQUE
 	/// If TRUE, we call [proc/on_remove] when owner is deleted. Otherwise, we call [proc/be_replaced].
@@ -90,6 +91,7 @@
 	if(new_owner)
 		owner = new_owner
 	if(owner)
+		harm_source = owner.live_harm_source() || harm_source
 		// ass list
 		LAZYINITLIST(owner.status_effects)
 		if(!length(owner.status_effects_by_id))
@@ -240,7 +242,11 @@
 		linked_alert.update_countdown(max(duration - world.time, 0))
 	*/
 	if(tick_interval != STATUS_EFFECT_NO_TICK && next_tick < world.time)
+		var/mob/living/sufferer = owner
+		var/blamed = harm_source && sufferer.resume_harm(harm_source, on_tick_cause())
 		tick(wait)
+		if(blamed)
+			sufferer.pause_harm()
 		if(QDELETED(src))
 			return
 		next_tick = world.time + initial(tick_interval)
@@ -273,6 +279,9 @@
 	return TRUE
 
 /datum/status_effect/proc/tick() //Called every tick.
+
+/datum/status_effect/proc/on_tick_cause()
+	return id
 
 /datum/status_effect/proc/on_remove() //Called whenever the buff expires or is removed; do note that at the point this is called, it is out of the owner's status_effects but owner is not yet null
 	for(var/S in effectedstats)
@@ -386,6 +395,7 @@
 			current.be_replaced(arglist(arguments))
 		else if(current.status_type == STATUS_EFFECT_REFRESH)
 			// Refresh update current's timer if we already have the effect
+			current.harm_source = proven_harm_source() || current.harm_source || live_harm_source()
 			current.refresh(arglist(arguments))
 			return
 		else

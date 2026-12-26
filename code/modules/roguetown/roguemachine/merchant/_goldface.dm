@@ -177,6 +177,19 @@
 			if(AKR)
 				. += span_info("<b>[AKR.name]</b> counts you as kin. Your Goldface buys from their ships cost [round((1 - KINSHIP_BUY_MULT) * 100)]% less.")
 
+/obj/structure/roguemachine/goldface/proc/get_purse(mob/user)
+	return budget
+
+/obj/structure/roguemachine/goldface/proc/fill_purse(mob/user, amount)
+	budget += amount
+	return TRUE
+
+/obj/structure/roguemachine/goldface/proc/spend_purse(mob/user, amount, reason)
+	if(budget < amount)
+		return FALSE
+	budget -= amount
+	return TRUE
+
 /obj/structure/roguemachine/goldface/proc/get_effective_fee()
 	if(is_public && SSmerchant_trade?.gnome_automation_unlocked)
 		return SSmerchant_trade.silverface_margin_percent / 100
@@ -258,7 +271,8 @@
 	if(istype(P, /obj/item/roguecoin/inqcoin))
 		return
 	if(istype(P, /obj/item/roguecoin))
-		budget += P.get_real_price()
+		if(!fill_purse(user, P.get_real_price()))
+			return
 		qdel(P)
 		update_icon()
 		playsound(loc, 'sound/misc/machinevomit.ogg', 100, TRUE, -1)
@@ -303,7 +317,7 @@
 	var/is_agent_viewer = !is_proprietor && is_chartered_agent(H)
 	var/dodging = is_tax_exempt(H)
 	data["motto"] = motto
-	data["budget"] = budget
+	data["budget"] = get_purse(user)
 	data["locked"] = locked ? TRUE : FALSE
 	data["is_public"] = is_public ? TRUE : FALSE
 	data["is_proprietor"] = is_proprietor ? TRUE : FALSE
@@ -715,9 +729,9 @@
 			search_query = ""
 			return TRUE
 		if("change")
-			if(budget > 0)
-				budget2change(budget, usr)
-				budget = 0
+			var/purse = get_purse(usr)
+			if(purse > 0 && spend_purse(usr, purse, "withdrawn as coin"))
+				budget2change(purse, usr)
 			return TRUE
 		if("secrets")
 			if(!(H.job in profit_id) || is_public)
@@ -755,10 +769,9 @@
 				return TRUE
 			var/cost = compute_pack_price(PA, H)
 			var/tax_amt = HAS_TRAIT(H, TRAIT_ROYAL_SUBSIDY) ? 0 : compute_pack_tax(PA)
-			if(budget < cost)
+			if(get_purse(H) < cost || !spend_purse(H, cost, PA.name))
 				say("Not enough!")
 				return TRUE
-			budget -= cost
 			record_round_statistic(value_record_key, cost)
 			record_round_statistic(STATS_TRADE_VALUE_IMPORTED, cost)
 			playsound(loc, 'sound/misc/gold_misc.ogg', 70, FALSE, -1)

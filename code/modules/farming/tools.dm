@@ -149,6 +149,7 @@
 	force_wielded = 15
 	possible_item_intents = list(/datum/intent/pick)
 	gripped_intents = list(TILL_INTENT, /datum/intent/pick, SPEAR_BASH)
+	mining_power = 0
 	name = "hoe"
 	desc = "A humble tool for humble tillage. Would you be more concerned if it wasn't dirty and worn?"
 	icon_state = "hoe"
@@ -266,13 +267,13 @@
 			if("onbelt")
 				return list("shrink" = 0.3,"sx" = -2,"sy" = -5,"nx" = 4,"ny" = -5,"wx" = 0,"wy" = -5,"ex" = 2,"ey" = -5,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
 
-/obj/item/rogueweapon/attack_turf(turf/T, mob/living/user)
+/obj/item/rogueweapon/attack_turf(turf/T, mob/living/user, multiplier)
 	if(user.used_intent.type == /datum/intent/till)
 		if(user.get_skill_level(/datum/skill/labor/farming) == SKILL_LEVEL_LEGENDARY) //check if the user has legendary farming skill
 			work_time = 0.5 SECONDS //if legendary skill, do_afters take half a second instead of 3
 
 		user.changeNext_move(CLICK_CD_INTENTCAP)
-		if(istype(T, /turf/open/floor/rogue/grass)|| istype(T, /turf/open/floor/rogue/snow))
+		if(is_grass_floor(T) || is_snow_floor(T))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 			if (do_after(user, work_time, target = src))
 				apply_farming_fatigue(user, 10)
@@ -282,7 +283,7 @@
 				T.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
 				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 			return
-		if(istype(T, /turf/open/floor/rogue/dirt))
+		if(is_dirt_floor(T))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 			if(do_after(user, work_time, target = src))
 				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)

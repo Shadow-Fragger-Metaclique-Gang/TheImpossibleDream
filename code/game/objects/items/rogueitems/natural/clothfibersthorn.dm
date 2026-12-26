@@ -359,6 +359,7 @@
 
 	user.dropItemToGround(src)
 	affecting.try_bandage(src)
+	user.earn_stat(STATKEY_INT, GROWTH_TREATMENT)
 	H.update_damage_overlays()
 
 	if(M == user)
@@ -414,7 +415,7 @@
 			if(L.m_intent == MOVE_INTENT_RUN || !(HAS_TRAIT(L, TRAIT_AZURENATIVE) || HAS_TRAIT(L, TRAIT_NOPVE) || HAS_TRAIT(L, TRAIT_WOODWALKER) || (HAS_TRAIT(L, TRAIT_BOGWALKER) && istype(get_area(L), /area/rogue/outdoors/bog))))
 				playsound(src,'sound/items/seedextract.ogg', 100, FALSE)
 				qdel(src)
-				if (L.alpha == 0 && L.rogue_sneaking) // not anymore you're not
+				if (L.rogue_sneaking) // not anymore you're not
 					L.update_sneak_invis(TRUE)
 				if(!HAS_TRAIT(L, TRAIT_WOODWALKER))
 					L.consider_ambush()
@@ -534,7 +535,7 @@
 	. = ..()
 	user.changeNext_move(CLICK_CD_MELEE)
 	if(user.used_intent?.blade_class == BCLASS_CUT)
-		playsound(get_turf(src.loc), 'sound/items/wood_sharpen.ogg', 100)
+		playsound(src, 'sound/items/wood_sharpen.ogg', 100)
 		user.visible_message(span_info("[user] starts sharpening the sticks in [src]..."), span_info("I start sharpening the sticks in [src]...."))
 		for(var/i in 1 to (amount - 1))
 			if(!do_after(user, 20))

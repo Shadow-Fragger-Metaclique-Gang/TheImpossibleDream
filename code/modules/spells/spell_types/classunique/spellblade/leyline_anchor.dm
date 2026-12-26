@@ -61,7 +61,7 @@
 			to_chat(H, span_warning("Too far from the leyline tether!"))
 			return FALSE
 		H.visible_message(span_warning("Arcyne energy crackles around [H]!"))
-		playsound(get_turf(H), 'sound/magic/shadowstep.ogg', 50, TRUE)
+		playsound(H, 'sound/magic/shadowstep.ogg', 50, TRUE)
 		addtimer(CALLBACK(src, PROC_REF(do_recall), H), teleport_delay)
 		return TRUE
 

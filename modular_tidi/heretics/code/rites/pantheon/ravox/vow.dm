@@ -18,6 +18,6 @@
 	if(!do_after(user, 3 SECONDS))
 		return FALSE
 	user.say("Ravox, guide my hand in righteous fight!")
-	playsound(circle.loc, 'sound/magic/holyshield.ogg', 80, FALSE, -1)
+	playsound(circle, 'sound/magic/holyshield.ogg', 80, FALSE, -1)
 	circle.ravoxvow(target)
 	return TRUE

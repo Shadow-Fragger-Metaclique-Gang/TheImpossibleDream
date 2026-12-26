@@ -216,11 +216,7 @@
 		else
 			if(P.facepull)
 				mob.setDir(turn(mob.dir, 180))
-	if(mob.used_intent?.movement_interrupt && mob.atkswinging == "left" && charging)
-		to_chat(src, span_warning("I lost my concentration!"))
-		mob.stop_attack(FALSE)
-		mob.changeNext_move(CLICK_CD_MELEE)
-	if(mob.mmb_intent?.movement_interrupt && mob.atkswinging == "middle" && charging)
+	if(main_charge?.movement_interrupt || off_charge?.movement_interrupt)
 		to_chat(src, span_warning("I lost my concentration!"))
 		mob.stop_attack(FALSE)
 		mob.changeNext_move(CLICK_CD_MELEE)
@@ -592,17 +588,20 @@
 
 //* Updates a mob's sneaking status, rendering them invisible or visible in accordance to their status. TODO:Fix people bypassing the sneak fade by turning, and add a proc var to have a timer after resetting visibility.
 /mob/living/update_sneak_invis(reset = FALSE) //Why isn't this in mob/living/living_movements.dm? Why, I'm glad you asked!
+	if(length(sneak_spotters))
+		prune_sneak_spotters()
 	if(in_combat_until > world.time && !reset)
 		return
 	if(!reset && world.time < mob_timers[MT_INVISIBILITY]) // Check if the mob is affected by the invisibility spell
-		rogue_sneaking = TRUE
+		start_hiding()
 		return
 
 	if (stat == DEAD) // we're dead, so be visible if sneaking, and end it there. needed because DeadLife calls this constantly on every dead mob that exists
 		if (rogue_sneaking)
-			animate(src, alpha = initial(alpha), time = 25)
-			spawn(25) regenerate_icons()
-			rogue_sneaking = FALSE
+			if(alpha != initial(alpha))
+				animate(src, alpha = initial(alpha), time = 25, tag = "sneak_fade")
+				spawn(25) regenerate_icons()
+			stop_hiding(25)
 		return
 
 	// [SURREALIS-ADD] - PLASMA_OPTS
@@ -622,14 +621,15 @@
 		used_time = max(used_time - (get_skill_level(/datum/skill/misc/sneaking) * 8), 0)
 		light_threshold += (get_skill_level(/datum/skill/misc/sneaking) / 200)
 
-	if(!reset && m_intent != MOVE_INTENT_SNEAK && alpha != initial(alpha)) // prevents funny bugs with getting stuck transparent
-		if(!wallpressed)
-			animate(src, alpha = initial(alpha), time = 10)
-			spawn(10) regenerate_icons()
-		else
-			animate(src, alpha = 255, time = 10)
+	if(!reset && m_intent != MOVE_INTENT_SNEAK && (rogue_sneaking || alpha != initial(alpha))) // prevents funny bugs with getting stuck transparent
+		if(alpha != initial(alpha))
+			if(!wallpressed)
+				animate(src, alpha = initial(alpha), time = 10, tag = "sneak_fade")
+				spawn(10) regenerate_icons()
+			else
+				animate(src, alpha = 255, time = 10, tag = "sneak_fade")
 
-		rogue_sneaking = FALSE
+		stop_hiding(10)
 		return
 
 	if(rogue_sneaking || reset) //If sneaking, check if they should be revealed
@@ -647,12 +647,13 @@
 		if (should_reveal)
 			used_time = round(clamp((50 - (used_time*1.75)), 5, 50),1)
 			if(!wallpressed) // so we can stay partially invisible if wallpressed
-				animate(src, alpha = initial(alpha), time =	used_time) //sneak skill makes you reveal slower but not as drastic as disappearing speed
-				spawn(used_time) regenerate_icons()
+				if(alpha != initial(alpha))
+					animate(src, alpha = initial(alpha), time =	used_time, tag = "sneak_fade") //sneak skill makes you reveal slower but not as drastic as disappearing speed
+					spawn(used_time) regenerate_icons()
 			else
 				if(src.alpha != 255)
-					animate(src, alpha = 255, time = used_time)
-			rogue_sneaking = FALSE
+					animate(src, alpha = 255, time = used_time, tag = "sneak_fade")
+			stop_hiding(used_time)
 			SEND_SIGNAL(src, COMSIG_MOB_BREAK_SNEAK)
 			return
 
@@ -665,15 +666,14 @@
 				target_alpha = get_lying_alpha()
 			if(target_alpha != alpha)
 				if(!wallpressed)
-					animate(src, alpha = target_alpha, time = used_time)
+					animate(src, alpha = target_alpha, time = used_time, tag = "sneak_fade")
 					spawn(used_time + 5) regenerate_icons()
 			if(world.time < mob_timers[MT_FOUNDSNEAK] + 10 SECONDS) // recently discovered or broke stealth, can't re-sneak yet
 				return
 			light_amount = T.get_lumcount()	// as above, this is moderately expensive, so only check it if we need to.
 			if(light_amount < light_threshold)
-				animate(src, alpha = 0, time = used_time)
-				spawn(used_time + 5) regenerate_icons()
-				rogue_sneaking = TRUE
+				note_sneak_watchers()
+				start_hiding(used_time)
 	return
 
 /mob/living/proc/get_lying_alpha()

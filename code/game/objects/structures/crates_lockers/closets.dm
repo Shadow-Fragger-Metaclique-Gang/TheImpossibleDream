@@ -175,7 +175,7 @@
 	if(user)
 		if(!can_open(user))
 			return
-	playsound(loc, open_sound, open_sound_volume, FALSE, -3)
+	playsound(src, open_sound, open_sound_volume, FALSE, -3)
 	opened = TRUE
 	if(!dense_when_open)
 		density = FALSE
@@ -237,7 +237,7 @@
 		if(!can_close(user))
 			return FALSE
 	take_contents()
-	playsound(loc, close_sound, close_sound_volume, FALSE, -3)
+	playsound(src, close_sound, close_sound_volume, FALSE, -3)
 //	climb_time = initial(climb_time)
 	opened = FALSE
 	density = TRUE
@@ -363,10 +363,11 @@
 			if(prob(pickchance))
 				lockprogress += moveup
 				if(silentpick)
-					playsound(src.loc, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 2, TRUE)
+					playsound(src, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 2, TRUE)
 				else
-					playsound(src.loc, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 5, TRUE)
+					playsound(src, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 5, TRUE)
 				to_chat(user, "<span class='warning'>Click...</span>")
+				L.earn_stat(STATKEY_SPD, GROWTH_CLIMB)
 				if(L.mind)
 					add_sleep_experience(L, /datum/skill/misc/lockpicking, L.STAINT/2)
 				if(lockprogress >= locktreshold)
@@ -379,9 +380,9 @@
 					continue
 			else
 				if(silentpick)
-					playsound(loc, 'sound/items/pickbad.ogg', 2, TRUE)
+					playsound(src, 'sound/items/pickbad.ogg', 2, TRUE)
 				else
-					playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
+					playsound(src, 'sound/items/pickbad.ogg', 40, TRUE)
 				I.take_damage(1, BRUTE, "blunt")
 				to_chat(user, "<span class='warning'>Clack.</span>")
 				add_sleep_experience(L, /datum/skill/misc/lockpicking, L.STAINT/4)

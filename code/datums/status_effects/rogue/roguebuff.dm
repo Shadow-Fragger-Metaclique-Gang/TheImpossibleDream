@@ -560,6 +560,7 @@
 	var/outline_colour = "#c42424"
 	var/tech_healing_modifier = 1
 	var/block_combat_mode = FALSE
+	var/mends_organs = TRUE
 
 /datum/status_effect/buff/healing/on_creation(mob/living/new_owner, new_healing_on_tick, is_inhumen = FALSE)
 	if(!isnull(new_healing_on_tick))
@@ -598,6 +599,9 @@
 	owner.adjustOxyLoss(-healing_on_tick, 0)
 	owner.adjustToxLoss(-healing_on_tick, 0)
 	owner.adjustOrganLoss(ORGAN_SLOT_BRAIN, -healing_on_tick)
+	if(mends_organs && iscarbon(owner))
+		var/mob/living/carbon/patient = owner
+		patient.mend_damaged_organs(healing_on_tick)
 	owner.adjustCloneLoss(-healing_on_tick, 0)
 // Lesser miracle effect end
 
@@ -675,6 +679,7 @@
 #undef REWIND_AURA
 
 /datum/status_effect/buff/healing/soap
+	mends_organs = FALSE
 	block_combat_mode = TRUE
 	healing_on_tick = 5 // quarter strength, sorry! it's soap, what'd you expect
 
@@ -1956,6 +1961,7 @@
 			var/arm_zone = (attacker.active_hand_index % 2 == 0) ? BODY_ZONE_R_ARM : BODY_ZONE_L_ARM
 			var/obj/item/bodypart/arm = attacker.get_bodypart(arm_zone)
 			if(arm)
+				attacker.start_harm(owner, "limb guard")
 				arm.add_wound(/datum/wound/fracture, crit_message = FALSE)
 				owner.flash_fullscreen("whiteflash")
 				defender.flash_fullscreen("whiteflash")
@@ -1987,6 +1993,7 @@
 	owner.flash_fullscreen("whiteflash")
 	target.flash_fullscreen("whiteflash")
 	var/obj/item/bodypart/dumb_biter_skull = target.get_bodypart(BODY_ZONE_HEAD)
+	target.start_harm(owner, "limb guard")
 	dumb_biter_skull.add_wound(/datum/wound/fracture/mouth)
 	var/datum/effect_system/spark_spread/S = new()
 	var/turf/front = get_step(owner, owner.dir)
@@ -2254,14 +2261,20 @@
 /datum/status_effect/buff/vampire_float/on_apply()
 	. = ..()
 	to_chat(owner, span_warning("I am hovering off the ground."))
-	owner.movement_type = FLYING
+	// [SURREALIS-EDIT] - LIQUIDS
+	// owner.movement_type = FLYING // SURREALIS-EDIT - ORIGINAL
+	owner.setMovetype(FLYING)
+	// [/SURREALIS-EDIT]
 
 
 
 /datum/status_effect/buff/vampire_float/on_remove()
 	. = ..()
 	to_chat(owner, span_warning("I fall back to the ground."))
-	owner.movement_type = GROUND
+	// [SURREALIS-EDIT] - LIQUIDS
+	// owner.movement_type = GROUND // SURREALIS-EDIT - ORIGINAL
+	owner.setMovetype(GROUND)
+	// [/SURREALIS-EDIT]
 
 /datum/status_effect/buff/ravox_vow
 	id = "ravox_vow"
@@ -2318,6 +2331,7 @@
 	if(target.fire_stacks >= 3)
 		return
 
+	target.start_harm(owner, "Ravox's vow")
 	target.adjust_fire_stacks(1, /datum/status_effect/fire_handler/fire_stacks/divine)
 	INVOKE_ASYNC(target, TYPE_PROC_REF(/mob/living, ignite_mob))
 
@@ -2469,13 +2483,13 @@
 	owner.pass_flags |= PASSMOB
 	ADD_TRAIT(owner, TRAIT_GRABIMMUNE, TRAIT_STATUS_EFFECT)
 	original_alpha = owner.alpha
-	animate(owner, alpha = 180, time = 2)
+	animate(owner, alpha = 180, time = 2, tag = "phase_fade")
 	. = ..()
 
 /datum/status_effect/buff/phase/on_remove()
 	owner.pass_flags &= ~PASSMOB
 	REMOVE_TRAIT(owner, TRAIT_GRABIMMUNE, TRAIT_STATUS_EFFECT)
-	animate(owner, alpha = original_alpha, time = 2)
+	animate(owner, alpha = original_alpha, time = 2, tag = "phase_fade")
 	. = ..()
 
 /datum/status_effect/buff/dagger_boost

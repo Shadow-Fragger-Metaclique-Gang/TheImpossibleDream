@@ -18,7 +18,21 @@
 		if(blocker == caller || blocker.loc == goal || !isturf(blocker.loc))
 			continue
 		if(!blocker.CanPass(caller, start))
-			. += blocker.loc
+			.[blocker.loc] = TRUE
+	if(caller.ai_root?.short_sighted && SSnav.mirror_loaded)
+		nav_add_unnoticed(caller, start, budget, .)
+
+/proc/nav_add_unnoticed(mob/living/caller, turf/start, budget, list/into)
+	var/list/raw = call_ext(IMPOSSIBLE_RUST, "byond:nav_unnoticed")(start.x, start.y, start.z, budget, caller.ai_claim_number())
+	if(!islist(raw))
+		impossible_ai_check(raw, "nav_unnoticed")
+		return
+	for(var/i = 1, i + 2 <= length(raw), i += 3)
+		into[locate(raw[i], raw[i + 1], raw[i + 2])] = TRUE
+
+/proc/nav_forget(mob/living/caller)
+	if(SSnav?.live && caller.ai_claim_id)
+		impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:nav_forget")(caller.ai_claim_id), "nav_forget")
 
 /proc/nav_native_path(mob/living/caller, end, maxnodes, maxnodedepth, mintargetdist, id, mob/living/claimant = null)
 	if(!SSnav?.native_paths || !SSnav.mirror_loaded || !isliving(caller))
@@ -34,11 +48,7 @@
 	var/use_blockers = !(caller.pass_flags & PASSMOB)
 	if(use_blockers)
 		SSnav.ensure_blockers()
-	var/list/raw
-	if(stop_rule)
-		raw = call_ext(IMPOSSIBLE_RUST, "byond:nav_find_path")(start.x, start.y, start.z, goal.x, goal.y, goal.z, nav_native_max_cost(budget), caller.nav_path_profile(), list(), mintargetdist, claimant.ai_claim_number(), use_blockers)
-	else
-		raw = call_ext(IMPOSSIBLE_RUST, "byond:nav_find_path")(start.x, start.y, start.z, goal.x, goal.y, goal.z, nav_native_max_cost(budget), caller.nav_path_profile(), list(), 0, 0, use_blockers)
+	var/list/raw = call_ext(IMPOSSIBLE_RUST, "byond:nav_find_path")(start.x, start.y, start.z, goal.x, goal.y, goal.z, nav_native_max_cost(budget), caller.nav_path_profile(), list(), stop_rule ? mintargetdist : 0, caller.ai_claim_number(), use_blockers, caller.nav_abilities())
 	if(!islist(raw))
 		impossible_ai_check(raw, "nav_find_path")
 		return null
@@ -57,11 +67,7 @@
 	var/use_blockers = !(caller.pass_flags & PASSMOB)
 	if(use_blockers)
 		SSnav.ensure_blockers()
-	var/request
-	if(claimant && mintargetdist)
-		request = call_ext(IMPOSSIBLE_RUST, "byond:nav_path_submit")(start.x, start.y, start.z, goal.x, goal.y, goal.z, max_cost, caller.nav_path_profile(), list(), mintargetdist, claimant.ai_claim_number(), use_blockers)
-	else
-		request = call_ext(IMPOSSIBLE_RUST, "byond:nav_path_submit")(start.x, start.y, start.z, goal.x, goal.y, goal.z, max_cost, caller.nav_path_profile(), list(), 0, 0, use_blockers)
+	var/request = call_ext(IMPOSSIBLE_RUST, "byond:nav_path_submit")(start.x, start.y, start.z, goal.x, goal.y, goal.z, max_cost, caller.nav_path_profile(), list(), claimant ? mintargetdist : 0, caller.ai_claim_number(), use_blockers, caller.nav_abilities())
 	if(!isnum(request) || request <= 0)
 		impossible_ai_check(request, "nav_path_submit")
 		return 0
@@ -98,16 +104,34 @@
 	return path
 
 /proc/nav_path_valid(list/path, mob/living/caller, id)
+	var/descends = caller.ai_root?.short_sighted
+	var/breaks_in = caller.breaks_in()
+	var/digs = caller.digs_rock()
+	var/scales = caller.scales_walls()
+	var/clings = caller.clings_walls()
 	for(var/i in 2 to length(path))
 		var/turf/from = path[i - 1]
 		var/turf/into = path[i]
+		if(from.z == into.z && get_dist(from, into) > 1)
+			if(!caller.can_leap_gap(from, into))
+				return FALSE
+			continue
 		var/step_dir = get_dir(from, into) & ~(UP|DOWN)
 		if(!(step_dir in GLOB.cardinals))
 			return FALSE
 		var/obj/structure/stairs/source_stairs = locate() in from
-		if(source_stairs ? source_stairs.get_transit_destination(step_dir) != into : from.z != into.z)
+		if(descends && !source_stairs && from.pit_floor(step_dir) == into)
+			if(into.density || into.is_blocked_turf(TRUE))
+				return FALSE
+			continue
+		var/turf/rim = (into.z > from.z && !source_stairs) ? from.pit_rim(step_dir) : null
+		if(rim == into && !into.density)
+			if(!scales || into.is_blocked_turf(TRUE))
+				return FALSE
+			continue
+		if(source_stairs ? source_stairs.get_transit_destination(step_dir) != into : (from.z != into.z && (rim != into || !clings)))
 			return FALSE
-		if(into.density || !into.can_traverse_safely(caller))
+		if((into.density && !(breaks_in && (into.nav_breakable() || (digs && into.nav_diggable())))) || !into.can_traverse_safely(caller))
 			return FALSE
 		if(istype(into, /turf/open/water))
 			var/turf/open/water/water_turf = into
@@ -115,10 +139,10 @@
 				return FALSE
 		var/reverse = GLOB.reverse_dir[step_dir]
 		for(var/obj/thing in into)
-			if(!thing.CanAStarPass(id, reverse, caller))
+			if(!thing.CanAStarPass(id, reverse, caller) && !(breaks_in && thing.nav_obstacle_rank() == NAV_RANK_BREAKABLE))
 				return FALSE
 		for(var/obj/thing in from)
-			if(!thing.CanAStarPass(id, step_dir, caller))
+			if(!thing.CanAStarPass(id, step_dir, caller) && !(breaks_in && thing.nav_obstacle_rank() == NAV_RANK_BREAKABLE))
 				return FALSE
 		if(i <= 3)
 			for(var/mob/living/blocker in into)

@@ -1,10 +1,3 @@
-/datum/advclass/levy
-	maximum_possible_slots = 8
-
-/datum/advclass/levy/post_equip(mob/living/carbon/human/H)
-	. = ..()
-	H.equip_to_slot_if_possible(new /obj/item/roguekey/warden(get_turf(H)), SLOT_IN_BACKPACK, FALSE, TRUE, FALSE, TRUE, TRUE)
-
 // Everyone except Pestra.
 /datum/advclass/witch
 	allowed_patrons = list(

@@ -90,7 +90,7 @@
 	var/datum/component/rot/rot = target.GetComponent(/datum/component/rot)
 	if (rot)
 		rot.amount = 0
-		rot.soundloop.stop()
+		rot.set_flies(FALSE)
 
 ///Cure bodyparts
 // [SURREALIS-EDIT] - VRCOMBAT

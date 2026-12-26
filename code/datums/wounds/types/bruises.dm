@@ -62,6 +62,7 @@
 	can_sew = FALSE
 	can_cauterize = FALSE
 	passive_healing = 0.5
+	severity_type = SEVERITY_TYPE_WHP
 	severity_stages = list(
 		"minor" = 20,
 		"moderate" = 60,
@@ -83,6 +84,10 @@
 #define BRUISE_UPG_PAINRATE 0.4
 // [/SURREALIS-EDIT]
 #define BRUISE_UPG_SELFHEAL 1
+
+/datum/wound/dynamic/bruise/update_stage()
+	. = ..()
+	severity = min(severity, WOUND_SEVERITY_MODERATE)
 
 /datum/wound/dynamic/bruise/upgrade(dam, armor)
 	whp += (dam * BRUISE_UPG_WHPRATE)

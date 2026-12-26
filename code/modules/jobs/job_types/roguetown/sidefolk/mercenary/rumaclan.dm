@@ -1,17 +1,18 @@
 /datum/advclass/mercenary/rumaclan
 	name = "Ruma Clan Gun-in"
+	allowed_origins = list(/datum/virtue/origin/kazengun, /datum/virtue/origin/lingyue)
 	tutorial = "A warrior from a band of Kazengite foreigners. The Ruma Clan were outcasts from the Xinyi Dynasty, believed to be associated with the rebels at the time. The clan departed to avoid repercussion. It is no organized group of soldiers, but rather a loose collection of experienced fighters."
 	allowed_sexes = list(MALE, FEMALE)
 	forbidden_races = list(RACES_SMALL) //no dwarf sprites
 	outfit = /datum/outfit/job/roguetown/mercenary/rumaclan
 	subclass_languages = list(/datum/language/kazengunese)
-	class_select_category = CLASS_CAT_KAZENGUN
-	category_tags = list(CTAG_MERCENARY, CTAG_MERCPARTY_VANGUARD)
+	class_select_category = CLASS_CAT_WARRIOR
+	category_tags = list(CTAG_ADVENTURER, CTAG_MERCENARY, CTAG_MERCPARTY_VANGUARD)
 	traits_applied = list(TRAIT_BLOOD_RESISTANCE, TRAIT_NOPAINSTUN, TRAIT_HONORBOUND)
 	cmode_music = 'sound/music/combat_Kazengun_Runaway_Chariot.ogg' //'sound/music/combat_Kazengun_Overlord.ogg' also exists.
 	subclass_stats = list(
-		STATKEY_CON = 3,
-		STATKEY_WIL = 3,
+		STATKEY_CON = 2,
+		STATKEY_WIL = 2,
 		STATKEY_STR = 2,
 		STATKEY_PER = 1,
 		STATKEY_SPD = -1
@@ -22,7 +23,7 @@
 		/datum/skill/misc/sneaking = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/unarmed = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/unarmed = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/swords = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/reading = SKILL_LEVEL_APPRENTICE,
@@ -73,40 +74,40 @@
 		var/weapon_choice = input(H, "Choose your weapon.", "WHEN STEEL MUST SPEAK...") as anything in weapons
 		switch(weapon_choice)
 			if("Ruma Hwando (Onehanded sabre)")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun/steel
 				beltl = /obj/item/rogueweapon/sword/sabre/mulyeog/rumahench
 			if("Golden Ruma Hwando")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun/gold
 				beltl = /obj/item/rogueweapon/sword/sabre/mulyeog/rumacaptain
 			if("Ssangsudo (Heavy sword)")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun/noparry
 				beltl = /obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo
 			if("Naginata & Tanto (Polearm & dagger)")
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE) //j-man suffices for the knife here.
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE) //j-man suffices for the knife here.
 				r_hand = /obj/item/rogueweapon/spear/naginata
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
 				beltr = /obj/item/rogueweapon/scabbard/sheath/kazengun
 				beltl = /obj/item/rogueweapon/huntingknife/idagger/steel/kazengun
 			if("Kodachi & Tanto (Shortsword & dagger)")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE) //Gets two expert skills due to taking the weaker sword.
-				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				r_hand = /obj/item/rogueweapon/sword/short/kazengun
 				backl = /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi
 				beltr = /obj/item/rogueweapon/scabbard/sheath/kazengun
 				beltl = /obj/item/rogueweapon/huntingknife/idagger/steel/kazengun
 			if("Longbow & Kodachi") //You lack the speed to skirmish, so engage with the bow and finish with the blade.
 				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_JOURNEYMAN, TRUE) //Balancing for the hefty damage.
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				beltr = /obj/item/quiver/arrows
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow //Note that you lack the perception to aim this well.
 				beltl = /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi
 				r_hand = /obj/item/rogueweapon/sword/short/kazengun
 			if("Longbow & Tanto") //If you really want to lean into being a ranged combatant.
-				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_EXPERT, TRUE) //Still not as good as a sasu with a recurve.
-				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_JOURNEYMAN, TRUE) //Still not as good as a sasu with a recurve.
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				beltr = /obj/item/quiver/arrows
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow
 				beltl = /obj/item/rogueweapon/scabbard/sheath/kazengun
@@ -115,30 +116,31 @@
 
 /datum/advclass/mercenary/rumaclan_sasu
 	name = "Ruma Clan Sasu"
+	allowed_origins = list(/datum/virtue/origin/kazengun, /datum/virtue/origin/lingyue)
 	tutorial = "A skirmisher from a band of Kazengite foreigners. The Ruma Clan were outcasts from the Xinyi Dynasty, believed to be associated with the rebels at the time. The clan departed to avoid repercussion. It is no organized group of soldiers, but rather a loose collection of experienced fighters."
 	allowed_sexes = list(MALE, FEMALE)
 	forbidden_races = list(RACES_SMALL) //no dwarf sprites
 	outfit = /datum/outfit/job/roguetown/mercenary/rumaclan_sasu
 	subclass_languages = list(/datum/language/kazengunese)
-	class_select_category = CLASS_CAT_KAZENGUN
-	category_tags = list(CTAG_MERCENARY, CTAG_MERCPARTY_MARKSMAN)
+	class_select_category = CLASS_CAT_RANGER
+	category_tags = list(CTAG_ADVENTURER, CTAG_MERCENARY, CTAG_MERCPARTY_MARKSMAN)
 	traits_applied = list(TRAIT_BLOOD_RESISTANCE, TRAIT_NOPAINSTUN, TRAIT_HONORBOUND)
 	subclass_stats = list(
-		STATKEY_SPD = 4,
+		STATKEY_SPD = 3,
 		STATKEY_PER = 2,
 		STATKEY_WIL = 2,
 		STATKEY_STR = -1,
 		STATKEY_CON = -1
 	)
 	subclass_skills = list(
-		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/tracking = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/sneaking = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/climbing = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/bows = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/unarmed = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/bows = SKILL_LEVEL_NOVICE,
+		/datum/skill/combat/knives = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/unarmed = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/swimming = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/reading = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/craft/carpentry = SKILL_LEVEL_APPRENTICE,
@@ -187,48 +189,48 @@
 		var/weapon_choice = input(H, "Choose your weapon.", "WHEN STEEL MUST SPEAK...") as anything in weapons
 		switch(weapon_choice)
 			if("Bow & Tanto")
-				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_MASTER, TRUE) //Dedicated bow user, best skill there.
-				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_EXPERT, TRUE) //Dedicated bow user, best skill there.
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				belt = /obj/item/storage/belt/rogue/leather
 				beltr = /obj/item/quiver/arrows
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow
 				beltl = /obj/item/rogueweapon/scabbard/sheath/kazengun
 				r_hand = /obj/item/rogueweapon/huntingknife/idagger/steel/kazengun
 			if("Bow & Kodachi")
-				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_EXPERT, TRUE) //bit more of a hybrid, so a touch less bow skill.
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_JOURNEYMAN, TRUE) //bit more of a hybrid, so a touch less bow skill.
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				belt = /obj/item/storage/belt/rogue/leather
 				beltr = /obj/item/quiver/arrows
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow
 				beltl = /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi
 				r_hand = /obj/item/rogueweapon/sword/short/kazengun
 			if("Sling & Tanto")
-				H.adjust_skillrank_up_to(/datum/skill/combat/slings, SKILL_LEVEL_MASTER, TRUE) //Dedicated sling user, best skill there.
-				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/slings, SKILL_LEVEL_EXPERT, TRUE) //Dedicated sling user, best skill there.
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				belt = /obj/item/storage/belt/rogue/leather
 				beltr = /obj/item/quiver/sling/iron
 				beltl = /obj/item/gun/ballistic/revolver/grenadelauncher/sling
 				backl = /obj/item/rogueweapon/scabbard/sheath/kazengun
 				r_hand = /obj/item/rogueweapon/huntingknife/idagger/steel/kazengun
 			if("Sling & Kodachi")
-				H.adjust_skillrank_up_to(/datum/skill/combat/slings, SKILL_LEVEL_EXPERT, TRUE) //Another hybrid.
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/slings, SKILL_LEVEL_JOURNEYMAN, TRUE) //Another hybrid.
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				belt = /obj/item/storage/belt/rogue/leather
 				beltr = /obj/item/quiver/sling/iron
 				beltl = /obj/item/gun/ballistic/revolver/grenadelauncher/sling
 				backl = /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi
 				r_hand = /obj/item/rogueweapon/sword/short/kazengun
 			if("Kodachi & Tanto") //Melee versatility without sacrificing belt storage.
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				belt = /obj/item/storage/belt/rogue/leather
 				r_hand = /obj/item/rogueweapon/sword/short/kazengun
 				backl = /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi
 				beltr = /obj/item/rogueweapon/scabbard/sheath/kazengun
 				beltl = /obj/item/rogueweapon/huntingknife/idagger/steel/kazengun
 			if("Kodachi, Tanto, & Tossblades") //Melee and a touch of ranged versatility, but not much spare belt-room.
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				belt = /obj/item/storage/belt/rogue/leather/knifebelt/black/kazengun //uses iron throwing stars for now, no sprite for steel ones.
 				r_hand = /obj/item/rogueweapon/sword/short/kazengun
 				backl = /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi

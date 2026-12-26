@@ -6,6 +6,7 @@
 		return FALSE
 	if(M.has_ai_brain())
 		M.ai_cancel_actions()
+		M.post = null
 		M.ai_bb_set(AIBLK_WANDER_POINT, destination)
 		M.ai_bb_set(AIBLK_TRAVEL_DESTINATION, destination)
 		M.ai_append_tail(BT_TAIL_WANDER)

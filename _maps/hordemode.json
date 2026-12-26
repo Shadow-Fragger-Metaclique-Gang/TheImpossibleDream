@@ -1,0 +1,23 @@
+{
+	"map_name": "Hordemode",
+	"map_path": "map_files/hordemode",
+	"map_file": "hordemode.dmm",
+	"traits": [
+		{ "Up": true },
+		{ "Up": true, "Down": true },
+		{ "Up": true, "Down": true },
+		{ "Up": true, "Down": true },
+		{ "Up": true, "Down": true },
+		{ "Up": true, "Down": true },
+		{ "Up": true, "Down": true },
+		{ "Up": true, "Down": true },
+		{ "Down": true }
+	],
+	"space_empty_levels": 0,
+	"space_ruin_levels": 0,
+	"shuttles": {
+		"cargo": "cargo_rogue",
+		"whiteship": "whiteship_box",
+		"emergency": "emergency_rogue"
+	}
+}

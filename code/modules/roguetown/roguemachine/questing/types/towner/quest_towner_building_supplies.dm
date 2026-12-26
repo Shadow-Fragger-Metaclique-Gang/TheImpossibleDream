@@ -7,7 +7,6 @@
 		/datum/advclass/guildmaster,
 		/datum/advclass/guildsman/architect,
 		/datum/advclass/woodworker,
-		/datum/advclass/homesteader,
 		/datum/advclass/elder,
 	)
 	eligible_regions = list(

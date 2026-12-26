@@ -380,9 +380,9 @@ GLOBAL_LIST_INIT(goblin_pyromancer_aggro, list(
 	*/
 	var/should_update = rot_flesh(C)
 	if(flesh_rotting)
-		var/turf/open/T = C.loc
-		if(istype(T))
-			T.pollute_turf(/datum/pollutant/rot, 1)
+		C.set_stench(necrotic ? STENCH_PUTRID : STENCH_ROTTING)
+	else
+		C.set_stench(STENCH_NONE)
 	if(should_update)
 		C.update_body()
 	if(all_bone)
@@ -513,15 +513,13 @@ GLOBAL_LIST_INIT(goblin_pyromancer_aggro, list(
 	var/maxgobs = 6 //CHAOS, CHAOS, CHAOS
 	var/playergobs = 0 //Seperate so that goblin NPCs don't hog player slots
 	var/maxplayergobs = 10 //upped for player shenngions with these. Below 30 active living players this will be capped to 5.
-	var/datum/looping_sound/boneloop/soundloop
 	var/spawning = FALSE
 	var/moon_goblins = 0
 	attacked_sound = 'sound/vo/mobs/ghost/skullpile_hit.ogg'
 
 /obj/structure/gob_portal/Initialize(mapload)
 	. = ..()
-	soundloop = new(src, FALSE)
-	soundloop.start()
+	SSpoint_ambience.register_source(src, /datum/point_ambience_category/misc)
 	spawn_gob()
 
 	set_light(3, 2, 20, l_color = "#c03030")
@@ -592,7 +590,7 @@ GLOBAL_LIST_INIT(goblin_pyromancer_aggro, list(
 	addtimer(CALLBACK(src, PROC_REF(creategob)), 2 SECONDS)
 
 /obj/structure/gob_portal/Destroy()
-	soundloop.stop()
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/misc)
 	playsound(loc, 'sound/misc/portalactivate.ogg', 100, FALSE, pressure_affected = FALSE)
 	new /obj/effect/temp_visual/kinetic_blast(get_turf(src))
 	visible_message(span_userdanger("A loud crackle of power can be heard as the portal destabilises before it finally closes!"))

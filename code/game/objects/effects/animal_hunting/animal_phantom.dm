@@ -11,6 +11,7 @@
 	var/rot_path
 	var/list/target_factions
 	var/skip_parent_call = FALSE
+	var/datum/callback/on_spawn
 	duration = 20 SECONDS
 	mouse_opacity = MOUSE_OPACITY_ICON
 
@@ -42,6 +43,7 @@
 	var/turf/T = get_turf(src)
 	if(T)
 		var/mob/living/real_mob = new mob_type_to_spawn(T)
+		on_spawn?.Invoke(real_mob)
 		if(rot_path)
 			real_mob.rot_type = rot_path
 		real_mob.faction |= "hunting_ambush"

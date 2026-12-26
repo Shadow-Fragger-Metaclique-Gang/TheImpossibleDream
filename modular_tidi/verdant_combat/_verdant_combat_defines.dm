@@ -91,9 +91,9 @@
 
 /// Damage variance range, in percent, for bows, crossbows and slings.
 #define RANGED_VARIANCE_RANGE 20
-/// Variance percentile at or below which a hit announces as weak.
+/// Hits with a variance percentile at or below this show the weak hit message.
 #define VARIANCE_LOW_PERCENTILE 10
-/// Variance percentile at or above which a hit announces as strong.
+/// Hits with a variance percentile at or above this show the strong hit message.
 #define VARIANCE_HIGH_PERCENTILE 90
 #define SPELL_VARIANCE_LOW 15
 #define SPELL_VARIANCE_MID 25
@@ -148,13 +148,13 @@
 #define SHOCK_INTERNAL_BLEED_FRACTION 0.015
 /// Flat shock blood loss per tick.
 #define SHOCK_BLEED_FLAT 1.45
-/// Delay before a pierced heart crashes blood pressure.
+/// Time before a heart penetration wound applies TRAIT_BP_CRASH. Shorter for worse wounds.
 #define HEART_BP_CRASH_DELAY (10 SECONDS)
-/// Time before frostbite drops a limb.
+/// The owner is warned when a frostbitten limb has this much time left before it falls off.
 #define FROSTBITE_LOOSE_WARNING (3 MINUTES)
-/// Impact damage per tile of knockback left.
+/// Damage from hitting an obstacle during knockback, per tile of knockback remaining.
 #define SMASH_IMPACT_DAMAGE_PER_TILE 5
-/// Most knockback tiles that count toward impact damage.
+/// Maximum number of remaining tiles used to calculate knockback impact damage.
 #define SMASH_IMPACT_MAX_TILES 6
 /// Infection chance added by a filthy weapon, an animal attacker or a bite.
 #define INFECTION_FILTHY_BONUS 5
@@ -175,7 +175,24 @@
 #define INFECTION_CLEAN_PER_SKILL 10
 #define FESTERING_ALCOHOL_BASE_CHANCE 20
 #define FESTERING_ALCOHOL_PER_SKILL 15
-/// A gap between living infection ticks longer than this pauses the infection's clock for the gap.
+#define CAUTERY_BURN 40
+#define IMPROVISED_CAUTERY_BURN 80
+#define IMPROVISED_CAUTERY_BURN_PER_SKILL 10
+#define BURN_ORGAN_DAMAGE_LOW 30
+#define BURN_ORGAN_DAMAGE_HIGH 60
+#define CHARRED_ORGAN_CHANCE 100
+#define ELECTRICAL_HEART_CHANCE 10
+#define ELECTRICAL_HEART_CHANCE_CHEST 30
+#define ELECTRICAL_ORGAN_CHANCE 25
+#define ACID_FULL_DEPTH 30
+#define ACID_WARNING_DEPTH 24
+#define ACID_WARNING_LEAD (5 MINUTES)
+#define ACID_ORGAN_INTERVAL (1 MINUTES)
+#define ACID_ORGAN_TICKS 15
+#define ACID_ORGAN_CURVE_RISE 2.5
+#define ACID_ORGAN_CURVE_FALL 1.54
+#define CHARRED_BONE_COLOR "#50463f"
+/// If the time between infection ticks on a living mob exceeds this, the infection timers are extended by that time.
 #define INFECTION_CLOCK_PAUSE_GAP (10 SECONDS)
 /// Shortest time, before the CON modifier, for a fresh infection to fester, and for a corpse's flesh to become infected.
 #define INFECTION_FESTER_MIN_TIME (10 MINUTES)
@@ -188,9 +205,9 @@
 #define BANDAGE_INFECTION_DC 15
 #define BANDAGE_RANCID_TIME (5 MINUTES)
 #define BANDAGE_SOAK_TICK_CAP (10 SECONDS)
-/// The corpse rot processor ticks every 30 seconds, so only a longer gap pauses a corpse's infection clocks.
+/// If the time between corpse rot ticks exceeds this, the infection timers are extended by that time. Must be longer than the 30 second tick interval.
 #define CORPSE_ROT_CLOCK_GAP (75 SECONDS)
-/// Time an NPC corpse stays bare bone before it crumbles to dust.
+/// Time between an NPC corpse becoming fully skeletal and turning to dust.
 #define CORPSE_DUST_DELAY (8 MINUTES)
 #define ZOMBIE_RISE_MIN_TIME (5 MINUTES)
 #define ZOMBIE_RISE_MAX_TIME (10 MINUTES)
@@ -198,11 +215,11 @@
 #define ZOMBIE_FESTERING_ROT_SPEED 4
 /// Time between pain emotes from punching heavy armor bare-handed.
 #define PUNCH_RECOIL_PAIN_COOLDOWN (5 SECONDS)
-/// Oxygen damage per tick from a nicked heart.
+/// Base oxygen damage per tick from a heart penetration wound.
 #define HEART_PENETRATION_OXYLOSS 5.25
-/// Amount of organ damage that counts as a nicked heart.
+/// Heart penetration wounds with this much organ damage or less deal the base oxygen damage.
 #define HEART_PENETRATION_NICK_DAMAGE 40
-/// How sharply heart oxygen damage grows with organ damage.
+/// Exponent used to increase heart oxygen damage with organ damage.
 #define HEART_PENETRATION_OXYLOSS_EXPONENT 2.2
 
 #undef STANDING_DECAP_GRACE_PERIOD
@@ -220,10 +237,11 @@
 	#define CRIT_CURVE_FRESH_MULT		0.03
 	/// Limb damage fraction at which crits reach full chance.
 	#define CRIT_CURVE_FULL_FRACTION	0.75
-	/// Shape of the ramp between fresh (undamaged) and full crit chance (75%+ damage).
+	/// Exponent of the curve between CRIT_CURVE_FRESH_MULT and full crit chance.
 	#define CRIT_CURVE_EXPONENT			2
 	/// A single hit dealing at least this plus the target's CON ignores the curve.
 	#define CRIT_CURVE_OVERKILL			90
+	#define CRIT_CURVE_OVERKILL_PROJECTILE	105
 	/// Flat multiplier on every crit chance.
 	#define CRIT_CHANCE_GLOBAL_MULT		0.75
 	#define CRIT_SPELL_MULT				0.5
@@ -379,10 +397,23 @@
 
 #define TRAIT_GIANT_WEAPON_WIELDER "Giant Weapon Wielder" // Allows use of giant weapons without doubling minstr
 #define TRAIT_FILTHY_WEAPON "filthy_weapon"
-#define TRAIT_BP_CRASH "bp_crash" // Blood pressure has crashed.
+#define TRAIT_BP_CRASH "bp_crash" // Puts the mob in hypotensive shock.
+
+#define PAIN_MILD 1
+#define PAIN_MODERATE 20
+#define PAIN_SHARP 40
+#define PAIN_SEVERE 60
+#define PAIN_AGONIZING 80
+#define PAIN_EXCRUCIATING 100
+
+#define PAIN_SHARP_SLOWDOWN 0.5
+#define PAIN_SEVERE_SLOWDOWN 1
+#define PAIN_AGONIZING_SLOWDOWN 1.5
+#define PAIN_EXCRUCIATING_SLOWDOWN 2
 
 #define STATIC_DEFENSE_ROLL 10
 #define DEFEND_STANCE_ROLL_BONUS 2
+#define DODGE_RECOVERY_ROLL_PENALTY 10
 
 #define OXY_TAPER_PRECRIT_MIN 0.5
 #define OXY_TAPER_CRIT_MULT 0.2
@@ -412,3 +443,5 @@
 #define NPC_UNARMED_OBSTACLE_MULT 2
 #define OBSTACLE_BASH_TARGET_MEMORY (5 SECONDS)
 #define SWIFT_PARRY_SPEED_SCALE 0.375
+#define CORPSE_BONE_PROGRESS 50
+#define CORPSE_ASH_PROGRESS 100

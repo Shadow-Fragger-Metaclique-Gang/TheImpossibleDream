@@ -1,10 +1,24 @@
 ///////////// OVERLAY EFFECTS /////////////
 /obj/effect/overlay/water
 	icon = 'icons/turf/newwater.dmi'
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	icon_state = "together"
 	density = 0
 	mouse_opacity = 0
 	anchored = TRUE
+	*/
+	icon_state = "bottom"
+	density = 0
+	mouse_opacity = 0
+	layer = BELOW_MOB_LAYER
+	anchored = TRUE
+
+/obj/effect/overlay/water/top
+	icon_state = "top"
+	layer = BELOW_MOB_LAYER
+	// [/SURREALIS-EDIT]
 
 
 /turf/open/water
@@ -15,7 +29,11 @@
 	icon_state = "together"
 	baseturfs = /turf/open/water
 	slowdown = 5
-	var/image/water_overlay
+	// [SURREALIS-EDIT] - LIQUIDS
+	// var/image/water_overlay // SURREALIS-EDIT - ORIGINAL
+	var/obj/effect/overlay/water/water_overlay
+	var/obj/effect/overlay/water/top/water_top_overlay
+	// [/SURREALIS-EDIT]
 	bullet_sizzle = TRUE
 	bullet_bounce_sound = null //needs a splashing sound one day.
 	smoothing_flags = SMOOTH_EDGE
@@ -29,13 +47,20 @@
 	landsound = 'sound/foley/jumpland/waterland.wav'
 	neighborlay_self = "edge"
 	var/water_color = "#6a9295"
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	var/water_icon_state = "together"
+	*/
+	// [/SURREALIS-REMOVE]
 	var/water_reagent = /datum/reagent/water
 	var/water_reagent_purified = /datum/reagent/water // If put through a water filtration device, provides this reagent instead
 	var/mapped = TRUE // infinite source of water
 	var/water_volume = 100 // 100 is 1 bucket
 	var/water_maximum = 100
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	var/water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	var/wash_in = TRUE
 	var/swim_skill = FALSE
 	nomouseover = FALSE
@@ -49,6 +74,9 @@
 	var/datum/fish_source/fishing_datum = /datum/fish_source/water
 	var/fishable_in_town = FALSE
 
+// [SURREALIS-EDIT] - LIQUIDS
+// SURREALIS-EDIT - ORIGINAL
+/*
 	var/list/water_params = list( 2, -2, 100) //_y_offset = 0, _mask_y_offset = 0, _effect_alpha = 0
 /turf/open/water/Initialize(mapload)
 
@@ -56,6 +84,15 @@
 	water_overlay.icon = 'icons/turf/newwater.dmi'
 	AddElement(/datum/element/mob_overlay_effect, water_params[1],water_params[2],water_params[3])
 	.= ..()
+*/
+
+/turf/open/water/Initialize(mapload)
+	. = ..()
+	water_overlay = new(src)
+	water_top_overlay = new(src)
+	update_icon()
+	copy_edges_to_overlays()
+// [/SURREALIS-EDIT]
 	if(!isnull(fishing_datum) && is_fishable())
 		add_lazy_fishing(fishing_datum)
 	if(freeze_type)
@@ -63,10 +100,15 @@
 		// water that appears mid-round in winter appears *because* ice broke or was cut open,
 		// and re-freezing it on the spot would close the hole the moment it was made. Tracked
 		// only, so the next season change picks it up.
-		GLOB.seasonal_water_turfs |= src
+		GLOB.seasonal_water_turfs[src] = TRUE
+// [SURREALIS-REMOVE] - LIQUIDS
+/*
 /turf/open/water/smooth()
 	update_icon()
 	..()
+*/
+
+// [/SURREALIS-REMOVE]
 /turf/open/water/examine(mob/user)
 	. = ..()
 	var/datum/fish_source/source = get_fish_source()
@@ -128,11 +170,18 @@
 	if(!istype(F))
 		return null
 	F.baseturfs = water_stack
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	RemoveElement(/datum/element/mob_overlay_effect)
+	*/
+	// [/SURREALIS-REMOVE]
 	F.seasonal_freeze = TRUE
 	return F
 
 /turf/open/water/update_icon()
+	// [SURREALIS-EDIT] - LIQUIDS
+	// SURREALIS-EDIT - ORIGINAL
+	/*
 	if(water_overlay)
 		water_overlay.dir = dir
 		water_overlay.icon_state = water_icon_state
@@ -141,6 +190,16 @@
 		overlays.Insert(1, water_overlay)
 		overlays.Insert(1, water_overlay)
 	..()
+	*/
+	var/tier = water_tier()
+	if(water_overlay)
+		water_overlay.color = water_color
+		water_overlay.icon_state = "bottom[tier]"
+	if(water_top_overlay)
+		water_top_overlay.color = water_color
+		water_top_overlay.icon_state = "top[tier]"
+
+	// [/SURREALIS-EDIT]
 /turf/open/water/Exited(atom/movable/AM, atom/newloc)
 	. = ..()
 	if(isliving(AM) && !AM.throwing)
@@ -148,6 +207,19 @@
 		if(isliving(user) && !user.is_floor_hazard_immune())
 			if(platform_atom_count > 0)
 				return
+			// [SURREALIS-REMOVE] - LIQUIDS
+			/*
+			if(water_overlay)
+				if((get_dir(src, newloc) == SOUTH))
+					water_overlay.layer = BELOW_MOB_LAYER
+					water_overlay.plane = GAME_PLANE
+				else
+					spawn(6)
+						if(!locate(/mob/living) in src)
+							water_overlay.layer = BELOW_MOB_LAYER
+							water_overlay.plane = GAME_PLANE
+			*/
+			// [/SURREALIS-REMOVE]
 			var/drained = get_stamina_drain(user, get_dir(src, newloc), TRUE)
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// if(drained && !user.stamina_add(drained)) // SURREALIS-EDIT - ORIGINAL
@@ -235,6 +307,9 @@
 
 /turf/open/water/set_neighborlays(new_junction, use_corner)
 	..()
+	// [SURREALIS-ADD] - LIQUIDS
+	copy_edges_to_overlays()
+	// [/SURREALIS-ADD]
 
 /turf/open/water/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
@@ -255,6 +330,9 @@
 		if(L.movement_type & FLYING)
 			return
 		// [/SURREALIS-ADD]
+		// [SURREALIS-EDIT] - LIQUIDS
+		// SURREALIS-EDIT - ORIGINAL
+		/*
 		if(!(L.mobility_flags & MOBILITY_STAND) || water_level == 3)
 			L.SoakMob(FULL_BODY)
 		else
@@ -262,9 +340,31 @@
 				L.SoakMob(BELOW_CHEST)
 		if(water_overlay)
 			if(water_level > 1 && !istype(oldLoc, type))
+		*/
+		var/tier = water_tier()
+		if(!(L.mobility_flags & MOBILITY_STAND) || tier == 3)
+			L.SoakMob(FULL_BODY)
+		else
+			if(tier == 2)
+				L.SoakMob(BELOW_CHEST)
+		if(water_overlay)
+			if(tier > 1 && !istype(oldLoc, type))
+		// [/SURREALIS-EDIT]
 				playsound(AM, 'sound/foley/waterenter.ogg', 100, FALSE)
 			else
 				playsound(AM, pick('sound/foley/watermove (1).ogg','sound/foley/watermove (2).ogg'), 100, FALSE)
+			// [SURREALIS-REMOVE] - LIQUIDS
+			/*
+			if(istype(oldLoc, type) && (get_dir(src, oldLoc) != SOUTH))
+				water_overlay.layer = ABOVE_MOB_LAYER
+				water_overlay.plane = GAME_PLANE_HIGHEST
+			else
+				spawn(6)
+					if(AM.loc == src)
+						water_overlay.layer = ABOVE_MOB_LAYER
+						water_overlay.plane = GAME_PLANE_HIGHEST
+			*/
+			// [/SURREALIS-REMOVE]
 		if(!istype(L, /mob/living/carbon/human/species/skeleton))
 			return
 		if(!istype(src, /turf/open/water/sewer))
@@ -391,9 +491,14 @@
 	. = ..()
 	if(water_overlay)
 		QDEL_NULL(water_overlay)
-
+	// [SURREALIS-ADD] - LIQUIDS
+	if(water_top_overlay)
+		QDEL_NULL(water_top_overlay)
+	// [/SURREALIS-ADD]
 
 /turf/open/water/get_slowdown(mob/user)
+	if(platform_atom_count > 0)
+		return 0
 	var/returned = slowdown
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
@@ -420,7 +525,10 @@
 	desc = "Soothing water, with soapy bubbles on the surface."
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "bathtileW"
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#FFFFFF"
 	slowdown = 3
 	water_reagent = /datum/reagent/water/bathwater
@@ -436,7 +544,10 @@
 	desc = "This dark water smells like dead rats and sulphur!"
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "pavingW"
-	water_level = 1
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 1 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_1_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#705a43"
 	slowdown = 3
 	wash_in = FALSE
@@ -455,7 +566,10 @@
 	desc = "Weeds and algae cover the surface of the water."
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "dirtW2"
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#705a43"
 	slowdown = 3
 	wash_in = TRUE
@@ -468,7 +582,10 @@
 	desc = "Is that... a river of blood? EVIL!"
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "dirtW2"
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#941010"
 	slowdown = 3
 	wash_in = FALSE
@@ -501,6 +618,13 @@
 	. = ..()
 	if(!oldLoc)
 		return
+	// [SURREALIS-ADD] - LIQUIDS
+	if(ishuman(AM) && !AM.throwing)
+		var/mob/living/carbon/human/H = AM
+		H.try_attach_leech(FALSE)
+	// [/SURREALIS-ADD]
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE) || HAS_TRAIT(AM, TRAIT_BOGWALKER))
 		return
 	if(isliving(AM) && !AM.throwing)
@@ -540,12 +664,17 @@
 				var/obj/item/natural/worms/leech/I = new(C)
 				BP.add_embedded_object(I, silent = TRUE)
 				return .
+	*/
+	// [/SURREALIS-REMOVE]
 
 /turf/open/water/swamp/deep
 	name = "murk"
 	desc = "Deep water with several weeds and algae on the surface."
 	icon_state = "dirtW"
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#705a43"
 	slowdown = 5
 	swim_skill = TRUE
@@ -559,6 +688,13 @@
 	. = ..()
 	if(!oldLoc)
 		return .
+	// [SURREALIS-ADD] - LIQUIDS
+	if(ishuman(AM) && !AM.throwing)
+		var/mob/living/carbon/human/H = AM
+		H.try_attach_leech(TRUE)
+	// [/SURREALIS-ADD]
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 
 	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE) ||	HAS_TRAIT(AM, TRAIT_BOGWALKER))
 		return .
@@ -603,13 +739,18 @@
 				var/obj/item/natural/worms/leech/I = new(C)
 				BP.add_embedded_object(I, silent = TRUE)
 				return .
+	*/
+	// [/SURREALIS-REMOVE]
 
 /turf/open/water/cleanshallow
 	name = "water"
 	desc = "Clear and shallow water, what a blessing!"
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "rockw3"
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	slowdown = 3
 	wash_in = TRUE
 	water_reagent = /datum/reagent/water
@@ -628,7 +769,10 @@
 	desc = "Clear and deep water, beautiful but dangerous should you not know how to swim."
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "rockw4"
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	slowdown = 5
 	swim_skill = TRUE
 	water_color = "#5d7e84"
@@ -636,6 +780,10 @@
 /turf/open/water/cleanshallow/deep/Initialize(mapload)
 	. = ..()
 	icon_state = "rock"
+	// [SURREALIS-ADD] - LIQUIDS
+	water_color = "#5d7e84"
+	update_icon()
+	// [/SURREALIS-ADD]
 
 /turf/open/water/cleanshallow/deep/nofish
 	fishing_datum = null
@@ -645,15 +793,23 @@
 	desc = "A river of crystal clear water flows swiftly along the contours of the land."
 	icon = 'icons/turf/roguefloor.dmi'
 	icon_state = "rivermove"
-	water_icon_state = "rivermove"
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	slowdown = 5
 	wash_in = TRUE
 	swim_skill = TRUE
 	swimdir = TRUE
 	freeze_type = null // moving water; freezing it would also stall the SSrivers conveyor
 	fishing_datum = /datum/fish_source/river
+	/// Whether this turf is registered as a river ambience seed
+	var/river_fill_source = FALSE
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	water_params = list( 2, -8, 100) //_y_offset = 0, _mask_y_offset = 0, _effect_alpha = 0
+	*/
+	// [/SURREALIS-REMOVE]
 
 /turf/open/water/river/flow
 	icon_state = "rockwd2"
@@ -662,7 +818,10 @@
 	name = "deep river"
 	desc = "A deep and flowing river of crystal clear water."
 	icon_state = "rockwd"
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	slowdown = 5
 	swim_skill = TRUE
 	water_color = "#5a7a80"
@@ -670,6 +829,9 @@
 /turf/open/water/river/flow/deep/Initialize(mapload)
 	. = ..()
 	icon_state = "rock"
+	// [SURREALIS-ADD] - LIQUIDS
+	update_icon()
+	// [/SURREALIS-ADD]
 
 /turf/open/water/river/flow/deep/west
 	dir = 8
@@ -684,7 +846,10 @@
 	name = "murk river"
 	desc = "A foul river of weeds and algae."
 	icon_state = "dirtwd2"
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#705a43"
 	slowdown = 3
 	wash_in = TRUE
@@ -694,12 +859,17 @@
 /turf/open/water/river/flow/murk/Initialize(mapload)
 	. = ..()
 	icon_state = "rock"
+	// [SURREALIS-ADD] - LIQUIDS
+	update_icon()
+	// [/SURREALIS-ADD]
 
 /turf/open/water/river/flow/murk/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
 	if(!oldLoc)
 		return
 	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE) || HAS_TRAIT(AM, TRAIT_BOGWALKER))
+		return
+	if(PLATFORM_OVER_LIQUID(src))
 		return
 	if(isliving(AM) && !AM.throwing)
 		if(ishuman(AM))
@@ -746,13 +916,28 @@
 	dir = 1
 
 /turf/open/water/river/update_icon()
-	..()
+	// [SURREALIS-EDIT] - LIQUIDS
+	// ..() // SURREALIS-EDIT - ORIGINAL
+	if(water_overlay)
+		water_overlay.color = liquid_stacked_color(water_color)
+		water_overlay.icon_state = "riverbot"
+		water_overlay.dir = dir
+	if(water_top_overlay)
+		water_top_overlay.color = liquid_stacked_color(water_color)
+		water_top_overlay.icon_state = "rivertop"
+		water_top_overlay.dir = dir
+	// [/SURREALIS-EDIT]
 
 
 
 /turf/open/water/river/Initialize(mapload)
 	icon_state = "rock"
-	.	= ..()
+	. = ..()
+	// Scenery water can opt out by area. Other water types do not seed this fill
+	var/area/our_area = loc
+	if(our_area?.river_ambience)
+		river_fill_source = TRUE
+		SSpoint_ambience.river_fill.tile_added(src)
 
 /turf/open/water/river/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
@@ -805,7 +990,10 @@
 	desc = "The waves lap at the coast, hungry to swallow the land. Doesn't look too deep."
 	icon_state = "ash"
 	icon = 'icons/turf/roguefloor.dmi'
-	water_level = 2
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 2 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_2_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#3e7459"
 	slowdown = 4
 	swim_skill = TRUE
@@ -813,7 +1001,12 @@
 	water_reagent = /datum/reagent/water/salty
 	freeze_type = null // salt water, and tidal - subtypes inherit the exemption
 	fishing_datum = /datum/fish_source/ocean
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	water_params = list( 2, -2, 100) //_y_offset = 0, _mask_y_offset = 0, _effect_alpha = 0
+	*/
+
+	// [/SURREALIS-REMOVE]
 /turf/open/water/ocean/nofish
 	fishing_datum = null
 
@@ -822,7 +1015,10 @@
 	desc = "Deceptively deep, be careful not to find yourself this far out."
 	icon_state = "water"
 	icon = 'icons/turf/roguefloor.dmi'
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#3e7459"
 	slowdown = 8
 	swim_skill = TRUE
@@ -841,7 +1037,10 @@
 	desc = "Water from another realm, it's impossibly deep, like everything below the surface isn't fully within this plane."
 	icon_state = "water"
 	icon = 'icons/turf/roguefloor.dmi'
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#000211"
 	slowdown = 8
 	swim_skill = TRUE
@@ -854,7 +1053,10 @@
 	desc = "Still and alarmingly idyllic water. Covered in concerning overgrowth of duckweed."
 	icon_state = "pond"
 	icon = 'icons/turf/roguefloor.dmi'
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#367e94"
 	slowdown = 3
 	swim_skill = TRUE
@@ -870,7 +1072,10 @@
 	name = "deep murk river"
 	desc = "A deep and foul river of weeds and algae."
 	icon_state = "dirtwd"
-	water_level = 3
+	// [SURREALIS-EDIT] - LIQUIDS
+	// water_level = 3 // SURREALIS-EDIT - ORIGINAL
+	water_depth = LIQUID_TIER_3_DEPTH
+	// [/SURREALIS-EDIT]
 	water_color = "#705a43"
 	slowdown = 5
 	swim_skill = TRUE
@@ -880,6 +1085,9 @@
 /turf/open/water/river/flow/murk/deep/Initialize(mapload)
 	. = ..()
 	icon_state = "rock"
+	// [SURREALIS-ADD] - LIQUIDS
+	update_icon()
+	// [/SURREALIS-ADD]
 
 /turf/open/water/river/flow/murk/west
 	dir = 8

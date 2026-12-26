@@ -344,6 +344,7 @@
 	. = ..()
 
 /obj/projectile/magic/blowingdust
+	light_outer_range = 0
 	name = "unholy dust"
 	icon_state = "spark"
 	expose_caster_on_deflect = TRUE

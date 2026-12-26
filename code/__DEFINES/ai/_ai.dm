@@ -2,13 +2,18 @@
 #define AI_STATUS_OFF		2
 #define AI_STATUS_IDLE		3
 
+#define AI_PAUSE_ALONE (1<<0)
+#define AI_PAUSE_HORDE (1<<1)
+#define AI_PAUSE_RIDDEN (1<<2)
+#define AI_ORDER_SLACK 3
+
 /// INT baseline at which NPC tactical chances are at 100%. Below scales down, above stays capped.
 #define AI_INT_BASELINE 10
 /// Scales a probability by the pawn's INT relative to baseline. INT 4 = 40%, INT 10 = 100%. Capped at 100%.
 #define AI_INT_SCALE_PROB(pawn, chance) prob(min(chance, chance * pawn.STAINT / AI_INT_BASELINE))
 
 ///Carbon checks
-#define SHOULD_RESIST(source) (source.on_fire || source.buckled || HAS_TRAIT(source, TRAIT_RESTRAINED) || source.pulledby)
+#define SHOULD_RESIST(source) (source.on_fire || (source.buckled && !source.npc_steed()) || HAS_TRAIT(source, TRAIT_RESTRAINED) || (source.pulledby && !source.npc_led()))
 #define SHOULD_STAND(source) (source.resting)
 
 // How far should we, by default, be looking for interesting things to de-idle?
@@ -30,6 +35,7 @@
 #define ARCHER_NPC_EQUIPMENT_CACHE_TIME (40 SECONDS)
 #define ARCHER_NPC_KITE_FLOOR			1
 #define ARCHER_NPC_KITE_RANGE			3
+#define ARCHER_NPC_MELEE_HOLD			2
 #define ARCHER_NPC_SHOOT_RANGE			6
 // We want to somewhat simulate an actual draw. A Nock Time has no slowdown and simulate mouse
 // travelling to click on the Quiver, the min aim time simulate the process of holding the bow and
@@ -44,6 +50,7 @@
 #define ARCHER_NPC_BURST_PER_TILE		(0.6 SECONDS)
 #define ARCHER_NPC_PLANT_TIME			(1 SECONDS)
 #define ARCHER_NPC_ARROW_SEARCH_RANGE	9
+#define ARCHER_NPC_ARROW_SHUN_TIME		(30 SECONDS)
 #define ARCHER_NPC_SIMULATED_CHARGETIME 1.5 SECONDS // fallback bow charge time
 #define ARCHER_NPC_AIM_BASELINE			10
 #define ARCHER_NPC_AIM_WINDOW_BASE		8
@@ -59,10 +66,16 @@
 #define ARCHER_NPC_LEAD_ERROR_FLOOR		5
 #define ARCHER_NPC_LEAD_ERROR_CEILING	85
 #define ARCHER_NPC_MISS_OFFSET_TILES	1
-#define ARCHER_NPC_BASE_SPREAD			30
-#define ARCHER_NPC_SPREAD_BASELINE		15
-#define ARCHER_NPC_SPREAD_PER_POINT		6
+#define ARCHER_NPC_BASE_SPREAD			60
+#define ARCHER_NPC_SPREAD_PER_SKILL		12
 #define ARCHER_NPC_ARC_MISS_TILES		3
+#define ARCHER_NPC_ARC_MISS_CHANCE		60
+#define ARCHER_NPC_ARC_MISS_PER_SKILL	12
+#define ARCHER_NPC_OPENING_CHECK		(2 SECONDS)
+#define ARCHER_NPC_LANE_MARGIN			0.1
+#define NPC_PATROL_SPAN					10
+#define NPC_PATROL_SLOWDOWN				11
+#define ARCHER_NPC_GRUDGE_TIME			(15 SECONDS)
 #define ARCHER_NPC_SCAVENGE_COMBAT_FLOOR 2
 #define ARCHER_NPC_SCAVENGE_RESERVE		1
 #define ARCHER_NPC_SCAVENGE_SAFE_DIST	3

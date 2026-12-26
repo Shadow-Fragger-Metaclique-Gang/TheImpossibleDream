@@ -88,5 +88,6 @@
 		record_round_statistic(STATS_LUX_HARVESTED)
 		target.apply_status_effect((apply_greater ? /datum/status_effect/debuff/devitalised/greater : /datum/status_effect/debuff/devitalised))
 		if(!target.mind)
+			target.start_harm(user, tool)
 			target.death()
 	return TRUE

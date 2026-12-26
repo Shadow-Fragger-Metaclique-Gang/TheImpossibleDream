@@ -82,6 +82,10 @@
 	// [/SURREALIS-EDIT]
 		var/datum/wound/primordial_wound = GLOB.primordial_wounds[wound]
 		if(!primordial_wound.can_apply_to_bodypart(src))
+			if(damage)
+				var/datum/wound/burn/existing_burn = has_wound(wound, TRUE)
+				if(istype(existing_burn))
+					existing_burn.roll_organ_damage()
 			return
 		wound = new wound()
 	else if(!istype(wound))
@@ -100,6 +104,8 @@
 		qdel(wound)
 		return
 	// [/SURREALIS-EDIT]
+	if(wound.damage_kind && !istype(wound, /datum/wound/healing))
+		settle_damage_wounds()
 	return wound
 
 /// Removes a wound from this bodypart, removing any associated effects
@@ -183,6 +189,7 @@
 	RETURN_TYPE(/datum/wound)
 	if(!bclass || !dam || !owner || (owner.status_flags & GODMODE))
 		return null
+	owner.limb_struck(src, user, dam, zone_precise, raw_damage, armor_block, was_blunted, weapon)
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// SURREALIS-EDIT - ORIGINAL
 	/*
@@ -235,6 +242,7 @@
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// var/crit_attempt = try_crit(sundering ? BCLASS_SUNDER : bclass, dam, user, zone_precise, silent, crit_message) // SURREALIS-EDIT - ORIGINAL
 		var/crit_attempt = try_crit(sundering ? BCLASS_SUNDER : bclass, dam, user, zone_precise, silent, crit_message, raw_damage, armor_block, crit_resistance, was_blunted, weapon)
+		capped_damage = 0
 		// [/SURREALIS-EDIT]
 		if(crit_attempt)
 			if((bclass in GLOB.gore_bclasses) && istype(crit_attempt, /datum/wound))
@@ -361,12 +369,20 @@
 			worsenable_wounds += existing
 	if(length(worsenable_wounds) && prob(clamp(50 + (length(same_type_wounds) - 1) * 10, 50, 90)))
 		var/datum/wound/dynamic/target = pick(worsenable_wounds)
+		var/old_bleed_rate = target.bleed_rate
 		target.upgrade(dam, armor)
+		if(target.bleed_rate > old_bleed_rate * 2)
+			var/datum/harm_source/deepener = owner.live_harm_source()
+			if(deepener)
+				target.harm_source = deepener
+				target.harm_means = owner.damage_record.means
+				target.harmed_at = world.time
 		knock_loose_bandage(target)
 		return target
 
 	var/datum/wound/dynamic/newwound = add_wound(woundtype, FALSE, FALSE, dam, user, weapon)
 	if(!newwound)
+		settle_damage_wounds()
 		return null
 	if(!newwound.silent_progress)
 		owner.visible_message(span_red("A new [newwound.name] appears on [owner]'s [LOWER_TEXT(bodyzone2readablezone(bodypart_to_zone(newwound.bodypart_owner)))]!"))
@@ -498,7 +514,8 @@
 
 	if(bclass in GLOB.fracture_bclasses)
 		var/frac_chance = calculate_crit_chance(damage_dividend, dam, resistance, armor_resistance = armor_resistance, bonus = strong_bonus + (brittle ? 10 : 0), skeletal_crush = is_skeletal_crush(bclass))
-		var/frac_type = (damage_dividend >= CRIT_LIMB_FRACTURE_DIVISOR) ? /datum/wound/fracture : /datum/wound/dislocation
+		var/dislocates = (bclass in GLOB.crush_bclasses) ? prob(get_dislocation_chance()) : (damage_dividend < CRIT_LIMB_FRACTURE_DIVISOR)
+		var/frac_type = (dislocates && !brittle) ? /datum/wound/dislocation : /datum/wound/fracture
 		attempted_wounds += try_add_crit_wound(frac_type, damage_dividend, dam, resistance, frac_chance, CRIT_LIMB_DISLOCATION_DIVISOR, CRIT_LIMB_DISLOCATION_THRESHOLD)
 
 	if(bclass in GLOB.artery_bclasses)
@@ -520,8 +537,7 @@
 			owner.add_stress(/datum/stressevent/sundercritted)
 
 	if(bclass in GLOB.charring_bclasses)
-		var/burn_chance = calculate_crit_chance(damage_dividend, dam, resistance, base_multiplier = 25, dam_divisor = 2.5, resistance_penalty = 12, armor_resistance = armor_resistance)
-		attempted_wounds += try_add_crit_wound(elemental_burn_wound(bclass), damage_dividend, dam, resistance, burn_chance, CRIT_BURN_DIVISOR, CRIT_BURN_THRESHOLD)
+		attempted_wounds += try_burn_crit(bclass, damage_dividend, dam, resistance, armor_resistance)
 
 	listclearnulls(attempted_wounds)
 	return apply_crit_wounds(attempted_wounds, silent, crit_message, dam, user, weapon)
@@ -915,8 +931,7 @@
 		sunder_stack_crit(calculate_crit_chance(damage_dividend, dam, resistance, armor_resistance = armor_resistance, dam_divisor = 2), attempted_wounds, /datum/wound/sunder/chest, user)
 
 	if(bclass in GLOB.charring_bclasses)
-		var/burn_chance = calculate_crit_chance(damage_dividend, dam, resistance, base_multiplier = 25, dam_divisor = 2.5, resistance_penalty = 12, armor_resistance = armor_resistance)
-		attempted_wounds += try_add_crit_wound(elemental_burn_wound(bclass), damage_dividend, dam, resistance, burn_chance, CRIT_BURN_DIVISOR, CRIT_BURN_THRESHOLD)
+		attempted_wounds += try_burn_crit(bclass, damage_dividend, dam, resistance, armor_resistance)
 
 	listclearnulls(attempted_wounds)
 	return apply_crit_wounds(attempted_wounds, silent, crit_message, dam, user, weapon)
@@ -1056,8 +1071,7 @@
 			attempted_wounds += bone_frag_wound
 
 	if(bclass in GLOB.charring_bclasses)
-		var/burn_chance = calculate_crit_chance(damage_dividend, dam, resistance, base_multiplier = 25, dam_divisor = 2.5, resistance_penalty = 12, armor_resistance = armor_resistance)
-		attempted_wounds += try_add_crit_wound(elemental_burn_wound(bclass), damage_dividend, dam, resistance, burn_chance, CRIT_BURN_DIVISOR, CRIT_BURN_THRESHOLD)
+		attempted_wounds += try_burn_crit(bclass, damage_dividend, dam, resistance, armor_resistance)
 
 	listclearnulls(attempted_wounds)
 	return apply_crit_wounds(attempted_wounds, silent, crit_message, dam, user, weapon)

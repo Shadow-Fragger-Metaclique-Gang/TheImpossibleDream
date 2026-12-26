@@ -33,24 +33,24 @@
 	alpha = 230
 
 /atom/movable/screen/action_bar/clickdelay/update_to_mob(mob/living/L)
-	if(world.time >= L.next_move)
+	if(L.hand_ready(1) || L.hand_ready(2))
 		icon_state = ""
 		return FALSE
 	icon_state = "resiswait"
 	return TRUE
 
 /atom/movable/screen/action_bar/clickdelay/left/update_to_mob(mob/living/L)
-	if(world.time >= L.next_lmove)
+	if(L.hand_ready(1))
 		icon_state = ""
 		return FALSE
-	icon_state = "resiswait"
+	icon_state = L.hand_ready(2) ? "resiswait" : ""
 	return TRUE
 
 /atom/movable/screen/action_bar/clickdelay/right/update_to_mob(mob/living/L)
-	if(world.time >= L.next_rmove)
+	if(L.hand_ready(2))
 		icon_state = ""
 		return FALSE
-	icon_state = "resiswait"
+	icon_state = L.hand_ready(1) ? "resiswait" : ""
 	return TRUE
 
 /atom/movable/screen/action_bar/defensedelay
@@ -70,7 +70,7 @@
 				icon_state = "defdelay1"
 				return TRUE
 		if(INTENT_PARRY)
-			if((L.last_parry + L.parrydelay) > world.time)
+			if(!L.parry_available())
 				icon_state = "defdelay1"
 				return TRUE
 	if(L.in_combat_until > world.time)

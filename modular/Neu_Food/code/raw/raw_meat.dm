@@ -427,7 +427,7 @@
 	G.equipme(H)
 
 	src.visible_message(span_warning("The [src.name] bloats and tears open as a gnoll claw bursts through!"))
-	playsound(H.loc, 'sound/magic/slimesquish.ogg', 100, TRUE)
+	playsound(H, 'sound/magic/slimesquish.ogg', 100, TRUE)
 	qdel(C)
 	qdel(src)
 
@@ -450,7 +450,7 @@
 	C.equipme(H)
 
 	user.visible_message(span_warning("The [src.name] melds into [user]'s flesh as they transform into an Impure Gnoll!"))
-	playsound(user.loc, 'sound/magic/slimesquish.ogg', 100, TRUE)
+	playsound(user, 'sound/magic/slimesquish.ogg', 100, TRUE)
 
 	qdel(user)
 	qdel(src)

@@ -212,7 +212,7 @@
 /datum/crafting_recipe/roguetown/turfs/stone/cobblerock/TurfCheck(mob/user, turf/T)
 	if(isclosedturf(T))
 		return
-	if(!istype(T, /turf/open/floor/rogue/dirt))
+	if(!is_dirt_floor(T))
 		return
 	return TRUE
 
@@ -453,8 +453,8 @@
 /datum/crafting_recipe/roguetown/turfs/twig/TurfCheck(mob/user, turf/T)
 	if(isclosedturf(T))
 		return
-	if(!istype(T, /turf/open/floor/rogue/dirt))
-		if(!(istype(T, /turf/open/floor/rogue/grass) ))
+	if(!is_dirt_floor(T))
+		if(!is_grass_floor(T))
 			return
 	return TRUE
 

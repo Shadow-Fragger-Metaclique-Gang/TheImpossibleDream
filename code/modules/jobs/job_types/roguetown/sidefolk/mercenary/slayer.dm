@@ -3,7 +3,7 @@
 	tutorial = "Atop the windy peaks of the dwarven Mountainhomes, you swore an Oath, vowing to cleanse the land of monsters or die trying. You give yourself wholly to the Battlefather’s judgment, bearing your devotion as armor and your rage as a weapon. No creacher upon this world is safe from your divine wrath."
 	forbidden_races = list(RACES_GRUDGE)
 	outfit = /datum/outfit/job/roguetown/mercenary/trollslayer
-	category_tags = list(CTAG_MERCENARY, CTAG_MERCPARTY_BULWARK)
+	category_tags = list(CTAG_ADVENTURER, CTAG_MERCENARY, CTAG_MERCPARTY_BULWARK)
 	class_select_category = CLASS_CAT_RACIAL
 	cmode_music = 'sound/music/combat_dwarf.ogg'
 	extra_context = "Only the dwarves who swore an Oath to the ten may become Trollslayers." // dwarf exclusive and will force Ravox
@@ -22,9 +22,9 @@
 		/datum/skill/combat/axes = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/unarmed = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/misc/tracking = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/tracking = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/labor/butchering = SKILL_LEVEL_JOURNEYMAN, // Butcher trolls
 		/datum/skill/misc/medicine = SKILL_LEVEL_APPRENTICE, // Sew up the countless holes you will be receiving
 		/datum/skill/misc/reading = SKILL_LEVEL_NOVICE, //bare minimum so they can use silverfaces and the like
@@ -91,27 +91,21 @@
 	desc = "A marvel of craftsdwarfship, this ornate handaxe attunes itself to those who have sworn the Oath."
 	force = 26
 	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash)
-	gripped_intents = null
 	icon_state = "slayer_axe"
 	icon = 'icons/roguetown/weapons/axes32.dmi'
-	wlength = WLENGTH_NORMAL
-	wbalance = WBALANCE_SWIFT
-	thrown_bclass = BCLASS_CHOP
-	throwforce = 30
 	embedding = list("embedded_pain_multiplier" = 4, "embed_chance" = 35, "embedded_fall_chance" = 10)
 	resistance_flags = FIRE_PROOF
-	max_blade_int = 250
-	minstr = 9
-	wdefense = 4
 	smeltresult = /obj/item/ingot/steel
 
 /obj/item/rogueweapon/stoneaxe/battle/slayer
+	force = 15
+	wlength = WLENGTH_GREAT
+	max_blade_int = 250
+	special = null
+	gripped_intents = list(/datum/intent/axe/cut/long, /datum/intent/axe/chop/long, /datum/intent/axe/chop/heavy, /datum/intent/axe/sweep)
 	name = "slayer greataxe"
 	desc = "A marvel of craftsdwarfship, this ornate greataxe attunes itself to those who have sworn the Oath."
-	force = 20
-	force_wielded = 34 // Slightly weaker than the double bladed greataxe, but the edge doesn't dull quickly.
 	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, SPEAR_BASH)
-	gripped_intents = list(/datum/intent/axe/cut/long, /datum/intent/axe/chop/long, SPEAR_BASH)
 	icon_state = "slayer"
 	icon = 'icons/roguetown/weapons/axes64.dmi'
 	dropshrink = 0.6
@@ -123,11 +117,7 @@
 	gripsprite = TRUE
 	w_class = WEIGHT_CLASS_BULKY
 	slot_flags = ITEM_SLOT_BACK
-	equip_delay_self = 1.5 SECONDS
-	unequip_delay_self = 1.5 SECONDS
-	wlength = WLENGTH_NORMAL
 	resistance_flags = FIRE_PROOF
-	max_blade_int = 350
 	minstr = 11
 	wdefense = 4
 

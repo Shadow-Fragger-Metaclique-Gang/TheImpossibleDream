@@ -103,7 +103,6 @@
 	icon_state = "dsmithchest"
 	item_state = "dsmithchest"
 	armor_class = ARMOR_CLASS_MEDIUM
-	body_parts_covered = CHEST|GROIN|VITALS|LEGS
 	max_integrity = ARMOR_INT_CHEST_MEDIUM_STEEL
 	smelt_bar_num = 3
 
@@ -111,9 +110,7 @@
 	name = "woad elven plate"
 	desc = "An assembly of thickly woven trunk, bound together by ancient song and tool of the oldest elven druids. It still creaks and weeps with forlorn reminiscence of a bygone era. It looks like only Elves can fit in it."
 	allowed_race = list(/datum/species/elf/wood, /datum/species/human/halfelf, /datum/species/elf/dark)
-	armor = ARMOR_BLACKOAK
 	armor_class = ARMOR_CLASS_MEDIUM
-	body_parts_covered = COVERAGE_ALL_BUT_HANDFEET
 	icon = 'icons/roguetown/clothing/special/race_armor.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/race_armor.dmi'
 	icon_state = "welfchest"
@@ -133,5 +130,3 @@
 	icon_state = "welfchestalt"
 	item_state = "welfchestalt"
 	armor_class = ARMOR_CLASS_LIGHT
-	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM //-27 % durability hit
-	body_parts_covered = CHEST | VITALS | LEGS

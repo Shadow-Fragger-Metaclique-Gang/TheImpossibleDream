@@ -152,6 +152,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["sexable"]			>> sexable
 	S["shake"]				>> shake
 	S["mastervol"]			>> mastervol
+	S["adminmusicvol"]		>> adminmusicvol
+	S["streamedmusicvol"]	>> streamedmusicvol
+	S["pointambiencevol"]	>> pointambiencevol
+	S["pointambience_independent"] >> pointambience_independent
+	S["point_ambience_toggles"] >> point_ambience_toggles
+	S["overallvol"]		>> overallvol
+	S["instrumentvol"]	>> instrumentvol
 	S["compliance_notifs"]  >> compliance_notifs
 	S["roll_tokens"]		>> roll_tokens
 
@@ -170,6 +177,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	// Custom hotkeys
 	S["key_bindings"]		>> key_bindings
+	S["known_keybindings"]	>> known_keybindings
 
 	//try to fix any outdated data if necessary
 	if(needs_update >= 0)
@@ -221,9 +229,22 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	chat_toggles		= sanitize_integer(chat_toggles, 0, INFINITY, initial(chat_toggles))
 	clientfps			= sanitize_integer(clientfps, 0, 1000, initial(clientfps))
 	musicvol			= sanitize_integer(musicvol, 0, 100, initial(musicvol))
+	// Initialize the new admin slider from the saved shared music level to preserve the listener's
+	// volume
+	if(!isnum(adminmusicvol))
+		adminmusicvol = musicvol
+	adminmusicvol = sanitize_integer(adminmusicvol, 0, 100, initial(adminmusicvol))
+	streamedmusicvol = sanitize_integer(streamedmusicvol, 0, 100, initial(streamedmusicvol))
 	lobbymusicvol		= sanitize_integer(lobbymusicvol, 0, 100, initial(lobbymusicvol))
 	ambiencevol			= sanitize_integer(ambiencevol, 0, 100, initial(ambiencevol))
+	pointambiencevol = sanitize_integer(pointambiencevol, 0, 100, initial(pointambiencevol))
+	pointambience_independent = sanitize_integer(pointambience_independent, 0, 1, initial(pointambience_independent))
+	point_ambience_toggles = sanitize_integer(point_ambience_toggles, 0, SOUND_DISABLE_POINT_AMBIENCE | SOUND_DISABLE_TORCH_AMBIENCE, initial(point_ambience_toggles))
+	overallvol = sanitize_integer(overallvol, 0, 100, initial(overallvol))
 	mastervol			= sanitize_integer(mastervol, 0, 100, initial(mastervol))
+	if(isnull(instrumentvol))
+		migrate_instrument_volume()
+	instrumentvol = sanitize_integer(instrumentvol, 0, 100, initial(instrumentvol))
 	domhand				= sanitize_integer(domhand, 1, 2, initial(domhand))
 	attack_blip_frequency = sanitize_integer(attack_blip_frequency, 0, 100, ATTACK_BLIP_PREF_DEFAULT)
 	roll_tokens			= sanitize_integer(roll_tokens, 0, MAX_ROLL_TOKENS, 0)
@@ -260,6 +281,24 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		if(!length(binds))
 			key_bindings -= key
 	// End
+	add_new_keybindings()
+
+/datum/preferences/proc/add_new_keybindings()
+	var/list/known = islist(known_keybindings) ? known_keybindings : (GLOB.keybindings_by_name - list("fly_up", "fly_down"))
+	var/list/saved_keys = key_bindings.Copy()
+	for(var/name in GLOB.keybindings_by_name - known)
+		if(has_keybinding(name))
+			continue
+		var/datum/keybinding/added = GLOB.keybindings_by_name[name]
+		for(var/key in added.hotkey_keys)
+			if(key != "Unbound" && !saved_keys[key])
+				key_bindings[key] += list(name)
+
+/datum/preferences/proc/has_keybinding(name)
+	for(var/key in key_bindings)
+		if(name in key_bindings[key])
+			return TRUE
+	return FALSE
 
 /client/verb/export_savefile()
 	set name = "Export Preferences"
@@ -279,6 +318,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	var/exportable_file = file(prefs.path)
 
 	DIRECT_OUTPUT(src, ftp(exportable_file, file_name))
+
+/datum/preferences/proc/migrate_instrument_volume()
+	instrumentvol = (toggles & SOUND_UPLOADED_SONGS) ? mastervol : 0
+	toggles |= SOUND_UPLOADED_SONGS
 
 /datum/preferences/proc/save_preferences()
 	if(!path)
@@ -313,6 +356,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["sexable"], sexable)
 	WRITE_FILE(S["shake"], shake)
 	WRITE_FILE(S["mastervol"], mastervol)
+	WRITE_FILE(S["adminmusicvol"], adminmusicvol)
+	WRITE_FILE(S["streamedmusicvol"], streamedmusicvol)
+	WRITE_FILE(S["pointambiencevol"], pointambiencevol)
+	WRITE_FILE(S["pointambience_independent"], pointambience_independent)
+	WRITE_FILE(S["point_ambience_toggles"], point_ambience_toggles)
+	WRITE_FILE(S["overallvol"], overallvol)
+	WRITE_FILE(S["instrumentvol"], instrumentvol)
 	WRITE_FILE(S["lastchangelog"], lastchangelog)
 	WRITE_FILE(S["showrolls"], showrolls)
 	WRITE_FILE(S["chatheadshot"] , chatheadshot)
@@ -338,6 +388,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["auto_fit_viewport"], auto_fit_viewport)
 	WRITE_FILE(S["menuoptions"], menuoptions)
 	WRITE_FILE(S["key_bindings"], key_bindings)
+	WRITE_FILE(S["known_keybindings"], assoc_list_strip_value(GLOB.keybindings_by_name))
 	WRITE_FILE(S["attack_blip_frequency"] , attack_blip_frequency)
 	WRITE_FILE(S["compliance_notifs"], compliance_notifs)
 	WRITE_FILE(S["roll_tokens"], roll_tokens)
@@ -942,6 +993,14 @@ GLOBAL_LIST_INIT(loadout_renamed_items, list(
 
 	if(!valid_headshot_link(null, nsfw_ooc_extra_img, TRUE, list("jpg", "jpeg", "png", "gif")))
 		nsfw_ooc_extra_img = null
+
+	for(var/old_title in list("Towner", "Mercenary"))
+		if(isnull(job_preferences[old_title]))
+			continue
+		job_preferences["Adventurer"] = max(job_preferences["Adventurer"], job_preferences[old_title])
+		job_preferences -= old_title
+	if(job_subprefs?["Towner"] && !job_subprefs["Adventurer"])
+		job_subprefs["Adventurer"] = job_subprefs["Towner"]
 
 	//Validate job prefs
 	var/topjob_found = FALSE

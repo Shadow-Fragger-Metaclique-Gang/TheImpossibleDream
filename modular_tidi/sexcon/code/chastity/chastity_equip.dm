@@ -207,7 +207,7 @@
 			playsound(src, 'sound/foley/doors/lockrattle.ogg', 100)
 			return TRUE
 
-		playsound(get_turf(H), 'sound/combat/hits/bladed/genstab (1).ogg', 45, TRUE)
+		playsound(H, 'sound/combat/hits/bladed/genstab (1).ogg', 45, TRUE)
 		H.apply_damage(rand(8,16), BRUTE, BODY_ZONE_PRECISE_GROIN)
 
 		if(prob(35) && ishuman(user))
@@ -240,20 +240,20 @@
 					// still causes a CBT wound but stops short of full avulsion.
 					if(prob(20) && H.client?.prefs?.extreme_erp)
 						H.visible_message(span_userdanger("As the lock finally gives, [user]'s chisel catches [H.p_their()] trapped prick on the way out — the edge tears through flesh and root, ripping it free alongside the falling device."))
-						playsound(drop_turf, pick('modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamMale1.ogg', 'modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamMale2.ogg'), 85, FALSE, 2)
+						playsound_erp(H, pick('modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamMale1.ogg', 'modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamMale2.ogg'), 85, FALSE, 2, travel = SOUND_TRAVEL_LEAKING)
 						H.add_splatter_floor(drop_turf)
 						penis_organ.Remove(H)
 						penis_organ.forceMove(drop_turf)
 					else if(chest && !chest.has_wound(/datum/wound/cbt))
 						// Slip causes crushing/tearing internal groin injury but no avulsion.
 						H.visible_message(span_userdanger("As the lock gives, [user]'s chisel bites into [H.p_their()] stones — the sudden jolt of metal twisting through [H.p_their()] groin as the device drops free."))
-						playsound(drop_turf, pick('modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamMale1.ogg', 'modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamMale2.ogg'), 85, FALSE, 2)
+						playsound_erp(H, pick('modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamMale1.ogg', 'modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamMale2.ogg'), 85, FALSE, 2, travel = SOUND_TRAVEL_LEAKING)
 						H.add_splatter_floor(drop_turf)
 						chest.add_wound(/datum/wound/cbt)
 				else if(vagina_organ && chest && !chest.has_wound(/datum/wound/cbt))
 					// Slip rakes across exposed softer anatomy; no organ removal but severe tearing.
 					H.visible_message(span_userdanger("As the lock gives, the chisel catches [H.p_their()] exposed slit — the device's sudden release dragging the edge through tender flesh and leaving a ragged wound."))
-					playsound(drop_turf, pick('modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamFemale1.ogg', 'modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamFemale2.ogg'), 85, FALSE, 2)
+					playsound_erp(H, pick('modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamFemale1.ogg', 'modular_tidi/sexcon/sounds/masomoans/agony/CBTScreamFemale2.ogg'), 85, FALSE, 2, travel = SOUND_TRAVEL_LEAKING)
 					H.add_splatter_floor(drop_turf)
 					chest.add_wound(/datum/wound/cbt)
 
@@ -275,7 +275,7 @@
 	else
 		H.visible_message(span_userdanger("[H]'s swelling werewolf form snaps [H.p_their()] chastity device apart with a sharp metallic crack!"))
 
-	playsound(get_turf(H), 'sound/combat/gib (1).ogg', 70, FALSE, 2)
+	playsound(H, 'sound/combat/gib (1).ogg', 70, FALSE, 2)
 	remove_chastity(H)
 	qdel(src)
 

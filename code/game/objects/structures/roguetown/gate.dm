@@ -13,6 +13,8 @@ GLOBAL_LIST_EMPTY(biggates)
 	bound_width = 96
 	appearance_flags = NONE
 	opacity = TRUE
+	sound_door = TRUE
+	sound_opening = TRUE
 	var/base_state = "gate"
 	var/isSwitchingStates = FALSE
 	var/list/turfsy = list()
@@ -40,6 +42,8 @@ GLOBAL_LIST_EMPTY(biggates)
 	icon_state = "bar1"
 	base_state = "bar"
 	opacity = FALSE
+	sound_door = FALSE
+	sound_opening = FALSE
 
 /obj/structure/gate/bars/Initialize(mapload)
 	. = ..()
@@ -59,6 +63,9 @@ GLOBAL_LIST_EMPTY(biggates)
 	density = TRUE
 	mouse_opacity = 0
 	opacity = TRUE
+	/// Each gate blocker reports sound barriers on its own tile of the gate's footprint
+	sound_door = TRUE
+	sound_opening = TRUE
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 
 /obj/structure/gate/Initialize(mapload)
@@ -103,7 +110,8 @@ GLOBAL_LIST_EMPTY(biggates)
 	if(isSwitchingStates || !density)
 		return
 	isSwitchingStates = TRUE
-	playsound(src, 'sound/misc/gate.ogg', 100, extrarange = 5)
+	// A token updates volume and pan while listeners pass through the moving gate
+	playsoundtoken(src, 'sound/misc/gate.ogg', 100, SOUND_RANGE + 5)
 	flick("[base_state]_opening",src)
 	layer = initial(layer)
 	sleep(15)
@@ -122,7 +130,8 @@ GLOBAL_LIST_EMPTY(biggates)
 	isSwitchingStates = TRUE
 	update_icon()
 	layer = ABOVE_MOB_LAYER
-	playsound(src, 'sound/misc/gate.ogg', 100, extrarange = 5)
+	// A token updates volume and pan while listeners pass through the moving gate
+	playsoundtoken(src, 'sound/misc/gate.ogg', 100, SOUND_RANGE + 5)
 	flick("[base_state]_closing",src)
 	sleep(10)
 	for(var/turf/T in turfsy)
@@ -139,6 +148,7 @@ GLOBAL_LIST_EMPTY(biggates)
 				L.visible_message(span_boldwarning("[src] comes crashing down on [L]'s [BP]!"), \
 						span_userdanger("[src] crushes my [BP]!"))
 				L.emote("agony")
+				L.face_hazard("crushed")
 				BP.add_wound(/datum/wound/fracture)
 				BP.update_disabled()
 				L.apply_damage(90, BRUTE, def_zone)

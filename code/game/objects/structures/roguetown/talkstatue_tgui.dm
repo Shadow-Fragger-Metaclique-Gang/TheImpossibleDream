@@ -135,7 +135,7 @@
 		addtimer(CALLBACK(src, PROC_REF(expire_direct_response), response_id), response_timeout)
 	to_chat(target, span_boldnotice("The statue whispers in my mind: <i>[message]</i> - [sender_name]<br><a href='?src=[REF(src)];direct_response=yae;response_id=[response_id]'>\[YAE\]</a> | <a href='?src=[REF(src)];direct_response=nae;response_id=[response_id]'>\[NAE\]</a>"))
 	to_chat(sender, span_notice("My message has been sent to [target.real_name]."))
-	playsound(target.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
+	playsound(target, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
 	sender.log_talk(message, LOG_SAY, tag="adventurer statue (to [key_name(target)])")
 	target.log_talk(message, LOG_SAY, tag="adventurer statue (from [key_name(sender)])", log_globally=FALSE)
 
@@ -203,7 +203,7 @@
 		addtimer(CALLBACK(src, PROC_REF(expire_direct_response), response_id), response_timeout)
 	to_chat(target, span_boldnotice("The Bathmaster's whisper reaches me through the statue: <i>[message]</i><br><a href='?src=[REF(src)];direct_response=yae;response_id=[response_id]'>\[YAE\]</a> | <a href='?src=[REF(src)];direct_response=nae;response_id=[response_id]'>\[NAE\]</a>"))
 	to_chat(sender, span_notice("My message has been sent to [display]."))
-	playsound(target.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
+	playsound(target, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
 	sender.log_talk(message, LOG_SAY, tag="wretch statue (to [key_name(target)])")
 	target.log_talk(message, LOG_SAY, tag="wretch statue (from [key_name(sender)])", log_globally=FALSE)
 
@@ -217,6 +217,8 @@
 	return "[r]"
 
 /obj/structure/roguemachine/talkstatue/mercenary/proc/role_matches(mob/M, target)
+	if(M?.mind?.is_mercenary())
+		return target == "Mercenary"
 	if(role_title(M) == target)
 		return TRUE
 	if(!ishuman(M))

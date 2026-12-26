@@ -68,7 +68,7 @@
 	var/datum/sex_session/sex_session = get_sex_session(user, target)
 	var/do_subtle = sex_session.doing_subtly
 
-	playsound(user, 'sound/misc/mat/fingering.ogg', 20, TRUE, (do_subtle ? -6 : -2), ignore_walls = FALSE)
+	playsound_erp(user, 'sound/misc/mat/fingering.ogg', 20, TRUE, (do_subtle ? -6 : -2), travel = SOUND_TRAVEL_LEAKING)
 
 	sex_session.perform_sex_action(user, 1, 4, TRUE, sex_session.speed, sex_session.force)
 	sex_session.handle_passive_ejaculation()

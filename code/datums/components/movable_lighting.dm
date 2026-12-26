@@ -281,23 +281,24 @@
 ///Changes the range which the light reaches. 0 means no light, 9 is the maximum value.
 /datum/component/overlay_lighting/proc/set_range(atom/source, new_inner_range, new_outer_range)
 	SIGNAL_HANDLER
-	if(range == new_outer_range)
+	var/new_range = new_outer_range > 0 ? clamp(CEILING(new_outer_range, 0.5), 1, 9) : 0
+	if(range == new_range)
 		return
-	if(range == 0)
-		turn_off()
-	range = clamp(CEILING(new_outer_range, 0.5), 1, 9)
-	var/pixel_bounds = ((range - 1) * 64) + 32
+	var/atom/movable/movable_parent = parent
+	var/relight = (overlay_lighting_flags & LIGHTING_ON) || (!range && movable_parent.light_on)
+	turn_off()
+	range = new_range
 	lumcount_range = CEILING(range, 1)
-	visible_mask.icon = light_overlays["[pixel_bounds]"]
-	if(pixel_bounds == 32)
-		visible_mask.transform = null
+	if(!range)
 		return
+	var/pixel_bounds = ((range - 1) * 64) + 32
+	visible_mask.icon = light_overlays["[pixel_bounds]"]
 	var/offset = (pixel_bounds - 32) * 0.5
 	var/matrix/transform = new
 	transform.Translate(-offset, -offset)
 	visible_mask.transform = transform
-	if(overlay_lighting_flags & LIGHTING_ON)
-		make_luminosity_update()
+	if(relight)
+		turn_on()
 
 
 ///Changes the intensity/brightness of the light by altering the visual object's alpha.
@@ -339,12 +340,12 @@
 
 ///Toggles the light on.
 /datum/component/overlay_lighting/proc/turn_on()
-	if(overlay_lighting_flags & LIGHTING_ON)
+	if(!range || (overlay_lighting_flags & LIGHTING_ON))
 		return
 	if(current_holder)
 		add_dynamic_lumi(current_holder)
 	overlay_lighting_flags |= LIGHTING_ON
-	get_new_turfs()
+	make_luminosity_update()
 
 
 ///Toggles the light off.
@@ -367,6 +368,22 @@
 	for(var/t in affected_turfs)
 		var/turf/lit_turf = t
 		lit_turf.dynamic_lumcount -= difference
+
+
+/datum/component/overlay_lighting/burning
+
+/datum/component/overlay_lighting/burning/Initialize(_range)
+	if(!ismovable(parent))
+		return COMPONENT_INCOMPATIBLE
+	visible_mask = new()
+	set_range(parent, _range, _range)
+	set_power(parent, 1)
+	set_color(parent, LIGHT_COLOR_FIRE)
+
+/datum/component/overlay_lighting/burning/RegisterWithParent()
+	RegisterSignal(parent, COMSIG_MOVABLE_MOVED, PROC_REF(on_parent_moved))
+	check_holder()
+	turn_on()
 
 
 #undef LIGHTING_ON

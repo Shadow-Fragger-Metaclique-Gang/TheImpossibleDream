@@ -48,6 +48,12 @@
 	execute_resist()
 	return !QDELETED(src) && SHOULD_RESIST(src)
 
+/mob/living/proc/npc_led()
+	return FALSE
+
+/mob/living/carbon/human/npc_led()
+	return pulledby && pulledby.grab_state < GRAB_AGGRESSIVE && faction_check_mob(pulledby) && !ai_bb_get(AIBLK_BASIC_MOB_FLEEING)
+
 /mob/living/proc/npc_stand_wanted(seconds_per_tick)
 	if(IsKnockdown() || IsStun() || IsParalyzed())
 		return FALSE
@@ -67,7 +73,7 @@
 	if(!the_branch)
 		return null
 	var/obj/structure/flora/newtree/the_tree = locate() in get_step_multiz(the_branch, REVERSE_DIR(the_branch.dir)|DOWN)
-	if(!the_tree || the_tree.z != my_turf.z)
+	if(!the_tree || the_tree.z != my_turf.z || npc_keeps_ground(their_turf))
 		return null
 	return the_tree
 

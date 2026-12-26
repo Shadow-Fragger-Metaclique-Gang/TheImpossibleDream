@@ -409,7 +409,7 @@
 	if(ward_owner && damage_amount > 0)
 		var/turf/T = get_turf(ward_owner)
 		new /obj/effect/temp_visual/spell_impact(T, GLOW_COLOR_ARCANE, SPELL_IMPACT_LOW)
-		playsound(T, 'sound/magic/clang.ogg', 50, TRUE)
+		playsound(ward_owner, 'sound/magic/clang.ogg', 50, TRUE)
 		flash_ward()
 		if(prob(50))
 			do_sparks(2, FALSE, T)
@@ -499,6 +499,7 @@
 	for(var/mob/living/target in oview(1, wearer))
 		var/throwtarget = get_edge_target_turf(wearer, get_dir(wearer, get_step_away(target, wearer)))
 		target.safe_throw_at(throwtarget, 2, 1, wearer, spin = FALSE, force = MOVE_FORCE_EXTREMELY_STRONG)
+		target.start_harm(wearer, src)
 		target.adjustBruteLoss(SPELL_DMG_VS(target, SPELL_DMG(20)))
 
 #undef ARCYNE_WARD_FILTER

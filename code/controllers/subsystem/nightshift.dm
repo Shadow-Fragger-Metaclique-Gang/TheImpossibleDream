@@ -66,6 +66,26 @@ SUBSYSTEM_DEF(nightshift)
 		current_tod = GLOB.tod
 		update_nightshift()
 
+/datum/controller/subsystem/nightshift/proc/phase_starts()
+	return list(
+		"dawn" = nightshift_dawn_start,
+		"day" = nightshift_day_start,
+		"dusk" = nightshift_dusk_start,
+		"night" = nightshift_start_time,
+	)
+
+/datum/controller/subsystem/nightshift/proc/next_phase()
+	var/list/starts = phase_starts()
+	var/now = station_time()
+	for(var/phase in starts)
+		if(now <= starts[phase])
+			return phase
+	return starts[1]
+
+/datum/controller/subsystem/nightshift/proc/jump_to_phase(phase)
+	GLOB.todoverride = null
+	SSticker.set_station_clock(phase_starts()[phase] + 1 SECONDS)
+
 /datum/controller/subsystem/nightshift/proc/update_nightshift()
 	set waitfor = FALSE
 	for(var/obj/A in GLOB.TodUpdate)
@@ -115,14 +135,20 @@ SUBSYSTEM_DEF(nightshift)
 				apply_status_effect(/datum/status_effect/debuff/sleepytime)
 		if("night")
 			SEND_SIGNAL(src, COMSIG_SLEEPY_TIME)
-			handle_sleep_triumphs()
+			if(!SShorde.enabled)
+				handle_sleep_triumphs()
 			if(HAS_TRAIT(src, TRAIT_INFINITE_STAMINA) || HAS_TRAIT(src, TRAIT_NOSLEEP))
 				return ..()
 			if(HAS_TRAIT(src, TRAIT_NIGHT_OWL))
 				add_stress(/datum/stressevent/night_owl)
-			else if (!HAS_TRAIT(src, TRAIT_NIGHT_OWL_LESSER))
-				apply_status_effect(/datum/status_effect/debuff/sleepytime)
-				add_stress(/datum/stressevent/sleepytime)
+			else if(!SShorde.enabled)
+				grow_tired()
+
+/mob/living/carbon/human/proc/grow_tired()
+	if(HAS_TRAIT(src, TRAIT_INFINITE_STAMINA) || HAS_TRAIT(src, TRAIT_NOSLEEP) || HAS_TRAIT(src, TRAIT_NIGHT_OWL) || HAS_TRAIT(src, TRAIT_NIGHT_OWL_LESSER))
+		return
+	apply_status_effect(/datum/status_effect/debuff/sleepytime)
+	add_stress(/datum/stressevent/sleepytime)
 
 /mob/living/carbon/human/proc/handle_sleep_triumphs()
 	if(!mind)

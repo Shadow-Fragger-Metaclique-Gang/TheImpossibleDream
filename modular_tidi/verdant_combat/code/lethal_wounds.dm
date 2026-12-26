@@ -6,7 +6,6 @@
 	woundpain = 100
 	critical = TRUE
 	sleep_healing = 0
-	sewn_whp = 75
 	bleed_rate = 25
 	can_sew = TRUE
 	sewn_bleed_rate = 0
@@ -21,7 +20,7 @@
 	. = ..()
 	if(damage > 0)
 		attack_damage = damage
-		organ_damage = clamp(damage * (rand(10, 20) / 10), 40, 100)
+		organ_damage = max(damage * (rand(10, 20) / 10), 40)
 
 /datum/wound/lethal/on_mob_gain(mob/living/affected, damage)
 	. = ..()
@@ -32,7 +31,10 @@
 	if(!organ_slot || !iscarbon(owner))
 		return null
 	var/mob/living/carbon/carbon_owner = owner
-	return carbon_owner.getorganslot(organ_slot)
+	var/obj/item/organ/target_organ = carbon_owner.getorganslot(organ_slot)
+	if(target_organ && target_organ.fitted_con != carbon_owner.STACON)
+		target_organ.fit_to_owner()
+	return target_organ
 
 /datum/wound/lethal/is_hidden_bleed()
 	return from_fracture
@@ -48,16 +50,30 @@
 		return FALSE
 	return ..()
 
+/datum/wound/lethal/sew_wound()
+	if(!can_sew)
+		return FALSE
+	set_bleed_rate(sewn_bleed_rate)
+	can_sew = FALSE
+	record_round_statistic(STATS_WOUNDS_SEWED)
+	return TRUE
+
 /datum/wound/lethal/proc/merge_damage(new_attack_damage, new_organ_damage)
 	if(!bodypart_owner || !owner)
 		return
+	if(is_sewn())
+		sew_progress = 0
+		can_sew = TRUE
+		set_bleed_rate(initial(bleed_rate))
 	total_hits++
 	var/damage_multiplier = 1 / sqrt(total_hits)
 	attack_damage += new_attack_damage * damage_multiplier
 	if(new_organ_damage <= 0)
 		return
-	organ_damage = min(100, organ_damage + (new_organ_damage * damage_multiplier * 0.5))
 	var/obj/item/organ/target_organ = get_target_organ()
+	var/limit = target_organ ? target_organ.maxHealth : STANDARD_ORGAN_THRESHOLD
+	new_organ_damage = min(new_organ_damage, limit)
+	organ_damage = min(organ_damage + (new_organ_damage * damage_multiplier * 0.5), limit)
 	if(target_organ?.damage > 0)
 		target_organ.applyOrganDamage(new_organ_damage * damage_multiplier * 0.3)
 
@@ -65,7 +81,7 @@
 	if(!bodypart_owner || !owner)
 		return
 	var/obj/item/organ/target_organ = get_target_organ()
-	if(target_organ?.damage > 0 && whp > 0 && heal_amount > 0)
+	if(target_organ?.damage > 0 && !target_organ.is_destroyed() && whp > 0 && heal_amount > 0)
 		// Heals the organ in proportion to the wound.
 		target_organ.applyOrganDamage(-target_organ.damage * min(heal_amount / whp, 1))
 	. = ..()
@@ -76,6 +92,8 @@
 		return target_organ
 	// Damages the organ only once.
 	organ_damage_dealt = TRUE
+	if(target_organ)
+		organ_damage = min(organ_damage, target_organ.maxHealth)
 	target_organ?.applyOrganDamage(organ_damage)
 	return target_organ
 
@@ -175,11 +193,11 @@
 		affected.emote("painscream")
 	to_chat(affected, span_userdanger("[pick(is_construct ? construct_penetration_messages : penetration_messages)]"))
 
-/// Returns 1 for a nick and smaller values for worse heart damage.
+/// Returns a divisor from 1 down to 0.3. Higher organ_damage gives a lower value.
 /datum/wound/lethal/heart_penetration/proc/get_severity_divisor()
 	return clamp(HEART_PENETRATION_NICK_DAMAGE / max(organ_damage, 1), 0.3, 1)
 
-/// Crashes the owner's blood pressure.
+/// Applies TRAIT_BP_CRASH to the owner.
 /datum/wound/lethal/heart_penetration/proc/crash_blood_pressure()
 	if(QDELETED(src) || !owner || !bodypart_owner)
 		return
@@ -227,9 +245,9 @@
 	woundpain = 60
 	mortal = TRUE
 	organ_slot = ORGAN_SLOT_LUNGS
-	/// Bleed rate the untreated wound ramps up to.
+	/// Maximum bleed rate the wound can reach while it is unbandaged and unsewn.
 	var/max_bleed_rate = 15
-	/// Bleed added each life tick while unbandaged; ~60s from start to max.
+	/// Bleed rate added each life tick while the wound is unbandaged and unsewn. Reaches max_bleed_rate in about 60 seconds.
 	var/bleed_ramp_per_tick = 0.4
 
 /datum/wound/lethal/lung_penetration/get_crit_message(mob/living/affected, obj/item/bodypart/affected_bodypart)

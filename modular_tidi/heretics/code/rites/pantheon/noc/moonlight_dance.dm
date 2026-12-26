@@ -15,6 +15,6 @@
 		return FALSE
 	user.say("Place your gaze upon me, oh wise one!!")
 	to_chat(user,span_cultsmall("<i>The waning half of the Twin-God carries but one eye. With some effort, it can be drawn upon supplicants.</i>"))
-	playsound(circle.loc, 'sound/magic/holyshield.ogg', 80, FALSE, -1)
+	playsound(circle, 'sound/magic/holyshield.ogg', 80, FALSE, -1)
 	circle.moonlightdance(circle)
 	return TRUE

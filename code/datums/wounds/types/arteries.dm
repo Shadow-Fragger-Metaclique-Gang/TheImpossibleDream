@@ -76,7 +76,7 @@
 /datum/wound/artery/neck
 	faint_delay = 16 SECONDS
 
-/// Knocks the owner out once the brain runs short of blood.
+/// Knocks the owner unconscious for 15 seconds unless the wound has been sewn.
 /datum/wound/artery/neck/proc/faint_owner()
 	if(QDELETED(src) || !owner || !bodypart_owner || is_sewn() || owner.stat == DEAD)
 		return

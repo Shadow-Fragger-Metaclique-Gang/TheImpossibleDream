@@ -121,7 +121,7 @@
 
 /obj/projectile/bullet/reusable/bolt/on_hit(atom/target)
 	. = ..()
-	if(!trains_ranged_skill)
+	if(!trains_ranged_skill || SShorde.enabled)
 		return
 	var/mob/living/L = firer
 	if(!L || !L.mind)
@@ -216,6 +216,7 @@
 
 /obj/projectile/bullet/reusable/heavy_bolt
 	name = "heavy bolt"
+	antibeast_factor = ANTIBEAST_GREATER
 	damage = 100 // +30 damage over the regular bolt.
 	damage_type = BRUTE
 	// [SURREALIS-EDIT] - VRCOMBAT
@@ -326,6 +327,7 @@
 
 /obj/projectile/bullet/reusable/heavy_bolt/bronze
 	name = "bronze heavy bolt"
+	antibeast_factor = ANTIBEAST_SUPERIOR
 	icon_state = "bronzebolt_proj"
 	speed = 0.8
 
@@ -366,6 +368,7 @@
 
 /obj/projectile/bullet/reusable/heavy_bolt/silver
 	name = "heavy silver bolt"
+	antibeast_factor = ANTIBEAST_SUPREME
 	damage = 110
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// armor_penetration = PEN_BSTEEL // SURREALIS-EDIT - ORIGINAL
@@ -391,6 +394,7 @@
 
 /obj/projectile/bullet/reusable/heavy_bolt/stake
 	name = "siegestake"
+	antibeast_factor = ANTIBEAST_SUPERIOR
 	damage = 67
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// armor_penetration = PEN_BSTEEL // SURREALIS-EDIT - ORIGINAL
@@ -418,6 +422,7 @@
 
 /obj/projectile/bullet/reusable/heavy_bolt/stake_silver
 	name = "silver-tipped siegestake"
+	antibeast_factor = ANTIBEAST_SUPERIOR
 	damage = 78 // In essence, a lesser version of the traditional silver siegebolts.
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// armor_penetration = PEN_BSTEEL // SURREALIS-EDIT - ORIGINAL
@@ -526,7 +531,7 @@
 	if(!ismob(target) || blocked >= 100)
 		return
 	var/mob/living/M = target
-	apply_scorch_stack(M, 3, def_zone)
+	M.set_alight(3, def_zone)
 
 /obj/item/ammo_casing/caseless/rogue/bolt/water
 	name = "water bolt"

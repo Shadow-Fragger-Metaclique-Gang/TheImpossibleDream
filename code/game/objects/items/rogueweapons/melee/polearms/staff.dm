@@ -250,7 +250,7 @@
 			staff = new /obj/item/rogueweapon/woodstaff/aries(get_turf(user))
 		if("Staff of the Guide")
 			staff = new /obj/item/rogueweapon/woodstaff/aries/icarus(get_turf(user))
-	playsound(get_turf(user), 'sound/magic/holyshield.ogg', 100, FALSE)
+	playsound(user, 'sound/magic/holyshield.ogg', 100, FALSE)
 	new /obj/effect/temp_visual/censer_dust(get_turf(user))
 	user.visible_message(span_blue("As the final words leave [user]'s lips, [src] crumbles into sacred ash and [staff] manifests before them!"))
 	qdel(src)

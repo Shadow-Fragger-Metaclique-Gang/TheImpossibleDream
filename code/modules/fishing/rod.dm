@@ -307,23 +307,23 @@
 		var/turf/old_loc = get_turf(currently_hooked)
 		step_towards(item, our_turf)
 		if((old_loc == get_turf(item)) && requires_vertical)
-			item.movement_type |= FLYING //Otherwise they instantly fall back in
+			item.setMovetype(item.movement_type | FLYING) //Otherwise they instantly fall back in
 			item.forceMove(GET_TURF_ABOVE(old_loc))
 			step_towards(item, our_turf)
 		if(item.loc == user.loc && (item.interaction_flags_item & INTERACT_ITEM_ATTACK_HAND_PICKUP))
 			user.put_in_inactive_hand(item)
 			QDEL_NULL(fishing_line)
-		item.movement_type &= ~FLYING
+		item.setMovetype(item.movement_type & ~FLYING)
 	//Not an item, so just delete the line if it's adjacent to the user.
 	else if(get_dist(currently_hooked,our_turf) > 1)
 		var/atom/movable/cached_currently_hooked = currently_hooked
 		var/turf/old_loc = get_turf(cached_currently_hooked)
 		step_towards(cached_currently_hooked, our_turf)
 		if((old_loc == get_turf(cached_currently_hooked)) && requires_vertical)
-			cached_currently_hooked.movement_type |= FLYING //Otherwise they instantly fall back in
+			cached_currently_hooked.setMovetype(cached_currently_hooked.movement_type | FLYING) //Otherwise they instantly fall back in
 			cached_currently_hooked.forceMove(GET_TURF_ABOVE(old_loc))
 			step_towards(cached_currently_hooked, our_turf)
-			cached_currently_hooked.movement_type &= ~FLYING
+			cached_currently_hooked.setMovetype(cached_currently_hooked.movement_type & ~FLYING)
 		if(get_dist(cached_currently_hooked, our_turf) <= 1)
 			QDEL_NULL(fishing_line)
 	else

@@ -296,9 +296,6 @@ GLOBAL_LIST_EMPTY(respawncounts)
 	///////////
 	//CONNECT//
 	///////////
-#if (PRELOAD_RSC == 0)
-GLOBAL_LIST_EMPTY(external_rsc_urls)
-#endif
 
 /client/New(TopicData)
 	var/tdata = TopicData //save this for later use
@@ -307,6 +304,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if(connection != "seeker" && connection != "web")//Invalid connection type.
 		return null
 
+	// Before GLOB.clients, which is where point ambience first finds a client
+	point_ambience = new
 	GLOB.clients += src
 	GLOB.directory[ckey] = src
 
@@ -644,6 +643,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	QDEL_NULL(game_master_menu)
 	. = ..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
 	QDEL_NULL(droning_sound)
+	QDEL_NULL(point_ambience?.head_watch)
 	last_droning_sound = null
 	if(mob)
 		mob.become_uncliented()
@@ -964,6 +964,9 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 	var/ab = FALSE
 	var/list/L = params2list(params)
+	if(L[BUTTON_CHANGED] && mob?.offhand_click_active())
+		isolate_mouse_button(L)
+		params = list2params(L)
 
 	var/dragged = L["drag"]
 	if(dragged && !L[dragged])
@@ -978,10 +981,12 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if(lmb_skipclick(object, L))
 		return
 
-	if(mob && L["left"] && !L["right"] && mob.atkswinging == "left" && !click_intercept && !mob.click_intercept && !LAZYACCESS(mob.comp_lookup, COMSIG_MOB_CLICKON))
+	if(mob && L["left"] && !L["right"] && (mob.atkswinging & SWING_LEFT) && !click_intercept && !mob.click_intercept && !LAZYACCESS(mob.comp_lookup, COMSIG_MOB_CLICKON))
 		var/obj/item/held_item = mob.get_active_held_item()
+		if(istype(mob.a_intent))
+			mob.used_intent = mob.a_intent
 		if(mob.lmb_farclick(click_object, held_item, L, get_turf(mob)))
-			mob.atkswinging = null
+			mob.atkswinging &= ~SWING_LEFT
 			return
 
 	if (object && object == middragatom && L["left"])
@@ -1051,20 +1056,18 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		mob.click_params = old_params
 
 /client/proc/lmb_skipclick(atom/object, list/modifiers)
-	if(!mob || !modifiers["left"] || modifiers["right"] || modifiers["shift"])
+	if(!mob || modifiers["shift"])
+		return FALSE
+	var/offhand = modifiers["right"] && !modifiers["alt"] && !modifiers["ctrl"] && mob.offhand_click_active()
+	if(!offhand && (!modifiers["left"] || modifiers["right"]))
 		return FALSE
 	if(istype(object, /atom/movable/screen) && !istype(object, /atom/movable/screen/click_catcher))
 		return FALSE
-	if(world.time <= mob.next_click)
+	if(world.time <= (offhand ? mob.next_offhand_click : mob.next_click))
 		return TRUE
-	if(mob.next_move > world.time)
+	if(!mob.hand_ready(offhand ? mob.get_inactive_hand_index() : mob.active_hand_index))
 		return TRUE
-	if(blocked_lmb)
-		return TRUE
-	if(mob.atkswinging != "left")
-		return FALSE
-	var/cooldown = (mob.active_hand_index == 1) ? mob.next_lmove : mob.next_rmove
-	return cooldown > world.time
+	return offhand ? blocked_offhand : blocked_lmb
 
 /client/proc/add_verbs_from_config()
 	if(CONFIG_GET(flag/see_own_notes))
@@ -1090,6 +1093,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		next_external_rsc = WRAP(next_external_rsc+1, 1, external_rsc_urls.len+1)
 		preload_rsc = external_rsc_urls[next_external_rsc]
 #endif
+	SSmousecharge?.preload_cursors(src)
 
 	spawn (10) //removing this spawn causes all clients to not get verbs. (this can't be addtimer because these assets may be needed before the mc inits)
 

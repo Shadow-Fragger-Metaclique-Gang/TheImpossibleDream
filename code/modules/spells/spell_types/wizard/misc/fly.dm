@@ -127,7 +127,7 @@
 
 /datum/status_effect/buff/fly/on_apply()
 	. = ..()
-	owner.movement_type |= FLYING
+	owner.setMovetype(owner.movement_type | FLYING)
 	owner.float(TRUE)
 	RegisterSignal(owner, COMSIG_MOB_APPLY_DAMGE, PROC_REF(on_hit))
 	RegisterSignal(owner, COMSIG_MOB_ATTACK_HAND, PROC_REF(on_attack))
@@ -140,7 +140,7 @@
 
 /datum/status_effect/buff/fly/on_remove()
 	. = ..()
-	owner.movement_type &= ~FLYING
+	owner.setMovetype(owner.movement_type & ~FLYING)
 	owner.float(FALSE)
 	UnregisterSignal(owner, COMSIG_MOB_APPLY_DAMGE)
 	UnregisterSignal(owner, COMSIG_MOB_ATTACK_HAND)

@@ -89,7 +89,7 @@
 	return TRUE
 
 /obj/item/explosive/proc/crit(mob/living/target, damtype, armor)
-	playsound(get_turf(target), 'sound/combat/tf2crit.ogg', 100, FALSE)
+	playsound(target, 'sound/combat/tf2crit.ogg', 100, FALSE)
 	if(target.can_be_gibbed())
 		target.visible_message(span_crit("<b>Critical hit!</b> The explosive blasts them to [BOMB_CRIT_LEFTOVERS]!"))
 		target.gib(TRUE, TRUE, FALSE, TRUE)
@@ -213,7 +213,7 @@
 	fragile = TRUE
 	prob2fail = 5
 	var/spawn_shard = FALSE
-	/// Radius of the weak fire left behind
+	/// Radius of the burning oil left behind
 	var/firerange = 3
 
 /obj/item/explosive/fused/bottle/get_mechanics_examine(mob/user)
@@ -240,12 +240,13 @@
 			continue
 		if(target.mob_timers[MT_BOMB_HIT] && world.time < target.mob_timers[MT_BOMB_HIT] + BOMB_HIT_IMMUNITY_DURATION)
 			continue
+		target.start_harm(thrower, src)
 		target.mob_timers[MT_BOMB_HIT] = world.time
 
 		if(spawn_shard)
 			embed_bomb_shrapnel(target, /obj/item/natural/glass_shard/shrapnel)
 
-		var/scorched = get_scorch_stacks(target)
+		var/burning = target.on_fire
 		var/armor = target.run_armor_check(BODY_ZONE_CHEST, "fire", blade_dulling = BCLASS_BURN, damage = PVE_damage, no_debuff = TRUE)
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// target.apply_damage(PVE_damage, BURN, BODY_ZONE_CHEST, armor) // SURREALIS-EDIT - ORIGINAL
@@ -253,20 +254,19 @@
 		// [/SURREALIS-EDIT]
 		target.apply_status_effect(/datum/status_effect/debuff/staggered)
 
-		if(can_crit && !target.mind && ((target.stat != CONSCIOUS && target.can_be_gibbed()) || (scorched && prob(critbang))))
+		if(can_crit && !target.mind && ((target.stat != CONSCIOUS && target.can_be_gibbed()) || (burning && prob(critbang))))
 			crit(target, BURN, armor)
 			continue
 
-		apply_scorch_stack(target, 1)
+		target.set_alight(1)
 
 	explosion(T, light_impact_range = 2, smoke = (tripcrit > 0), adminlog = FALSE, soundin = BOMB_SOUND, bomb_owner = thrower)
 
 	var/spread = (lit || forced) ? firerange : 1 // all credits to ryon!!!
-	for(var/turf/open/O in dview(spread, T))
-		if(istransparentturf(O) || cheap_hypotenuse(O.x, O.y, T.x, T.y) > spread || (locate(/obj/effect/curtain_fire) in O))
+	for(var/turf/O in dview(spread, T))
+		if(istransparentturf(O) || cheap_hypotenuse(O.x, O.y, T.x, T.y) > spread)
 			continue
-		var/obj/effect/curtain_fire/weak/F = new(O)
-		F.caster_ref = WEAKREF(thrower)
+		O.splash_burning_oil(thrower)
 
 /obj/item/explosive/fused/powder
 	abstract_type = /obj/item/explosive/fused/powder
@@ -289,6 +289,7 @@
 		if(isliving(A))
 			var/mob/living/L = A
 			var/dmg = PVE_damage * falloff
+			L.start_harm(thrower, src)
 			var/armor = L.run_armor_check(BODY_ZONE_CHEST, "blunt", blade_dulling = BCLASS_BLUNT, damage = dmg, no_debuff = TRUE)
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// L.apply_damage(dmg, BRUTE, BODY_ZONE_CHEST, armor) // SURREALIS-EDIT - ORIGINAL
@@ -300,7 +301,7 @@
 			S.take_damage(PVE_damage * 2 * falloff, BRUTE, "blunt", FALSE)
 	//IMPORTANT!! go into walls /turf/closed/wall/ and see /turf/closed/wall/ex_act. Its bounded with /proc/explosion. Same for /obj/structure and /obj/structure/ex_act because if you going to fuck intergity or whatever this shit called players will skin you alive for breaking their equipment and keys
 	//also /turf/open/floor/ex_act for comment above
-	explosion(T, extreme_impact_range = devrange, heavy_impact_range = heavyrange, light_impact_range = lightrange, ignorecap = ignorecap, flame_range = flamerange, smoke = TRUE, soundin = BOMB_SOUND)
+	explosion(T, extreme_impact_range = devrange, heavy_impact_range = heavyrange, light_impact_range = lightrange, ignorecap = ignorecap, flame_range = flamerange, smoke = TRUE, soundin = BOMB_SOUND, culprit = thrower)
 
 /obj/item/explosive/fused/powder/stick
 	name = "blastpowder stick"
@@ -489,6 +490,7 @@
 			continue
 		if(target.mob_timers[MT_BOMB_HIT] && world.time < target.mob_timers[MT_BOMB_HIT] + BOMB_HIT_IMMUNITY_DURATION)
 			continue
+		target.start_harm(thrower, src)
 		target.mob_timers[MT_BOMB_HIT] = world.time
 
 		var/armor = target.run_armor_check(BODY_ZONE_CHEST, "blunt", blade_dulling = BCLASS_BLUNT, damage = PVE_damage, no_debuff = TRUE)
@@ -505,6 +507,7 @@
 		var/obj/projectile/bullet/bombshard/P = new(T)
 		if(can_crit)
 			P.firer = thrower
+		P.culprit = thrower
 		P.fire(i * 360 / shards + rand(-10, 10))
 
 	explosion(T, heavy_impact_range = 1, light_impact_range = 4, smoke = (tripcrit > 0), adminlog = FALSE, soundin = BOMB_SOUND, bomb_owner = thrower)
@@ -551,6 +554,9 @@
 	playsound(T, smokesound, smokevol)
 	var/datum/effect_system/smoke_spread/smoke = new smoke_type
 	smoke.set_up(smokerange, T)
+	if(isliving(thrower))
+		var/mob/living/culprit = thrower
+		smoke.harm_source = culprit.get_harm_owner().get_harm_source()
 	smoke.start()
 	new residue(T)
 
@@ -680,14 +686,6 @@
 		hit_any = TRUE
 
 	return hit_any
-
-/obj/effect/curtain_fire/weak
-	name = "spilt flames"
-	desc = "A thin film of burning bottle-fire."
-	icon_state = "1"
-	lifetime = 10 SECONDS
-	tick_damage = 15
-	scorch = 0
 
 #undef MT_BOMB_HIT
 #undef BOMB_HIT_IMMUNITY_DURATION

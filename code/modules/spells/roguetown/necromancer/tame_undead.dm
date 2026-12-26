@@ -39,6 +39,7 @@
 		return FALSE
 
 	target.faction |= list("cabal", "[owner.mind.current.real_name]_faction")
+	target.set_summoned_by(owner)
 	target.visible_message(span_notice("[target] turns its head to pay heed to [owner]!"))
 	if(!target.has_ai_brain())
 		target.ai_give_brain(/datum/behavior_tree/node/selector/undead_tree)

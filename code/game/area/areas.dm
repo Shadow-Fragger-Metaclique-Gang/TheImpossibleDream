@@ -66,6 +66,10 @@
 	var/list/ambientrain = null
 	var/list/ambientnight = null
 
+	/// Allows river water in this area to seed positional ambience. Inherited by subareas.
+	/// Disable where decorative water or existing area ambience should supply the sound
+	var/river_ambience = TRUE
+
 	var/min_ambience_cooldown = 70 SECONDS
 	var/max_ambience_cooldown = 120 SECONDS
 
@@ -107,6 +111,10 @@
 	var/list/ambush_mobs
 	var/list/ambush_factions
 	var/ambush_tp_ceiling = 0
+	var/ambush_budget = 0
+	var/ambush_in_dark = FALSE
+	var/datum/rock_look/rock_look
+	var/last_ambush_time = 0
 
 	var/converted_type
 

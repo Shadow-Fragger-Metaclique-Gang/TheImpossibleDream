@@ -171,7 +171,7 @@
 		faretype = FARE_FINE
 		reagents?.add_reagent(/datum/reagent/consumable/nutriment, 2)
 		add_overlay("butterforcorn")
-		playsound(get_turf(user), 'sound/foley/dropsound/food_drop.ogg', 30, TRUE, -1)
+		playsound(user, 'sound/foley/dropsound/food_drop.ogg', 30, TRUE, -1)
 		qdel(I)
 		return TRUE
 	return ..()

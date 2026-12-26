@@ -172,6 +172,17 @@ GLOBAL_LIST_INIT(armor_type_by_bclass, list(
 		covering[C] = max(val * effectiveness - (armor_penetration + blunt_modifier), 0)
 	return covering
 
+/mob/living/carbon/human/proc/expected_harm(obj/item/bodypart/affecting, damage_type, damage, penetration)
+	var/armor = 0
+	var/list/covering = covering_armor(armor_zone(affecting), damage_type, penetration, null, damage_type == "blunt", TRUE, FALSE)
+	for(var/obj/item/clothing/piece as anything in covering)
+		armor = max(armor, covering[piece])
+	armor = min(armor, 100)
+	var/threshold = armor * ARMOR_BLOCK_THRESHOLD_RATIO
+	if(damage < threshold)
+		return 0
+	return damage * (1 - armor / 100) * (1 - threshold / 100)
+
 /mob/living/carbon/human/proc/get_best_armor(def_zone, d_type, blade_dulling = null, armor_penetration = 0, mob/living/attacker)
 	if(!d_type)
 		return null
@@ -203,7 +214,7 @@ GLOBAL_LIST_INIT(armor_type_by_bclass, list(
 		return 0
 	def_zone = armor_zone(def_zone)
 	if(HAS_TRAIT(src, TRAIT_IRONMAN))
-		playsound(loc, get_armor_sound(PLATEHIT, blade_dulling), 100)
+		playsound(src, get_armor_sound(PLATEHIT, blade_dulling), 100)
 
 	var/blunt_applies = d_type == "blunt"
 	var/apply_vital_bonus = blunt_applies && blunt_vital_bonus_applies(used_weapon, attacker, def_zone)
@@ -233,7 +244,7 @@ GLOBAL_LIST_INIT(armor_type_by_bclass, list(
 		if(!blade_dulling)
 			blade_dulling = BCLASS_BLUNT
 		if(used.blocksound)
-			playsound(loc, get_armor_sound(used.blocksound, blade_dulling), 100)
+			playsound(src, get_armor_sound(used.blocksound, blade_dulling), 100)
 		var/intdamage = armor_integrity_damage(damage, armor_penetration, protection)
 		if(intdamfactor != 1)
 			intdamage *= intdamfactor

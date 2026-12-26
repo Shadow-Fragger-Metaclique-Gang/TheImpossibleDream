@@ -86,8 +86,6 @@
 		// [/SURREALIS-EDIT]
 	if(onehanded)
 		. += span_info("This weapon can be used in one hand, at the penalty of aim time.")
-		if(HAS_TRAIT(user, TRAIT_DUALWIELDER))
-			. += span_info("You can fire two of this weapon at the same time. You shoot the second at half its accuracy factor.")
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/getonmobprop(tag)
 	. = ..()
@@ -254,26 +252,6 @@
 	if(!.)
 		return
 	pay_release_drain(user)
-	if(!onehanded)
-		return
-
-	// Safe dual-wield handling
-	var/obj/item/other_hand = user.get_inactive_held_item()
-	if(!istype(other_hand, /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow))
-		return
-
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/alt_cbow = other_hand
-	if(!alt_cbow.onehanded)
-		return
-	if(!alt_cbow.chambered)
-		return
-	if(!HAS_TRAIT(user, TRAIT_DUALWIELDER))
-		return
-
-	// Fire off-hand crossbow at reduced accuracy
-	alt_cbow.accfactor /= 2
-	alt_cbow.process_fire(target, user, FALSE)
-	alt_cbow.accfactor = initial(alt_cbow.accfactor)
 
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/update_icon()
@@ -413,7 +391,7 @@
 	charging_slowdown = 2.5 //Little more than before, with the assumption that you're taking your time for a more precise shot.
 
 /datum/intent/shoot/crossbow/heavy/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return
@@ -422,7 +400,7 @@
 	playsound(mastermob, pick('sound/combat/Ranged/crossbow_medium_reload-02.ogg'), 100, FALSE)
 
 /datum/intent/arc/crossbow/heavy/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return

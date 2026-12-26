@@ -13,7 +13,7 @@
 	budget += C.get_real_price()
 	qdel(C)
 	parent_structure.update_icon()
-	playsound(parent_structure.loc, 'sound/misc/coininsert.ogg', 100, TRUE, -1)
+	playsound(parent_structure, 'sound/misc/coininsert.ogg', 100, TRUE, -1)
 
 /datum/withdraw_tab/proc/get_direct_import_quote(datum/roguestock/D)
 	if(!D || !D.trade_good_id)
@@ -69,7 +69,7 @@
 		to_chat(user, span_info("[parent_structure] chitters and squeaks. Your food stipend pays from the Treasury."))
 	if(!user.put_in_hands(I))
 		I.forceMove(get_turf(user))
-	playsound(parent_structure.loc, 'sound/misc/hiss.ogg', 100, FALSE, -1)
+	playsound(parent_structure, 'sound/misc/hiss.ogg', 100, FALSE, -1)
 	return TRUE
 
 /datum/withdraw_tab/proc/do_direct_import(datum/roguestock/D, mob/user)
@@ -119,7 +119,7 @@
 	var/obj/item/I = new D.item_type(parent_structure.loc)
 	if(!user.put_in_hands(I))
 		I.forceMove(get_turf(user))
-	playsound(parent_structure.loc, 'sound/misc/hiss.ogg', 100, FALSE, -1)
+	playsound(parent_structure, 'sound/misc/hiss.ogg', 100, FALSE, -1)
 	if(using_stipend)
 		var/waived = max(0, surcharge)
 		to_chat(user, span_info("[parent_structure] chitters and squeaks. Your food stipend pays from the Treasury."))

@@ -96,12 +96,17 @@
 
 /obj/structure/stationary_bell/proc/ring_bell()
 	var/turf/origin_turf = get_turf(src)
+	// Share one pitch for the ring. playsound_local() would otherwise roll separately for each
+	// listener
+	var/ring_frequency = get_rand_frequency()
 
-	for(var/mob/living/player in GLOB.player_list)
-		if(player.stat == DEAD)
-			continue
-		if(isbrain(player))
-			continue
+	for(var/mob/player in GLOB.player_list)
+		// Observers hear it, as they hear any playsound. Dead bodies and brains do not
+		if(!isobserver(player))
+			if(player.stat == DEAD)
+				continue
+			if(isbrain(player))
+				continue
 
 		var/distance = get_dist(player, origin_turf)
 		// [SURREALIS-EDIT] - LORE
@@ -122,12 +127,12 @@
 			continue
 		if(distance <= 150)
 			to_chat(player, span_notice("The temple bell rings, echoing solemnly through the area."))
-			player.playsound_local(get_turf(player), 'sound/misc/bell.ogg', 35, FALSE, pressure_affected = FALSE)
+			player.playsound_local(origin_turf, 'sound/misc/bell.ogg', 35, FALSE, ring_frequency, 150, pressure_affected = FALSE)
 			continue
 
 		to_chat(player, span_notice("The temple bell rings, echoing distantly from afar."))
 		// [/SURREALIS-EDIT]
-		player.playsound_local(get_turf(player), 'sound/misc/bell.ogg', 35, FALSE, pressure_affected = FALSE)
+		player.playsound_local(get_turf(player), 'sound/misc/bell.ogg', 35, FALSE, ring_frequency, pressure_affected = FALSE)
 
 /obj/item/jingle_bells
 	name = "jingling bells"

@@ -58,14 +58,6 @@
 		else
 			to_chat(src, "Your character information will no longer be viewable when masked.")
 
-/client/verb/toggle_instruments()
-	set category = "Preferences.Audio"
-	set name = "Toggle Instrument Sounds"
-	if(prefs)
-		prefs.toggles ^= SOUND_INSTRUMENTS
-		prefs.save_preferences()
-	to_chat(src, "You will[(prefs.toggles & SOUND_INSTRUMENTS) ? "" : " no longer"] hear instrument-played songs.")
-
 /client/verb/toggle_midis()
 	set category = "Preferences.Options"
 	set name = "Toggle Admin Midis"
@@ -212,6 +204,7 @@
 	set desc = ""
 	if(mob)
 		SEND_SOUND(mob, sound(null))
+		restart_positional_sounds()
 
 /client/verb/toggle_area_music()
 	set category = "Preferences.Audio"

@@ -10,10 +10,12 @@
 	*afterattack. The return value does not matter.
 	*/
 /obj/item/proc/melee_attack_chain(mob/user, atom/target, params)
-	if(user.check_arm_grabbed(user.active_hand_index))
+	var/hand = user.get_held_index_of_item(src) || user.active_hand_index
+	user.used_hand = hand
+	if(user.check_arm_grabbed(hand))
 		to_chat(user, span_notice("I can't move my arm!"))
 		return
-	if(!user.has_hand_for_held_index(user.active_hand_index, TRUE)) //we obviously have a hadn, but we need to check for fingers/prosthetics
+	if(!user.has_hand_for_held_index(hand, TRUE)) //we obviously have a hadn, but we need to check for fingers/prosthetics
 		to_chat(user, span_warning("I can't move the fingers."))
 		return
 	if(!istype(src, /obj/item/grabbing) && !istype(src, /obj/item/rogueweapon/werewolf_claw) && !istype(src, /obj/item/bodypart)) //Limbs/Claws are fine
@@ -85,8 +87,8 @@
 	else
 		return ..() || ((obj_flags & CAN_BE_HIT) && I.attack_obj(src, user))
 
-/turf/attackby(obj/item/I, mob/living/user, params)
-	return ..() || (max_integrity && I.attack_turf(src, user))
+/turf/attackby(obj/item/I, mob/living/user, params, multiplier)
+	return ..() || (max_integrity && I.attack_turf(src, user, multiplier))
 
 /mob/living/attackby(obj/item/I, mob/living/user, params)
 	if(..())
@@ -101,7 +103,8 @@
 		// [/SURREALIS-ADD]
 	if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 		adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
-	user.changeNext_move(adf)
+		user.earn_stat(STATKEY_SPD, GROWTH_SWIFT)
+	user.changeNext_move(adf, user.get_held_index_of_item(I))
 	for(var/obj/item/clothing/worn_thing in get_equipped_items(include_pockets = TRUE))//checks clothing worn by src.
 	// Things that are supposed to be worn, being held = cannot block
 		if(isclothing(worn_thing))
@@ -163,15 +166,12 @@
 		user.mob_timers[MT_FOUNDSNEAK] = world.time
 		user.update_sneak_invis(reset = TRUE)
 
-	M.lastattacker = user.real_name
-	M.lastattackerckey = user.ckey
-	M.lastattacker_weakref = WEAKREF(user)
 	if(M.mind)
 		M.mind.attackedme[user.real_name] = world.time
 	if(force)
 		if(user.used_intent)
 			if(!user.used_intent.noaa)
-				playsound(get_turf(src), pick(swingsound), 100, FALSE, -1)
+				playsound(src, pick(swingsound), 100, FALSE, -1)
 			if(user.used_intent.no_attack) //BYE!!!
 				return
 	else
@@ -197,13 +197,15 @@
 
 	user.swing_state = FALSE
 
-	if(user.a_intent != cached_intent)
+	if(user.a_intent != cached_intent && user.o_intent != cached_intent)
 		return
 	if(QDELETED(src) || QDELETED(M))
 		return
-	if(!user.CanReach(M,src))
+	if(!user.is_holding(src))
 		return
-	if(user.get_active_held_item() != src && !HAS_TRAIT(user, TRAIT_DUALWIELDER))
+	user.used_intent = cached_intent
+	user.used_hand = user.get_held_index_of_item(src)
+	if(!user.CanReach(M,src))
 		return
 	if(user.incapacitated())
 		return
@@ -213,11 +215,6 @@
 				if(get_dist(get_turf(user), get_turf(M)) <= user.used_intent.reach)
 					user.do_attack_animation(M, user.used_intent.animname, used_item = src, used_intent = user.used_intent, simplified = TRUE)
 			return
-	var/dualwield_armed = FALSE
-	if(HAS_TRAIT(user, TRAIT_DUALWIELDER) && !user.dualwield_processing && user != M && user.cmode)
-		var/datum/intent/dualwield_cached_intent = user.used_intent
-		dualwield_armed = user.process_dualwield(src) // if we return TRUE, we're primed
-		user.used_intent = dualwield_cached_intent
 
 	M.on_attacked_as_pacifist(user)
 
@@ -261,7 +258,6 @@
 
 	if(override_status != ATTACK_OVERRIDE_NODEFENSE)
 		if(M.checkdefense(user.used_intent, user))
-			// Defended, so an armed paired swing is simply never thrown.
 			return
 
 	if(user.mind)
@@ -294,9 +290,9 @@
 		if(!M.armor_sounded_blunted_hit())
 			var/tempsound = cached_intent?.hitsound
 			if(tempsound)
-				playsound(M.loc, tempsound, 100, FALSE, -1)
+				playsound(M, tempsound, 100, FALSE, -1)
 			else
-				playsound(M.loc, "nodmg", 100, FALSE, -1)
+				playsound(M, "nodmg", 100, FALSE, -1)
 		// [/SURREALIS-EDIT]
 
 		// [SURREALIS-EDIT] - SEXCON - (New proc in modular_tidi/sexcon/code/overrides/addictions.dm)
@@ -322,9 +318,6 @@
 	log_combat(user, M, "attacked", src.name, zone=user.zone_selected, intent=user.used_intent.name, damtype=damtype)
 
 	execute_cleave(user, get_turf(M), M)
-
-	if(dualwield_armed)
-		user.fire_dualwield_paired(M, null)
 
 	add_fingerprint(user)
 
@@ -384,7 +377,7 @@
 			cleave_targets_hit++
 			var/tempsound = user.used_intent?.hitsound
 			if(tempsound)
-				playsound(L.loc, tempsound, 100, FALSE, -1)
+				playsound(L, tempsound, 100, FALSE, -1)
 			log_combat(user, L, "cleaved", src.name, zone=user.zone_selected, intent=user.used_intent.name)
 	cleave_sharpness_mult = 1
 
@@ -484,6 +477,7 @@
 					else
 						dullfactor = 1.0 + (lumberskill * 0.25)
 						lumberjacker.mind?.add_sleep_experience(/datum/skill/labor/lumberjacking, (lumberjacker.STAINT*0.2))
+						lumberjacker.earn_stat(STATKEY_STR, GROWTH_LABOR)
 					cont = TRUE
 			if(!cont)
 				return 0
@@ -536,6 +530,8 @@
 			if(!cont)
 				return 0
 		if(DULLING_PICK) //cannot deal damage if not a pick item. aka rock walls
+			if(!I.mining_power)
+				return 0
 			if(!(user.mobility_flags & MOBILITY_STAND))
 				to_chat(user, span_warning("I need to stand up to get a proper swing."))
 				return 0
@@ -543,11 +539,12 @@
 				return 0
 			var/mob/living/miner = user
 			var/mineskill = miner.get_skill_level(/datum/skill/labor/mining)
-			newforce = newforce * (8+(mineskill*1.5))
+			newforce = newforce * (8+(mineskill*1.5)) * I.mining_power
 			if(HAS_TRAIT(user, TRAIT_WYRD_LABOURER))
 				newforce *= 1.5
 			shake_camera(user, 1, 1)
-			miner.mind.add_sleep_experience(/datum/skill/labor/mining, (miner.STAINT*0.2))
+			miner.mind?.add_sleep_experience(/datum/skill/labor/mining, (miner.STAINT*0.2))
+			miner.earn_stat(STATKEY_STR, GROWTH_LABOR)
 		if(DULLING_SHAFT_CONJURED)
 			dullfactor = DULLFACTOR_COUNTERED_BY
 
@@ -562,7 +559,7 @@
 	newforce = (newforce + newdam) * dullfactor
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// if(user.used_intent.get_chargetime() && user.client?.chargedprog < 100) // SURREALIS-EDIT - ORIGINAL
-	if(user.used_intent.get_chargetime() && user.client && user.client.chargedprog < 100)
+	if(user.used_intent.get_chargetime() && user.client && user.used_intent.chargedprog < 100)
 	// [/SURREALIS-EDIT]
 		newforce = newforce * 0.5
 	if(!(user.mobility_flags & MOBILITY_STAND))
@@ -604,7 +601,7 @@
 	return newforce
 
 /obj/attacked_by(obj/item/I, mob/living/user)
-	user.changeNext_move(CLICK_CD_INTENTCAP)
+	user.changeNext_move(CLICK_CD_INTENTCAP, user.get_held_index_of_item(I))
 
 	if(I.damtype == BURN && (obj_flags & CLAMP_BREAK))
 		var/do_melt = FALSE
@@ -686,7 +683,7 @@
 		var/current_turf = get_turf(src)
 		var/throwdir = get_dir(get_turf(user), current_turf)
 		var/target_turf = get_ranged_target_turf(current_turf, throwdir, dist)
-		playsound(current_turf, sfx, 100, TRUE)
+		playsound(src, sfx, 100, TRUE)
 		throw_at(target_turf, dist, 12, user, FALSE)
 
 /turf/proc/attacked_by(obj/item/I, mob/living/user, multiplier)
@@ -699,7 +696,7 @@
 		return 0
 	if(user.used_intent.no_attack)
 		return 0
-	user.changeNext_move(CLICK_CD_INTENTCAP)
+	user.changeNext_move(CLICK_CD_INTENTCAP, user.get_held_index_of_item(I))
 	log_combat(user, src, "attacked", I)
 	var/verbu = "hits"
 	// [SURREALIS-EDIT] - VRCOMBAT
@@ -816,6 +813,8 @@
 			pen = 0
 			// [/SURREALIS-EDIT]
 			newforce *= EFF_RANGE_MISS_DAMFACTOR
+		start_harm(user, I, TRUE)
+		describe_harm(user.zone_selected, newforce, 0, null, newforce)
 		apply_damage(newforce, I.damtype, def_zone = hitlim)
 		I.remove_bintegrity(1)
 		if(I.damtype == BRUTE)
@@ -852,6 +851,7 @@
 						blood_spray(get_dir(user, src))
 					if(get_dist(user, src) <= 1)	//people with TK won't get smeared with blood
 						user.add_mob_blood(src)
+	finish_harm(user)
 	send_item_attack_message(I, user, hitlim)
 	if(I.force_dynamic)
 		return TRUE
@@ -868,8 +868,8 @@
 				adf = round(adf * CLICK_CD_MOD_AIMED)
 			if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 				adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
-			user.changeNext_move(adf)
-			playsound(get_turf(src), pick(swingsound), 100, FALSE, -1)
+			user.changeNext_move(adf, user.get_held_index_of_item(src))
+			playsound(src, pick(swingsound), 100, FALSE, -1)
 			user.aftermiss()
 		if(!proximity_flag && ismob(target) && !user.used_intent?.noaa) //this block invokes miss cost clicking on seomone who isn't adjacent to you
 			var/adf = user.used_intent.clickcd
@@ -877,8 +877,8 @@
 				adf = round(adf * CLICK_CD_MOD_AIMED)
 			if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 				adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
-			user.changeNext_move(adf)
-			playsound(get_turf(src), pick(swingsound), 100, FALSE, -1)
+			user.changeNext_move(adf, user.get_held_index_of_item(src))
+			playsound(src, pick(swingsound), 100, FALSE, -1)
 			user.aftermiss()
 
 // Called if the target gets deleted by our attack

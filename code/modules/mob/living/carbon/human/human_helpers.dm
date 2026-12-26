@@ -213,6 +213,11 @@
 	// [/SURREALIS-ADD]
 	return damage
 
+/mob/living/carbon/human/proc/glove_strike_type()
+	var/obj/item/clothing/gloves/roguetown/worn = gloves
+	if(istype(worn))
+		return worn.unarmed_strike_type(src)
+
 /mob/living/carbon/human/is_floor_hazard_immune()
 	. = ..()
 	if(dna?.species?.is_floor_hazard_immune(src))
@@ -220,8 +225,8 @@
 
 
 /mob/living/carbon/human/proc/do_invisibility(timeinvis)
-	animate(src, alpha = 0, time = 0 SECONDS, easing = EASE_IN)
 	src.mob_timers[MT_INVISIBILITY] = world.time + timeinvis
+	start_hiding()
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/mob/living/carbon/human, update_sneak_invis), TRUE), timeinvis)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[src] fades back into view."), span_notice("You become visible again.")), timeinvis)
 

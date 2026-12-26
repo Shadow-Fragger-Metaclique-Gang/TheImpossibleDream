@@ -867,7 +867,7 @@
 	next_expansion_time = world.time + expansion_timer
 
 	var/turf/T = loc
-	turf_data[T] = T.type
+	turf_data[T] = SURFACE_OF(T)
 	T.ChangeTurf(turf_to_use, flags = CHANGETURF_IGNORE_AIR)
 
 	START_PROCESSING(SSobj, src)
@@ -912,7 +912,7 @@
 		var/dist_sq = dx*dx + dy*dy
 
 		if(dist_sq <= radius_sq)
-			turf_data[T] = T.type
+			turf_data[T] = SURFACE_OF(T)
 
 			// Inner rings become abyssal ocean
 			if(current_radius <= 3)
@@ -991,7 +991,7 @@
 
 		// Only convert tiles within circular radius
 		if(dist_sq <= radius_sq)
-			turf_data[T] = T.type
+			turf_data[T] = SURFACE_OF(T)
 			T.ChangeTurf(/turf/open/floor/rogue/dark_ice, flags = CHANGETURF_IGNORE_AIR)
 			playsound(T, 'sound/magic/fleshtostone.ogg', 30, TRUE)
 			sleep(10)

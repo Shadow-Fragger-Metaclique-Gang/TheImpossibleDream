@@ -85,6 +85,7 @@
 /obj/structure/rune_ward/stun/rune_effect(mob/living/L)
 	to_chat(L, span_danger("<B>The rune erupts with arcyne lightning!</B>"))
 	playsound(src, 'sound/magic/lightning.ogg', 80, TRUE)
+	L.start_harm(owner_ref?.resolve(), src)
 	L.lightning_shock(src)
 
 /obj/structure/rune_ward/fire
@@ -94,9 +95,14 @@
 /obj/structure/rune_ward/fire/rune_effect(mob/living/L)
 	to_chat(L, span_danger("<B>The rune erupts in flames!</B>"))
 	playsound(src, pick('sound/misc/explode/incendiary (1).ogg', 'sound/misc/explode/incendiary (2).ogg'), 80, TRUE)
-	new /obj/effect/hotspot(get_turf(src))
+	// [SURREALIS-EDIT] - FIRE
+	// new /obj/effect/hotspot(get_turf(src)) // SURREALIS-EDIT - ORIGINAL
+	var/mob/living/owner = owner_ref?.resolve()
+	L.start_harm(owner, src)
+	new /obj/effect/hotspot/magic/flame_rune(get_turf(src), null, null, null, owner)
+	// [/SURREALIS-EDIT]
 	L.Slowdown(4)
-	apply_scorch_stack(L, 3, BODY_ZONE_CHEST)
+	L.set_alight(3, BODY_ZONE_CHEST)
 
 /obj/structure/rune_ward/chill
 	name = "frost rune"
@@ -107,6 +113,7 @@
 	playsound(src, 'sound/spellbooks/crystal.ogg', 80, TRUE)
 	new /obj/effect/temp_visual/telegraph/ice(get_turf(src))
 	L.Slowdown(4)
+	L.start_harm(owner_ref?.resolve(), src)
 	L.adjustFireLoss(SPELL_DMG_VS(L, SPELL_DMG(10)))
 	apply_frost_stack(L, 4)
 
@@ -151,7 +158,7 @@
 		var/area_name = A ? A.name : "an unknown location"
 		to_chat(owner, span_warning("One of my alarm runes has been triggered at [area_name]!"))
 		if(owner.client)
-			SEND_SOUND(owner, sound('sound/magic/charging.ogg', volume = 40))
+			SEND_SOUND(owner, sound('sound/magic/charging.ogg', volume = overall_volume(owner, 40)))
 
 #undef RUNE_WARD_IMMUNITY_DURATION
 #undef RUNE_WARD_IMMUNITY_KEY

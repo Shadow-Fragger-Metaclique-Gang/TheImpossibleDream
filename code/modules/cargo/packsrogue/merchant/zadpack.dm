@@ -73,5 +73,5 @@
 		return
 	cote.restock(bundle_size)
 	to_chat(user, span_notice("The zadcote chirps as [bundle_size] fresh zads join the reserve."))
-	playsound(cote.loc, 'sound/misc/hiss.ogg', 50, FALSE, -1)
+	playsound(cote, 'sound/misc/hiss.ogg', 50, FALSE, -1)
 	qdel(src)

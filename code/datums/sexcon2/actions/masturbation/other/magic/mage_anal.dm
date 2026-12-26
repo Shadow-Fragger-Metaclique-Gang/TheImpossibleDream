@@ -58,7 +58,7 @@
 	var/datum/sex_session/sex_session = get_sex_session(user, target)
 	var/do_subtle = sex_session.doing_subtly
 	var/skill_level = user.get_skill_level(/datum/skill/magic/arcane)
-	playsound(user, 'sound/misc/mat/fingering.ogg', 30, TRUE, (do_subtle ? -6 : -2), ignore_walls = FALSE)
+	playsound_erp(user, 'sound/misc/mat/fingering.ogg', 30, TRUE, (do_subtle ? -6 : -2), travel = SOUND_TRAVEL_LEAKING)
 
 	sex_session.perform_sex_action(target, (2*skill_level), 0, TRUE, sex_session.speed, sex_session.force)
 

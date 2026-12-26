@@ -21,7 +21,7 @@
 			target.mob_timers[FROST_BURST_IMMUNITY_KEY] = world.time + FROST_BURST_IMMUNITY_DURATION
 			target.visible_message(span_danger("The frost on [target] exposes and slow them down!"), span_userdanger("The frost exposes my weakness and slow me down!"))
 			target.balloon_alert_to_viewers("<font color='#4cadee'>SHATTERED - EXPOSED!</font>")
-			playsound(get_turf(target), 'sound/spellbooks/crystal.ogg', 80, TRUE)
+			playsound(target, 'sound/spellbooks/crystal.ogg', 80, TRUE)
 			target.Slowdown(2)
 			final_tier = 0
 			break

@@ -119,12 +119,12 @@ GLOBAL_LIST_INIT(stress_messages, world.file2list("strings/rt/stress_messages.tx
 			if(ascending)
 				to_chat(src, span_smallred("I gain stress."))
 				if(diff_abs > 2)
-					if(!rogue_sneaking || alpha >= 100)
+					if(!rogue_sneaking)
 						play_stress_indicator()
 			else
 				to_chat(src, span_smallgreen("I gain peace."))
 				if(diff_abs > 2)
-					if(!rogue_sneaking || alpha >= 100)
+					if(!rogue_sneaking)
 						play_relief_indicator()
 
 	var/old_threshold = get_stress_threshold(oldstress)

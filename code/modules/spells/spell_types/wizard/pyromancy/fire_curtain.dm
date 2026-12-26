@@ -1,5 +1,5 @@
 #define CURTAIN_TICK_DAMAGE 50
-#define CURTAIN_SCORCH_PER_TICK 2
+#define CURTAIN_IGNITE_STRENGTH 2
 #define CURTAIN_THROWN_BURN_COOLDOWN (2 SECONDS)
 #define CURTAIN_THROWN_GRACE (2 SECONDS)
 #define CURTAIN_BURN_KEY "curtain_burn"
@@ -11,8 +11,7 @@
 	desc = "Conjure a 5x3 curtain of flame at a target location, perpendicular to your facing. \
 	After a 3-second telegraph, the fire erupts. Burning for 10 seconds. \
 	The fire does not block movement but will burn anything that passes through or stands in it, \
-	applying two scorched stacks per burn. You are not immune to your own curtain.\n\
-	Fire spells apply scorched effects - at 4 scorched, an armor piercing wound is applied to the head or chest: whichever you are aiming at, and randomly if aiming elsewhere."
+	setting it alight. You are not immune to your own curtain."
 	button_icon_state = "fire_curtain"
 	sound = 'sound/magic/fireball.ogg'
 	spell_color = GLOW_COLOR_FIRE
@@ -51,7 +50,6 @@
 /datum/action/cooldown/spell/fire_curtain/get_spell_statistics(mob/living/user)
 	var/list/stats = ..()
 	stats += span_info("Damage: [SPELL_DMG(CURTAIN_TICK_DAMAGE)] burn per tile entered, once per second per tile. Lasts [DisplayTimeText(curtain_life)].")
-	stats += span_info("Scorched: [CURTAIN_SCORCH_PER_TICK] stacks per burn")
 	return stats
 
 /datum/action/cooldown/spell/fire_curtain/cast(atom/cast_on)
@@ -70,7 +68,7 @@
 		new /obj/effect/temp_visual/telegraph/wall/fire(T)
 
 	H.visible_message(span_danger("[H] conjures a wall of flame!"))
-	playsound(get_turf(H), 'sound/magic/charging_fire.ogg', 60, TRUE)
+	playsound(H, 'sound/magic/charging_fire.ogg', 60, TRUE)
 
 	addtimer(CALLBACK(src, PROC_REF(spawn_curtain), affected_turfs, H, H.zone_selected), telegraph_time)
 	return TRUE
@@ -134,8 +132,7 @@
 	ai_path_weight = 15
 	var/lifetime = 10 SECONDS
 	var/tick_damage = SPELL_DMG(CURTAIN_TICK_DAMAGE)
-	/// Scorched stacks applied per burn
-	var/scorch = CURTAIN_SCORCH_PER_TICK
+	var/ignite_strength = CURTAIN_IGNITE_STRENGTH
 	var/burn_cooldown = 1 SECONDS
 	var/list/burn_times
 	var/datum/weakref/caster_ref
@@ -177,7 +174,7 @@
 		return
 	if(HAS_TRAIT(L, TRAIT_NOFIRE))
 		return
-	// Grace timer for those who were involuntarily thrown into the fire curtain so that it doesn't instaproc charred in involuntary situation
+	// Grace timer for those who were involuntarily thrown into the fire curtain
 	if(L.mob_timers[CURTAIN_GRACE_KEY] && world.time < L.mob_timers[CURTAIN_GRACE_KEY])
 		return
 	var/mob_key = REF(L)
@@ -195,18 +192,19 @@
 		if(arcyne_strike(caster, L, null, tick_damage, hit_zone, BCLASS_BURN, spell_name = "Fire Curtain", damage_type = BURN, skip_animation = TRUE, exact_zone = TRUE, SPELL_STRIKE_SCALING) == ARCYNE_STRIKE_WARDED)
 			return
 	else
+		L.face_hazard("fire")
 		var/fallback_zone = check_zone(hit_zone)
 		var/armor_block = L.run_armor_check(fallback_zone, "fire", blade_dulling = BCLASS_BURN, damage = tick_damage, intdamfactor = SPELL_INTDAM(1), no_debuff = TRUE)
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// L.apply_damage(SPELL_DMG_VS(L, tick_damage), BURN, fallback_zone, armor_block) // SURREALIS-EDIT - ORIGINAL
 		L.apply_damage(L.armor_reduced_damage(SPELL_DMG_VS(L, tick_damage), armor_block, BCLASS_BURN), BURN, fallback_zone, 0)
 		// [/SURREALIS-EDIT]
-	if(scorch)
-		apply_scorch_stack(L, scorch, hit_zone)
+	if(ignite_strength)
+		L.set_alight(ignite_strength, hit_zone)
 	L.emote("pain", forced = TRUE)
 
 #undef CURTAIN_TICK_DAMAGE
-#undef CURTAIN_SCORCH_PER_TICK
+#undef CURTAIN_IGNITE_STRENGTH
 #undef CURTAIN_THROWN_BURN_COOLDOWN
 #undef CURTAIN_THROWN_GRACE
 #undef CURTAIN_BURN_KEY

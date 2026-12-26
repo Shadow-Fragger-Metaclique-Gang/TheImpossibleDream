@@ -116,6 +116,9 @@
 
 		if(thrownby)
 			log_combat(thrownby, M, "splashed", R)
+			if(isliving(M))
+				var/mob/living/splashed = M
+				splashed.start_harm(thrownby, src)
 		reagents.reaction(target, TOUCH)
 
 	else

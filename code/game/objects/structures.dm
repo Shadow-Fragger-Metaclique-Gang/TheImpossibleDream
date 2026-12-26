@@ -211,6 +211,9 @@
 	if(!QDELETED(src) && !density)
 		..()
 
+/obj/structure/proc/climb_landing(atom/movable/climber)
+	return get_turf(src)
+
 /obj/structure/proc/climb_structure(mob/living/user)
 	src.add_fingerprint(user)
 	var/adjusted_climb_time = climb_time
@@ -230,6 +233,7 @@
 	if(do_mob(user, user, adjusted_climb_time, extra_checks = user.climb_check_callback()))
 		if(src.loc) //Checking if structure has been destroyed
 			if(do_climb(user))
+				user.earn_stat(STATKEY_SPD, GROWTH_JUMP)
 				user.visible_message(span_warning("[user] climbs onto [src]."), \
 									span_notice("I climb onto [src]."))
 				log_combat(user, src, "climbed onto")

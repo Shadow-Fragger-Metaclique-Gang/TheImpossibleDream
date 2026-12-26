@@ -128,7 +128,7 @@
 	// [/SURREALIS-EDIT]
 	var/image/I = image(src, src)
 	I.override = 1
-	I.plane = GAME_PLANE_UPPER
+	I.plane = plane == GAME_PLANE_SUNKEN ? FLOOR_PLANE : GAME_PLANE_UPPER
 	I.layer = layer
 	I.pixel_x = 0
 	I.pixel_y = 0
@@ -140,9 +140,10 @@
 	I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
 	*/
 	I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
-	new_hidden += I
+	if(!sneak_slate)
+		new_hidden += I
 	// [/SURREALIS-EDIT]
-	if(buckled)
+	if(buckled && buckled.plane != FLOOR_PLANE)
 		var/image/IB = image(buckled, buckled)
 		IB.override = 1
 		IB.plane = GAME_PLANE_UPPER
@@ -161,7 +162,7 @@
 	if(pulling)
 		var/image/IB = image(pulling, pulling)
 		IB.override = 1
-		IB.plane = GAME_PLANE_UPPER
+		IB.plane = pulling.plane == GAME_PLANE_SUNKEN ? FLOOR_PLANE : GAME_PLANE_UPPER
 		IB.layer = IB.layer
 		IB.pixel_x = 0
 		IB.pixel_y = 0
@@ -378,6 +379,7 @@
 	if(hud_used?.fov)
 		hud_used.fov.alpha = 255
 		hud_used.fov_blocker.alpha = 255
+		update_cone()
 	var/atom/movable/screen/plane_master/game_world_fov_hidden/PM = locate(/atom/movable/screen/plane_master/game_world_fov_hidden) in client.screen
 	PM.backdrop(src)
 
@@ -390,6 +392,7 @@
 	if(hud_used?.fov)
 		hud_used.fov.alpha = 0
 		hud_used.fov_blocker.alpha = 0
+		update_cone()
 	var/atom/movable/screen/plane_master/game_world_fov_hidden/PM = locate(/atom/movable/screen/plane_master/game_world_fov_hidden) in client.screen
 	PM.backdrop(src)
 

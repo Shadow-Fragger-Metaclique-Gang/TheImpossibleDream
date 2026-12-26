@@ -115,7 +115,7 @@
 		if(m_intent == MOVE_INTENT_SNEAK)
 			ADD_TRAIT(src, TRAIT_SPELLCOCKBLOCK, TRAIT_GENERIC) // spell restrictions don't seem to be working well so I'm doing it this way for now
 			var/lean_alpha = get_wallpress_alpha()
-			if(src.alpha != 0 && lean_alpha < src.alpha)
+			if(!rogue_sneaking && lean_alpha < src.alpha)
 				var/used_time = 50
 				used_time = max(used_time - (get_skill_level(/datum/skill/misc/sneaking) * 8), 10)
 				animate(src, alpha = lean_alpha, time = used_time)
@@ -197,64 +197,63 @@
 					return
 			var/used_time = 0
 			var/list/helping_items = list()
-			if(L.mind)
-				var/myskill = L.get_skill_level(/datum/skill/misc/climbing)
+			var/myskill = L.get_skill_level(/datum/skill/misc/climbing)
 
-				var/has_step_ladder = FALSE
-				var/obj/structure/table/TA = locate() in L.loc
-				if(TA)
+			var/has_step_ladder = FALSE
+			var/obj/structure/table/TA = locate() in L.loc
+			if(TA)
+				myskill += 1
+				helping_items += TA.name
+				has_step_ladder = TRUE
+			if(!has_step_ladder)
+				var/obj/structure/chair/CH = locate() in L.loc
+				if(CH)
 					myskill += 1
-					helping_items += TA.name
+					helping_items += CH.name
 					has_step_ladder = TRUE
-				if(!has_step_ladder)
-					var/obj/structure/chair/CH = locate() in L.loc
-					if(CH)
+			if(!has_step_ladder)
+				for(var/mob/living/carbon/human/human in L.loc)
+					if(human == L)
+						continue
+					if(!human.cmode && !human.get_active_held_item() && human.mob_size >= MOB_SIZE_HUMAN)
 						myskill += 1
-						helping_items += CH.name
+						helping_items += human.name
 						has_step_ladder = TRUE
-				if(!has_step_ladder)
-					for(var/mob/living/carbon/human/human in L.loc)
-						if(human == L)
-							continue
-						if(!human.cmode && !human.get_active_held_item() && human.mob_size >= MOB_SIZE_HUMAN)
-							myskill += 1
-							helping_items += human.name
-							has_step_ladder = TRUE
-							break
-				if(!has_step_ladder)
-					for(var/mob/living/simple_animal/animal in L.loc)
-						if(animal == L)
-							continue
-						if(animal.tame && animal.mob_size >= MOB_SIZE_HUMAN)
-							myskill += 1
-							helping_items += animal.name
-							has_step_ladder = TRUE
-							break
+						break
+			if(!has_step_ladder)
+				for(var/mob/living/simple_animal/animal in L.loc)
+					if(animal == L)
+						continue
+					if(animal.tame && animal.mob_size >= MOB_SIZE_HUMAN)
+						myskill += 1
+						helping_items += animal.name
+						has_step_ladder = TRUE
+						break
 
-				var/has_wall_ladder = FALSE
-				for(var/obj/structure/wallladder/WL in L.loc)
-					if(get_dir(WL.loc,src) == WL.dir)
-						myskill += 8
-						climbsound = 'sound/foley/ladder.ogg'
-						helping_items += WL.name
+			var/has_wall_ladder = FALSE
+			for(var/obj/structure/wallladder/WL in L.loc)
+				if(get_dir(WL.loc,src) == WL.dir)
+					myskill += 8
+					climbsound = 'sound/foley/ladder.ogg'
+					helping_items += WL.name
+					has_wall_ladder = TRUE
+					break
+			if(!has_wall_ladder)
+				for(var/obj/structure/rope_ladder/rope in L.loc)
+					if(get_dir(rope.loc, src) == rope.dir)
+						myskill += 5
+						climbsound = 'sound/foley/noose_idle.ogg'
+						helping_items += rope.name
 						has_wall_ladder = TRUE
 						break
-				if(!has_wall_ladder)
-					for(var/obj/structure/rope_ladder/rope in L.loc)
-						if(get_dir(rope.loc, src) == rope.dir)
-							myskill += 5
-							climbsound = 'sound/foley/noose_idle.ogg'
-							helping_items += rope.name
-							has_wall_ladder = TRUE
-							break
-				if(HAS_TRAIT(L, TRAIT_DEADITE) && climbdiff > 1) //Deadites CANNOT climb... Anything more complex than rock walls
-					to_chat(user, span_warning("...What?"))
-					return
+			if(HAS_TRAIT(L, TRAIT_DEADITE) && climbdiff > 1) //Deadites CANNOT climb... Anything more complex than rock walls
+				to_chat(user, span_warning("...What?"))
+				return
 
-				if(myskill < climbdiff)
-					to_chat(user, span_warning("I'm not capable of climbing this wall."))
-					return
-				used_time = max(70 - (myskill * 10) - (L.STASPD * 3), 30)
+			if(myskill < climbdiff)
+				to_chat(user, span_warning("I'm not capable of climbing this wall."))
+				return
+			used_time = max(70 - (myskill * 10) - (L.STASPD * 3), 30)
 			if(!L.start_climb())
 				return
 			if(user.m_intent != MOVE_INTENT_SNEAK)
@@ -270,17 +269,23 @@
 				var/stamina_cost_final = round((baseline_stamina_cost / climbing_skill), 1)
 				if(ismob(pulling))
 					user.pulling.forceMove(target)
-				var/climber_armor_class = climber.highest_ac_worn()
+				var/climber_armor_class = ishuman(user) ? climber.highest_ac_worn() : ARMOR_CLASS_NONE
 				var/hadflying = (user.movement_type & FLYING)
 				if((climber_armor_class <= ARMOR_CLASS_LIGHT) && !(ismob(pulling))) // if our armour is not light or none OR we are pulling someone we eat shit and die and can't climb vertically at all, except for 'vaulting' aka we got a sold turf we can walk on in front of us
-					user.movement_type |= FLYING
+					// [SURREALIS-EDIT] - LIQUIDS
+					// user.movement_type |= FLYING // SURREALIS-EDIT - ORIGINAL
+					user.setMovetype(user.movement_type | FLYING)
+					// [/SURREALIS-EDIT]
 				// [SURREALIS-EDIT] - VRCOMBAT
 				// L.stamina_add(stamina_cost_final) // SURREALIS-EDIT - ORIGINAL
 				L.stamina_add(stamina_cost_final, skill_used = /datum/skill/misc/climbing)
 				// [/SURREALIS-EDIT]
 				user.forceMove(target)
 				if(!hadflying)
-					user.movement_type &= ~FLYING
+					// [SURREALIS-EDIT] - LIQUIDS
+					// user.movement_type &= ~FLYING // SURREALIS-EDIT - ORIGINAL
+					user.setMovetype(user.movement_type & ~FLYING)
+					// [/SURREALIS-EDIT]
 				if(istype(user.loc, /turf/open/transparent/openspace)) // basically only apply this slop after we moved. if we are hovering on the openspace turf, then good, we are doing an 'active climb' instead of the usual vaulting action
 					var/climber2wall_dir = get_dir(climber, src)
 					climber.wallpressed = climber2wall_dir
@@ -303,6 +308,7 @@
 					playsound(user, 'sound/foley/climb.ogg', 100, TRUE)
 				if(L.mind)
 					L.mind.add_sleep_experience(/datum/skill/misc/climbing, (L.STAINT/2), FALSE)
+					L.earn_stat(STATKEY_WIL, GROWTH_CLIMB)
 				return TRUE
 	else
 		..()

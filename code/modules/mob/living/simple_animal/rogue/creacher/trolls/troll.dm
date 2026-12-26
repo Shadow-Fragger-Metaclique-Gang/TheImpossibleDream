@@ -3,7 +3,7 @@
 	anatomy_type = /datum/anatomy/biped/tough
 	icon = 'icons/roguetown/mob/monster/trolls/trolls.dmi'
 	name = "troll"
-	mob_size = MOB_SIZE_LARGE
+	mob_size = MOB_SIZE_HUGE
 	desc = "Elven legends say these monsters were servants of Dendor tasked to guard his realm; nowadays they are sometimes found in the company of orcs. It's said that fire curbs their almost magical regeneration."
 	icon_state = "troll"
 	icon_living = "troll"
@@ -11,7 +11,7 @@
 	pixel_x = -16
 
 	faction = list(FACTION_TROLLS)
-	threat_point = THREAT_DANGEROUS
+	threat_point = THREAT_ELITE
 	ambush_faction = "trolls"
 	blood_toll_bucket = STATS_KILLED_TROLLMINOTAUR
 	footstep_type = FOOTSTEP_MOB_HEAVY
@@ -58,9 +58,11 @@
 
 	base_intents = list(/datum/intent/unarmed/claw, /datum/intent/simple/bite)
 	attack_sound = list('sound/combat/wooshes/blunt/wooshhuge (1).ogg','sound/combat/wooshes/blunt/wooshhuge (2).ogg','sound/combat/wooshes/blunt/wooshhuge (3).ogg')
-	melee_damage_lower = 40
-	melee_damage_upper = 60
+	melee_damage_lower = 70
+	melee_damage_upper = 100
+	blunt_intent = /datum/intent/simple/troll_punch
 	environment_smash = ENVIRONMENT_SMASH_STRUCTURES
+	scent_range = 4
 
 	STACON = 16
 	STASTR = 16
@@ -81,9 +83,11 @@
 	can_have_ai = FALSE //disable native ai
 	AIStatus = AI_OFF
 	bt_tree = /datum/behavior_tree/node/selector/troll_tree
-	move_base_delay = MOVEMENT_DELAY_SPD_17
+	move_base_delay = 1.14 SECONDS
+	run_multiplier = 1
 
 	var/critvuln = FALSE
+	var/knockback = 3
 
 /mob/living/simple_animal/hostile/retaliate/rogue/troll/Initialize(mapload)
 	. = ..()
@@ -91,6 +95,16 @@
 	if(critvuln)
 		ADD_TRAIT(src, TRAIT_CRITICAL_WEAKNESS, TRAIT_GENERIC)
 	ai_bb_set(AIBLK_BASIC_FOODS, typecacheof(food_type))
+	RegisterSignal(src, COMSIG_MOB_AFTERATTACK_SUCCESS, PROC_REF(fling))
+
+/mob/living/simple_animal/hostile/retaliate/rogue/troll/get_move_base_delay()
+	return move_base_delay
+
+/mob/living/simple_animal/hostile/retaliate/rogue/troll/proc/fling(datum/source, mob/living/victim)
+	SIGNAL_HANDLER
+	if(!knockback || !iscarbon(victim) || QDELETED(victim) || victim.anchored || victim.buckled)
+		return
+	INVOKE_ASYNC(victim, TYPE_PROC_REF(/mob/living/carbon, knocked_flying), src, knockback)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/troll/death(gibbed)
 	..()
@@ -141,6 +155,21 @@
 	name = "remains"
 	gender = PLURAL
 	icon_state = "Trolld"
+
+/datum/intent/simple/troll_punch
+	name = "troll punch"
+	icon_state = "instrike"
+	attack_verb = list("punches", "pounds", "clobbers", "slams a fist into")
+	animname = "strike"
+	blade_class = BCLASS_BLUNT
+	hitsound = "punch_hard"
+	chargetime = 0
+	penfactor = 0
+	swingdelay = 0
+	candodge = TRUE
+	canparry = TRUE
+	item_d_type = "blunt"
+	clickcd = TROLL_ATTACK_SPEED
 
 /datum/intent/unarmed/claw/troll
 	clickcd = TROLL_ATTACK_SPEED

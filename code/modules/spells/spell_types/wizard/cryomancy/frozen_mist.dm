@@ -115,6 +115,7 @@
 		for(var/mob/living/L in T.contents)
 			if(L.anti_magic_check())
 				continue
+			L.start_harm(caster, src)
 			apply_frost_stack(L, 1)
 
 /obj/effect/frozen_mist/Destroy()
@@ -144,6 +145,7 @@
 		for(var/mob/living/L in T.contents)
 			if(L.anti_magic_check())
 				continue
+			L.start_harm(caster, src)
 			apply_frost_stack(L, 1)
 			var/actual_damage = SPELL_DMG(rand(5, tick_damage))
 			// [SURREALIS-EDIT] - VRCOMBAT

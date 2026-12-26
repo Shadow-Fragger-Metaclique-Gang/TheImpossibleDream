@@ -155,6 +155,7 @@
 			spell_name = name, damage_type = BRUTE, skip_animation = TRUE, SPELL_STRIKE_SCALING) == ARCYNE_STRIKE_WARDED)
 			return
 	else
+		L.start_harm(H, src)
 		L.adjustBruteLoss(SPELL_DMG_VS(L, dmg))
 	new /obj/effect/temp_visual/spell_impact(get_turf(L), spell_color, spell_impact_intensity)
 
@@ -174,6 +175,7 @@
 		frag.fire()
 
 /obj/projectile/magic/boulder
+	light_outer_range = 0
 	name = "boulder"
 	icon = 'icons/obj/magic_projectiles.dmi'
 	icon_state = "boulder"
@@ -228,7 +230,7 @@
 		var/mob/living/M = A
 		if(M.anti_magic_check())
 			visible_message(span_warning("[src] shatters harmlessly against [M]!"))
-			playsound(get_turf(M), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(M, 'sound/magic/magic_nulled.ogg', 100)
 			qdel(src)
 			return
 		if(M == firer)

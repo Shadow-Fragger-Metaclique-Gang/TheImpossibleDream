@@ -38,16 +38,16 @@ Exercise Verbs
 		if(!can_do_pushup())
 			stop_pushups()
 			return
-		animate(src, pixel_y = target_y, time = 0.8 SECONDS, easing = QUAD_EASING) //down to the floor
+		animate(src, pixel_y = target_y, time = 0.8 SECONDS, easing = QUAD_EASING, tag = "pushup") //down to the floor
 		if(!lying || !do_after(src, 0.6 SECONDS, needhand = TRUE, progress = FALSE))
 			visible_message(span_notice("[src] stops doing pushups."), span_notice("You stop doing pushups."), span_notice("You hear movements."))
-			animate(src, pixel_y = 0, time = 0.2 SECONDS, easing = QUAD_EASING)
+			animate(src, pixel_y = 0, time = 0.2 SECONDS, easing = QUAD_EASING, tag = "pushup")
 			stop_pushups()
 			return
-		animate(src, pixel_y = 0, time = 0.8 SECONDS, easing = QUAD_EASING) //back up
+		animate(src, pixel_y = 0, time = 0.8 SECONDS, easing = QUAD_EASING, tag = "pushup") //back up
 		if(!lying || !do_after(src, 0.6 SECONDS, needhand = TRUE, progress = FALSE))
 			visible_message(span_notice("[src] stops doing pushups."), span_notice("You stop doing pushups."), span_notice("You hear movements."))
-			animate(src, pixel_y = 0, time = 0.2 SECONDS, easing = QUAD_EASING)
+			animate(src, pixel_y = 0, time = 0.2 SECONDS, easing = QUAD_EASING, tag = "pushup")
 			stop_pushups()
 			return
 		pushups_in_a_row++

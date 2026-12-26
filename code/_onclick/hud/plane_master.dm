@@ -147,10 +147,11 @@
 	plane = GAME_PLANE_FOV_HIDDEN
 	appearance_flags = PLANE_MASTER
 	blend_mode = BLEND_OVERLAY
+	var/casts_shadow = TRUE
 
 /atom/movable/screen/plane_master/game_world_fov_hidden/backdrop(mob/mymob)
 	clear_filters()
-	if(istype(mymob) && mymob.client && mymob.client.prefs && mymob.client.prefs.ambientocclusion)
+	if(casts_shadow && istype(mymob) && mymob.client && mymob.client.prefs && mymob.client.prefs.ambientocclusion)
 		filters += AMBIENT_OCCLUSION
 	if(istype(mymob) && mymob.eye_blurry)
 		filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
@@ -160,6 +161,11 @@
 			if(L.has_status_effect(/datum/status_effect/buff/druqks))
 				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
 	filters += filter(type = "alpha", render_source = FIELD_OF_VISION_BLOCKER_RENDER_TARGET, flags = MASK_INVERSE)
+
+/atom/movable/screen/plane_master/game_world_fov_hidden/sunken
+	name = "sunken game world plane master"
+	plane = GAME_PLANE_SUNKEN
+	casts_shadow = FALSE
 
 /atom/movable/screen/plane_master/game_world_above
 	name = "above game world plane master"
@@ -265,14 +271,27 @@
 	screen_loc = "CENTER-2:-16, CENTER"
 	//render_relay_plane = RENDER_PLANE_GAME
 
-/atom/movable/screen/plane_master/weather_effect/Initialize(mapload)
-	. = ..()
-	//filters += filter(type="alpha", render_source=WEATHER_RENDER_TARGET)
-	SSoutdoor_effects.weather_planes_need_vis |= src
+/atom/movable/screen/plane_master/weather_particles
+	name = "weather particle plane master"
+	plane = WEATHER_PARTICLE_PLANE
+	blend_mode = BLEND_OVERLAY
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	var/datum/weather_scroll/scroll
 
-/atom/movable/screen/plane_master/weather_effect/Destroy()
+/atom/movable/screen/plane_master/weather_particles/Initialize(mapload)
 	. = ..()
-	SSoutdoor_effects.weather_planes_need_vis -= src
+	scroll = new
+	SSParticleWeather.weather_screens += src
+	SSParticleWeather.style_screen(src)
+
+/atom/movable/screen/plane_master/weather_particles/Destroy()
+	SSParticleWeather.weather_screens -= src
+	QDEL_NULL(scroll)
+	return ..()
+
+/atom/movable/screen/plane_master/weather_particles/backdrop(mob/mymob)
+	if(istype(mymob))
+		scroll?.bind(mymob)
 /* Our sunlight planemaster mashes all of our sunlight overlays together into one				*/
 /* The fullscreen then grabs the plane_master with a layer filter, and colours it				*/
 /* We do this so the sunlight fullscreen acts as a big lighting object, in our lighting plane */

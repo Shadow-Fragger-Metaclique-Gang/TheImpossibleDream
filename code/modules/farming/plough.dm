@@ -22,12 +22,12 @@
 		user_tries_tilling(pulledby, get_turf(src))
 
 /obj/structure/plough/proc/user_tries_tilling(mob/living/user, turf/location)
-	if(istype(location, /turf/open/floor/rogue/grass))
+	if(is_grass_floor(location))
 		apply_farming_fatigue(user, 10)
 		playsound(location,'sound/items/dig_shovel.ogg', 100, TRUE)
 		location.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
 		return
-	if(istype(location, /turf/open/floor/rogue/dirt))
+	if(is_dirt_floor(location))
 		playsound(location,'sound/items/dig_shovel.ogg', 100, TRUE)
 		var/obj/structure/soil/soil = get_soil_on_turf(location)
 		if(soil)

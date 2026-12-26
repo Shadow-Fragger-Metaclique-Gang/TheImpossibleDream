@@ -48,3 +48,10 @@
 /obj/effect/decal/cleanable/robot_debris/old
 	name = "dusty robot debris"
 	desc = ""
+
+/obj/item/skull
+	name = "skull"
+	desc = "A skull"
+	icon = 'icons/mob/skeletons.dmi'
+	icon_state = "skull"
+	w_class = WEIGHT_CLASS_SMALL

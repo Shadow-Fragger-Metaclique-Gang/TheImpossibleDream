@@ -68,7 +68,7 @@
 	if(target.client?.prefs.showrolls)
 		to_chat(target, span_info("Tackle resistance chance: [resist_chance]%!"))
 
-	playsound(get_turf(src), "punch_hard", 100, TRUE)
+	playsound(src, "punch_hard", 100, TRUE)
 	playsound(get_turf(src), "bodyfall", 100, TRUE)
 	if(prob(resist_chance))
 		visible_message(span_boldwarning("[src] tackles [target] to the ground, but [target] resists the grapple!"), span_boldwarning("I tackle [target] to the ground, but they resist my grapple!"))

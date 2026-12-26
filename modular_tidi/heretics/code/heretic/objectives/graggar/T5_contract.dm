@@ -27,7 +27,7 @@
 	if(completed)
 		return
 	var/mob/living/carbon/human/victim = dead
-	if(!istype(victim) || !victim.has_flaw(/datum/charflaw/targeted) || !victim.last_hit_by(owner.current))
+	if(!istype(victim) || !victim.has_flaw(/datum/charflaw/targeted) || !victim.was_killed_by(owner.current))
 		return
 	marks_killed++
 	record_victim(victim)

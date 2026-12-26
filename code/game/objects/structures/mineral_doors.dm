@@ -7,6 +7,8 @@
 	density = TRUE
 	anchored = TRUE
 	opacity = TRUE
+	sound_door = TRUE
+	sound_opening = TRUE
 	layer = CLOSED_DOOR_LAYER
 
 	icon = 'icons/roguetown/misc/doors.dmi'
@@ -61,6 +63,7 @@
 	var/resident_key_type
 	/// The required role of the resident
 	var/resident_role
+	var/resident_townsfolk = FALSE
 	/// The requied advclass of the resident
 	var/list/resident_advclass
 	//a door name a skilled artisan can make
@@ -178,12 +181,11 @@
 	var/mob/living/carbon/human/human = user
 	if(human.received_resident_key)
 		return FALSE
-	if(resident_role)
+	if((resident_role || resident_townsfolk) && !HAS_TRAIT(human, TRAIT_RESIDENT))
 		var/datum/job/job = SSjob.name_occupations[human.job]
-		if(job.type != resident_role)
-			if(!HAS_TRAIT(human, TRAIT_RESIDENT))
-				to_chat(user, span_boldnotice("Only town residents can claim this house."))
-				return FALSE
+		if(!(resident_role && job?.type == resident_role) && !(resident_townsfolk && human.mind?.is_townsfolk()))
+			to_chat(user, span_boldnotice("Only town residents can claim this house."))
+			return FALSE
 	if(resident_advclass)
 		var/datum/advclass/advclass = human.get_advclass_datum()
 		if(!advclass)
@@ -231,24 +233,34 @@
 	. = ..()
 	move_update_air(T)
 
+/mob/living
+	var/next_door_bash = 0
+
 /obj/structure/mineral_door/Bumped(atom/movable/AM)
 	..()
 	if(door_opened)
 		return
-	if(world.time < last_bump+20)
+	var/quiet = world.time < last_bump+20
+	if(isliving(AM) && HAS_TRAIT(AM, TRAIT_BASHDOORS))
+		var/mob/living/basher = AM
+		if(world.time < basher.next_door_bash)
+			return
+		basher.next_door_bash = world.time + 2 SECONDS
+		if(locked)
+			if(!quiet)
+				last_bump = world.time
+				basher.visible_message(span_warning("[basher] bashes into [src]!"))
+			basher.bash_down(src)
+		else
+			playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
+			force_open()
+			basher.visible_message(span_warning("[basher] smashes through [src]!"))
+		return
+	if(quiet)
 		return
 	last_bump = world.time
 	if(ismob(AM))
 		var/mob/user = AM
-		if(HAS_TRAIT(user, TRAIT_BASHDOORS))
-			if(locked)
-				user.visible_message(span_warning("[user] bashes into [src]!"))
-				take_damage(200, "brute", "blunt", 1)
-			else
-				playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
-				force_open()
-				user.visible_message(span_warning("[user] smashes through [src]!"))
-			return
 		if(locked)
 			if(istype(user.get_active_held_item(), /obj/item/roguekey) || istype(user.get_active_held_item(), /obj/item/storage/keyring))
 				src.attackby(user.get_active_held_item(), user, TRUE)
@@ -475,7 +487,8 @@
 						playsound(user, 'sound/misc/wood_saw.ogg', 100, TRUE)
 						icon_state = "[base_state]"
 						density = TRUE
-						set_opacity(TRUE)
+						// Repair must preserve the transparency of barred and windowed doors
+						set_opacity(!windowed)
 						brokenstate = FALSE
 						obj_broken = FALSE
 						obj_integrity = max_integrity
@@ -622,6 +635,7 @@
 				else
 					playsound(src.loc, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 5, TRUE)
 				to_chat(user, "<span class='warning'>Click...</span>")
+				L.earn_stat(STATKEY_SPD, GROWTH_CLIMB)
 				if(L.mind)
 					add_sleep_experience(L, /datum/skill/misc/lockpicking, L.STAINT/2)
 				if(lockprogress >= locktreshold)
@@ -743,7 +757,7 @@
 	openSound = 'sound/foley/doors/creak.ogg'
 	closeSound = 'sound/foley/doors/shut.ogg'
 	resistance_flags = FLAMMABLE
-	max_integrity = 1000
+	max_integrity = 700
 	damage_deflection = 12
 	layer = ABOVE_MOB_LAYER
 	keylock = TRUE
@@ -845,7 +859,7 @@
 	base_state = "wood"
 	var/lockdir
 	keylock = FALSE
-	max_integrity = 1000
+	max_integrity = 700
 	over_state = "woodopen"
 	kickthresh = 10
 	openSound = 'sound/foley/doors/shittyopen.ogg'
@@ -909,7 +923,7 @@
 	icon_state = "stone"
 	base_state = "stone"
 	keylock = TRUE
-	max_integrity = 1500
+	max_integrity = 900
 	over_state = "stoneopen"
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
 	repair_cost_first = /obj/item/natural/stone
@@ -1050,7 +1064,7 @@
 	keylock = TRUE
 	grant_resident_key = TRUE
 	resident_key_type = /obj/item/roguekey/townie
-	resident_role = /datum/job/roguetown/villager
+	resident_townsfolk = TRUE
 	lockid = null //Will be randomized
 
 /obj/structure/mineral_door/wood/towner/generic
@@ -1062,10 +1076,11 @@
 	require_noble_trait = TRUE
 
 /obj/structure/mineral_door/wood/towner/generic/two_keys/wretch
-	resident_role = null
+	resident_townsfolk = FALSE
 	require_wretch_trait = TRUE
 
 /obj/structure/mineral_door/wood/towner/generic/vagabond
+	resident_townsfolk = FALSE
 	resident_role = /datum/job/roguetown/vagabond
 	icon_state = "wcg"
 	resident_key_type = /obj/item/roguekey/sewer

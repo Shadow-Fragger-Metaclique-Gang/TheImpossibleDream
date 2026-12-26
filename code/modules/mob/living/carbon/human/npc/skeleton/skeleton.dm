@@ -33,6 +33,7 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree
 	skel_fragile = TRUE
 	blood_toll_bucket = STATS_KILLED_DEADITES
+	var/lies_dead = FALSE
 
 /mob/living/carbon/human/species/skeleton/npc/after_creation()
 	..()
@@ -42,6 +43,36 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 	src.grant_language(/datum/language/undead)
 	SEND_SIGNAL(src, COMSIG_MOB_MODIFY_AGGRO_LINES, GLOB.skeleton_aggro, TRUE)
 	src.regenerate_icons() //Fixes the weird body with random genders for NPCs.
+	if(lies_dead)
+		fall_dead()
+
+/mob/living/carbon/human/species/skeleton/npc/proc/fall_dead()
+	blood_toll_bucket = null
+	death()
+	blood_toll_bucket = initial(blood_toll_bucket)
+
+/mob/living/carbon/human/species/skeleton/npc/proc/rise_again(mob/living/looter)
+	if(!lies_dead || stat != DEAD || QDELETED(src))
+		return FALSE
+	lies_dead = FALSE
+	revive(TRUE, TRUE)
+	visible_message(span_danger("[src] stirs and rises!"))
+	ai_wake_for_combat()
+	if(looter)
+		apply_ambush_aggro(src, looter)
+	return TRUE
+
+/mob/living/carbon/human/species/skeleton/npc/no_equipment/fallen
+	lies_dead = TRUE
+
+/mob/living/carbon/human/species/skeleton/npc/supereasy/fallen
+	lies_dead = TRUE
+
+/mob/living/carbon/human/species/skeleton/npc/easy/fallen
+	lies_dead = TRUE
+
+/mob/living/carbon/human/species/skeleton/npc/medium/fallen
+	lies_dead = TRUE
 
 /mob/living/carbon/human/species/skeleton/npc/ambush
 	threat_point = THREAT_MODERATE
@@ -103,7 +134,8 @@ GLOBAL_LIST_INIT(skeleton_aggro, list(
 	cut_overlays()
 	if(!npc_archetype)
 		spawn(10) // To prevent dropping weapons
-			after_creation()
+			if(!QDELETED(src))
+				after_creation()
 
 /mob/living/carbon/human/species/skeleton/after_creation()
 	skeletonize()

@@ -42,7 +42,7 @@
 		return
 	to_chat(H, span_suicide("A growing cold seeps into my body - through the ravaged wound of my [limb_name]!"))
 	H.infected = TRUE
-	H.apply_status_effect(/datum/status_effect/zombie_infection, 5 MINUTES, FALSE)
+	H.apply_status_effect(/datum/status_effect/zombie_infection, 5 MINUTES)
 
 GLOBAL_LIST_INIT(animal_to_undead, list(
 	/mob/living/simple_animal/hostile/retaliate/rogue/saiga = /mob/living/simple_animal/hostile/retaliate/rogue/saiga/undead,
@@ -98,7 +98,7 @@ GLOBAL_LIST_INIT(animal_to_undead, list(
 
 /datum/component/deadite_animal_reanimation/proc/start_twitching()
 	var/mob/living/simple_animal/mob = parent
-	if(!prob(get_reanimation_chance()) || QDELETED(mob) || mob.stat != DEAD)
+	if(!prob(get_reanimation_chance()) || QDELETED(mob) || mob.stat != DEAD || SShorde.bars_spawning(mob))
 		UnregisterFromParent()
 		qdel(src)
 		return
@@ -107,7 +107,7 @@ GLOBAL_LIST_INIT(animal_to_undead, list(
 	playsound(mob, 'sound/combat/fracture/fracturewet (1).ogg', 100, TRUE)
 	var/orig_x = mob.pixel_x
 	var/orig_y = mob.pixel_y
-	animate(mob, pixel_x = orig_x + 2, pixel_y = orig_y - 1, time = 1, loop = -1)
+	animate(mob, pixel_x = orig_x + 2, pixel_y = orig_y - 1, time = 1, loop = -1, tag = "twitch")
 	animate(pixel_x = orig_x - 2, pixel_y = orig_y + 2, time = 1)
 	animate(pixel_x = orig_x + 1, pixel_y = orig_y + 1, time = 1)
 	animate(pixel_x = orig_x - 1, pixel_y = orig_y - 2, time = 1)
@@ -122,9 +122,11 @@ GLOBAL_LIST_INIT(animal_to_undead, list(
 		return
 
 	playsound(mob, 'sound/combat/fracture/fracturewet (2).ogg', 100, TRUE)
-	animate(mob)
+	animate(mob, tag = "twitch")
 	var/undead_type = GLOB.animal_to_undead[mob.type]
-	new undead_type(mob.loc)
+	var/mob/living/risen = new undead_type(mob.loc)
+	if(SShorde.is_horde(mob))
+		SShorde.adopt(risen)
 	mob.visible_message(span_danger("[mob] walks again... As a terrifying deadite!"))
 
 	qdel(mob)

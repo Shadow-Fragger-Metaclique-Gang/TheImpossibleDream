@@ -14,7 +14,7 @@
 		return FALSE
 	user.say(joker, forced = "spell", language = /datum/language/common)
 	sleep(20)
-	playsound(get_turf(user), 'sound/magic/comedy.ogg', 100)
+	playsound(user, 'sound/magic/comedy.ogg', 100)
 	for(var/mob/living/carbon/CA in view(range, get_turf(user)))
 		if(CA == user)
 			continue
@@ -51,7 +51,7 @@
 		return FALSE
 	user.say(joker, forced = "spell", language = /datum/language/common)
 	sleep(20)
-	playsound(get_turf(user), 'sound/magic/tragedy.ogg', 100)
+	playsound(user, 'sound/magic/tragedy.ogg', 100)
 	for(var/mob/living/carbon/CA in view(range, get_turf(user)))
 		if(CA == user)
 			continue

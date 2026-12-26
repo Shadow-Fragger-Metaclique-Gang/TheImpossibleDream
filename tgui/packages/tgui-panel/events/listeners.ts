@@ -1,7 +1,7 @@
 import { loadStyleSheet } from 'common/assets';
 import { EventBus } from 'tgui-core/eventbus';
 import { setChatTheme } from 'tgui-panel/theme';
-import { playMusic, stopMusic } from '../audio/handlers';
+import { playMusic, setStreamedVolume, stopMusic } from '../audio/handlers';
 import { chatMessage } from '../chat/handlers';
 import { pingReply, pingSoft } from '../ping/handlers';
 import {
@@ -16,6 +16,7 @@ const listeners = {
   'asset/stylesheet': loadStyleSheet,
   'asset/mappings': handleLoadAssets,
   'audio/playMusic': playMusic,
+  'audio/setVolume': setStreamedVolume,
   'audio/stopMusic': stopMusic,
   'chat/message': chatMessage,
   'ping/reply': pingReply,

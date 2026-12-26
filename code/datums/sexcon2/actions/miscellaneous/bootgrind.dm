@@ -65,10 +65,10 @@
 /datum/sex_action/miscellaneous/stompjob/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	var/datum/sex_session/sex_session = get_sex_session(user, target)
 	var/do_subtle = sex_session.doing_subtly
-	playsound(user, 'sound/combat/hits/kick/stomp.ogg', 30, TRUE, (do_subtle ? -6 : -2), ignore_walls = FALSE)
+	playsound_erp(user, 'sound/combat/hits/kick/stomp.ogg', 30, TRUE, (do_subtle ? -6 : -2))
 	// and i had never had c hance to interact with the jesters...
 	if(istype(user.shoes, /obj/item/clothing/shoes/roguetown/jester))
-		playsound(user, SFX_JINGLE_BELLS, 30, TRUE, -2, ignore_walls = FALSE)
+		playsound_erp(user, SFX_JINGLE_BELLS, 30, TRUE, -2)
 
 	if(istype(user.shoes, /obj/item/clothing/shoes/roguetown))
 		sex_session.perform_sex_action(target, 2, 10, TRUE, sex_session.speed, sex_session.force)

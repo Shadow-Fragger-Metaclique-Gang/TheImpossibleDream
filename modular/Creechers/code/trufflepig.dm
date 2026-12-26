@@ -6,12 +6,11 @@
  * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 //	........	Dirt changes	................
-/turf/open/floor/rogue/dirt //truffles, var needed for the sniffing function
+/turf/open/floor/rogue/soil //truffles, var needed for the sniffing function
 	var/hidden_truffles
 	var/hidden_toxicshrooms
 
-/turf/open/floor/rogue/dirt/Initialize(mapload)
-	. = ..()
+/turf/open/floor/rogue/soil/proc/bury_truffles()
 	if(istype(loc, /area/rogue/outdoors/woods))
 		if(!((locate(/obj/structure) in src) || (locate(/obj/machinery) in src)))
 			if(prob(4))
@@ -20,7 +19,7 @@
 				hidden_toxicshrooms = FALSE
 			return
 
-/turf/open/floor/rogue/dirt/attackby(obj/item/W, mob/user, params)
+/turf/open/floor/rogue/soil/attackby(obj/item/W, mob/user, params)
 	if(hidden_truffles)
 		if(istype(W, /obj/item/rogueweapon/shovel))
 			playsound(get_turf(src),'sound/items/dig_shovel.ogg', 70, TRUE)
@@ -177,10 +176,10 @@
 	hangry_meter += 1
 	if(hangry_meter > 9)
 		to_chat(M, "<span class='notice'>The pig squeals in anger. It's sulking and refusing to work until it gets delicious truffles.</span>")
-		playsound(get_turf(src), 'modular/Creechers/sound/pighangry.ogg', 150, TRUE, -1)
+		playsound(src, 'modular/Creechers/sound/pighangry.ogg', 150, TRUE, -1)
 		return
 	if(M.used_intent.type == INTENT_HELP)
-		playsound(get_turf(src), pick('modular/Creechers/sound/pig1.ogg','modular/Creechers/sound/pig2.ogg'), 100, TRUE, -1)
+		playsound(src, pick('modular/Creechers/sound/pig1.ogg','modular/Creechers/sound/pig2.ogg'), 100, TRUE, -1)
 		dir = pick(GLOB.cardinals)
 		step(src, dir)
 		playsound(src, 'sound/items/sniff.ogg', 60, FALSE)
@@ -190,7 +189,7 @@
 		playsound(src, 'sound/items/sniff.ogg', 60, FALSE)
 		sleep(10)
 		dir = pick(GLOB.cardinals)
-		playsound(get_turf(src), pick('modular/Creechers/sound/pig1.ogg','modular/Creechers/sound/pig2.ogg'), 100, TRUE, -1)
+		playsound(src, pick('modular/Creechers/sound/pig1.ogg','modular/Creechers/sound/pig2.ogg'), 100, TRUE, -1)
 		var/turf/t = get_turf(src)
 		trufflesearch(t, 5)
 
@@ -204,9 +203,9 @@
 		visible_message("<span class='notice'>The pig munches the truffles reluctantly.</span>")
 		playsound(src,'sound/misc/eat.ogg', rand(30,60), TRUE)
 		qdel(O)
-		playsound(get_turf(src), 'modular/Creechers/sound/pighangry.ogg', 130, TRUE, -1)
+		playsound(src, 'modular/Creechers/sound/pighangry.ogg', 130, TRUE, -1)
 		sleep(20)
-		playsound(get_turf(src), 'modular/Creechers/sound/pighangry.ogg', 130, TRUE, -1)
+		playsound(src, 'modular/Creechers/sound/pighangry.ogg', 130, TRUE, -1)
 		visible_message("<span class='notice'>The pig shivers.</span>")
 		sleep(10)
 		death()
@@ -227,11 +226,11 @@
 //	........	Truffle Search	................
 /mob/living/simple_animal/hostile/retaliate/rogue/trufflepig/proc/trufflesearch(turf/T, range = world.view)
 	var/list/found_stuff = list()
-	for(var/turf/open/floor/rogue/dirt/M in range(range, T))
+	for(var/turf/open/floor/rogue/soil/M in range(range, T))
 		if(M.hidden_truffles)
 			found_stuff += M
 	if(LAZYLEN(found_stuff))
-		for(var/turf/open/floor/rogue/dirt/M in found_stuff)
+		for(var/turf/open/floor/rogue/soil/M in found_stuff)
 			var/obj/effect/temp_visual/truffle_overlay/oldC = locate(/obj/effect/temp_visual/truffle_overlay) in M
 			if(oldC)
 				qdel(oldC)

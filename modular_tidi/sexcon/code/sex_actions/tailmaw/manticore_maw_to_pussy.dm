@@ -8,7 +8,7 @@
 
 /datum/sex_action/manticore_maw_to_pussy/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user]'s tail curls between [target]'s thighs, the maw blooming open to press flush against [target]'s cunt, sealing tight as the feelers inside spill out to taste the slick folds."))
-	playsound(target, 'sound/misc/mat/insert (1).ogg', 25, TRUE, ignore_walls = FALSE)
+	playsound_erp(target, 'sound/misc/mat/insert (1).ogg', 25, TRUE, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_action/manticore_maw_to_pussy/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	..()

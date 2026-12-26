@@ -1,8 +1,15 @@
 /turf/open/floor/rogue/grass
+	parent_type = /turf/open/floor/rogue/soil
 	name = "grass"
 	desc = "Grass, sodden with mud and bogwater."
 	icon = 'icons/turf/roguefloor_new.dmi'
 	icon_state = "grass-green"
+	layer = MID_TURF_LAYER
+	footstep = FOOTSTEP_GRASS
+	barefootstep = FOOTSTEP_SOFT_BAREFOOT
+	heavyfootstep = FOOTSTEP_GENERIC_HEAVY
+	tiled_dirt = FALSE
+	landsound = 'sound/foley/jumpland/grassland.wav'
 	slowdown = 0
 	neighborlay = "grass-green-trim"
 	spread_chance = 15
@@ -14,12 +21,13 @@
 	smoothing_list = SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_GRASS_RED + SMOOTH_GROUP_FLOOR_GRASS_YELLOW + SMOOTH_GROUP_FLOOR_GRASS_COLD + SMOOTH_GROUP_FLOOR_FROZEN + SMOOTH_GROUP_FLOOR_CARPET
 
 /turf/open/floor/rogue/grass/Initialize(mapload)
-	GLOB.seasonal_grass_turfs |= src
+	if(type != /turf/open/floor/rogue/grass)
+		return ..()
+	GLOB.seasonal_grass_turfs[src] = TRUE
 	. = ..()
 	if(!mapload)
 		// Map-loaded turfs get caught by SSseason's own startup sweep - only newly spawned
-		// (runtime) grass needs to catch up immediately. Deferred a tick since ChangeTurf()
-		// destroys and recreates src, which would be unsafe to do from within our own Initialize().
+		// (runtime) grass needs to catch up immediately.
 		addtimer(CALLBACK(SSseason, TYPE_PROC_REF(/datum/controller/subsystem/season, apply_season_to_turf), src), 0)
 
 
@@ -45,7 +53,7 @@
 
 
 /// Mapper-placed flavor grass (grassred/grassyel/grasscold) skips SSseason's normal color-cycling
-/// (keeps its own identity year-round) but still gets this Winter-only ChangeTurf() pair, so it
+/// (keeps its own identity year-round) but still gets this Winter-only pair, so it
 /// doesn't sit pristine in the middle of a snowed-over map - reverts to its own color come thaw.
 
 /turf/open/floor/rogue/grass/red

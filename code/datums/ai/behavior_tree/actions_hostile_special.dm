@@ -155,6 +155,8 @@
 	if(user.doing)
 		interruptible = FALSE
 		return NODE_RUNNING
+	if(SShorde.bars_spawning(user))
+		return NODE_FAILURE
 	if(user.buckled || user.incapacitated())
 		interruptible = TRUE
 		return hold_for_think(blackboard)
@@ -178,7 +180,9 @@
 				break
 		if(!spawn_turf)
 			spawn_turf = origin
-		new /obj/effect/temp_visual/hunting_phantom(spawn_turf, /mob/living/simple_animal/hostile/retaliate/rogue/bigrat/undead/summoned, null, 5 SECONDS)
+		var/obj/effect/temp_visual/hunting_phantom/phantom = new(spawn_turf, /mob/living/simple_animal/hostile/retaliate/rogue/bigrat/undead/summoned, null, 5 SECONDS)
+		if(SShorde.is_horde(summoner))
+			phantom.on_spawn = CALLBACK(SShorde, TYPE_PROC_REF(/datum/controller/subsystem/horde, adopt))
 	else if(!QDELETED(summoner) && summoner.ai_root)
 		summoner.ai_root.set_blackboard_key(AIBLK_RAT_SUMMON_READY, TRUE)
 	if(QDELETED(summoner) || !summoner.ai_root)
@@ -382,14 +386,12 @@
 	var/obj/item/bodypart/affecting = target.get_bodypart(BODY_ZONE_CHEST)
 	var/armor_block = target.run_armor_check(BODY_ZONE_CHEST, "blunt", blade_dulling = BCLASS_BLUNT)
 	var/damage = 50
+	target.start_harm(user)
 	if(!target.apply_damage(target.armor_reduced_damage(damage, armor_block, null), UNARMED_ATTACK, affecting, 0))
 		target.next_attack_msg += VISMSG_ARMOR_BLOCKED
 	else
 		affecting.bodypart_attacked_by(BCLASS_BLUNT, damage, user, BODY_ZONE_CHEST)
 	playsound(target, 'sound/combat/hits/kick/kick.ogg', 100, TRUE, -1)
-	target.lastattacker = user.real_name
-	target.lastattackerckey = user.ckey
-	target.lastattacker_weakref = WEAKREF(user)
 	if(target.mind)
 		target.mind.attackedme[user.real_name] = world.time
 	user.stamina_add(15)

@@ -1,6 +1,49 @@
 /mob/living/carbon/human/species/skeleton/conjured/undead/horde
 	undead_job = "Undead Horde"
 
+/mob/living/carbon/human/species/skeleton/conjured/undead/formation
+	undead_job = "Undead Formation"
+
+/mob/living/carbon/human/species/skeleton/conjured/undead/formation/heeds_orders()
+	return TRUE
+
+/mob/living/carbon/human/species/skeleton/conjured/undead/formation/proc/serve(mob/living/master)
+	summoner_ref = WEAKREF(master)
+	set_summoned_by(master)
+	var/mob/living/soul = master.mind?.current || master
+	summoner = soul.real_name
+	faction = soul.faction.Copy()
+	faction |= "[soul.real_name]_faction"
+	if(master.mind?.has_antag_datum(/datum/antagonist/lich))
+		faction |= FACTION_UNDEAD
+
+/datum/outfit/job/roguetown/undead_formation/pre_equip(mob/living/carbon/human/H, visualsOnly)
+	. = ..()
+	H.STASTR = 9
+	H.STASPD = 8
+	H.STACON = 9
+	H.STAINT = 1
+	for(var/skill in GLOB.npc_melee_skills)
+		H.adjust_skillrank_up_to(skill, SKILL_LEVEL_APPRENTICE, TRUE)
+	for(var/skill in GLOB.npc_brawl_skills + GLOB.npc_survival_skills)
+		H.adjust_skillrank_up_to(skill, SKILL_LEVEL_NOVICE, TRUE)
+	pants = /obj/item/clothing/under/roguetown/loincloth/brown
+
+/datum/outfit/job/roguetown/undead_formation/axe/pre_equip(mob/living/carbon/human/H, visualsOnly)
+	. = ..()
+	r_hand = /obj/item/rogueweapon/stoneaxe/woodcut
+
+/datum/outfit/job/roguetown/undead_formation/spear/pre_equip(mob/living/carbon/human/H, visualsOnly)
+	. = ..()
+	r_hand = /obj/item/rogueweapon/spear/aalloy
+
+/datum/outfit/job/roguetown/undead_formation/guard/pre_equip(mob/living/carbon/human/H, visualsOnly)
+	. = ..()
+	H.STACON = 12
+	r_hand = /obj/item/rogueweapon/sword/sabre/alloy
+	shirt = /obj/item/clothing/suit/roguetown/armor/chainmail/aalloy
+	head = /obj/item/clothing/head/roguetown/helmet/kettle/aalloy
+
 /datum/outfit/job/roguetown/undead_horde/pre_equip(mob/living/carbon/human/H, visualsOnly)
 	. = ..()
 	H.STASTR = 10

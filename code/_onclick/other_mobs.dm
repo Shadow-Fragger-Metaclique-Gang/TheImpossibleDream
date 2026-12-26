@@ -34,18 +34,13 @@
 	if(isliving(A))
 		var/mob/living/L = A
 		if(!used_intent.noaa)
-			playsound(get_turf(src), pick(GLOB.unarmed_swingmiss), 100, FALSE)
+			playsound(src, pick(GLOB.unarmed_swingmiss), 100, FALSE)
 //			src.emote("attackgrunt")
 		if(used_intent.releasedrain)
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// stamina_add(ceil(used_intent.releasedrain * rmb_stam_penalty)) // SURREALIS-EDIT - ORIGINAL
 			stamina_add(ceil(used_intent.releasedrain * rmb_stam_penalty), skill_used = /datum/skill/combat/unarmed)
 			// [/SURREALIS-EDIT]
-		var/dualwield_armed = FALSE
-		if(HAS_TRAIT(src, TRAIT_DUALWIELDER) && !dualwield_processing && L != src && cmode)
-			var/datum/intent/dualwield_cached_intent = used_intent
-			dualwield_armed = process_dualwield() // if we return TRUE, we're primed
-			used_intent = dualwield_cached_intent
 		if(L.has_status_effect(/datum/status_effect/buff/clash) && L.get_active_held_item() && ishuman(L))
 			var/mob/living/carbon/human/H = L
 			var/obj/item/IM = L.get_active_held_item()
@@ -68,8 +63,6 @@
 			return
 		if(HAS_TRAIT(src, TRAIT_EMPOWERED_UNARMED) || !L.checkdefense(used_intent, src))
 			L.attack_hand(src, params)
-			if(dualwield_armed && !dualwield_processing)
-				fire_dualwield_paired(L, params)
 		return
 	else
 		var/item_skip = FALSE
@@ -104,7 +97,7 @@
 						PushAM(AM, MOVE_FORCE_STRONG)
 					else
 						visible_message(span_warning("[src] pushes [AM]."))
-					changeNext_move(CLICK_CD_MELEE)
+					changeNext_move(CLICK_CD_MELEE, used_hand)
 					return
 		if(cmode && used_intent.type == INTENT_HARM && isitem(A) && !ismob(A.loc))
 			// [SURREALIS-EDIT] - VRCOMBAT
@@ -115,16 +108,16 @@
 				var/obj/item/I = A
 				I.take_damage(dmg)
 				I.try_damage_pushback(src)
-				changeNext_move(CLICK_CD_MELEE)
+				changeNext_move(CLICK_CD_MELEE, used_hand)
 				var/verbu = pick(used_intent.attack_verb)
 				log_combat(src, I, "attacked with fists", zone=zone_selected, intent=used_intent.name)
 				visible_message(span_danger("[src] [verbu] [I]!"))
 				var/tempsound = used_intent.hitsound
-				playsound(loc,	tempsound, 100, FALSE, -1)
+				playsound(src,	tempsound, 100, FALSE, -1)
 		else
 			A.attack_hand(src, params)
 		if(pulling)
-			changeNext_move(CLICK_CD_MELEE)
+			changeNext_move(CLICK_CD_MELEE, used_hand)
 
 /mob/living/rmb_on(atom/A, params)
 	if(incapacitated(ignore_restraints = TRUE))
@@ -140,6 +133,10 @@
 
 	if(check_arm_grabbed(used_hand))
 		to_chat(src, span_warning("[pulledby] is restraining my arm!"))
+		return
+
+	var/obj/item/rogueweapon/hammer/hammer = get_active_held_item()
+	if(!cmode && istype(hammer) && hammer.try_repair(A, src))
 		return
 
 	A.attack_right(src, params)
@@ -278,9 +275,9 @@
 	if(!used_intent.noaa && ismob(A))
 //		playsound(src, pick(GLOB.unarmed_swingmiss), 100, FALSE)
 		do_attack_animation(A, visual_effect_icon = used_intent.animname)
-		changeNext_move(used_intent.clickcd)
+		changeNext_move(used_intent.clickcd, used_hand)
 //		src.emote("attackgrunt")
-		playsound(get_turf(src), used_intent.miss_sound, 100, FALSE)
+		playsound(src, used_intent.miss_sound, 100, FALSE)
 		if(used_intent.miss_text)
 			visible_message(span_warning("[src] [used_intent.miss_text]!"), \
 							span_warning("I [used_intent.miss_text]!"))

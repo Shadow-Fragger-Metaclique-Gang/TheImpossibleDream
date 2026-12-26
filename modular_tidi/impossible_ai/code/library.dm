@@ -7,7 +7,7 @@ GLOBAL_VAR_INIT(impossible_ai_unavailable, FALSE)
 	if(GLOB.impossible_ai_unavailable)
 		return FALSE
 	GLOB.impossible_ai_unavailable = TRUE
-	if(world.system_type != MS_WINDOWS || !fexists("[IMPOSSIBLE_RUST].dll"))
+	if(!fexists(IMPOSSIBLE_RUST_FILE))
 		log_world("ImpossibleRust: library not present, native pathfinding disabled")
 		return FALSE
 	var/version
@@ -21,7 +21,14 @@ GLOBAL_VAR_INIT(impossible_ai_unavailable, FALSE)
 		return FALSE
 	GLOB.impossible_ai_version = version
 	GLOB.impossible_ai_unavailable = FALSE
+	impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:keep_library_loaded")(world.system_type == UNIX ? RUST_G : "[RUST_G].dll"), "keep_library_loaded")
+	rustg_iconforge_cleanup()
 	return TRUE
+
+/proc/impossible_rust_shutdown()
+	if(!GLOB?.impossible_ai_version)
+		return
+	impossible_ai_check(call_ext(IMPOSSIBLE_RUST, "byond:impossible_rust_shutdown")(), "impossible_rust_shutdown")
 
 /proc/impossible_ai_failed(result)
 	return istext(result) && copytext(result, 1, 5) == "ERR:"

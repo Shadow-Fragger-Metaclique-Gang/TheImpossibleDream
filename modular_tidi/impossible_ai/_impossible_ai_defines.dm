@@ -1,5 +1,11 @@
 #ifndef IMPOSSIBLE_RUST
-#define IMPOSSIBLE_RUST "ImpossibleRust"
+/var/__impossible_rust
+
+/proc/__detect_impossible_rust()
+	return __impossible_rust = (world.system_type == UNIX ? "./libImpossibleRust.so" : "ImpossibleRust")
+
+#define IMPOSSIBLE_RUST (__impossible_rust || __detect_impossible_rust())
+#define IMPOSSIBLE_RUST_FILE (world.system_type == UNIX ? "libImpossibleRust.so" : "ImpossibleRust.dll")
 #endif
 
 #define INIT_ORDER_NAV 24
@@ -9,17 +15,76 @@
 #define NAV_CLASS_DOOR 1
 #define NAV_CLASS_DOOR_LOCKED 2
 #define NAV_CLASS_CLIMB 3
+#define NAV_CLASS_SWIM 4
 #define NAV_CLASS_DENSE_OBJ 5
 #define NAV_CLASS_UNSAFE 6
+#define NAV_CLASS_BREAKABLE 7
+
+#define NAV_RANK_CLIMB 1
+#define NAV_RANK_DOOR 2
+#define NAV_RANK_DOOR_LOCKED 3
+#define NAV_RANK_BREAKABLE 4
+#define NAV_RANK_SOLID 5
+#define NAV_RANK_UNSAFE 6
+#define NAV_BREAKABLE_LIMIT 5000
+
 #define NAV_CELL_TURF_DENSE (1<<3)
 #define NAV_CELL_LOS_HARD (1<<4)
 #define NAV_CELL_LOS_SOFT (1<<5)
+#define NAV_CELL_SCALABLE (1<<6)
 #define NAV_CELL_OPENSPACE (1<<7)
+#define NAV_CELL_CODE_MASK 255
+#define NAV_CELL_TINT_SHIFT 8
+#define NAV_CELL_NAME_SHIFT 13
+#define NAV_NAMES_MAX 2047
+#define MAP_NAME_LIQUID 32768
+#define MAP_NAME_BUILDING 16384
+
+#define MAP_TINT_NONE 0
+#define MAP_TINT_GRASS 1
+#define MAP_TINT_DIRT 2
+#define MAP_TINT_ROAD 3
+#define MAP_TINT_SAND 4
+#define MAP_TINT_SNOW 5
+#define MAP_TINT_CAVE 6
+#define MAP_TINT_STONE 7
+#define MAP_TINT_WOOD 8
+#define MAP_TINT_CARPET 9
+#define MAP_TINT_ROOF 10
+#define MAP_TINT_WATER 11
+#define MAP_TINT_LAVA 12
+#define MAP_TINT_ROCK 13
+#define MAP_TINT_STONE_WALL 14
+#define MAP_TINT_WOOD_WALL 15
+#define MAP_TINT_LEAVES 16
+#define MAP_TINT_TREE 17
+#define MAP_TINT_FENCE 18
+#define MAP_TINT_STAIRS 19
+#define MAP_TINT_WINDOW 20
+#define MAP_TINT_DOOR 21
+#define MAP_TINT_ACID 26
+#define MAP_TINT_MURK 27
+#define MAP_TINT_BLOOD 28
+#define MAP_TINT_VOID 29
+#define MAP_TINT_METAL 30
+#define MAP_TINT_METAL_WALL 31
 
 #define NAV_PROFILE_PROVOKED (1<<1)
 #define NAV_PROFILE_NO_DOORS (1<<2)
 #define NAV_PROFILE_CARDINAL (1<<3)
 #define NAV_PROFILE_STRENGTH_SHIFT 4
+#define NAV_PROFILE_LEAP_SHIFT 18
+#define NAV_PROFILE_SWIMS (1<<20)
+#define NAV_PROFILE_SWIMS_IF_TRAPPED (1<<21)
+#define NAV_PROFILE_SHORT_SIGHTED (1<<22)
+#define NAV_PROFILE_SEEKS_WAY_IN (1<<23)
+
+#define NAV_ABILITY_NO_CLIMB (1<<0)
+#define NAV_ABILITY_DIGS (1<<1)
+#define NAV_ABILITY_SMASHES (1<<2)
+#define NAV_ABILITY_PACE_SHIFT 3
+#define NAV_ABILITY_SCALES (1<<5)
+#define NAV_ABILITY_CLINGS (1<<6)
 
 #define NAV_NIBBLE(v) ascii2text(48 + (v))
 

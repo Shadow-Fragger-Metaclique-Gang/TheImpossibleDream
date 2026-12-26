@@ -193,7 +193,7 @@
 
 /datum/coven_power/quietus/dagons_call/can_activate(atom/target, alert = FALSE)
 	. = ..()
-	var/mob/living/lastattacker = owner.lastattacker_weakref?.resolve()
+	var/mob/living/lastattacker = owner.damage_record?.last_source?.get_mob()
 	if(!isliving(lastattacker))
 		to_chat(owner, span_warning("You don't seem to have last attacked soul earlier..."))
 		return FALSE
@@ -205,10 +205,11 @@
 
 /datum/coven_power/quietus/dagons_call/activate()
 	. = ..()
-	var/mob/living/lastattacker = owner.lastattacker_weakref?.resolve()
+	var/mob/living/lastattacker = owner.damage_record?.last_source?.get_mob()
 	owner.emote("snap", forced = TRUE)
 	playsound(lastattacker, 'sound/magic/bloodcurse.ogg', 40, FALSE)
-	lastattacker.reagents.add_reagent(/datum/reagent/bloodacid, 3)
+	lastattacker.start_harm(owner, name)
+	lastattacker.reagents?.add_reagent(/datum/reagent/bloodacid, 3)
 	to_chat(owner, "You send your curse on [lastattacker], the last creature you attacked.")
 
 //BAAL'S CARESS

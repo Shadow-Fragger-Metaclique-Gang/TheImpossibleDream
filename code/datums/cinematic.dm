@@ -95,12 +95,15 @@ GLOBAL_LIST_EMPTY(cinematics)
 	qdel(src)
 
 //Sound helper
-/datum/cinematic/proc/cinematic_sound(s)
+/datum/cinematic/proc/cinematic_sound(sound/s)
 	if(is_global)
-		SEND_SOUND(world,s)
+		for(var/client/listener as anything in GLOB.clients)
+			s.volume = overall_volume(listener)
+			SEND_SOUND(listener, s)
 	else
-		for(var/C in watching)
-			SEND_SOUND(C,s)
+		for(var/client/C in watching)
+			s.volume = overall_volume(C)
+			SEND_SOUND(C, s)
 
 //Fire up special callback for actual effects synchronized with animation (eg real nuke explosion happens midway)
 /datum/cinematic/proc/special()

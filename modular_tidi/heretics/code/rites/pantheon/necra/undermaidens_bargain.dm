@@ -21,7 +21,7 @@
 	circle.icon_state = "necra_active"
 	user.say("Forgive me, the bargain is intoned!!")
 	to_chat(user,span_cultsmall("<i>My devotion to the Undermaiden has allowed me to strike a bargain for these souls....</i>"))
-	playsound(circle.loc, 'sound/vo/mobs/ghost/moan (1).ogg', 100, FALSE, -1)
+	playsound(circle, 'sound/vo/mobs/ghost/moan (1).ogg', 100, FALSE, -1)
 	circle.undermaidenbargain(circle)
 	addtimer(VARSET_CALLBACK(circle, icon_state, "necra_chalky"), 12 SECONDS)
 	return TRUE

@@ -18,7 +18,7 @@
 
 /// Registers into SSseason's tracking list, and - for anything spawned mid-round rather than at map load - immediately catches it up to the current season instead of leaving it looking like whatever season it happened to default to.
 /obj/structure/flora/proc/register_seasonal_flora(mapload)
-	GLOB.seasonal_flora_objs |= src
+	GLOB.seasonal_flora_objs[src] = TRUE
 	if(!mapload)
 		apply_flora_season(SSseason.get_target_flora_season())
 
@@ -51,6 +51,10 @@
 	. += span_info("Your Climbing skill determines the tier of wall you can scale, as well. Most people can climb trees and rock walls without trouble, but mossy walls and fortifications can only be surmounted by a few.")
 	. += span_info("Press the 'Shift' button and the 'F' key at the same time to look up a level. If there's nothing to stand on - like a branch or unoccupied tile - adjacent to your direction, climbing up might cause you to fall back down.")
 	. += span_info("Note that this behavior mostly applies to trees and walls that're only one level tall. Those with higher Climbing skills can 'cling' to higher walls, allowing them to scale multiple levels without falling.")
+
+/obj/structure/flora/newtree/Destroy()
+	SStreesetup.initialize_me -= src
+	return ..()
 
 /obj/structure/flora/newtree/fire_act(added, maxstacks)
 	. = ..()
@@ -148,6 +152,7 @@
 			playsound(user, 'sound/foley/climb.ogg', 100, TRUE)
 			if(L.mind) // idk just following whats going on above
 				L.mind.add_sleep_experience(/datum/skill/misc/climbing, exp_to_gain, FALSE)
+				L.earn_stat(STATKEY_WIL, GROWTH_CLIMB)
 
 /obj/structure/flora/newtree/attacked_by(obj/item/I, mob/living/user)
 	var/was_destroyed = obj_destroyed
@@ -172,23 +177,25 @@
 	M.dir = dir
 	. += M
 
-/obj/structure/flora/newtree/Initialize(mapload)
+/obj/structure/flora/newtree/Initialize(mapload, canopy_levels = -1)
 	. = ..()
 	tree_type = 1
 	dir = pick(GLOB.cardinals)
 	SStreesetup.initialize_me |= src
-	build_trees(mapload)
+	build_trees(mapload, canopy_levels)
 	update_icon()
-	if(istype(loc, /turf/open/floor/rogue/grass))
+	if(is_surface(loc, /turf/open/floor/rogue/grass))
 		var/turf/T = loc
 		T.ChangeTurf(/turf/open/floor/rogue/dirt)
 
 // Grows a canopy cap directly above, if there's room for one - this is the "leafy top" of a tree,
 // a second newtree instance layered on top rather than part of the trunk itself.
-/obj/structure/flora/newtree/proc/build_trees(mapload)
+/obj/structure/flora/newtree/proc/build_trees(mapload, canopy_levels = -1)
+	if(!canopy_levels)
+		return
 	var/turf/target = get_step_multiz(src, UP)
 	if(istype(target, /turf/open/transparent/openspace))
-		var/obj/structure/flora/newtree/T = new(target)
+		var/obj/structure/flora/newtree/T = new(target, canopy_levels - 1)
 		T.has_leaf_overlay = TRUE
 		T.leaf_variant = 1
 		T.base_state = "leaf-[FLORA_SEASON_SPRING]-[T.leaf_variant]"
@@ -206,27 +213,27 @@
 				if(prob(50))
 					if(!locate(/obj/structure) in NB)
 						var/obj/structure/flora/newbranch/T = new(NB)
-						T.dir = D
+						T.setDir(D)
 					if(!locate(/obj/structure) in NT)
 						var/obj/structure/flora/newbranch/connector/TC = new(NT)
-						TC.dir = D
+						TC.setDir(D)
 				else
 					if(!locate(/obj/structure) in NB)
 						new /obj/structure/flora/newleaf(NB)
 					if(!locate(/obj/structure) in NT)
 						var/obj/structure/flora/newbranch/TC = new(NT)
-						TC.dir = D
+						TC.setDir(D)
 			else
 				if(!locate(/obj/structure) in NT)
 					var/obj/structure/flora/newbranch/TC = new(NT)
-					TC.dir = D
+					TC.setDir(D)
 		else
 			if(prob(70))
 				if(isopenturf(NT))
 					if(!istype(loc, /turf/open/transparent/openspace)) //must be lowest
 						if(!locate(/obj/structure) in NT)
 							var/obj/structure/flora/newbranch/leafless/T = new(NT)
-							T.dir = D
+							T.setDir(D)
 
 
 /obj/structure/flora/newtree/proc/build_leafs()
@@ -335,6 +342,7 @@
 	static_debris = list(/obj/item/grown/log/tree/stick = 1)
 	density = FALSE
 	max_integrity = 30
+	var/obj/effect/branch_overhead/overhead
 
 /obj/structure/flora/newbranch/update_overlays()
 	. = ..()
@@ -349,6 +357,53 @@
 		base_state = "leaf-[FLORA_SEASON_SPRING]-[leaf_variant]"
 		register_seasonal_flora(mapload)
 	update_icon()
+	if(isopenturf(loc) && !istype(loc, /turf/open/transparent/openspace))
+		overhead = new(loc)
+		overhead.branch = src
+		update_overhead()
+		RegisterSignal(loc, COMSIG_TURF_CHANGE, PROC_REF(on_turf_change))
+
+/obj/structure/flora/newbranch/Destroy()
+	QDEL_NULL(overhead)
+	return ..()
+
+/obj/structure/flora/newbranch/setDir(newdir)
+	. = ..()
+	update_overhead()
+
+/obj/structure/flora/newbranch/update_submersion_cut()
+	. = ..()
+	update_overhead()
+
+/obj/structure/flora/newbranch/proc/update_overhead()
+	if(!overhead)
+		return
+	overhead.icon_state = icon_state
+	overhead.dir = dir
+	overhead.alpha = (submersion_cut || submersion_whole) ? 0 : 255
+
+/obj/structure/flora/newbranch/proc/on_turf_change(turf/source, path)
+	SIGNAL_HANDLER
+	if(!ispath(path, /turf/open/transparent/openspace))
+		return
+	QDEL_NULL(overhead)
+	UnregisterSignal(source, COMSIG_TURF_CHANGE)
+
+/obj/effect/branch_overhead
+	name = "branch"
+	icon = 'icons/roguetown/misc/tree.dmi'
+	icon_state = "branch-end1"
+	plane = GAME_PLANE_UPPER
+	layer = ABOVE_ALL_MOB_LAYER
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	vis_flags = VIS_HIDE
+	var/obj/structure/flora/newbranch/branch
+
+/obj/effect/branch_overhead/Destroy()
+	if(branch)
+		branch.overhead = null
+		branch = null
+	return ..()
 
 /obj/structure/flora/newbranch/connector
 	icon_state = "branch-extend"
@@ -419,102 +474,55 @@
 
 /obj/structure/flora/newleaf/winter
 	leaf_season = FLORA_SEASON_WINTER
-//Get adjacencies and trim the ones that should not be used. Disgusting adap
-/obj/structure/flora/newleaf/proc/treesmooth()
-	cut_overlays()
-	var/list/adjacencies = list()
-	for(var/testing_dir in GLOB.alldirs)
-		adjacencies["[testing_dir]"] = TRUE
+/obj/structure/flora/newleaf/proc/edge_overlay(edge_dir)
+	var/static/list/edge_cache = list()
+	var/list/by_state = edge_cache[icon]
+	if(!by_state)
+		by_state = list()
+		edge_cache[icon] = by_state
+	var/key = "[leaf_season]-[edge_dir]"
+	var/image/overlay = by_state[key]
+	if(!overlay)
+		overlay = image(icon, null, "sides-[leaf_season]", TURF_DECAL_LAYER, edge_dir)
+		overlay.pixel_x = (edge_dir & EAST) ? 32 : ((edge_dir & WEST) ? -32 : 0)
+		overlay.pixel_y = (edge_dir & NORTH) ? 32 : ((edge_dir & SOUTH) ? -32 : 0)
+		by_state[key] = overlay
+	return overlay
 
-
-		var/turf/neighbortest = get_step(src, testing_dir) //Neighbor we're testing.
-		if(iswallturf(neighbortest) || !neighbortest) //Can't neighbor onto a wall, otherwise we would need a LOT more assets. 	// A neighboring turf may not have completed Initialize().
-			adjacencies["[testing_dir]"] = FALSE
-			continue
-		if(locate(/obj/structure/flora/newleaf) in neighbortest)
-			adjacencies["[testing_dir]"] = FALSE
-			continue
-		var/obj/structure/flora/newleaf/corner/scanned_corner = locate(/obj/structure/flora/newleaf/corner) in neighbortest
-		if(!isnull(scanned_corner))
-			var/dir2scan = GLOB.reverse_dir[scanned_corner.dir] //try turn(180) if this shit don't work
-			if(testing_dir & dir2scan || testing_dir == scanned_corner.dir) //If the bitflag for that dir contains the dir we're scanning for
-				adjacencies["[testing_dir]"] = FALSE
-
-
-	adjacencies["[NORTHWEST]"] = adjacencies["[NORTHWEST]"] && adjacencies["[NORTH]"] && adjacencies["[WEST]"]
-	adjacencies["[NORTHEAST]"] = adjacencies["[NORTHEAST]"] && adjacencies["[NORTH]"] && adjacencies["[EAST]"]
-	adjacencies["[SOUTHWEST]"] = adjacencies["[SOUTHWEST]"] && adjacencies["[SOUTH]"] && adjacencies["[WEST]"]
-	adjacencies["[SOUTHEAST]"] = adjacencies["[SOUTHEAST]"] && adjacencies["[SOUTH]"] && adjacencies["[EAST]"]
-
-	return adjacencies
-/obj/structure/flora/newleaf/proc/arborlay(dir, edgeicon, offset = FALSE)
-	var/add
-	var/neighbor_y = 0
-	var/neighbor_x = 0
-	switch(dir)
-		if(NORTH)
-			add =NORTH
-			neighbor_y = 32
-		if(SOUTH)
-			add =SOUTH
-			neighbor_y = -32
-		if(EAST)
-			add =EAST
-			neighbor_x = 32
-		if(WEST)
-			add =WEST
-			neighbor_x = -32
-		if(NORTHWEST)
-			add = NORTHWEST
-			neighbor_y =32
-			neighbor_x = -32
-		if(SOUTHWEST)
-			add = SOUTHWEST
-			neighbor_y = -32
-			neighbor_x = -32
-		if(SOUTHEAST)
-			add = SOUTHEAST
-			neighbor_y = -32
-			neighbor_x = 32
-		if(NORTHEAST)
-			add = NORTHEAST
-			neighbor_x = 32
-			neighbor_y = 32
-
-
-	var/edge_layer = TURF_DECAL_LAYER
-	var/image/overlay = image(
-		icon,
-		src,
-		"sides-[leaf_season]",
-		edge_layer,
-		add,
-		pixel_x = offset ? neighbor_x : 0,
-		pixel_y = offset ? neighbor_y : 0
-	)
-	overlay.pixel_x = neighbor_x //Needs to be added redundantly or it just doesn't fucking work for some reason
-	overlay.pixel_y = neighbor_y
-	overlay.icon_state = "sides-[leaf_season]"
-	overlays+= overlay
+#define LEAF_EDGE(dir) (1 << (dir))
 
 /obj/structure/flora/newleaf/proc/build_arborlays()
-	var/list/adjacencies = treesmooth()
-
-	if(!length(adjacencies))
+	cut_overlays()
+	var/open_edges = 0
+	for(var/testing_dir in GLOB.alldirs)
+		var/turf/neighbortest = get_step(src, testing_dir)
+		if(!neighbortest || iswallturf(neighbortest) || (locate(/obj/structure/flora/newleaf) in neighbortest))
+			continue
+		open_edges |= LEAF_EDGE(testing_dir)
+	if(!open_edges)
 		return
-	if(adjacencies["[NORTH]"])
-		arborlay(NORTH)
-	if(adjacencies["[SOUTH]"])
-		arborlay(SOUTH)
-	if(adjacencies["[EAST]"])
-		arborlay(EAST)
-	if(adjacencies["[WEST]"])
-		arborlay(WEST)
-	if(adjacencies["[NORTHWEST]"])
-		arborlay(NORTHWEST)
-	if(adjacencies["[NORTHEAST]"])
-		arborlay(NORTHEAST)
-	if(adjacencies["[SOUTHEAST]"])
-		arborlay(SOUTHEAST)
-	if(adjacencies["[SOUTHWEST]"])
-		arborlay(SOUTHWEST)
+	var/north = open_edges & LEAF_EDGE(NORTH)
+	var/south = open_edges & LEAF_EDGE(SOUTH)
+	var/east = open_edges & LEAF_EDGE(EAST)
+	var/west = open_edges & LEAF_EDGE(WEST)
+	var/list/edges = list()
+	if(north)
+		edges += edge_overlay(NORTH)
+	if(south)
+		edges += edge_overlay(SOUTH)
+	if(east)
+		edges += edge_overlay(EAST)
+	if(west)
+		edges += edge_overlay(WEST)
+	if(north && west && (open_edges & LEAF_EDGE(NORTHWEST)))
+		edges += edge_overlay(NORTHWEST)
+	if(north && east && (open_edges & LEAF_EDGE(NORTHEAST)))
+		edges += edge_overlay(NORTHEAST)
+	if(south && east && (open_edges & LEAF_EDGE(SOUTHEAST)))
+		edges += edge_overlay(SOUTHEAST)
+	if(south && west && (open_edges & LEAF_EDGE(SOUTHWEST)))
+		edges += edge_overlay(SOUTHWEST)
+	if(length(edges))
+		overlays += edges
+
+#undef LEAF_EDGE

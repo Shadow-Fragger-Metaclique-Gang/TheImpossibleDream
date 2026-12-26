@@ -104,8 +104,8 @@
 
 /datum/status_effect/incapacitating/sleeping/on_remove()
 	if(ishuman(owner))
-		SSdroning.play_area_sound(get_area(src), owner.client)
-		SSdroning.play_loop(get_area(src), owner.client)
+		SSdroning.play_area_sound(get_area(owner), owner.client)
+		SSdroning.play_loop(get_area(owner), owner.client)
 	. = ..()
 
 /datum/status_effect/incapacitating/sleeping/Destroy()
@@ -239,7 +239,7 @@
 		var/obj/effect/temp_visual/dir_setting/bloodsplatter/splatter = new(T, d)
 		var/mob/living/L = owner
 		splatter.set_blood_color(L?.get_blood_color())
-	playsound(T, "desceration", 100, TRUE, -1)
+	playsound(owner, "desceration", 100, TRUE, -1)
 
 /datum/status_effect/neck_slice
 	// [SURREALIS-ADD] - PLASMA_OPTS

@@ -18,6 +18,6 @@
 	if(!do_after(user, 3 SECONDS))
 		return FALSE
 	user.say("Baotha, fill my cup with endless mirth!")
-	playsound(circle.loc, 'sound/misc/evilevent.ogg', 100, FALSE, -1)
+	playsound(circle, 'sound/misc/evilevent.ogg', 100, FALSE, -1)
 	user.apply_status_effect(/datum/status_effect/joybringer)
 	return TRUE

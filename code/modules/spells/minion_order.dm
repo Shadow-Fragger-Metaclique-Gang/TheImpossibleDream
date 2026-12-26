@@ -7,7 +7,7 @@
 	Cast on an enemy: Order all minions to attack that target.<br>\
 	Cast on one of your minions: Toggle its stance between retaliate-only and attack-all-strangers.<br>\
 	<br>\
-	Does not affect carbon mobs."
+	Only mindless servants obey."
 	button_icon = 'icons/mob/actions/roguespells.dmi'
 	button_icon_state = "raiseskele"
 	cast_range = 12
@@ -21,13 +21,19 @@
 	sound = null
 	var/order_range = 12
 
+/mob/living/proc/heeds_orders()
+	return HAS_TRAIT(src, TRAIT_CONJURED_SUMMON)
+
+/mob/living/simple_animal/heeds_orders()
+	return TRUE
+
 /datum/action/cooldown/spell/minion_order/cast(atom/cast_on)
 	. = ..()
 	var/faction_tag = "[owner.mind.current.real_name]_faction"
 
-	if(ismob(cast_on) && (istype(cast_on, /mob/living/simple_animal) || HAS_TRAIT(cast_on, TRAIT_CONJURED_SUMMON)))
+	if(isliving(cast_on))
 		var/mob/living/minion = cast_on
-		if(faction_tag in minion.faction)
+		if(minion.heeds_orders() && (faction_tag in minion.faction))
 			process_minions(order_type = "toggle_stance", target = minion, faction_tag = faction_tag)
 			return TRUE
 
@@ -54,9 +60,8 @@
 	var/count = 0
 	var/msg = ""
 
-	for(var/mob/other_mob in oview(order_range, owner))
-		if((istype(other_mob, /mob/living/simple_animal) || HAS_TRAIT(other_mob, TRAIT_CONJURED_SUMMON)) && !other_mob.client)
-			var/mob/living/minion = other_mob
+	for(var/mob/living/minion in oview(order_range, owner))
+		if(minion.heeds_orders() && !minion.client)
 			if(!minion.has_ai_brain())
 				continue
 

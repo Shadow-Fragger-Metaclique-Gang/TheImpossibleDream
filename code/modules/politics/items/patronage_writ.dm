@@ -51,7 +51,7 @@
 	roster += user
 	user.visible_message(span_notice("[user] signs the roll."), \
 		span_notice("I'm an agent of [faction_label]."))
-	playsound(get_turf(user), 'sound/misc/gold_license.ogg', 60, FALSE, -1)
+	playsound(user, 'sound/misc/gold_license.ogg', 60, FALSE, -1)
 	log_admin("PATRONAGE GRANTED: [key_name(user)] enrolled as [granted_trait].")
 	qdel(src)
 

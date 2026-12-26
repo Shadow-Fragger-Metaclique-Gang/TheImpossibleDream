@@ -3,8 +3,7 @@
 	name = "Dragon's Breath"
 	expose_caster_on_deflect = FALSE
 	desc = "Let loose a wide cone of flame that erupts forward, burning everything in its path and pushing back anyone it hits. \
-	The windup leaves you committed and wide open.\n\
-	Fire spells apply scorched effects - at 4 scorched, an armor piercing wound is applied to the head or chest: whichever you are aiming at, and randomly if aiming elsewhere."
+	The windup leaves you committed and wide open."
 	button_icon_state = "fire_blast"
 	sound = 'sound/magic/fireball.ogg'
 	spell_color = GLOW_COLOR_FIRE
@@ -39,7 +38,7 @@
 	var/sweep_by_ring = FALSE
 	var/ignite_pattern = TRUE
 	var/push_dist = 2
-	var/scorch_stacks = 1
+	var/ignite_strength = 1
 
 /datum/action/cooldown/spell/telegraphed_strike/dragons_breath/proc/cone_rings()
 	var/list/rings = list()
@@ -63,8 +62,8 @@
 	return flat
 
 /datum/action/cooldown/spell/telegraphed_strike/dragons_breath/on_hit_target(mob/living/H, mob/living/L, facing)
-	if(scorch_stacks)
-		apply_scorch_stack(L, scorch_stacks)
+	if(ignite_strength)
+		L.set_alight(ignite_strength)
 	if(!push_dist)
 		return
 	var/push_dir = get_dir(H, L)

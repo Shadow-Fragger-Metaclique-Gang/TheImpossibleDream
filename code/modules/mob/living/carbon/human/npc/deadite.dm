@@ -5,45 +5,61 @@
 
 /mob/living/carbon/human/species/npc/deadite/Initialize(mapload)
 	. = ..()
-	//picked from a list because 1: Races that look better w/deaditing here 2: We need deadite infectable races for immersion's sake I.E not sun elves 3: we can bias towards common azurian races
-	//Yes it requires spamming the list with several entries to weight it, if you can do better. please do so. this sucks.
-	var/species = list(
-		/datum/species/human/northern,
-		/datum/species/human/northern,
-		/datum/species/human/northern,
-		/datum/species/human/northern,
-		/datum/species/elf/wood, //Extra bias towards humens and elves/half elves Because deadites are locals likely
-		/datum/species/elf/wood,
-		/datum/species/elf/wood,
-		/datum/species/elf/wood,
-		/datum/species/human/halfelf,
-		/datum/species/human/halfelf,
-		/datum/species/human/halfelf,
-		/datum/species/human/halfelf,
-		/datum/species/dwarf/mountain, //Racial bias ticks of w/other races from here on
-		/datum/species/goblinp,
-		/datum/species/elf/dark,
-		/datum/species/aasimar,
-		/datum/species/halforc,
-		/datum/species/tieberian,
-		/datum/species/anthromorph,
-		/datum/species/anthromorphsmall,
-		/datum/species/demihuman,
-		/datum/species/akula,
-		/datum/species/moth,
-		/datum/species/tabaxi,
-		/datum/species/vulpkanin,
-		/datum/species/vulpkanin,
-		/datum/species/dracon,
+	// This used to build a new list full of duplicate entries to pick() from.
+	// Instead, we now use pickweight() to select from a static list of species with weights.
+	// I don't even like writing comments, but if anyone reads this, please remember how it
+	// was done and do it correctly in the future. - Plasmatik
+	var/static/list/species_weights = list(
+		/datum/species/human/northern = 4,
+		/datum/species/elf/wood = 4,
+		/datum/species/human/halfelf = 4,
+		/datum/species/dwarf/mountain = 1,
+		/datum/species/goblinp = 1,
+		/datum/species/elf/dark = 1,
+		/datum/species/aasimar = 1,
+		/datum/species/halforc = 1,
+	)
+	// These species are removed from horde mode for ruining the vibe by being too cute.
+	var/static/list/cute_species_weights = list(
+		/datum/species/tieberian = 1,
+		/datum/species/anthromorph = 1,
+		/datum/species/anthromorphsmall = 1,
+		/datum/species/demihuman = 1,
+		/datum/species/akula = 1,
+		/datum/species/moth = 1,
+		/datum/species/tabaxi = 1,
+		/datum/species/vulpkanin = 2,
+		/datum/species/dracon = 1,
 	)
 
-	set_species(pick(species))
+	set_species(pickweight(SShorde.enabled ? species_weights : species_weights + cute_species_weights))
 	gender = pick(MALE, FEMALE)
 	dna.species.handle_body(src)
 	dna.species.random_character(src)
 	//Random voices, this can probably be more random-ish but it'll do for now
 	random_voice_NPC()
 	random_hair_NPC()
+	var/static/list/unkempt_hairstyles = list(
+		/datum/sprite_accessory/hair/head/balding,
+		/datum/sprite_accessory/hair/head/thinning,
+		/datum/sprite_accessory/hair/head/thinningfront,
+		/datum/sprite_accessory/hair/head/thinningrear,
+		/datum/sprite_accessory/hair/head/forsaken,
+		/datum/sprite_accessory/hair/head/badlycut,
+		/datum/sprite_accessory/hair/head/bedheadlong,
+		/datum/sprite_accessory/hair/head/bedheadlongest,
+		/datum/sprite_accessory/hair/head/sodden,
+		/datum/sprite_accessory/hair/head/strand,
+		/datum/sprite_accessory/hair/head/ghast,
+		/datum/sprite_accessory/hair/head/unkempt_curls,
+		/datum/sprite_accessory/hair/head/messylocs,
+		/datum/sprite_accessory/hair/head/mediumessy,
+		/datum/sprite_accessory/hair/head/halfshave_messy,
+	)
+	var/datum/bodypart_feature/hair/head/hair = get_bodypart_feature_of_slot(BODYPART_FEATURE_HAIR)
+	if(hair)
+		hair.accessory_type = prob(50) ? /datum/sprite_accessory/hair/head/bald : pick(unkempt_hairstyles)
+		update_body()
 
 	var/list/deadite_firstnames = world.file2list("strings/rt/names/other/deaditenpcfirst.txt")
 	var/list/deadite_lastnames	= world.file2list("strings/rt/names/other/deaditenpclast.txt")
@@ -56,7 +72,46 @@
 /mob/living/carbon/human/species/npc/deadite/after_creation()
 	. = ..()
 	equipOutfit(new /datum/outfit/job/roguetown/deadite)
+	if(prob(50))
+		wardrobe_malfunction()
 	make_deadite()
+
+/mob/living/carbon/human/species/npc/deadite/proc/wardrobe_malfunction()
+	var/list/tearable = list()
+	for(var/obj/item/clothing/garment in list(wear_shirt, wear_armor, wear_pants))
+		if(!garment.nodismemsleeves && (garment.r_sleeve_status == SLEEVE_NORMAL || garment.l_sleeve_status == SLEEVE_NORMAL))
+			tearable += garment
+	if(wear_shirt && (!length(tearable) || prob(33)))
+		qdel(wear_shirt)
+		return
+	if(!length(tearable))
+		return
+	var/obj/item/clothing/garment = pick(tearable)
+	var/right = garment.r_sleeve_status == SLEEVE_NORMAL && (garment.l_sleeve_status != SLEEVE_NORMAL || prob(50))
+	garment.tear_sleeve(right)
+	if(prob(50))
+		garment.tear_sleeve(!right)
+
+/obj/item/clothing/proc/tear_sleeve(right)
+	if(right)
+		if(r_sleeve_status != SLEEVE_NORMAL)
+			return FALSE
+		r_sleeve_status = SLEEVE_TORN
+	else
+		if(l_sleeve_status != SLEEVE_NORMAL)
+			return FALSE
+		l_sleeve_status = SLEEVE_TORN
+	torn_sleeve_number++
+	switch(right ? r_sleeve_zone : l_sleeve_zone)
+		if(BODY_ZONE_R_ARM)
+			body_parts_covered &= ~ARM_RIGHT
+		if(BODY_ZONE_L_ARM)
+			body_parts_covered &= ~ARM_LEFT
+		if(BODY_ZONE_R_LEG)
+			body_parts_covered &= ~LEG_RIGHT
+		if(BODY_ZONE_L_LEG)
+			body_parts_covered &= ~LEG_LEFT
+	return TRUE
 
 /datum/outfit/job/roguetown/deadite/pre_equip(mob/living/carbon/human/H)
 	..()
@@ -198,7 +253,7 @@
 	mob_timers["puke"] = world.time
 	vomit(1, blood = TRUE, stun = FALSE)
 	src.infected = TRUE //Is this in use? Just in case it is
-	apply_status_effect(/datum/status_effect/zombie_infection, 5 MINUTES, FALSE)
+	apply_status_effect(/datum/status_effect/zombie_infection, 5 MINUTES)
 	return zombie_antag
 
 /mob/living/carbon/human/proc/wake_zombie()

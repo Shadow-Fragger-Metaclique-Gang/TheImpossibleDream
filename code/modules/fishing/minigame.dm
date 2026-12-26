@@ -664,12 +664,12 @@ GLOBAL_LIST_EMPTY(fishing_challenges_by_user)
 /datum/fishing_challenge/proc/play_effect_sound(effect, active)
 	switch(effect)
 		if("antigrav")
-			var/sound/jump_sound = sound('sound/effects/arcade_jump.ogg', volume = 50)
+			var/sound/jump_sound = sound('sound/effects/arcade_jump.ogg', volume = overall_volume(user, 50))
 			if(!active)
 				jump_sound.frequency = -1
 			SEND_SOUND(user, jump_sound)
 		if("camo")
-			SEND_SOUND(user, sound(active ? 'sound/effects/nightmare_poof.ogg' : 'sound/effects/nightmare_reappear.ogg', volume = 15))
+			SEND_SOUND(user, sound(active ? 'sound/effects/nightmare_poof.ogg' : 'sound/effects/nightmare_reappear.ogg', volume = overall_volume(user, 15)))
 
 /// The visual that appears over the fishing spot
 /obj/effect/fishing_float

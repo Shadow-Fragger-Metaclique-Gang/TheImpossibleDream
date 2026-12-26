@@ -478,7 +478,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 				source.plane = old_plane
 	to_chat(src, span_ghostalert("<a href=?src=[REF(src)];reenter=1>(Click to re-enter)</a>"))
 	if(sound)
-		SEND_SOUND(src, sound(sound))
+		SEND_SOUND(src, sound(sound, volume = overall_volume(src)))
 
 /mob/dead/observer/proc/dead_tele()
 	set name = "Teleport"
@@ -661,7 +661,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	if(trapped)
 		return
 	var/bt = world.time
-	SEND_SOUND(src, sound('sound/misc/notice (2).ogg'))
+	SEND_SOUND(src, sound('sound/misc/notice (2).ogg', volume = overall_volume(src)))
 	// [SURREALIS-EDIT] - LORE
 	// if(alert(src, "You have been summoned you to destroy Azuria!", "Join the Horde", "Yes", "No") == "Yes") // SURREALIS-EDIT - ORIGINAL
 	if(alert(src, "You have been summoned you to destroy the foul Pharos!", "Join the Horde", "Yes", "No") == "Yes")

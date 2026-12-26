@@ -1,11 +1,46 @@
-/datum/looping_sound/instrument
-	mid_length = 2400 // 4 minutes for some reason. better would be each song having a specific length
+/datum/looping_sound/music/instrument
+	mid_length = 120000 // Unused, start_sound_loop() sets no re-fire timer and the song plays or repeats natively
 	volume = 100
 	extra_range = 5
-	persistent_loop = TRUE
-	var/stress2give = /datum/stressevent/music
-	sound_group = /datum/sound_group/instruments //reserves sound channels for up to 10 instruments at a time
-	filter_pref = SOUND_INSTRUMENTS
+	/// Uses a sound token with an allocated playback channel
+	use_sound_tokens = TRUE
+	/// Player-selected song repetition, applied through sound.repeat
+	var/loop_song = TRUE
+	/// Shared REALTIMEOFDAY anchor for band starts. Identical stamps keep members in lockstep
+	var/sync_start_time
+	/// Stock replacement songs for uploads, keyed by song name
+	var/list/stand_in_songs
+	/// Suppresses replacement songs after another band member has claimed the band's stock song.
+	/// Clear after start() so later solo playback can use a replacement
+	var/band_follower = FALSE
+
+/datum/looping_sound/music/instrument/configure_token(datum/sound_token/token)
+	..()
+	token.on_listener_audible = null
+	token.stand_in_songs = band_follower ? null : stand_in_songs
+	if(sync_start_time)
+		token.start_time = sync_start_time
+
+/// One token per song and no re-fire timer. The song repeats natively when loop_song is set, or
+/// ends and sits silent until stopped
+/datum/looping_sound/music/instrument/start_sound_loop()
+	loop_started = TRUE
+	play(resolve_single_sound() || get_sound(), repeat_sound = loop_song)
+
+/**
+ * Starts instrument playback. Returns FALSE if no sound channel is available.
+ *
+ * For bands, callers try the leader first and assign the stock replacement song to the first member
+ * that starts successfully. Set band_follower for later members, then clear it after this call so
+ * subsequent solo playback can use a replacement song.
+ */
+/datum/looping_sound/music/instrument/start(atom/on_behalf_of, sync_anchor)
+	sync_start_time = sync_anchor
+	..(on_behalf_of)
+	if(!sound_token_instance)
+		stop()
+		return FALSE
+	return TRUE
 
 /obj/item/rogue/instrument
 	name = ""
@@ -19,7 +54,7 @@
 	throw_range = 4
 	var/lastfilechange = 0
 	var/curvol = 100
-	var/datum/looping_sound/instrument/soundloop
+	var/datum/looping_sound/music/instrument/soundloop
 	var/list/song_list = list()
 	var/note_color = "#7f7f7f"
 	var/groupplaying = FALSE
@@ -51,6 +86,8 @@
 
 /obj/item/rogue/instrument/Initialize(mapload)
 	soundloop = new(src, FALSE)
+	// Before any upload joins song_list, so the copy holds the stock songs alone
+	soundloop.stand_in_songs = song_list.Copy()
 	. = ..()
 
 /obj/item/rogue/instrument/Destroy()
@@ -178,13 +215,14 @@
 				user.remove_status_effect(/datum/status_effect/buff/playing_music)
 				return
 			if(curfile)
-				playing = TRUE
 				soundloop.set_mid_sounds(list(curfile))
-				soundloop.mid_length = rustg_sound_length("[curfile]")
 				// [SURREALIS-EDIT] - NEW_SPECIES
 				// soundloop.start() // SURREALIS-EDIT - ORIGINAL
-				soundloop.start(not_held ? user : null) // an instrument inside an organ sits in nullspace, so the singer is the source
+				if(!soundloop.start(not_held ? user : null)) // an instrument inside an organ sits in nullspace, so the singer is the source
+					to_chat(user, span_warning("Could not play - no sound channels available. Try again in a moment."))
+					return
 				// [/SURREALIS-EDIT]
+				playing = TRUE
 				user.apply_status_effect(/datum/status_effect/buff/playing_music, stressevent, note_color)
 				// [SURREALIS-ADD] - NEW_SPECIES
 				if(not_held)
@@ -217,15 +255,29 @@
 				bandmates += potentialbandmates
 				instrumentsintheband += theirinstrument
 			if(do_after(user, 1))
+				var/sync_anchor = REALTIMEOFDAY // token playback clocks run on real time
+				// Try the leader first, but only a successful start claims the band's stand in.
+				var/leader_index = instrumentsintheband.Find(src)
+				if(leader_index > 1)
+					instrumentsintheband.Swap(1, leader_index)
+				var/stand_in_assigned = FALSE
 				for(var/obj/item/rogue/instrument/bandinstrumentsband in instrumentsintheband)
 					if(!bandinstrumentsband.curfile)
 						continue
+					bandinstrumentsband.soundloop.stress2give = stressevent
+					bandinstrumentsband.soundloop.set_mid_sounds(list(bandinstrumentsband.curfile))
+					bandinstrumentsband.soundloop.band_follower = stand_in_assigned
+					var/started = bandinstrumentsband.soundloop.start(null, sync_anchor)
+					// The token is configured by now, and a later solo play must not inherit the flag
+					bandinstrumentsband.soundloop.band_follower = FALSE
+					if(!started)
+						var/mob/band_holder = bandinstrumentsband.loc
+						if(isliving(band_holder))
+							to_chat(band_holder, span_warning("Could not play [bandinstrumentsband.name] - no sound channels available."))
+						continue
+					stand_in_assigned = TRUE
 					bandinstrumentsband.playing = TRUE
 					bandinstrumentsband.groupplaying = TRUE
-					bandinstrumentsband.soundloop.stress2give = stressevent
-					bandinstrumentsband.soundloop.mid_length = rustg_sound_length("[bandinstrumentsband.curfile]")
-					bandinstrumentsband.soundloop.set_mid_sounds(list(bandinstrumentsband.curfile))
-					bandinstrumentsband.soundloop.start()
 				for(var/mob/living/carbon/human/A in bandmates)
 					A.apply_status_effect(/datum/status_effect/buff/playing_music, stressevent, note_color)
 

@@ -18,6 +18,7 @@
 	var/deployed = 0
 	var/deploy_speed = 2 SECONDS
 	var/refund_bag = TRUE
+	var/datum/weakref/placer
 	resistance_flags = FLAMMABLE
 	grid_height = 32
 	grid_width = 32
@@ -49,6 +50,7 @@
 		name = "bait"
 		icon_state = "[icon_state]1"
 		deployed = 1
+		placer = WEAKREF(user)
 
 /obj/item/bait/attack_hand(mob/user)
 	if(deployed)
@@ -101,6 +103,8 @@
 									if(prob(75))
 										M = GLOB.animal_to_undead[M]
 							new M(T)
+							var/mob/hunter = placer?.resolve()
+							hunter?.earn_stat(STATKEY_PER, GROWTH_FIND)
 							if(refund_bag)
 								if(prob(66))
 									new /obj/item/storage/roguebag/crafted(T)

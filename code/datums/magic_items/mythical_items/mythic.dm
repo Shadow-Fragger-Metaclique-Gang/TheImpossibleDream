@@ -17,6 +17,7 @@
 		return
 	if(isliving(target))
 		var/mob/living/targeted = target
+		targeted.start_harm(user, source)
 		targeted.adjust_fire_stacks(10)
 		targeted.ignite_mob()
 		targeted.visible_message(span_danger("[source] sets [targeted] on fire!"))
@@ -31,6 +32,7 @@
 	if(isliving(firer) && isliving(target))
 		var/mob/living/damaging = target
 		if(damaging.stat != DEAD)
+			damaging.start_harm(firer, fired_from)
 			damaging.adjust_fire_stacks(10)
 			damaging.ignite_mob()
 			damaging.visible_message(span_danger("[fired_from] sets [damaging] on fire!"))
@@ -40,6 +42,7 @@
 	if(world.time < src.last_used + INFERNAL_FLAME_COOLDOWN)
 		return
 	if(isliving(attacker) && attacker != owner)
+		attacker.start_harm(owner, I)
 		attacker.adjust_fire_stacks(10)
 		attacker.ignite_mob()
 		attacker.visible_message(span_danger("[I] sets [attacker] on fire!"))

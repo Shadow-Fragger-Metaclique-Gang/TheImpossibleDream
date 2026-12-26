@@ -11,7 +11,8 @@
 	user.jump_action(target)
 
 /mob/living/proc/jump_action(atom/A)
-	if(istype(get_turf(src), /turf/open/water))
+	var/turf/standing_on = get_turf(src)
+	if(istype(standing_on, /turf/open/water) && !PLATFORM_OVER_LIQUID(standing_on))
 		to_chat(src, span_warning("I can't jump while floating."))
 		return FALSE
 
@@ -102,7 +103,7 @@
 	var/prev_pixel_z = pixel_z
 	var/prev_transform = transform
 	var/flip_angle = flip_direction ? 120 : -120
-	animate(src, pixel_z = pixel_z + 6, transform = turn(transform, flip_angle), time = 1)
+	animate(src, pixel_z = pixel_z + 6, transform = turn(transform, flip_angle), time = 1, tag = "jump")
 	animate(transform = turn(transform, flip_angle), time=1)
 	animate(pixel_z = prev_pixel_z, transform = turn(transform, flip_angle), time=1)
 	animate(transform = prev_transform, time = 0)
@@ -129,11 +130,16 @@
 		if(do_a_flip)
 			do_flip_animation()
 		else
-			animate(src, pixel_z = pixel_z + 6, time = 1)
+			animate(src, pixel_z = pixel_z + 6, time = 1, tag = "jump")
 			animate(pixel_z = prev_pixel_z, transform = turn(transform, pick(-12, 0, 12)), time=2)
 			animate(transform = prev_transform, time = 0)
 
 		is_jumping = TRUE // Mark as jumping to differentiate from being thrown
+		earn_stat(STATKEY_WIL, GROWTH_JUMP)
+		if(ckey && ishuman(src))
+			var/mob/living/carbon/human/leaper = src
+			if(leaper.npc_gap_between(get_turf(src), get_turf(A)))
+				earn_stat(STATKEY_SPD, GROWTH_CLIMB)
 // [SURREALIS-EDIT] - THROWING_REFACTOR - Turn this into a callback to make it less laggy.
 /* ORIGINAL
 		if(jextra)
@@ -159,7 +165,7 @@
 		throw_at(A, jrange, 1, src, spin = FALSE, callback = CALLBACK(src, PROC_REF(after_jump)), extra = jextra)
 // [/SURREALIS-EDIT]
 	else
-		animate(src, pixel_z = pixel_z + 6, time = 1)
+		animate(src, pixel_z = pixel_z + 6, time = 1, tag = "jump")
 		animate(pixel_z = prev_pixel_z, transform = turn(transform, pick(-12, 0, 12)), time=2)
 		animate(transform = prev_transform, time = 0)
 		is_jumping = TRUE
@@ -215,7 +221,7 @@
 /// Performs a jump. Used by the jump MMB intent. Returns TRUE if a jump was performed.
 /mob/living/proc/can_jump(atom/A)
 	var/turf/our_turf = get_turf(src)
-	if(istype(our_turf, /turf/open/water))
+	if(istype(our_turf, /turf/open/water) && !PLATFORM_OVER_LIQUID(our_turf))
 		to_chat(src, span_warning("I'm floating in [our_turf]."))
 		return FALSE
 	if(!A || QDELETED(A) || !A.loc)

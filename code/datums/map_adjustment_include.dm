@@ -7,3 +7,4 @@
 */
 
 #include "..\..\_maps\map_files\roguetest\map_adjustment_roguetest.dm"
+#include "..\..\_maps\map_files\hordemode\map_adjustment_hordemode.dm"

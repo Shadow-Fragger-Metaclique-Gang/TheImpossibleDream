@@ -297,6 +297,7 @@
 				return
 
 	if(I && !blocked)
+		start_harm(throwingdatum?.thrower || I.thrownby, I, TRUE)
 		if(((throwingdatum ? throwingdatum.speed : I.throw_speed) >= EMBED_THROWSPEED_THRESHOLD) || I.embedding.embedded_ignore_throwspeed_threshold)
 			if(can_embed(I) && prob(I.embedding.embed_chance) && !HAS_TRAIT(src, TRAIT_PIERCEIMMUNE))
 				//throw_alert("embeddedobject", /atom/movable/screen/alert/embeddedobject)
@@ -349,7 +350,8 @@
 	SSblackbox.record_feedback("tally", "zone_targeted", 1, useder)
 
 	// the attacked_by code varies among species
-	return dna.species.spec_attacked_by(I, user, affecting, used_intent, src, useder)
+	. = dna.species.spec_attacked_by(I, user, affecting, used_intent, src, useder)
+	finish_harm(user)
 
 /mob/living/carbon/human/attack_hand(mob/user)
 	if(..())	//to allow surgery to return properly.
@@ -389,20 +391,25 @@
 			SEND_SIGNAL(M, COMSIG_MOB_AFTERATTACK_SUCCESS, src, affecting)
 			affecting.bodypart_attacked_by(M.a_intent.blade_class, damage - armor, M, dam_zone, crit_message = TRUE)
 		*/
-		var/ap = (M.d_type == "blunt") ? 0 : M.armor_penetration
-		var/armor = run_armor_check(affecting, M.d_type, armor_penetration = ap, damage = damage)
+		var/datum/intent/strike = M.choose_strike(src, affecting, damage)
+		var/strike_type = M.strike_damage_type(strike)
+		var/ap = M.strike_penetration(strike, strike_type)
+		start_harm(M, null, TRUE)
+		var/armor = run_armor_check(affecting, strike_type, armor_penetration = ap, damage = damage)
 		next_attack_msg.Cut()
 
-		var/actual_damage = armor_reduced_damage(damage, armor, M.d_type)
+		var/actual_damage = armor_reduced_damage(damage, armor, strike_type)
+		describe_harm(dam_zone, damage, armor, ap, actual_damage)
 		var/nodmg = FALSE
-		if(!apply_damage(actual_damage, M.melee_damage_type, affecting, 0))
+		if(!apply_damage(actual_damage, M.melee_damage_type, affecting, 0, wounds_handled = !!(affecting && strike.blade_class)))
 			nodmg = TRUE
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
 			SEND_SIGNAL(M, COMSIG_MOB_AFTERATTACK_SUCCESS, src, affecting)
-			affecting.bodypart_attacked_by(M.a_intent.blade_class, actual_damage, M, dam_zone, crit_message = TRUE)
+			affecting.bodypart_attacked_by(strike.blade_class, actual_damage, M, dam_zone, crit_message = TRUE)
 		// [/SURREALIS-EDIT]
-		var/attack_verb = pick(M.a_intent.attack_verb)
+		finish_harm(M)
+		var/attack_verb = pick(strike.attack_verb)
 		var/hit_area = parse_zone(affecting.body_zone, affecting)
 		visible_message(span_danger("\The [M] [attack_verb] [src] in the [span_combatsecondarybp(hit_area)]![next_attack_msg.Join()]"), \
 					span_danger("\The [M] [attack_verb] me in the [span_userdanger(hit_area)]![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
@@ -745,22 +752,6 @@
 			continue
 		examination += bodypart.check_for_injuries(user, deep_examination)
 
-	// [SURREALIS-ADD] - VRCOMBAT
-	for(var/obj/item/organ/organ as anything in internal_organs)
-		if(organ.damage <= organ.low_threshold)
-			continue
-		var/organ_status
-		if(organ.organ_flags & ORGAN_FAILING)
-			organ_status = span_dead("<B>destroyed</B>")
-		else if(organ.damage > organ.high_threshold)
-			organ_status = span_artery("<B>heavily damaged</B>")
-		else
-			organ_status = span_warning("damaged")
-		examination += span_info("☼ [capitalize(organ.name)] is [organ_status].")
-	for(var/missing_slot in missing_organ_slots())
-		examination += span_info("☼ [capitalize(missing_slot)] is [span_dead("<B>missing</B>")].")
-
-	// [/SURREALIS-ADD]
 	examination += "ø ------------ ø</span>"
 	if(has_status_effect(/datum/status_effect/zombie_infection) || infected)
 		examination += span_boldwarning("[m1] slowly rotting away.")

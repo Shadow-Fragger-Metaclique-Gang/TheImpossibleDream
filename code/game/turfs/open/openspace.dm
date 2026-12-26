@@ -103,7 +103,9 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 	return FALSE
 
 /turf/open/transparent/openspace/can_traverse_safely(atom/movable/traveler)
-	return FALSE
+	var/mob/living/swimmer = traveler
+	var/turf/bed = swim_bed()
+	return isliving(swimmer) && bed && !bed.scalding() && swimmer.dares_swim()
 
 /turf/open/transparent/openspace/proc/CanCoverUp()
 	return can_cover_up
@@ -113,65 +115,74 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 
 /turf/open/transparent/openspace/attack_hand(mob/user)
 	if(isliving(user))
-		var/mob/living/L = user
-		if(L.stat != CONSCIOUS)
-			return
-		var/turf/target = get_step_multiz(src, DOWN)
-		if(!target)
-			to_chat(user, span_warning("I can't climb there."))
-			return
-		if(!user.can_zTravel(target, DOWN, src))
-			to_chat(user, span_warning("I can't climb here."))
-			return
-		if(!L.start_climb())
-			return
+		climb_down(user)
+
+/turf/open/transparent/openspace/proc/climb_down(mob/living/user)
+	var/mob/living/L = user
+	if(L.stat != CONSCIOUS)
+		return
+	var/turf/target = get_step_multiz(src, DOWN)
+	if(!target)
+		to_chat(user, span_warning("I can't climb there."))
+		return
+	if(!user.can_zTravel(target, DOWN, src))
+		to_chat(user, span_warning("I can't climb here."))
+		return
+	if(!L.start_climb())
+		return
+	if(user.m_intent != MOVE_INTENT_SNEAK)
+		playsound(user, 'sound/foley/climb.ogg', 100, TRUE)
+	user.visible_message(span_warning("[user] starts to climb down."), span_warning("I start to climb down."))
+	var/climber2wall_dir = get_dir(src, L)
+	var/climbed = do_after(L, (HAS_TRAIT(L, TRAIT_WOODWALKER) ? 15 : 30), target = src, extra_checks = L.climb_check_callback())
+	L.end_climb()
+	if(climbed)
 		if(user.m_intent != MOVE_INTENT_SNEAK)
 			playsound(user, 'sound/foley/climb.ogg', 100, TRUE)
-		user.visible_message(span_warning("[user] starts to climb down."), span_warning("I start to climb down."))
-		var/climber2wall_dir = get_dir(src, L)
-		var/climbed = do_after(L, (HAS_TRAIT(L, TRAIT_WOODWALKER) ? 15 : 30), target = src, extra_checks = L.climb_check_callback())
-		L.end_climb()
-		if(climbed)
-			if(user.m_intent != MOVE_INTENT_SNEAK)
-				playsound(user, 'sound/foley/climb.ogg', 100, TRUE)
-			var/pulling = user.pulling
-			var/mob/living/carbon/human/climber = user
-			var/baseline_stamina_cost = 30
-			var/climb_gear_bonus = 1
-			if((istype(climber.backr, /obj/item/clothing/climbing_gear)) || (istype(climber.backl, /obj/item/clothing/climbing_gear)))
-				climb_gear_bonus = 2
-			var/climbing_skill = max(climber.get_skill_level(/datum/skill/misc/climbing), SKILL_LEVEL_NOVICE)
-			var/stamina_cost_final = round(((baseline_stamina_cost / climbing_skill) / climb_gear_bonus), 1)
-			if(ismob(pulling))
-				user.pulling.forceMove(target)
-			var/climber_armor_class = climber.highest_ac_worn()
-			var/hadflying = (user.movement_type & FLYING)
-			if((climber_armor_class <= ARMOR_CLASS_LIGHT) && !(ismob(pulling))) // if our armour is not light or none OR we are pulling someone OR we're a literal zombie we eat shit and die and can't climb vertically at all, except for 'vaulting' aka we got a sold turf we can walk on in front of us
-				user.movement_type |= FLYING
-			// [SURREALIS-EDIT] - VRCOMBAT
-			// L.stamina_add(stamina_cost_final) // SURREALIS-EDIT - ORIGINAL
-			L.stamina_add(stamina_cost_final, skill_used = /datum/skill/misc/climbing)
+		var/pulling = user.pulling
+		var/mob/living/carbon/human/climber = ishuman(user) ? user : null
+		var/baseline_stamina_cost = 30
+		var/climb_gear_bonus = 1
+		if(climber && ((istype(climber.backr, /obj/item/clothing/climbing_gear)) || (istype(climber.backl, /obj/item/clothing/climbing_gear))))
+			climb_gear_bonus = 2
+		var/climbing_skill = max(L.get_skill_level(/datum/skill/misc/climbing), SKILL_LEVEL_NOVICE)
+		var/stamina_cost_final = round(((baseline_stamina_cost / climbing_skill) / climb_gear_bonus), 1)
+		if(ismob(pulling))
+			user.pulling.forceMove(target)
+		var/climber_armor_class = climber ? climber.highest_ac_worn() : ARMOR_CLASS_NONE
+		var/hadflying = (user.movement_type & FLYING)
+		if((climber_armor_class <= ARMOR_CLASS_LIGHT) && !(ismob(pulling))) // if our armour is not light or none OR we are pulling someone OR we're a literal zombie we eat shit and die and can't climb vertically at all, except for 'vaulting' aka we got a sold turf we can walk on in front of us
+			// [SURREALIS-EDIT] - LIQUIDS
+			// user.movement_type |= FLYING // SURREALIS-EDIT - ORIGINAL
+			user.setMovetype(user.movement_type | FLYING)
 			// [/SURREALIS-EDIT]
-			user.forceMove(target)
-			if(!hadflying)
-				user.movement_type &= ~FLYING
-			if(istype(user.loc, /turf/open/transparent/openspace)) // basically only apply this slop after we moved. if we are hovering on the openspace turf, then good, we are doing an 'active climb' instead of the usual vaulting action
-				climber.wallpressed = climber2wall_dir
-				switch(climber2wall_dir)// we are pressed against the wall after all that shit and are facing it, also hugging it too bcoz sou
-					if(NORTH)
-						climber.setDir(NORTH)
-						climber.set_mob_offsets("wall_press", _x = 0, _y = 20)
-					if(SOUTH)
-						climber.setDir(SOUTH)
-						climber.set_mob_offsets("wall_press", _x = 0, _y = -10)
-					if(EAST)
-						climber.setDir(EAST)
-						climber.set_mob_offsets("wall_press", _x = 12, _y = 0)
-					if(WEST)
-						climber.setDir(WEST)
-						climber.set_mob_offsets("wall_press", _x = -12, _y = 0)
-				L.apply_status_effect(/datum/status_effect/debuff/climbing_lfwb)
-			user.start_pulling(pulling,supress_message = TRUE)
+		// [SURREALIS-EDIT] - VRCOMBAT
+		// L.stamina_add(stamina_cost_final) // SURREALIS-EDIT - ORIGINAL
+		L.stamina_add(stamina_cost_final, skill_used = /datum/skill/misc/climbing)
+		// [/SURREALIS-EDIT]
+		user.forceMove(target)
+		if(!hadflying)
+			// [SURREALIS-EDIT] - LIQUIDS
+			// user.movement_type &= ~FLYING // SURREALIS-EDIT - ORIGINAL
+			user.setMovetype(user.movement_type & ~FLYING)
+			// [/SURREALIS-EDIT]
+		if(climber && istype(user.loc, /turf/open/transparent/openspace)) // basically only apply this slop after we moved. if we are hovering on the openspace turf, then good, we are doing an 'active climb' instead of the usual vaulting action
+			climber.wallpressed = climber2wall_dir
+			switch(climber2wall_dir)// we are pressed against the wall after all that shit and are facing it, also hugging it too bcoz sou
+				if(NORTH)
+					climber.setDir(NORTH)
+					climber.set_mob_offsets("wall_press", _x = 0, _y = 20)
+				if(SOUTH)
+					climber.setDir(SOUTH)
+					climber.set_mob_offsets("wall_press", _x = 0, _y = -10)
+				if(EAST)
+					climber.setDir(EAST)
+					climber.set_mob_offsets("wall_press", _x = 12, _y = 0)
+				if(WEST)
+					climber.setDir(WEST)
+					climber.set_mob_offsets("wall_press", _x = -12, _y = 0)
+			L.apply_status_effect(/datum/status_effect/debuff/climbing_lfwb)
+		user.start_pulling(pulling,supress_message = TRUE)
 
 /////////////////////////////////////////////////////////////////////////////////
 ///LIFEWEB-LIKE CLIMBING, DRAG AND DROP URSELF ONTO AN OPENSPACE TURF CHUDDIE///
@@ -242,7 +253,10 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 					if(!(climber_armor_class <= ARMOR_CLASS_LIGHT))
 						climber.visible_message(span_danger("The armor weighs me down!")) // if you can actually shuffle along the wall but wearing heavy armor, you get a grip on it... but fall, as a little treat
 					else
-						climber.movement_type = FLYING // the way this works is that we only really ever fall if we enter the open space turf with GROUND move type, otherwise we can just hover over indefinetely
+						// [SURREALIS-EDIT] - LIQUIDS
+						// climber.movement_type = FLYING // the way this works is that we only really ever fall if we enter the open space turf with GROUND move type, otherwise we can just hover over indefinetely // SURREALIS-EDIT - ORIGINAL
+						climber.setMovetype(FLYING) // the way this works is that we only really ever fall if we enter the open space turf with GROUND move type, otherwise we can just hover over indefinetely
+						// [/SURREALIS-EDIT]
 					if((istype(climber.backr, /obj/item/clothing/climbing_gear)) || (istype(climber.backl, /obj/item/clothing/climbing_gear)))
 						climb_gear_bonus = 2
 					var/stamina_cost_final = round(((baseline_stamina_cost / climbing_skill) / climb_gear_bonus), 1)
@@ -252,7 +266,10 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 					// [/SURREALIS-EDIT]
 					climber.apply_status_effect(/datum/status_effect/debuff/climbing_lfwb) // continious drain of STAMINA and checks to remove the status effect if we are on solid stuff or branches
 					climber.forceMove(climb_target) // while our MOVEMENT TYPE is FLYING, we move onto next tile and can't fall cos of the flying
-					climber.movement_type = GROUND // if we move and it's an empty space tile, we fall. otherwise we either just walk into a wall along which we climb and don't fall, or walk onto a solid turf, like... floor or water
+					// [SURREALIS-EDIT] - LIQUIDS
+					// climber.movement_type = GROUND // if we move and it's an empty space tile, we fall. otherwise we either just walk into a wall along which we climb and don't fall, or walk onto a solid turf, like... floor or water // SURREALIS-EDIT - ORIGINAL
+					climber.setMovetype(GROUND) // if we move and it's an empty space tile, we fall. otherwise we either just walk into a wall along which we climb and don't fall, or walk onto a solid turf, like... floor or water
+					// [/SURREALIS-EDIT]
 					if(climber.m_intent != MOVE_INTENT_SNEAK)
 						playsound(climber, 'sound/foley/climb.ogg', sfx_vol)
 					else
@@ -275,6 +292,7 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 							climber.set_mob_offsets("wall_press", _x = -12, _y = 0)
 					if(climber.mind)
 						climber.mind.add_sleep_experience(/datum/skill/misc/climbing, (climber.STAINT/2), FALSE)
+						climber.earn_stat(STATKEY_WIL, GROWTH_CLIMB)
 
 /turf/open/transparent/openspace/attack_ghost(mob/dead/observer/user)
 	var/turf/target = get_step_multiz(src, DOWN)
@@ -325,6 +343,8 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 		return ..()
 	if(P.original && (P.x == P.original.x && P.y == P.original.y))
 		var/turf/target = get_step_multiz(src, DOWN)
+		while(target?.z > P.aim_z && istype(target, /turf/open/transparent/openspace))
+			target = get_step_multiz(target, DOWN)
 		if(target)
 			P.forceMove(target)
 			P.original = target

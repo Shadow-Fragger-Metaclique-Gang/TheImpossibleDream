@@ -1,0 +1,254 @@
+{
+	"soldier_hired": [
+		"You paid for a sword. Here I am.",
+		"Paid in full. I'll keep to the lodge.",
+		"I'll walk the halls. Shout if something gets in.",
+		"I've guarded worse places than this.",
+		"Show me which door they come through."
+	],
+	"soldier_death": [
+		"Tell them I earned my pay.",
+		"I should have asked for more coin.",
+		"Somebody take my post.",
+		"Hold the door.",
+		"I can't feel my legs."
+	],
+	"soldier_foe": [
+		"Enemy in sight!",
+		"Here they come. Earn your supper.",
+		"One more over here!",
+		"I see it. I'll take it.",
+		"Stand with me and we'll hold."
+	],
+	"soldier_deadite": [
+		"You're dead. Lie down.",
+		"I can smell this one from here.",
+		"Don't let it bite you. I'm not carrying anyone.",
+		"Somebody buried you badly.",
+		"Behead it or destroy its brain, the rest of it doesn't care!"
+	],
+	"soldier_skeleton": [
+		"Bones! Hit them hard and they'll come right apart.",
+		"No meat on this one. Waste of a good edge.",
+		"Looks like you're missing most of yourself.",
+		"What's left of you is still moving. I don't like that.",
+		"Die again, you fool!"
+	],
+	"soldier_haunt": [
+		"I can see through it. Disgusting.",
+		"Nobody told me there would be g-g-ghosts!",
+		"Does steel work on that?",
+		"I charge extra for ghosts.",
+		"Keep away from its hands."
+	],
+	"soldier_dead_beast": [
+		"That animal has been dead a week.",
+		"Don't eat anything we kill tonight.",
+		"Don't let it bite you.",
+		"Put it down again.",
+		"Something chewed on this one before it got up."
+	],
+	"soldier_searaider": [
+		"You rowed all that way just to die here.",
+		"You're a long way from your boat.",
+		"Don't let them take the ale!",
+		"Go home. The sea is behind you.",
+		"I fought your kind on a beach once. You were better on the beach."
+	],
+	"soldier_highwayman": [
+		"You picked a lodge full of swords to rob. Bad choice.",
+		"We have nothing worth stealing. I checked.",
+		"I knew men like you. Buried them, too.",
+		"Drop the blade and run. I won't chase you. Far.",
+		"Thieves! Watch your purses."
+	],
+	"soldier_drow": [
+		"Disgusting Drow! Watch the dark corners.",
+		"Back in your hole, freak.",
+		"Don't let them get behind you.",
+		"I was told the drow stay underground. I was told wrong.",
+		"They're quick. Kill them before they get close."
+	],
+	"soldier_goblin": [
+		"Watch your ankles.",
+		"I own boots taller than you.",
+		"There's never only one goblin.",
+		"Somebody count them. I keep losing track.",
+		"Greenskin! Kick it!"
+	],
+	"soldier_orc": [
+		"A big one, aren't you?",
+		"Die, you filthy greenskin!",
+		"That's not the small kind of greenskin.",
+		"I want double pay for orcs.",
+		"Don't let them through!"
+	],
+	"soldier_troll": [
+		"That is a troll. I was not paid for a troll.",
+		"Don't stand in front of it.",
+		"Troll! Kill that thing at once!",
+		"Is it going to eat us? I don't want to be eaten.",
+		"Aim for the eyes!"
+	],
+	"soldier_spider": [
+		"Spiders. I hate spiders.",
+		"That has too many legs.",
+		"Don't get bitten.",
+		"Burn the webs when we're done.",
+		"Spiders should not be that big."
+	],
+	"soldier_beast": [
+		"That one looks hungry.",
+		"It's only an animal, but it still has teeth.",
+		"Kill it clean. I want the pelt.",
+		"Even the animals want us dead tonight.",
+		"Don't run from it! It's fast!"
+	],
+	"soldier_elemental": [
+		"The rock is walking. Somebody explain that to me.",
+		"If my weapon breaks, I want extra pay!",
+		"Where am I supposed to stab it?",
+		"Use a hammer if you have one!",
+		"It has no face. How do I know if it's looking at me?"
+	],
+	"soldier_fae": [
+		"Don't listen to them!",
+		"Stop laughing and hold still.",
+		"Crush them quickly, before they fiddle with your mind!",
+		"Don't take anything they offer you!",
+		"My grandmother warned me about these."
+	],
+	"soldier_infernal": [
+		"That came out of a hell. Send it back.",
+		"It smells of sulphur - gross!",
+		"Nobody mentioned demons when I took the coin.",
+		"I'm asking for a priest after this.",
+		"It burns. Don't grab it."
+	],
+	"knight_hired": [
+		"My sword is yours for the fee. I will hold this lodge.",
+		"You have hired a knight. Spend the rest of your coin on bandages.",
+		"I will walk the halls. Call if I am needed.",
+		"It is a small hall, but I have defended smaller.",
+		"Show me which doors are weakest."
+	],
+	"knight_death": [
+		"I held as long as I could.",
+		"See that my sword goes home.",
+		"Do not let the lodge fall.",
+		"I am sorry. I can do no more.",
+		"It was a fair fee."
+	],
+	"knight_foe": [
+		"To arms!",
+		"The enemy is on us. Hold the lodge.",
+		"With me!",
+		"I have this one. Guard the others.",
+		"Stand your ground."
+	],
+	"knight_deadite": [
+		"The dead walk. Put them back in the ground.",
+		"You had your life. It is over.",
+		"Strike the head to put them down for good.",
+		"I will not be eaten by a peasant's corpse.",
+		"Someone mourned this one. I will be quick."
+	],
+	"knight_skeleton": [
+		"Who trained this skeleton?",
+		"As you have no heart to stab, I will have to break you.",
+		"Fall apart and be done, creecher.",
+		"The dead should not carry swords.",
+		"I knocked one of these down as a squire."
+	],
+	"knight_haunt": [
+		"Steel may have no effect here.",
+		"Go to your rest, thing! I will not ask again.",
+		"I can see the wall through it.",
+		"Keep clear of its reach.",
+		"My order had prayers for this. I should have learned them."
+	],
+	"knight_dead_beast": [
+		"Cut it down.",
+		"It was hunted once. I will finish the work.",
+		"Do not let the rot touch an open wound.",
+		"Even the carrion has risen.",
+		"Burn the carcass when it falls."
+	],
+	"knight_searaider": [
+		"Raiders from the sea. Hold fast.",
+		"You crossed the water for this lodge? You chose poorly.",
+		"I have taken ships from men like you.",
+		"Lay down your axe and I will let you row home.",
+		"Raiders! Shields up!"
+	],
+	"knight_highwayman": [
+		"Brigands. I have hanged your kind.",
+		"You rob travellers on the road. You will find us harder.",
+		"Yield and I will hand you to a magistrate alive.",
+		"Thieves do not frighten me.",
+		"This is a poor night's work for you, robber."
+	],
+	"knight_drow": [
+		"Drow. Guard your back.",
+		"Return to the dark below.",
+		"They are fast. Keep your shield close.",
+		"Do not let them take anyone alive.",
+		"The drow have come up! To arms!"
+	],
+	"knight_goblin": [
+		"Goblins? This is squire's work.",
+		"Stand still, small thing.",
+		"There are more behind it. There always are.",
+		"I was knighted for more than this.",
+		"Mind your knees."
+	],
+	"knight_orc": [
+		"A proper fight at last.",
+		"Come, greenskin. I have been waiting for a challenge.",
+		"Tire them out.",
+		"Take its charge on your shield.",
+		"I have an orc's tusk at home. I want the pair."
+	],
+	"knight_troll": [
+		"A troll. Stay out of its reach.",
+		"All of you, with me! Do not fight it alone.",
+		"Cut at the legs until it kneels!",
+		"I have never killed a troll, but tonight, that changes.",
+		"It is larger than my horse was."
+	],
+	"knight_spider": [
+		"Spiders. Watch above you.",
+		"Do not let it bite. The venom works quickly.",
+		"Vile thing. Hold still.",
+		"I prefer enemies with fewer legs.",
+		"Cut the legs from under it."
+	],
+	"knight_beast": [
+		"A beast from the wood. It is only hungry.",
+		"This is a hunt. Kill it quickly.",
+		"Do not turn your back to it.",
+		"Hunting game is a noble pleasure.",
+		"It is only an animal, have no fear."
+	],
+	"knight_elemental": [
+		"I have no training for this.",
+		"A hammer would serve better than my sword.",
+		"Strike it where it cracks!",
+		"Someone woke the ground? I would like their name.",
+		"It does not bleed! Smash it to pieces!"
+	],
+	"knight_fae": [
+		"Take nothing they offer.",
+		"Do not answer if it calls your name.",
+		"Swat the small and cruel thing.",
+		"The laughter is a trick. Keep your eyes on the door.",
+		"I was taught to be courteous to the fae. Tonight, I will violate that teaching."
+	],
+	"knight_infernal": [
+		"A demon! Send it back to hell!",
+		"It reeks of brimstone! Mind its flames!",
+		"Stand fast, the monster wants you to run.",
+		"Back, demon! Tonight, you die!",
+		"Fetch a priest when this is done."
+	]
+}

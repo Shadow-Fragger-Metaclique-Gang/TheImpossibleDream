@@ -139,6 +139,9 @@
 							already_rolled = TRUE
 							C = S.cooking(S.cooktime/4, S.cooktime/4, src)
 						if(C)
+							var/obj/item/reagent_containers/food/snacks/roast = C
+							if(istype(roast) && isnull(roast.cook_quality))
+								roast.roll_cook_quality(user)
 							user.dropItemToGround(S, TRUE)
 							qdel(S)
 							C.forceMove(get_turf(user))

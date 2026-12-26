@@ -48,7 +48,7 @@
 	var/skill_level = user.get_skill_level(/datum/skill/labor/lumberjacking)
 	var/planking_time = (40 - (skill_level * 5))
 	if(lumber_amount && I.tool_behaviour == TOOL_SAW)
-		playsound(get_turf(src.loc), 'sound/foley/sawing.ogg', 100)
+		playsound(src, 'sound/foley/sawing.ogg', 100)
 		user.visible_message("<span class='notice'>[user] starts sawing [src] to smaller pieces.</span>")
 		if(do_after(user, planking_time))
 			new /obj/item/grown/log/tree/small(get_turf(src.loc))
@@ -314,7 +314,7 @@
 			if(L.m_intent == MOVE_INTENT_RUN || !(HAS_TRAIT(L, TRAIT_AZURENATIVE) || HAS_TRAIT(L, TRAIT_NOPVE) || HAS_TRAIT(L, TRAIT_WOODWALKER) || (HAS_TRAIT(L, TRAIT_BOGWALKER) && istype(get_area(L), /area/rogue/outdoors/bog))))
 				playsound(src,'sound/items/seedextract.ogg', 100, FALSE)
 				qdel(src)
-				if (L.alpha == 0 && L.rogue_sneaking) // not anymore you're not
+				if (L.rogue_sneaking) // not anymore you're not
 					L.update_sneak_invis(TRUE)
 				if(!HAS_TRAIT(L, TRAIT_WOODWALKER))
 					L.consider_ambush()
@@ -355,7 +355,7 @@
 /obj/item/grown/log/tree/stick/attackby(obj/item/I, mob/living/user, params)
 	user.changeNext_move(CLICK_CD_INTENTCAP)
 	if(user.used_intent?.blade_class == BCLASS_CUT)
-		playsound(get_turf(src.loc), 'sound/items/wood_sharpen.ogg', 100)
+		playsound(src, 'sound/items/wood_sharpen.ogg', 100)
 		user.visible_message(span_notice("[user] starts sharpening [src]."))
 		if(do_after(user, 4 SECONDS))
 			user.visible_message(span_notice("[user] sharpens [src]."))
@@ -424,6 +424,7 @@
 	force = 10
 	throwforce = 5
 	possible_item_intents = list(/datum/intent/stab, /datum/intent/pick)
+	mining_power = 0.2
 	firefuel = 1 MINUTES
 	blade_dulling = 0
 	max_integrity = 20

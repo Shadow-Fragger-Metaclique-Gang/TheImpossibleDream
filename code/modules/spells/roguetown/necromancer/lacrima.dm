@@ -80,6 +80,7 @@
 		if(!HAS_TRAIT(target, TRAIT_NOPAIN))
 			target.emote("paincrit")
 
+		target.start_harm(user, src)
 		chest.add_wound(/datum/wound/fracture/chest)
 		target.apply_damage(50, BRUTE, BODY_ZONE_CHEST)
 		user.visible_message(span_artery("[user] plunges their fist into [target]'s ribcage, shattering it spectacularly!"))
@@ -90,7 +91,7 @@
 		return FALSE
 	user.say(",w --et pars Magni Operis Eius eris!")
 	user.playsound_local(user, 'sound/magic/swap.ogg', 50, FALSE)
-	playsound(get_turf(target), 'sound/combat/brutal_impalement.ogg', 100, TRUE)
+	playsound(target, 'sound/combat/brutal_impalement.ogg', 100, TRUE)
 
 	if(HAS_TRAIT(target, TRAIT_UNFORGIVABLE)) //Oh boy, you're going to have a NASTY surprise in there
 		to_chat(user, span_userdanger("Your hand finds nothing but an unnatural violet-ochre flame within [target], burning at your hand and soul!"))
@@ -141,6 +142,7 @@
 	record_round_statistic(STATS_TORTURES)
 
 	if(!target.mind)
+		target.start_harm(user, src)
 		target.dust(drop_items = TRUE)
 
 	return TRUE

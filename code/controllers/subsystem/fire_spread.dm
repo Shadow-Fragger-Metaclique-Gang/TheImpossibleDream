@@ -1,3 +1,5 @@
+// [SURREALIS-REMOVE] - FIRE
+/*
 ///this isn't processing because we run through it current run style like pollution
 
 GLOBAL_LIST_INIT(active_fires, list())
@@ -33,3 +35,5 @@ SUBSYSTEM_DEF(fire_spread)
 		if(MC_TICK_CHECK)
 			return
 		fire.handle_automatic_spread()
+*/
+// [/SURREALIS-REMOVE]

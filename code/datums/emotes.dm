@@ -19,6 +19,10 @@
 	var/nomsg = FALSE
 	var/soundping = TRUE
 	var/ignore_silent = FALSE
+	/// Whether this emote reaches adjacent floors when the caller supplies no travel class
+	var/cross_z_audible = TRUE
+	/// Default SOUND_TRAVEL_* barrier policy, used when the caller supplies no travel class
+	var/snd_travel = SOUND_TRAVEL_UNRESTRICTED
 	var/snd_vol = 100
 	var/snd_range = -1
 	var/mute_time = 30//time after where someone can't do another emote
@@ -67,7 +71,18 @@
 /datum/emote/proc/get_env(mob/user)
 	return null
 
-/datum/emote/proc/run_emote(mob/user, params, type_override, intentional = FALSE, targetted = FALSE, animal = FALSE, quiet = FALSE)
+/**
+ * Displays the emote and plays its sound using the selected travel policy.
+ *
+ * Messages use audible_message() or visible_message(). Sound uses snd_travel and cross_z_audible
+ * unless the caller supplies a travel class.
+ *
+ * Arguments:
+ * * travel - Optional SOUND_TRAVEL_* override for this call, including its default floor cap. Null
+ *   preserves the emote's defaults.
+ * * erp - Whether the sound should use ERP audio handling.
+ */
+/datum/emote/proc/run_emote(mob/user, params, type_override, intentional = FALSE, targetted = FALSE, animal = FALSE, quiet = FALSE, travel = null, erp = FALSE)
 	. = TRUE
 	if(!can_run_emote(user, TRUE, intentional))
 		return FALSE
@@ -77,7 +92,7 @@
 		var/list/mobsadjacent = list()
 		var/mob/chosenmob
 		for(var/mob/living/M in range(user, targetrange))
-			if(M != user && !M.rogue_sneaking && (M.name != "Unknown"))
+			if(M != user && !M.hidden_from(user) && (M.name != "Unknown"))
 				mobsadjacent += M
 		if(mobsadjacent.len)
 			chosenmob = input(user, "[key] who?") as null|anything in mobsadjacent
@@ -135,7 +150,10 @@
 		if(quiet)
 			sound_range = -6
 
-		playsound(emotelocation, tmp_sound, snd_vol, FALSE, sound_range, soundping = soundping, animal_pref = animal, quiet = is_quiet)
+		// An explicit travel class supplies both barrier handling and the floor cap
+		var/sound_travel = isnull(travel) ? snd_travel : travel
+		var/floor_volume = isnull(travel) ? (cross_z_audible ? null : SOUND_FLOOR_NEVER) : SOUND_TRAVEL_FLOOR(travel)
+		playsound(emotelocation, tmp_sound, snd_vol, FALSE, sound_range, soundping = soundping, animal_pref = animal, quiet = is_quiet, travel = sound_travel, floor_volume = floor_volume, erp = erp)
 	if(!nomsg)
 		if(user.key)
 			user.log_message(msg, LOG_EMOTE)

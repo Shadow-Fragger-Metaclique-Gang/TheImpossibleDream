@@ -7,6 +7,7 @@
 	base_state = "oven"
 	density = FALSE
 	on = FALSE
+	point_ambience_category = /datum/point_ambience_category/fire
 	roundstart_forbid = TRUE
 	var/mob/living/carbon/human/lastuser
 

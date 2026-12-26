@@ -36,7 +36,8 @@
 
 /obj/item/rogueweapon/pick/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Left-click a rock wall to begin mining it. The amount of hits needed to destroy a rock wall scales with your Strength, your Mining skills, and the quality of your pickaxe.")
+	. += span_info("Left-click a rock wall to swing at it. The amount of hits needed to destroy a rock wall scales with your Strength, your Mining skills, and the quality of your pickaxe.")
+	. += span_info("Left-click a full-sized pit that has solid rock beneath it to carve it into a staircase, which comes out one step further on below.")
 	. += span_info("Quarrying in more distant-and-dangerous territories brings a greater chance of discovering valuable ores and gemstones. The higher your Fortune, the greater your overall chances of finding rare ores and gemstones will be.")
 	. += span_info("The boulders and smaller rocks - not to be confused with the palm-sized stones - can be further mined to potentially find more ores and gemstones.")
 

@@ -27,7 +27,7 @@
 	var/hurting_thyself = user == target
 	for(var/i in 1 to soundfiles_max)
 		if(i < soundfiles_max) // in the case two mobs target the same horned mob, double check that we're within array range
-			playsound(target.loc, soundfiles[i], 50, TRUE)
+			playsound(target, soundfiles[i], 50, TRUE)
 		sleep(1.5 SECONDS)
 		if(QDELETED(user) || QDELETED(target) || !user.doing || i >= soundfiles_max)
 			break
@@ -45,7 +45,7 @@
 		if(target?.client?.prefs?.sexable && (target?.sexcon?.arousal > AROUSAL_HARD_ON_THRESHOLD) && target?.sexcon?.can_ejaculate()) // force climax if aroused
 			target?.sexcon?.ejaculate()
 		else
-			target.emote("sexmoanhvy", forced = TRUE)
+			target.emote_erp("sexmoanhvy")
 	else
 		target.emote(prob(50) ? "painscream" : "scream", forced = TRUE)
 		target.Knockdown(1 SECONDS)

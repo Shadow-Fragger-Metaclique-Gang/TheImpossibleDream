@@ -100,6 +100,8 @@ GLOBAL_LIST_EMPTY(last_words)
 	if(stat == DEAD)
 		return FALSE
 
+	resolve_killer()
+
 	if(blood_toll_bucket && !mind?.assigned_role && !client)
 		record_round_statistic(blood_toll_bucket)
 

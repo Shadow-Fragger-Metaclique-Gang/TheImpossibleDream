@@ -106,6 +106,7 @@
 	force = 30 //This form has 7 strength by default so this is more like 15 damage.
 	swingsound = list('sound/vo/mobs/vw/attack (1).ogg','sound/vo/mobs/vw/attack (2).ogg','sound/vo/mobs/vw/attack (3).ogg','sound/vo/mobs/vw/attack (4).ogg')
 	possible_item_intents = list(/datum/intent/simple/spider/mire, /datum/intent/pick)
+	mining_cooldown = CLICK_CD_INTENTCAP
 
 /obj/item/rogueweapon/spider_fang/mire/right
 	icon_state = "claw_r"

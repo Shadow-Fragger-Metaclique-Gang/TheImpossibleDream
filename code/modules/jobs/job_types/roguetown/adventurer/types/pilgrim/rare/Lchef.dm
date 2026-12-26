@@ -13,7 +13,9 @@
 
 	maximum_possible_slots = 1
 	pickprob = 5
-	category_tags = list(CTAG_TOWNER)
+	category_tags = list(CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_PEASANT
+	master_of = /datum/advclass/cheesemaker
 	subclass_stats = list(
 		STATKEY_INT = 3,
 		STATKEY_CON = 2,

@@ -75,6 +75,7 @@
 
 	stored.forceMove(src)
 	stored.notransform = TRUE
+	shape.adopt_damage_record(stored)
 
 	if(source?.convert_damage)
 		var/damage_percent = (stored.maxHealth - stored.health) / max(stored.maxHealth, 1)
@@ -192,6 +193,8 @@
 		temp.Unconscious(knockout, TRUE, TRUE)
 
 	if(death)
+		if(shape)
+			temp.adopt_damage_record(shape, TRUE)
 		temp.death()
 	else if(source?.convert_damage && shape)
 		temp.revive(full_heal = TRUE, admin_revive = FALSE)
@@ -199,6 +202,9 @@
 		var/damage_percent = (shape.maxHealth - shape.health) / max(shape.maxHealth, 1)
 		var/damapply = temp.maxHealth * damage_percent
 		temp.apply_damage(damapply, source.convert_damage_type, forced = TRUE)
+
+	if(shape && shape.stat != DEAD)
+		temp.adopt_damage_record(shape)
 
 	if(shape)
 		var/mob/living/old_shape = shape

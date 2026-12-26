@@ -95,7 +95,7 @@
 
 /datum/action/cooldown/spell/telegraphed_strike/mob_ability/boar_charge/proc/charge_run(mob/living/boar, facing, atom/quarry)
 	var/swing_sfx = pick('sound/combat/ground_smash_start.ogg', 'sound/combat/flail_sweep_hit_minor.ogg')
-	playsound(get_turf(boar), swing_sfx, 80, TRUE)
+	playsound(boar, swing_sfx, 80, TRUE)
 	for(var/i in 1 to npc_max_range)
 		if(QDELETED(boar) || boar.stat != CONSCIOUS || boar.incapacitated())
 			return

@@ -107,6 +107,7 @@
 		return
 
 	visible_message(span_userdanger("[src] gnaws on [victim]!"))
+	victim.face_hazard("maneater")
 	playsound(src, 'sound/misc/eat.ogg', rand(30,60), TRUE)
 	victim.emote(pick("agony", "scream", "painscream", "paincrit"))
 	if(!iscarbon(victim))
@@ -321,7 +322,7 @@
 
 /obj/item/maneaterseed/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
 	var/turf/T = get_turf(target)
-	if(istype(T, /turf/open/floor/rogue/dirt) || istype(T, /turf/open/floor/rogue/grass))
+	if(is_dirt_floor(T) || is_surface(T, /turf/open/floor/rogue/grass))
 		if(!proximity_flag)
 			return
 		for(var/obj/structure/flora/roguegrass/maneater/M in T)

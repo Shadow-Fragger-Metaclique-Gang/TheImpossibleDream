@@ -1,5 +1,6 @@
 /datum/advclass/mercenary/lirvanmerc
 	name = "Lirvan Tithebound"
+	allowed_origins = list(/datum/virtue/origin/lirvas)
 	tutorial = "Contrary to the name, you're not indebted. Far from it. Lirvas is well-known for its economically aggressive brand of Matthiosianism, and the Tithebound are no exception to this opportunistic mammon-making. With tough scales reinforced by Matthiosian rituo, and solid armor, stand 'gainst the tide, and turn thyne WEALTH to POWER. A few rare Tithebound are more aligned towards Astrata."
 	allowed_sexes = list(MALE, FEMALE)
 	forbidden_races = list(RACES_LIRVAS) //no wildkin; i'd like to allow snek/liznerd wildkin, but i don't have a way of mechanically enforcing that
@@ -392,7 +393,7 @@ third; SUNSET, little neat ability. it may be buggy. don't quote me on that. it 
 	var/old_pass = H.pass_flags
 	var/prev_pixel_z = H.pixel_z
 	H.pass_flags |= PASSMOB
-	animate(H, pixel_z = prev_pixel_z + 24, time = 2, easing = EASE_OUT) //i literally copy/pasted this i rly hope it works tee hee :3
+	animate(H, pixel_z = prev_pixel_z + 24, time = 2, easing = EASE_OUT, tag = "special_intent") //i literally copy/pasted this i rly hope it works tee hee :3
 
 	sleep(delay)
 
@@ -415,7 +416,7 @@ third; SUNSET, little neat ability. it may be buggy. don't quote me on that. it 
 			break
 		H.forceMove(next)
 
-	animate(H, pixel_z = prev_pixel_z, time = 1, easing = EASE_IN)
+	animate(H, pixel_z = prev_pixel_z, time = 1, easing = EASE_IN, tag = "special_intent")
 	H.pass_flags = old_pass
 	if(dragon_afterimage)
 		dragon_afterimage.fade_out()

@@ -100,11 +100,11 @@
 /datum/supply_pack/rogue/gronn/iskarn_kit
 	name = "Iskarn Shaman Kit"
 	no_name_quantity = TRUE
-	cost = 380
+	cost = 470
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/atgervi,
 		/obj/item/clothing/head/roguetown/helmet/leather/saiga/atgervi,
-		/obj/item/clothing/gloves/roguetown/angle/gronnfur,
+		/obj/item/clothing/gloves/roguetown/plate/atgervi,
 		/obj/item/clothing/under/roguetown/trou/leather/atgervi,
 		/obj/item/clothing/shoes/roguetown/boots/leather/reinforced/atgervi,
 	)

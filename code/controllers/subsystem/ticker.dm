@@ -38,6 +38,7 @@ SUBSYSTEM_DEF(ticker)
 	// 8 AM
 	var/gametime_offset = 288001		//Deciseconds to add to world.time for station time.
 	var/station_time_rate_multiplier = 50		//factor of station time progressal vs real time.
+	var/station_clock_held_at = 0
 	var/time_until_vote = 180 MINUTES
 	var/last_vote_time = null
 	var/autovote = TRUE
@@ -143,6 +144,7 @@ SUBSYSTEM_DEF(ticker)
 //			to_world(span_boldnotice("Welcome to [station_name()]!"))
 			send2chat(new /datum/tgs_message_content("New round starting on [SSmapping.config.map_name]! (Round ID: [GLOB.round_id])"), CONFIG_GET(string/chat_announce_new_game))
 			current_state = GAME_STATE_PREGAME
+			SShorde.open_lobby()
 			//Everyone who wants to be an observer is now spawned
 			create_observers()
 			fire()
@@ -156,6 +158,10 @@ SUBSYSTEM_DEF(ticker)
 				var/mob/dead/new_player/player = i
 				if(player.ready == PLAYER_READY_TO_PLAY)
 					++totalPlayersReady
+
+			if(timeLeft >= 0 && SShorde.holds_start())
+				start_at = world.time + SShorde.lobby_wait
+				timeLeft = SShorde.lobby_wait
 
 			if(!lobby_start)
 				lobby_start = world.time
@@ -294,6 +300,10 @@ SUBSYSTEM_DEF(ticker)
 	CHECK_TICK
 
 	can_continue =	SSgamemode.pre_setup()
+
+	CHECK_TICK
+
+	SShorde.close_lobby()
 
 	CHECK_TICK
 

@@ -197,6 +197,7 @@
 		beam_parts += new_obeliskbeam
 		new_obeliskbeam.assign_creator(src)
 		for(var/mob/living/hit_mob in affected_turf.contents)
+			hit_mob.start_harm(src, "beam")
 			hit_mob.apply_damage(damage = 25, damagetype = BURN)
 			to_chat(hit_mob, span_userdanger("You're blasted by [src]'s aberrant beam!"))
 //		RegisterSignal(new_obeliskbeam, COMSIG_QDELETING, PROC_REF(extinguish_laser)) // In case idk a singularity eats it or something
@@ -244,6 +245,7 @@
 	for(var/mob/living/hit_mob in get_turf(src))
 		if(hit_mob == ignore)
 			continue
+		hit_mob.start_harm(ignore, src)
 		damage(hit_mob)
 
 /// Hurt the passed mob

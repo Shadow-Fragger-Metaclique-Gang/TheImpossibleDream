@@ -302,9 +302,6 @@
 /datum/intent/simple/claw/simplewwnpc
 	penfactor = 1.5
 
-/datum/intent/simple/claw/skeleton_unarmed
-	penfactor = 5
-
 /datum/intent/simple/direvolf
 	penfactor = 1.5
 
@@ -358,9 +355,6 @@
 
 /datum/intent/simple/slash
 	penfactor = 10
-
-/datum/intent/simple/spear/reiver_rider_lancer
-	penfactor = 1.5
 
 /datum/intent/simple/spider
 	penfactor = INTENT_PEN_STRONG_PLUS
@@ -759,12 +753,18 @@
 	integ_armor_mod = 1
 
 /obj/item/clothing/gloves/roguetown/angle/grenzelgloves
+	max_integrity = ARMOR_INT_SIDE_LEATHER
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT)
+	unarmed_bonus = 1
 	armor = ARMOR_GLOVES_LEATHER
 	integ_armor_mod = 1
 
 /obj/item/clothing/gloves/roguetown/angle/grenzelgloves/blacksmith
 	armor = ARMOR_GLOVES_LEATHER
 	integ_armor_mod = 1
+	max_integrity = ARMOR_INT_SIDE_HARDLEATHER
+	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT)
+	unarmed_bonus = 0
 
 /obj/item/clothing/gloves/roguetown/angle/grenzelgloves/blacksmith/lich
 	armor = ARMOR_GLOVES_LEATHER
@@ -781,6 +781,7 @@
 /obj/item/clothing/gloves/roguetown/angle/gronnfur/cleric
 	armor = ARMOR_GLOVES_LEATHER_GOOD
 	integ_armor_mod = 1
+	unarmed_bonus = 6
 
 /obj/item/clothing/gloves/roguetown/angle/phys
 	armor = ARMOR_GLOVES_LEATHER_GOOD
@@ -875,22 +876,32 @@
 	integ_armor_mod = 1
 
 /obj/item/clothing/gloves/roguetown/eastgloves2
+	max_integrity = ARMOR_INT_SIDE_LEATHER
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT)
+	unarmed_bonus = 1
 	armor = ARMOR_GLOVES_LEATHER
 	integ_armor_mod = 1
 
 /obj/item/clothing/gloves/roguetown/elven_gloves
-	armor = ARMOR_BLACKOAK_LIMBS
+	armor = ARMOR_GLOVES_CHAIN
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT)
+	unarmed_bonus = 2
 	integ_armor_mod = 2
 
 /obj/item/clothing/gloves/roguetown/elven_gloves/autumn
 	armor = ARMOR_BLACKOAK_LIMBS
 	integ_armor_mod = 2
+	prevent_crits = list(BCLASS_BLUNT, BCLASS_SMASH, BCLASS_PICK)
+	unarmed_bonus = 0
 
 /obj/item/clothing/gloves/roguetown/elven_gloves/dasfox_ranger
 	armor = ARMOR_BLACKOAK_LIMBS
 	integ_armor_mod = 2
 
 /obj/item/clothing/gloves/roguetown/fingerless/shadowgloves/elflock
+	max_integrity = ARMOR_INT_SIDE_IRON
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT)
+	unarmed_bonus = 2
 	armor = ARMOR_GLOVES_CHAIN
 
 /obj/item/clothing/gloves/roguetown/fingerless_leather
@@ -965,16 +976,25 @@
 	integ_armor_mod = 1
 
 /obj/item/clothing/gloves/roguetown/otavan
+	max_integrity = ARMOR_INT_SIDE_IRON
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT)
+	unarmed_bonus = 2
 	armor = ARMOR_GLOVES_CHAIN
 	integ_armor_mod = 2
 
 /obj/item/clothing/gloves/roguetown/otavan/inqgloves
 	armor = ARMOR_GLOVES_CHAIN
 	integ_armor_mod = 2
+	max_integrity = ARMOR_INT_SIDE_HARDLEATHER
+	prevent_crits = list(BCLASS_CHOP, BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST)
+	unarmed_bonus = 0
 
 /obj/item/clothing/gloves/roguetown/otavan/psygloves
 	armor = ARMOR_GLOVES_CHAIN
 	integ_armor_mod = 2
+	max_integrity = ARMOR_INT_SIDE_HARDLEATHER
+	prevent_crits = list(BCLASS_CHOP, BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST)
+	unarmed_bonus = 0
 
 /obj/item/clothing/gloves/roguetown/plate
 	armor = ARMOR_GLOVES_PLATE
@@ -1021,7 +1041,6 @@
 	integ_armor_mod = 3
 
 /obj/item/clothing/gloves/roguetown/plate/dwarven
-	armor = ARMOR_GRUDGEBEARER
 	integ_armor_mod = 3
 
 /obj/item/clothing/gloves/roguetown/plate/graggar
@@ -1130,6 +1149,7 @@
 	integ_armor_mod = 3
 
 /obj/item/clothing/head/roguetown/helmet/bascinet/atgervi
+	body_parts_covered = FULL_HEAD
 	armor = ARMOR_HEAD_HELMET
 	integ_armor_mod = 3
 
@@ -1517,28 +1537,33 @@
 	integ_armor_mod = 3
 
 /obj/item/clothing/head/roguetown/helmet/heavy/dwarven
-	armor = ARMOR_GRUDGEBEARER
 	armor_class = 0
 	integ_armor_mod = 3
 
 /obj/item/clothing/head/roguetown/helmet/heavy/dwarven/smith
-	armor = ARMOR_GRUDGEBEARER
 	armor_class = 0
 	integ_armor_mod = 3
 
 /obj/item/clothing/head/roguetown/helmet/heavy/elven_helm
-	armor = ARMOR_BLACKOAK_HELM
+	armor = ARMOR_HEAD_HELMET
+	max_integrity = ARMOR_INT_HELMET_STEEL
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 	armor_class = 0
 	integ_armor_mod = 3
 
 /obj/item/clothing/head/roguetown/helmet/heavy/elven_helm/autumn
 	armor = ARMOR_BLACKOAK_HELM
+	body_parts_covered = FULL_HEAD|NECK
+	prevent_crits = list(BCLASS_BLUNT, BCLASS_SMASH, BCLASS_TWIST, BCLASS_PICK)
 
 /obj/item/clothing/head/roguetown/helmet/heavy/elven_helm/autumn/light
 	armor = ARMOR_BLACKOAK_HELM
 
 /obj/item/clothing/head/roguetown/helmet/heavy/elven_helm/light
-	armor = ARMOR_BLACKOAK_HELM
+	armor = ARMOR_HEAD_LEATHER
+	max_integrity = ARMOR_INT_HELMET_HARDLEATHER
+	body_parts_covered = HEAD|EARS|HAIR|NOSE
+	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST)
 
 /obj/item/clothing/head/roguetown/helmet/heavy/eoran
 	armor = ARMOR_HEAD_HELMET_VISOR
@@ -2280,6 +2305,8 @@
 	armor = ARMOR_INSULATED_CLOTH
 
 /obj/item/clothing/head/roguetown/roguehood/shalal/hijab/raneshen
+	max_integrity = ARMOR_INT_HELMET_LEATHER
+	body_parts_covered = NECK | HEAD | HAIR
 	armor = ARMOR_HEAD_PSYDON
 	integ_armor_mod = 1
 
@@ -2661,16 +2688,22 @@
 	armor = ARMOR_PADDED
 
 /obj/item/clothing/neck/roguetown/fencerguard
+	max_integrity = ARMOR_INT_SIDE_STEEL
+	body_parts_covered = NECK|MOUTH|NOSE
 	armor = ARMOR_BEVOR
 	integ_armor_mod = 3
 
 /obj/item/clothing/neck/roguetown/fencerguard/generic
 	armor = ARMOR_BEVOR
 	integ_armor_mod = 3
+	max_integrity = ARMOR_INT_SIDE_STEEL + ARMOR_INT_SIDE_COVERAGE_BONUS
+	body_parts_covered = NECK
 
 /obj/item/clothing/neck/roguetown/fencerguard/inq
 	armor = ARMOR_BEVOR
 	integ_armor_mod = 3
+	max_integrity = ARMOR_INT_SIDE_STEEL + ARMOR_INT_SIDE_COVERAGE_BONUS
+	body_parts_covered = NECK
 
 /obj/item/clothing/neck/roguetown/gorget
 	armor = ARMOR_GORGET
@@ -2781,7 +2814,6 @@
 	armor = ARMOR_PLATE_BSTEEL
 
 /obj/item/clothing/shoes/roguetown/boots/armor/dwarven
-	armor = ARMOR_GRUDGEBEARER
 	integ_armor_mod = 3
 
 /obj/item/clothing/shoes/roguetown/boots/armor/gold
@@ -2820,10 +2852,12 @@
 	integ_armor_mod = 3
 
 /obj/item/clothing/shoes/roguetown/boots/elven_boots
-	armor = ARMOR_BLACKOAK_LIMBS
+	armor = ARMOR_BOOTS_PLATED_IRON
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 
 /obj/item/clothing/shoes/roguetown/boots/elven_boots/autumn
 	armor = ARMOR_BLACKOAK_LIMBS
+	prevent_crits = null
 
 /obj/item/clothing/shoes/roguetown/boots/elven_boots/dasfox_ranger
 	armor = ARMOR_BLACKOAK_LIMBS
@@ -2864,7 +2898,7 @@
 	armor = ARMOR_LEATHER
 
 /obj/item/clothing/shoes/roguetown/boots/nobleboot/steppesman
-	armor = ARMOR_LEATHER_GOOD
+	armor = ARMOR_BOOTS
 	integ_armor_mod = 2
 
 /obj/item/clothing/shoes/roguetown/boots/otavan
@@ -3017,6 +3051,7 @@
 	armor_class = ARMOR_CLASS_MEDIUM
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/samsibsa
+	max_integrity = ARMOR_INT_CHEST_PLATE_BRIGANDINE + ARMOR_INT_CHEST_PLATE_BRIGANDINE_WEIGHT_MODIFIER
 	armor = ARMOR_PLATE
 	armor_class = ARMOR_CLASS_HEAVY
 
@@ -3397,7 +3432,6 @@
 	armor = ARMOR_LEATHER_GOOD
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy/gronn
-	armor = ARMOR_GRONN_LIGHT
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy/heartplate
 	armor = ARMOR_LEATHER_GOOD
@@ -3836,11 +3870,15 @@
 	integ_armor_mod = 3
 
 /obj/item/clothing/suit/roguetown/armor/plate/elven_plate
-	armor = ARMOR_BLACKOAK
+	armor = ARMOR_BRIGANDINE
+	max_integrity = ARMOR_INT_CHEST_PLATE_BRIGANDINE
+	body_parts_covered = COVERAGE_ALL_BUT_HANDLEGS
 	integ_armor_mod = 3
 
 /obj/item/clothing/suit/roguetown/armor/plate/elven_plate/autumn
 	armor = ARMOR_BLACKOAK
+	body_parts_covered = COVERAGE_ALL_BUT_HANDFEET
+	prevent_crits = list(BCLASS_BLUNT, BCLASS_TWIST, BCLASS_PICK, BCLASS_SMASH)
 
 /obj/item/clothing/suit/roguetown/armor/plate/elven_plate/autumn/light
 	armor = ARMOR_BLACKOAK
@@ -3850,7 +3888,10 @@
 	integ_armor_mod = 3
 
 /obj/item/clothing/suit/roguetown/armor/plate/elven_plate/light
-	armor = ARMOR_BLACKOAK
+	armor = ARMOR_LEATHER_GOOD
+	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
+	body_parts_covered = COVERAGE_ALL_BUT_ARMFEET
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
 
 /obj/item/clothing/suit/roguetown/armor/plate/fluted
 	armor = ARMOR_PLATE
@@ -3891,6 +3932,7 @@
 	integ_armor_mod = 3
 
 /obj/item/clothing/suit/roguetown/armor/plate/fluted/shadowplate
+	max_integrity = ARMOR_INT_CHEST_MEDIUM_STEEL
 	armor = ARMOR_HEAD_HELMET_VISOR
 
 /obj/item/clothing/suit/roguetown/armor/plate/fluted/triumph_slim
@@ -3941,10 +3983,10 @@
 	integ_armor_mod = 3
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/dwarven
-	armor = ARMOR_GRUDGEBEARER
 	integ_armor_mod = 3
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/dwarven/smith
+	body_parts_covered = CHEST | VITALS | LEGS
 	armor = ARMOR_HEAD_HELMET_VISOR
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/fluted
@@ -4227,10 +4269,17 @@
 	armor = ARMOR_PADDED_BAD
 
 /obj/item/clothing/suit/roguetown/shirt/freifechter
+	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM
+	armor_class = ARMOR_CLASS_LIGHT
+	body_parts_covered = COVERAGE_ALL_BUT_HANDFEET
+	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT)
 	armor = ARMOR_PADDED
 
 /obj/item/clothing/suit/roguetown/shirt/freifechter/shepherd
 	armor = ARMOR_PADDED
+	armor_class = 0
+	body_parts_covered = COVERAGE_ALL_BUT_HANDLEGS
+	prevent_crits = null
 
 /obj/item/clothing/suit/roguetown/shirt/robe/hierophant
 	armor = ARMOR_PADDED_GOOD
@@ -4334,7 +4383,6 @@
 	armor = ARMOR_EASTERN
 
 /obj/item/clothing/under/roguetown/heavy_leather_pants/eastpants2
-	armor = ARMOR_EASTERN
 
 /obj/item/clothing/under/roguetown/heavy_leather_pants/grenzelpants
 	armor = ARMOR_LEATHER_GOOD
@@ -4361,7 +4409,9 @@
 	armor = ARMOR_LEATHER_GOOD
 
 /obj/item/clothing/under/roguetown/heavy_leather_pants/shadowpants/maille
-	armor = ARMOR_MAILLE
+	armor = ARMOR_PANTS_CHAIN
+	max_integrity = ARMOR_INT_LEG_IRON_CHAIN
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT)
 
 /obj/item/clothing/under/roguetown/heavy_leather_pants/shadowpants/spymaster
 	armor = ARMOR_LEATHER_GOOD
@@ -4485,7 +4535,8 @@
 	armor = ARMOR_PANTS_LEATHER
 
 /obj/item/clothing/under/roguetown/trou/leather/gronn
-	armor = ARMOR_GRONN_LIGHT
+	armor = ARMOR_LEATHER_GOOD
+	prevent_crits = list(BCLASS_CUT, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 
 /obj/item/clothing/under/roguetown/trou/leather/mourning
 	armor = ARMOR_PANTS_LEATHER

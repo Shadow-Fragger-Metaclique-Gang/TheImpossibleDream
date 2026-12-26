@@ -6,7 +6,7 @@
 
 /mob/living/simple_animal/attacked_by(obj/item/I, mob/living/user)
 	if(I.force_dynamic < force_threshold || I.damtype == STAMINA)
-		playsound(loc, 'sound/blank.ogg', I.get_clamped_volume(), TRUE, -1)
+		playsound(src, 'sound/blank.ogg', I.get_clamped_volume(), TRUE, -1)
 	else
 		var/selzone = resolve_melee_zone(user, I)
 		var/hitlim = simple_limb_hit(selzone)
@@ -33,6 +33,7 @@
 				armor_pen = 0
 				newforce *= EFF_RANGE_MISS_DAMFACTOR
 			var/haha = user.used_intent.item_d_type
+			start_harm(user, I, TRUE)
 			var/armor = run_armor_check(null, haha, armor_penetration = armor_pen, damage = newforce, used_weapon = I)
 			var/nodmg = FALSE
 			next_attack_msg.Cut()
@@ -56,6 +57,7 @@
 			if(!reduced_force)
 				nodmg = TRUE
 				next_attack_msg += VISMSG_ARMOR_BLOCKED
+			describe_harm(selzone, newforce, armor, armor_pen, reduced_force)
 			apply_damage(reduced_force, I.damtype, hitlim, 0)
 			// [/SURREALIS-EDIT]
 			I.remove_bintegrity(1)
@@ -86,6 +88,7 @@
 		send_item_attack_message(I, user, hitlim)
 		next_attack_msg.Cut()
 		I.do_special_attack_effect(user, null, null, src, null)
+		finish_harm(user)
 		if(I.force_dynamic)
 			return TRUE
 
@@ -131,7 +134,7 @@
 				visible_message(span_notice("[M] [response_help_continuous] [src]."), \
 								span_notice("[M] [response_help_continuous] you."), null, null, M)
 				to_chat(M, span_notice("I [response_help_simple] [src]."))
-				playsound(loc, 'sound/blank.ogg', 50, TRUE, -1)
+				playsound(src, 'sound/blank.ogg', 50, TRUE, -1)
 			return TRUE
 
 		if(INTENT_GRAB)
@@ -147,7 +150,7 @@
 				to_chat(M, span_warning("I don't want to hurt [src]!"))
 				return
 			M.do_attack_animation(src, M.used_intent.animname)
-			playsound(loc, attacked_sound, 25, TRUE, -1)
+			playsound(src, attacked_sound, 25, TRUE, -1)
 			var/damage = M.get_punch_dmg()
 			next_attack_msg.Cut()
 			var/selzone = resolve_melee_zone(M)
@@ -157,13 +160,15 @@
 			if(armor > 0)
 				next_attack_msg += VISMSG_ARMOR_BLOCKED
 			damage *= weakpoint_damage_mod(selzone)
-			attack_threshold_check(damage, hitlim, armorcheck = armor)
+			start_harm(M, null, TRUE)
+			attack_threshold_check(damage, hitlim, armorcheck = armor, struck_zone = selzone)
 			log_combat(M, src, "attacked")
 			updatehealth()
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// simple_woundcritroll(M.used_intent.blade_class, damage, M, selzone, penfactor = M.used_intent.penfactor, part_mult = M.used_intent.get_part_damage_factor()) // SURREALIS-EDIT - ORIGINAL
 			simple_woundcritroll(M.used_intent.blade_class, damage, M, selzone, penfactor = AP_TO_PEN_TIER(M.used_intent.penfactor), part_mult = M.used_intent.get_part_damage_factor())
 			// [/SURREALIS-EDIT]
+			finish_harm(M)
 			visible_message(span_danger("[M] [atk_verb] [src] in the [span_combatsecondarybp(hitlim)]![next_attack_msg.Join()]"),\
 							span_danger("[M] [atk_verb] me in the [span_userdanger(hitlim)]![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
 			next_attack_msg.Cut()
@@ -249,7 +254,7 @@
 			to_chat(M, span_warning("I don't want to hurt [src]!"))
 			return
 		M.do_attack_animation(src, M.used_intent.animname)
-		playsound(loc, attacked_sound, 25, TRUE, -1)
+		playsound(src, attacked_sound, 25, TRUE, -1)
 		var/damage = M.get_punch_dmg()
 		next_attack_msg.Cut()
 		var/selzone = resolve_melee_zone(M)
@@ -259,10 +264,12 @@
 		if(armor > 0)
 			next_attack_msg += VISMSG_ARMOR_BLOCKED
 		damage *= weakpoint_damage_mod(selzone)
-		attack_threshold_check(damage, hitlim, armorcheck = armor)
+		start_harm(M, null, TRUE)
+		attack_threshold_check(damage, hitlim, armorcheck = armor, struck_zone = selzone)
 		log_combat(M, src, "attacked")
 		updatehealth()
 		simple_woundcritroll(M.used_intent.blade_class, damage, M, selzone, part_mult = M.used_intent.get_part_damage_factor())
+		finish_harm(M)
 		visible_message(span_danger("[M] [atk_verb] [src] in the [span_combatsecondarybp(hitlim)]![next_attack_msg.Join()]"),\
 						span_danger("[M] [atk_verb] me in the [span_userdanger(hitlim)]![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
 		next_attack_msg.Cut()
@@ -280,11 +287,13 @@
 		if(armor > 0)
 			next_attack_msg += VISMSG_ARMOR_BLOCKED
 		damage *= weakpoint_damage_mod(selzone)
-		attack_threshold_check(damage, hitlim, M.melee_damage_type, armor)
+		start_harm(M, null, TRUE)
+		attack_threshold_check(damage, hitlim, M.melee_damage_type, armor, selzone)
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// simple_woundcritroll(M.a_intent.blade_class, damage, M, selzone, penfactor = M.a_intent.penfactor, part_mult = M.a_intent.get_part_damage_factor()) // SURREALIS-EDIT - ORIGINAL
 		simple_woundcritroll(M.a_intent.blade_class, damage, M, selzone, penfactor = AP_TO_PEN_TIER(M.armor_penetration), part_mult = M.a_intent.get_part_damage_factor())
 		// [/SURREALIS-EDIT]
+		finish_harm(M)
 		var/attack_verb = pick(M.a_intent.attack_verb)
 		visible_message(span_danger("\The [M] [attack_verb] [src] in the [span_combatsecondarybp(hitlim)]![next_attack_msg.Join()]"), \
 					span_danger("\The [M] [attack_verb] me in the [span_userdanger(hitlim)]![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
@@ -294,7 +303,7 @@
 	var/damage = 10*(user.STASTR/20)
 	if(HAS_TRAIT(user, TRAIT_STRONGBITE))
 		damage = damage*2
-	playsound(user.loc, "smallslash", vol = 50, vary = FALSE, extrarange = -1, ignore_walls = FALSE, quiet = TRUE)
+	playsound(user, "smallslash", vol = 50, vary = FALSE, extrarange = -1, ignore_walls = FALSE, quiet = TRUE)
 	user.next_attack_msg.Cut()
 	if(stat == DEAD)
 		if(user.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder))
@@ -321,7 +330,7 @@
 				else
 					user.visible_message(span_warning("[user] drinks from [vampire_victim]!"),\
 					span_warning("I drink from [vampire_victim]!"))
-					playsound(user.loc, 'sound/misc/drink_blood.ogg', vol = 50, vary = FALSE, extrarange = -4, ignore_walls = FALSE, quiet = TRUE)
+					playsound(user, 'sound/misc/drink_blood.ogg', vol = 50, vary = FALSE, extrarange = -4, ignore_walls = FALSE, quiet = TRUE)
 					vampire_victim.blood_volume -= 100
 					if(bloodleft < 100)
 						vampire_victim.blood_volume = 0
@@ -330,6 +339,7 @@
 				return
 		return
 	var/hitlim = simple_limb_hit(user.zone_selected)
+	start_harm(user, "bite")
 	var/armor = run_armor_check(null, "stab", armor_penetration = 0, damage = damage)
 	if(armor > 0)
 		user.next_attack_msg += VISMSG_ARMOR_BLOCKED
@@ -376,9 +386,6 @@
 		to_chat(user, span_danger("I kick [target.name]!"))
 		log_combat(user, target, "kicked")
 		playsound(target, 'sound/combat/hits/kick/kick.ogg', 100, TRUE, -1)
-		target.lastattacker = user.real_name
-		target.lastattackerckey = user.ckey
-		target.lastattacker_weakref = WEAKREF(user)
 		if(target.mind)
 			target.mind.attackedme[user.real_name] = world.time
 		// [SURREALIS-EDIT] - VRCOMBAT
@@ -386,7 +393,7 @@
 		user.stamina_add(15, skill_used = /datum/skill/combat/unarmed)
 		// [/SURREALIS-EDIT]
 
-/mob/living/simple_animal/proc/attack_threshold_check(damage, bodypart = null, damagetype = BRUTE, armorcheck = 0)
+/mob/living/simple_animal/proc/attack_threshold_check(damage, bodypart = null, damagetype = BRUTE, armorcheck = 0, struck_zone)
 	var/temp_damage = damage
 	if(!damage_coeff[damagetype])
 		temp_damage = 0
@@ -399,7 +406,9 @@
 	else
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// apply_damage(damage, damagetype, bodypart, armorcheck) // SURREALIS-EDIT - ORIGINAL
-		apply_damage(armor_reduced_damage(damage, armorcheck, null), damagetype, bodypart, 0)
+		var/reduced_damage = armor_reduced_damage(damage, armorcheck, null)
+		describe_harm(struck_zone, damage, armorcheck, null, reduced_damage)
+		apply_damage(reduced_damage, damagetype, bodypart, 0)
 		// [/SURREALIS-EDIT]
 		return TRUE
 

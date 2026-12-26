@@ -60,7 +60,7 @@
 	var/datum/sex_session/sex_session = get_sex_session(user, target)
 	var/do_subtle = sex_session.doing_subtly
 	var/obj/item/dildo/used_item = user.get_active_held_item()
-	playsound(target, sex_session.get_force_sound(), 50, TRUE, -2, ignore_walls = FALSE)
+	playsound_erp(target, sex_session.get_force_sound(), 50, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 	if(!do_subtle)
 		do_onomatopoeia(target)
 

@@ -215,7 +215,7 @@
 	var/knockback_tiles = scaling // 1 to 2 tiles based on strength
 	if(H.resting)
 		knockback_tiles = max(1, knockback_tiles / 2)
-	if(user?.client?.chargedprog < 100)
+	if(chargedprog < 100)
 		knockback_tiles = 1 // Minimal knockback on non-charged smash.
 	var/turf/edge_target_turf = get_edge_target_turf(H, get_dir(user, H))
 	if(istype(edge_target_turf))
@@ -484,7 +484,7 @@
 	var/knockback_tiles = scaling // 1 to 4 tiles based on strength
 	if(H.resting)
 		knockback_tiles = max(1, knockback_tiles / 2)
-	if(user?.client?.chargedprog < 100)
+	if(chargedprog < 100)
 		knockback_tiles = 1 // Minimal knockback on non-charged smash.
 	var/turf/edge_target_turf = get_edge_target_turf(H, get_dir(user, H))
 	if(istype(edge_target_turf))
@@ -496,7 +496,7 @@
 		force = H.move_force)
 
 /datum/intent/sword/chop/cleave/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return

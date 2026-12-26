@@ -138,7 +138,7 @@
 			continue
 		if(victim.anti_magic_check())
 			victim.visible_message(span_warning("The erupting stone crumbles around [victim]!"))
-			playsound(get_turf(victim), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(victim, 'sound/magic/magic_nulled.ogg', 100)
 			continue
 		if(spell_guard_check(victim, TRUE))
 			victim.visible_message(span_warning("[victim] braces against the eruption!"))
@@ -325,6 +325,7 @@
 			spell_name = "Ramstam", damage_type = BRUTE, skip_animation = TRUE, SPELL_STRIKE_SCALING) == ARCYNE_STRIKE_WARDED)
 			return
 	else
+		L.start_harm(H, src)
 		L.adjustBruteLoss(SPELL_DMG_VS(L, barrel_damage))
 	new /obj/effect/temp_visual/spell_impact(get_turf(L), spell_color, spell_impact_intensity)
 	var/knockdir = pick(turn(dir, 90), turn(dir, -90))

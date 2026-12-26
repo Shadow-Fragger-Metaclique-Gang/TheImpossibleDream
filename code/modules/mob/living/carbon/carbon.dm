@@ -84,7 +84,6 @@
 		H = hud_used.hand_slots["[held_index]"]
 		if(H)
 			H.update_hand_vis()
-	oactive = FALSE
 	update_a_intents()
 	return TRUE
 
@@ -317,7 +316,7 @@
 		changeNext_move(CLICK_CD_MELEE)
 		if(!used_sound)
 			used_sound = pick(PUNCHWOOSH)
-		playsound(get_turf(src), used_sound, 60, FALSE)
+		playsound(src, used_sound, 60, FALSE)
 
 /mob/living/carbon/restrained(ignore_grab = TRUE)
 	if(..())
@@ -434,6 +433,8 @@
 	adjust_fire_stacks(-2, /datum/status_effect/fire_handler/fire_stacks/sunder)
 	adjust_fire_stacks(-2, /datum/status_effect/fire_handler/fire_stacks/divine)
 	adjust_fire_stacks(-1, /datum/status_effect/fire_handler/fire_stacks/vheslyn) //Harder to remove
+	var/datum/status_effect/fire_handler/fire_stacks/gear/gear_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
+	gear_status?.pat_down()
 
 	var/datum/status_effect/fire_handler/fire_stacks/fire_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks)
 	var/datum/status_effect/fire_handler/fire_stacks/sunder_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder)
@@ -442,7 +443,7 @@
 	var/datum/status_effect/fire_handler/fire_stacks/sunder/blessed/blessed_sunder = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 
 	if(!mind || !cmode)
-		if(fire_status?.stacks + sunder_status?.stacks + vheslyn_status?.stacks + divine_status?.stacks + blessed_sunder?.stacks > 10 || !(mobility_flags & MOBILITY_STAND))
+		if(fire_status?.stacks + sunder_status?.stacks + vheslyn_status?.stacks + divine_status?.stacks + blessed_sunder?.stacks + gear_status?.stacks > 10 || !(mobility_flags & MOBILITY_STAND))
 			Paralyze(30, TRUE, TRUE)
 			Knockdown(50)
 			spin(32,2)
@@ -451,6 +452,7 @@
 			adjust_fire_stacks(-4, /datum/status_effect/fire_handler/fire_stacks/divine)
 			adjust_fire_stacks(-4, /datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 			adjust_fire_stacks(-2, /datum/status_effect/fire_handler/fire_stacks/vheslyn) //Harder to remove
+			gear_status?.roll_out()
 			visible_message(span_warning("[src] rolls on the ground, trying to put [p_them()]self out!"))
 	else
 		visible_message(span_notice("[src] pats the flames to extinguish them."))
@@ -718,7 +720,7 @@
 
 	var/turf/T = get_turf(vomit_source)
 	if(!blood)
-		playsound(T, pick('sound/vo/vomit.ogg','sound/vo/vomit_2.ogg'), 100, TRUE)
+		playsound(vomit_source, pick('sound/vo/vomit.ogg','sound/vo/vomit_2.ogg'), 100, TRUE)
 	else
 		if(stat != DEAD)
 			playsound(vomit_source, pick('sound/vo/throat.ogg','sound/vo/throat2.ogg','sound/vo/throat3.ogg'), 100, FALSE)
@@ -1045,8 +1047,7 @@
 		clear_fullscreen("brute")*/
 	var/hurtdamage = 0
 	if(show_redflash())
-		// Divide by 0 prevention, for sanity sake.
-		hurtdamage = ((get_complex_pain() / (max(STAWIL, 1) * 10)) * 100) //what percent out of 100 to max pain
+		hurtdamage = felt_pain_percent()
 	if(hurtdamage > 5) //float
 		var/severity = 0
 		switch(hurtdamage)

@@ -201,6 +201,7 @@
 	var/armor_block = target.run_armor_check(def_zone, "slash", armor_penetration = PEN_NONE, damage = RHYTHM_RESONATING_DAMAGE)
 	target.apply_damage(RHYTHM_RESONATING_DAMAGE, BRUTE, def_zone, armor_block)
 	*/
+	target.start_harm(user, src)
 	var/armor_block = target.run_armor_check(def_zone, "slash", armor_penetration = AP_NONE, damage = RHYTHM_RESONATING_DAMAGE)
 	target.apply_damage(target.armor_reduced_damage(RHYTHM_RESONATING_DAMAGE, armor_block, null), BRUTE, def_zone, 0)
 	// [/SURREALIS-EDIT]
@@ -272,6 +273,7 @@
 
 // Rhythm Regenerating - minor heal-over-time, worse than a miracle
 /datum/status_effect/buff/healing/rhythm_regen
+	mends_organs = FALSE
 	id = "rhythm_regen"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/healing
 	duration = RHYTHM_REGEN_DURATION

@@ -121,7 +121,8 @@
 	var/r_index = 1
 	var/r_ua_index = 1
 	var/l_ua_index = 1
-	var/oactive = FALSE //offhand active
+	var/offhand_acting_at = -1
+	var/next_offhand_click = 0
 	/// The movement intent of the mob (run/wal)
 	var/m_intent = MOVE_INTENT_WALK//Living
 
@@ -287,6 +288,8 @@
 
 	var/last_dodge = 0
 	var/last_parry = 0
+	var/last_lparry = 0
+	var/last_rparry = 0
 	var/last_deflect_recoil = 0
 
 	var/last_used_double_attack = 0 //Used for Dual Wielder virtue, holds the timer since the double attack was last used
@@ -298,6 +301,12 @@
 	var/lastpoint = 0
 
 	var/mobid = 0 //incremented on spawn
+
+	/// Lazy list of active /datum/sound_token that consider this mob a listener
+	var/list/sound_tokens
+	/// Private ambience source, such as a held torch, heard at zero distance outside the shared
+	/// index. Managed by the subsystem
+	var/atom/point_ambience_self_source
 
 	var/cmode = 0
 	var/d_intent = INTENT_PARRY

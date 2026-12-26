@@ -40,7 +40,7 @@
 	if(floating == FALSE)
 		floating = TRUE
 		original_pixel_y = user.pixel_y
-		animate(user, pixel_y = original_pixel_y + 4, time = 0, loop = -1)
+		animate(user, pixel_y = original_pixel_y + 4, time = 0, loop = -1, tag = "levitate")
 		animate(pixel_y = original_pixel_y - 2, time = 15, loop = -1)
 		animate(pixel_y = original_pixel_y + 4, time = 15, loop = -1)
 		if(HAS_TRAIT(user, TRAIT_SILENT_FOOTSTEPS))
@@ -52,8 +52,7 @@
 		return TRUE
 	else
 		floating = FALSE
-		animate(user, time = 0)
-		animate(user, pixel_y = original_pixel_y, time = 5)
+		animate(user, pixel_y = original_pixel_y, time = 5, tag = "levitate")
 		if(hadtrait == FALSE)
 			REMOVE_TRAIT(owner, TRAIT_SILENT_FOOTSTEPS, "floating")
 		user.apply_status_effect(STATUS_EFFECT_OFFBALANCED, 1, "floatingoff")

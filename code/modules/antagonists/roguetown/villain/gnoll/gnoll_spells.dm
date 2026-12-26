@@ -32,7 +32,6 @@
 		"Men-at-arms" = TRUE,
 		"Knight" = TRUE,
 		"Squire" = TRUE,
-		"Mercenary" = TRUE,
 		"Warden" = TRUE,
 		"Acolyte" = TRUE,
 		"Adventurer" = TRUE
@@ -321,8 +320,8 @@
 
 	target.visible_message(span_warning("[target] vanishes into the scent of the hunt!"), span_notice("You vanish, the hunt guides your shadows."))
 
-	animate(target, alpha = 0, time = 1 SECONDS, easing = EASE_IN)
 	target.mob_timers[MT_INVISIBILITY] = world.time + base_dur
+	target.start_hiding(1 SECONDS)
 
 	addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living, update_sneak_invis), TRUE), base_dur)
 	addtimer(CALLBACK(target, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[target] lunges out of the shadows!"), span_notice("Your invisibility fades.")), base_dur)
@@ -444,7 +443,7 @@
 
 		consume_counter++
 		if(prob(40))
-			playsound(receiver.loc, 'sound/misc/eat.ogg', rand(30,60), TRUE)
+			playsound(receiver, 'sound/misc/eat.ogg', rand(30,60), TRUE)
 
 		heal_gnoll(receiver, meat_base_heal * heal_multiplier)
 		if(receiver_is_gnoll)

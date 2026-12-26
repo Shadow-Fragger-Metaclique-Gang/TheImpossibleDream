@@ -115,7 +115,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			return
 
 		if(href_list["late_join"] == "override")
-			LateChoices()
+			join_round()
 			return
 
 
@@ -151,7 +151,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 					SSticker.queued_players += usr
 					to_chat(usr, span_notice("Thou have been added to the queue to join the game. Your position in queue is [SSticker.queued_players.len]."))
 				return
-		LateChoices()
+		join_round()
 
 	if(href_list["SelectedJob"])
 		if(!SSticker?.IsRoundInProgress())
@@ -265,6 +265,10 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 /mob/dead/new_player/proc/IsJobUnavailable(rank, latejoin = FALSE)
 	if(QDELETED(src))
+		return JOB_UNAVAILABLE_GENERIC
+	if(SSjob.forced_job && rank != SSjob.forced_job.title)
+		return JOB_UNAVAILABLE_GENERIC
+	if(latejoin && SShorde.joins_closed())
 		return JOB_UNAVAILABLE_GENERIC
 	if(rank == "Siege Skeleton")
 		return has_world_trait(/datum/world_trait/skeleton_siege) ? JOB_AVAILABLE : JOB_UNAVAILABLE_GENERIC
@@ -420,6 +424,20 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	log_manifest(character.mind.key,character.mind,character,latejoin = TRUE)
 	if(character.client)
 		character.client.update_ooc_verb_visibility()
+
+/mob/dead/new_player/proc/join_round()
+	if(SShorde.joins_closed())
+		to_chat(src, span_warning("The horde is abroad. No one may join the vigil until dawn."))
+		return
+	if(SSjob.forced_job)
+		if(!GLOB.enter_allowed)
+			to_chat(src, span_notice("There is a lock on entering the game!"))
+			return
+		if(!check_description_minimums())
+			return
+		AttemptLateSpawn(SSjob.forced_job.title)
+		return
+	LateChoices()
 
 /mob/dead/new_player/proc/LateChoices()
 	if(SSticker?.HasRoundStarted() && SSgamemode?.current_storyteller)
@@ -645,7 +663,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 /mob/dead/new_player/proc/check_preferences()
 	if(!client)
 		return FALSE //Not sure how this would get run without the mob having a client, but let's just be safe.
-	if(client.prefs.joblessrole != RETURNTOLOBBY)
+	if(SSjob.forced_job || client.prefs.joblessrole != RETURNTOLOBBY)
 		return TRUE
 	// If they have antags enabled, they're potentially doing this on purpose instead of by accident. Notify admins if so.
 	var/has_antags = FALSE

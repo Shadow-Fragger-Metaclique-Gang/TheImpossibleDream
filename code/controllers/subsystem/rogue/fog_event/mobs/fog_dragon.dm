@@ -18,6 +18,7 @@
 	aggro_vision_range = 9
 
 	footstep_type = FOOTSTEP_MOB_HEAVY
+	mob_size = MOB_SIZE_HUGE
 	attack_sound = list('sound/combat/hits/blunt/genblunt (1).ogg','sound/combat/hits/blunt/genblunt (2).ogg','sound/combat/hits/blunt/genblunt (3).ogg','sound/combat/hits/blunt/flailhit.ogg')
 	damage_coeff = list(BRUTE = 1, BURN = 0.2, TOX = 0, CLONE = 0, STAMINA = 0, OXY = 0)
 

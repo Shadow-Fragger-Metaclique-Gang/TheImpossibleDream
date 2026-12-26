@@ -1,4 +1,5 @@
 /turf/open/floor/rogue/wood
+	worked = TRUE
 	icon = 'icons/turf/roguefloor_new.dmi'
 	icon_state = "boards"
 	footstep = FOOTSTEP_WOOD
@@ -12,6 +13,10 @@
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_WOOD
 	smoothing_list = SMOOTH_GROUP_FLOOR_WOOD
 	track_prob = 5
+
+/turf/open/floor/rogue/wood/worn
+	icon_state = "boards-worn"
+
 /turf/open/floor/rogue/wood/nosmooth
 	name = "wooden floorboards"
 	desc = "Polished wooden floorboards scuffed by scratches and a persistent layer of grime."
@@ -94,6 +99,8 @@
 	desc = "Interlocking wooden floorboards."
 
 /turf/open/floor/rogue/wood/ruined/platform
+	demolition_only = TRUE
+	worked = FALSE
 	name = "platform"
 	desc = "A destructible platform."
 	damage_deflection = 8

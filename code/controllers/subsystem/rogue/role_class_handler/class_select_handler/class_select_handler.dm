@@ -59,6 +59,8 @@
 	//classes we rolled, basically you get a datum followed by a number in here on how many times you rerolled it.
 	var/list/rolled_classes = list()
 
+	var/list/replaced_by_master = list()
+
 	// The register id we use
 	var/register_id = null
 
@@ -116,6 +118,8 @@
 
 						local_insert_sortlist += CUR_AZZ
 
+				put_masters_in_place(local_insert_sortlist)
+
 			// Time to do some picking, make sure we got things in the list we dealin with
 			if(local_insert_sortlist.len)
 				// Make sure we aren't going to attempt to pick more than what we even have avail
@@ -171,6 +175,11 @@
 			if(candidate.type == get_your_fav) // the favorite class is in fact valid n has an open slot
 				SSrole_class_handler.finish_class_handler(linked_client.mob, candidate, src, plus_power, special_selected)
 				return FALSE
+		for(var/master in replaced_by_master)
+			var/datum/advclass/original = replaced_by_master[master]
+			if(original.type == get_your_fav)
+				SSrole_class_handler.finish_class_handler(linked_client.mob, original, src, plus_power, special_selected)
+				return FALSE
 
 	if(rolled_classes.len == 1)
 		SSrole_class_handler.finish_class_handler(linked_client.mob, pick(rolled_classes), src, plus_power, special_selected)
@@ -178,17 +187,35 @@
 
 	return TRUE
 
+/datum/class_select_handler/proc/put_masters_in_place(list/available_classes)
+	for(var/datum/advclass/master as anything in available_classes.Copy())
+		if(!master.master_of)
+			continue
+		for(var/datum/advclass/original as anything in available_classes)
+			if(original.type != master.master_of)
+				continue
+			available_classes -= master
+			available_classes[available_classes.Find(original)] = master
+			replaced_by_master[master] = original
+			break
+
 // Something is calling to tell this datum a class it rolled is currently maxed out.
 // More shitcode!
 /datum/class_select_handler/proc/rolled_class_is_full(datum/advclass/filled_class)
 	// Fun fact, if you don't remove the class that is maxed they just get new choices infinitely
 	// Also all the checks are done causing this to be called anyways
+	var/datum/advclass/original = replaced_by_master[filled_class]
+	if(original)
+		replaced_by_master -= filled_class
+		if(original.has_open_slot())
+			rolled_classes[rolled_classes.Find(filled_class)] = original
+			rolled_classes[original] = 0
 	rolled_classes.Remove(filled_class)
 
 	var/list/possible_list = list()
 	for(var/CTAG_CAT in filled_class.category_tags)
 		for(var/datum/advclass/new_age_datum in local_sorted_class_cache[CTAG_CAT])
-			if(new_age_datum in rolled_classes)
+			if((new_age_datum in rolled_classes) || !new_age_datum.has_open_slot())
 				continue
 			if(new_age_datum in possible_list) // In the offchance we got the datum in two cats, we don't want to cuck them by doubling up the chance to get it
 				continue

@@ -5,11 +5,8 @@
 	var/smooth_icon = null
 	var/prettifyturf = FALSE
 	icon = 'icons/turf/roguefloor.dmi'
-	baseturfs = list(/turf/open/transparent/openspace)
+	baseturfs = /turf/open/transparent/openspace
 	neighborlay = ""
-	/// If set, SSseason ChangeTurf()s this into winter_type during Winter (sibling of water's
-	/// freeze_type). A real type rather than an icon swap, since dirt carries per-instance state
-	/// (mud, blood, a dig hole) a bare icon_state swap can't safely coexist with.
 	var/winter_type
 	/// The reverse of winter_type - set on the Winter form, pointing back to what it thaws to.
 	var/summer_type
@@ -17,22 +14,157 @@
 	/// whatever type-specific thing (a dirtclod, nothing) it'd otherwise do. Set on plain snow and
 	/// every Winter-form sibling turf - anything that currently reads as snow underfoot.
 	var/snowy = FALSE
+	var/substrate
+	var/variant_state
+	var/variant_count = 0
+	var/variant_chance = 100
+	var/variant_grid = 0
+	var/demolition_only = FALSE
+	var/worked = FALSE
 
 /turf/open/floor/rogue/break_tile()
 	return //unbreakable
-
-/turf/open/floor/rogue/burn_tile()
-	return //unburnable
 
 /turf/open/floor/rogue/Initialize(mapload)
 	if(prettifyturf)
 		dir = pick(NORTH, SOUTH, EAST, WEST)
 	if(smooth_icon)
 		icon = smooth_icon
+	roll_variant()
 	. = ..()
 	if(winter_type || summer_type)
-		GLOB.seasonal_icon_turfs |= src
+		GLOB.seasonal_icon_turfs[src] = TRUE
 
+/turf/open/floor/rogue/proc/roll_variant()
+	if(variant_grid)
+		icon_state = "[variant_state]-[x % variant_grid]-[y % variant_grid]"
+	else if(variant_count && prob(variant_chance))
+		icon_state = "[variant_state][rand(1, variant_count)]"
+
+/turf/open/floor/rogue/ChangeTurf(path, list/new_baseturfs, flags)
+	if((flags_1 & INITIALIZED_1) && !GLOB.use_preloader && !(flags & (CHANGETURF_SKIP | CHANGETURF_FORCEOP)) && can_resurface(path))
+		set_surface(path)
+		if(new_baseturfs)
+			baseturfs = baseturfs_string_list(new_baseturfs, src)
+		return src
+	return ..()
+
+/turf/open/floor/rogue/proc/can_resurface(path)
+	if(!substrate || !ispath(path, /turf/open/floor/rogue))
+		return FALSE
+	var/turf/open/floor/rogue/look = path
+	return initial(look.substrate) == substrate
+
+/turf/open/floor/rogue/proc/set_surface(path, seasonal = FALSE)
+	if(SURFACE_OF(src) == path)
+		return src
+	unscorch()
+	wear_surface(path)
+	if(!seasonal)
+		track_season()
+	if(smoothing_flags & USES_SMOOTHING)
+		QUEUE_SMOOTH(src)
+	else
+		remove_neighborlays()
+	QUEUE_SMOOTH_NEIGHBORS(src)
+	return src
+
+/turf/open/floor/rogue/proc/wear_surface(path)
+	var/turf/open/floor/rogue/look = path
+	surface = (path == type) ? null : path
+	name = initial(look.name)
+	desc = initial(look.desc)
+	icon = initial(look.icon)
+	icon_state = initial(look.icon_state)
+	layer = initial(look.layer)
+	neighborlay = initial(look.neighborlay)
+	footstep = initial(look.footstep)
+	barefootstep = initial(look.barefootstep)
+	clawfootstep = initial(look.clawfootstep)
+	heavyfootstep = initial(look.heavyfootstep)
+	landsound = initial(look.landsound)
+	slowdown = initial(look.slowdown)
+	track_prob = initial(look.track_prob)
+	tiled_dirt = initial(look.tiled_dirt)
+	spread_chance = initial(look.spread_chance)
+	burn_power = initial(look.burn_power)
+	liquid_absorption = initial(look.liquid_absorption)
+	snowy = initial(look.snowy)
+	winter_type = initial(look.winter_type)
+	summer_type = initial(look.summer_type)
+	variant_state = initial(look.variant_state)
+	variant_count = initial(look.variant_count)
+	variant_chance = initial(look.variant_chance)
+	variant_grid = initial(look.variant_grid)
+	prettifyturf = initial(look.prettifyturf)
+	dir = prettifyturf ? pick(GLOB.cardinals) : initial(look.dir)
+	roll_variant()
+	var/queued = smoothing_flags & SMOOTH_QUEUED
+	smoothing_flags = initial(look.smoothing_flags)
+	if(smoothing_flags & USES_SMOOTHING)
+		smoothing_flags |= queued
+	smoothing_groups = initial(look.smoothing_groups)
+	smoothing_list = initial(look.smoothing_list)
+	SETUP_SMOOTHING()
+
+/turf/open/floor/rogue/proc/track_season()
+	GLOB.seasonal_grass_turfs -= src
+	GLOB.seasonal_icon_turfs -= src
+	if(winter_type || summer_type)
+		GLOB.seasonal_icon_turfs[src] = TRUE
+	if(SURFACE_OF(src) == /turf/open/floor/rogue/grass)
+		GLOB.seasonal_grass_turfs[src] = TRUE
+		if(SSseason.current_season)
+			SSseason.apply_season_to_turf(src)
+
+/turf/open/floor/rogue/attacked_by(obj/item/I, mob/living/user, multiplier)
+	var/spared
+	var/obstacle
+	if(worked)
+		if(!istype(I, /obj/item/rogueweapon/hammer) && !istype(I, /obj/item/rogueweapon/mace/maul))
+			return ..()
+		obstacle = get_break_obstacle()
+		spared = !!obstacle
+		if(!attacked_sound)
+			attacked_sound = is_timber() ? list('sound/combat/hits/onwood/woodimpact (1).ogg', 'sound/combat/hits/onwood/woodimpact (2).ogg') : list('sound/combat/hits/onstone/wallhit.ogg', 'sound/combat/hits/onstone/wallhit2.ogg', 'sound/combat/hits/onstone/wallhit3.ogg')
+		damage_deflection = is_timber() ? 8 : 10
+	else
+		spared = demolition_only && (istype(I, /obj/item/rogueweapon/shovel) || istype(I, /obj/item/rogueweapon/pick) || istype(I, /obj/item/rogueweapon/contraption/pick/drill))
+		if(!spared)
+			return ..()
+	var/unharmed = turf_integrity
+	if(spared)
+		turf_integrity = INFINITY
+	. = ..()
+	damage_deflection = initial(damage_deflection)
+	if(spared)
+		turf_integrity = unharmed
+		if(obstacle)
+			to_chat(user, span_warning(obstacle))
+	else if(. && turf_integrity <= 0)
+		break_through()
+
+/turf/open/floor/rogue/proc/get_break_obstacle()
+	var/turf/below = get_step_multiz(src, DOWN)
+	var/area/rogue/hollow = below?.loc
+	if(istype(hollow) && hollow.ceiling_protected)
+		return "This floor is far too thick to break through."
+	if(isclosedturf(below) && !ismineralturf(below))
+		return "There is a wall right beneath this floor. I should try somewhere else."
+	if(locate(/obj/structure/stairs) in src)
+		return "The staircase is in the way."
+
+/turf/open/floor/rogue/proc/is_timber()
+	return footstep == FOOTSTEP_WOOD || istype(src, /turf/open/floor/rogue/twig)
+
+/turf/open/floor/rogue/proc/break_through()
+	visible_message(span_danger("[src] gives way!"))
+	playsound(src, is_timber() ? 'sound/combat/hits/onwood/destroywalldoor.ogg' : 'sound/combat/hits/onstone/stonedeath.ogg', 100, TRUE)
+	var/underlay = length(baseturfs) ? baseturfs[length(baseturfs)] : baseturfs
+	if(underlay != /turf/open/transparent/openspace)
+		return ScrapeAway(flags = CHANGETURF_INHERIT_AIR | CHANGETURF_FORCEOP)
+	var/turf/below = get_step_multiz(src, DOWN)
+	return ChangeTurf(isopenturf(below) ? /turf/open/transparent/openspace : /turf/open/floor/rogue/dirt/road, flags = CHANGETURF_INHERIT_AIR)
 
 /turf/open/floor/rogue/attack_right(mob/user)
 	if(snowy)

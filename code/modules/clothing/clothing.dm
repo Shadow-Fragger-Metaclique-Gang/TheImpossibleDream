@@ -482,7 +482,7 @@
 		var/dist = rand(1, max_range)
 		var/current_turf = get_turf(H)
 		var/target_turf = get_ranged_target_turf(current_turf, turndir, dist)
-		playsound(get_turf(H), 'sound/misc/obj_toss.ogg', 100, TRUE)
+		playsound(H, 'sound/misc/obj_toss.ogg', 100, TRUE)
 		throw_at(target_turf, dist, 6, H, FALSE)
 
 /obj/item/clothing/obj_break(damage_flag)

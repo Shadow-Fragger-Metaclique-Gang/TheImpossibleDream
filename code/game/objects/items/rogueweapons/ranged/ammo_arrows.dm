@@ -108,7 +108,7 @@
 
 /obj/projectile/bullet/reusable/arrow/on_hit(atom/target)
 	..()
-	if(!trains_ranged_skill)
+	if(!trains_ranged_skill || SShorde.enabled)
 		return
 	var/mob/living/L = firer
 	if(!L || !L.mind)
@@ -311,6 +311,8 @@
 	icon_state = "arrow_pyro"
 
 /obj/projectile/bullet/arrow/elemental/fire
+	light_outer_range = 2
+	light_color = LIGHT_COLOR_FIRE
 	name = "fire arrow"
 	icon_state = "arrowpyro_proj"
 	damage = 50
@@ -326,7 +328,7 @@
 	if(!ismob(target) || blocked >= 100)
 		return
 	var/mob/living/M = target
-	apply_scorch_stack(M, 3, def_zone)
+	M.set_alight(3, def_zone)
 
 // --- FROST --- (Pending PR #6406 frost stack system - should apply 2 frost stacks)
 /*

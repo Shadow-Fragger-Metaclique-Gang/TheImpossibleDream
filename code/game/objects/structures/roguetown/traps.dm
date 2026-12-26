@@ -34,6 +34,7 @@
 
 		//Wounds bleed pretty slow alone so this is more to be annoying than dangerous.
 		var/damage = 30
+		H.face_hazard("trap")
 		affecting.receive_damage(damage)
 		var/datum/wound/choice = /datum/wound/puncture
 		if(prob(25))
@@ -56,6 +57,7 @@
 
 	if(istype(AM, /mob/living/simple_animal))
 		var/mob/living/simple_animal/L = AM
+		L.face_hazard("trap")
 		L.adjustHealth(40)
 		L.Paralyze(40)
 		buckle_mob(L, TRUE)

@@ -248,7 +248,7 @@
 	if(drilltime >= drillgoal) // Our timer's cap. Drillgoal is the number we're aiming for.
 		new /obj/item/coveter(loc)
 		loc.visible_message(span_warning("The [src] hisses open, <b>finally broken.</b>"))
-		playsound(src, 'sound/misc/DrillDone.ogg', 70, TRUE)
+		playsoundtoken(src, 'sound/misc/DrillDone.ogg', 70, SOUND_RANGE + 1, vary = TRUE, sample_rate = 48000)
 		icon_state = "[initial(icon_state)]_empty"
 		var/turf/T = get_turf(src)
 		var/full_drain = F.balance
@@ -286,7 +286,7 @@
 			send_ooc_note("A parasite of the Freefolk is breaking [src]! Location: [alert_location]", job = alert_jobs)
 			has_reported = TRUE
 
-	playsound(src, 'sound/misc/TheDrill.ogg', 50, TRUE)
+	playsoundtoken(src, 'sound/misc/TheDrill.ogg', 50, SOUND_RANGE + 1, vary = TRUE)
 	spawn(100) // The time it takes to complete an interval. If you adjust this, please adjust the sound too. It's 'about' perfect at 100. Anything less It'll start overlapping.
 		var/datum/fund/F2 = get_linked_fund()
 		if(!F2)
@@ -494,7 +494,7 @@
 	W.issuer_year = CALENDAR_EPOCH_YEAR
 	QDEL_IN(W, 2 MINUTES)
 	COOLDOWN_START(src, patronage_writ_cooldown, PATRONAGE_WRIT_COOLDOWN)
-	playsound(get_turf(user), 'sound/misc/coindispense.ogg', 60, FALSE, -1)
+	playsound(user, 'sound/misc/coindispense.ogg', 60, FALSE, -1)
 	if(user.put_in_hands(W))
 		to_chat(user, span_notice("A [W.name], signed in my name, slips into my hand."))
 	else
@@ -597,7 +597,7 @@
 	contract.total_due = FLOOR(amount * (1 + (rate * term)), 1)
 	contract.source_fund_id = get_fund_id()
 	QDEL_IN(contract, 2 MINUTES)
-	playsound(get_turf(user), 'sound/misc/coindispense.ogg', 60, FALSE, -1)
+	playsound(user, 'sound/misc/coindispense.ogg', 60, FALSE, -1)
 	if(user.put_in_hands(contract))
 		to_chat(user, span_notice("A loan writ for [amount]m, signed in my name, slips into my hand."))
 	else
@@ -658,7 +658,7 @@
 	contract.source_fund_id = get_fund_id()
 	contract.target_fund_id = target_id
 	QDEL_IN(contract, 2 MINUTES)
-	playsound(get_turf(user), 'sound/misc/coindispense.ogg', 60, FALSE, -1)
+	playsound(user, 'sound/misc/coindispense.ogg', 60, FALSE, -1)
 	if(user.put_in_hands(contract))
 		to_chat(user, span_notice("An indenture for [amount]m to [target_fund.name], signed in my name, slips into my hand."))
 	else

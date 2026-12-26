@@ -65,7 +65,7 @@
 	H.visible_message(
 		span_notice("[H] primes [H.p_their()] weapon with a surge of arcyne force."),
 		span_notice("My thrust is primed - the next strike will pierce through."))
-	playsound(get_turf(H), 'sound/magic/antimagic.ogg', 60, TRUE)
+	playsound(H, 'sound/magic/antimagic.ogg', 60, TRUE)
 	return TRUE
 
 /datum/action/cooldown/spell/azurean_phalanx/proc/do_pierce(mob/living/carbon/human/user, mob/living/struck, empowered)

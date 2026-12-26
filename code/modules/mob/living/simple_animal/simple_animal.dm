@@ -118,6 +118,12 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	var/friendly_verb_simple = "nuzzle"
 	///Set to 1 to allow breaking of crates,lockers,racks,tables; 2 for walls; 3 for Rwalls.
 	var/environment_smash = ENVIRONMENT_SMASH_NONE
+	var/wall_damage = 0
+	var/rock_damage = 0
+	var/breach_speed = 0
+	var/quake_range = 4
+	var/blunt_intent
+	var/datum/intent/blunt_strike
 
 	// Base tile to tile delay
 	var/move_base_delay = null
@@ -248,6 +254,11 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		stack_trace("Simple animal being instantiated in nullspace")
 	apply_combat_skill()
 	apply_anatomy_traits()
+	if(mob_size >= MOB_SIZE_HUGE)
+		RegisterSignal(src, COMSIG_MOVABLE_MOVED, PROC_REF(quake_step))
+		wall_damage ||= HUGE_SMASH_DAMAGE
+		rock_damage ||= HUGE_SMASH_DAMAGE
+		breach_speed ||= HUGE_BREACH_SPEED
 	our_cells = new(interesting_dist, interesting_dist, 1)
 	set_new_cells()
 	if(length(food_type))
@@ -300,7 +311,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	else
 		if(!stat)
 			user.visible_message(span_info("[user] hand-feeds [O] to [src]."), span_notice("I hand-feed [O] to [src]."))
-			playsound(loc,'sound/misc/eat.ogg', rand(30,60), TRUE)
+			playsound(src,'sound/misc/eat.ogg', rand(30,60), TRUE)
 			qdel(O)
 			food = min(food + 30, 100)
 			adjustHealth(-rand(10,20))
@@ -319,7 +330,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		user.visible_message(span_notice("[user] is removing the caparison from [src]..."), span_notice("I start removing the caparison from [src]..."))
 		if(!do_after(user, 10 SECONDS, TRUE, src))
 			return
-		playsound(loc, 'sound/foley/saddledismount.ogg', 100, FALSE)
+		playsound(src, 'sound/foley/saddledismount.ogg', 100, FALSE)
 		user.visible_message(span_notice("[user] removes the caparison from [src]."), span_notice("I remove the caparison from [src]."))
 		var/obj/item/caparison/C = ccaparison
 		ccaparison = null
@@ -334,7 +345,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		user.visible_message(span_notice("[user] is removing the bard from [src]..."), span_notice("I start removing the bard from [src]..."))
 		if(!do_after(user, 10 SECONDS, TRUE, src))
 			return
-		playsound(loc, 'sound/foley/saddledismount.ogg', 100, FALSE)
+		playsound(src, 'sound/foley/saddledismount.ogg', 100, FALSE)
 		user.visible_message(span_notice("[user] removes the bard from [src]."), span_notice("I remove the bard from [src]."))
 		var/obj/item/clothing/barding/B = bbarding
 		bbarding = null
@@ -346,7 +357,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		user.visible_message(span_notice("[user] is removing the saddle from [src]..."), span_notice("I start removing the saddle from [src]..."))
 		if(!do_after(user, 5 SECONDS, TRUE, src))
 			return
-		playsound(loc, 'sound/foley/saddledismount.ogg', 100, FALSE)
+		playsound(src, 'sound/foley/saddledismount.ogg', 100, FALSE)
 		user.visible_message(span_notice("[user] removes the saddle from [src]."), span_notice("I remove the saddle from [src]."))
 		var/obj/item/natural/saddle/S = ssaddle
 		ssaddle = null
@@ -462,7 +473,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 			death()
 			SEND_SIGNAL(src, COMSIG_MOB_STATCHANGE, DEAD)
 			return
-	if(footstep_type)
+	if(footstep_type && mob_size < MOB_SIZE_HUGE)
 		if(!QDELING(src))
 			// [SURREALIS-EDIT] - PLASMA_OPTS
 			// AddComponent(/datum/component/footstep, footstep_type) // SURREALIS-EDIT - ORIGINAL
@@ -806,7 +817,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		new i(loc)
 
 /mob/living/simple_animal/death(gibbed)
-	movement_type &= ~FLYING
+	setMovetype(movement_type & ~FLYING)
 	if(nest)
 		nest.spawned_mobs -= src
 		nest = null
@@ -935,6 +946,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(!(mobility_flags & MOBILITY_MOVE))
 		walk(src, 0) //stop mid walk
 
+	if(look_levels && look_interrupted())
+		stop_looking()
 	update_transform()
 	update_mob_action_buttons()
 
@@ -948,7 +961,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		resize = RESIZE_DEFAULT_SIZE
 
 	if(changed)
-		animate(src, transform = ntransform, time = 2, easing = EASE_IN|EASE_OUT)
+		animate(src, transform = ntransform, time = 2, easing = EASE_IN|EASE_OUT, tag = "resize")
+		underwater_float_restart()
 
 /mob/living/simple_animal/proc/sentience_act() //Called when a simple animal gains sentience via gold slime potion
 	toggle_ai(AI_OFF) // To prevent any weirdness.
@@ -1085,7 +1099,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		delay = 3
 	if(driver?.m_intent == MOVE_INTENT_RUN)
 		delay -= 1
-	if(driver?.mind)
+	if(driver?.mind || driver?.npc_steed() == src)
 		var/amt = driver.get_skill_level(/datum/skill/misc/riding)
 		if(amt)
 			delay -= 5 + amt/6
@@ -1173,10 +1187,12 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 /mob/living/simple_animal/hostile/post_buckle_mob(mob/living/M)
 	. = ..()
 	dismount_incap()
+	rider_changed(M)
 
 /mob/living/simple_animal/hostile/post_unbuckle_mob(mob/living/M)
 	. = ..()
 	dismount_incap()
+	rider_changed(M)
 
 /mob/living/simple_animal/relaymove(mob/user, direction)
 	if (stat == DEAD)

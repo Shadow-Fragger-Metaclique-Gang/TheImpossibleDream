@@ -219,16 +219,16 @@
 			if(!no_message)
 				visible_message(span_warning("[src] deflects [spell_name] with a reactive ward!"))
 				to_chat(src, span_notice("My ward deflects the incoming spell!"))
-			playsound(get_turf(src), pick('sound/combat/parry/shield/magicshield (1).ogg', 'sound/combat/parry/shield/magicshield (2).ogg', 'sound/combat/parry/shield/magicshield (3).ogg'), 100)
+			playsound(src, pick('sound/combat/parry/shield/magicshield (1).ogg', 'sound/combat/parry/shield/magicshield (2).ogg', 'sound/combat/parry/shield/magicshield (3).ogg'), 100)
 		else
 			if(!no_message)
 				visible_message(span_warning("[src] deflects [spell_name]!"))
 				to_chat(src, span_notice("My guard deflects the incoming spell!"))
 			var/obj/item/held = get_active_held_item()
 			if(held?.parrysound)
-				playsound(get_turf(src), pick(held.parrysound), 100)
+				playsound(src, pick(held.parrysound), 100)
 			else
-				playsound(get_turf(src), pick(parry_sound), 100)
+				playsound(src, pick(parry_sound), 100)
 		apply_status_effect(/datum/status_effect/buff/parry_buffer)
 		apply_status_effect(/datum/status_effect/buff/emberward)
 		if(attacker != src)
@@ -252,9 +252,9 @@
 	attacker.last_deflect_recoil = world.time
 	var/obj/item/attacker_weapon = arcyne_get_weapon(attacker)
 	if(attacker_weapon?.parrysound)
-		playsound(get_turf(attacker), pick(attacker_weapon.parrysound), 100)
+		playsound(attacker, pick(attacker_weapon.parrysound), 100)
 	else
-		playsound(get_turf(attacker), pick(attacker.parry_sound), 100)
+		playsound(attacker, pick(attacker.parry_sound), 100)
 	if(attacker_weapon)
 		if(attacker_weapon.max_blade_int)
 			attacker_weapon.remove_bintegrity((attacker_weapon.blade_int * RIPOSTE_SHARPNESS_FACTOR), attacker)
@@ -275,6 +275,7 @@
 /mob/living/bullet_act(obj/projectile/P, def_zone = BODY_ZONE_CHEST)
 	if(SEND_SIGNAL(src, COMSIG_ATOM_BULLET_ACT, P, def_zone) & COMPONENT_ATOM_BLOCK_BULLET)
 		return
+	start_harm(P, P, TRUE)
 	var/aimed_zone = def_zone
 	var/list/roll_out = list()
 	def_zone = bullet_hit_accuracy_check(P.get_aim_from(src), def_zone, roll_out, P)
@@ -322,6 +323,7 @@
 			wound_class = BCLASS_BLUNT
 			actual_damage = ceil(actual_damage * 0.5)
 		last_attack_was_blunted = was_blunted
+		describe_harm(def_zone, raw_damage, armor, ap, actual_damage, was_blunted)
 		if(!apply_damage(actual_damage, P.damage_type, def_zone, 0, bclass = P.woundclass, wounds_handled = !!P.woundclass))
 			nodmg = TRUE
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
@@ -378,7 +380,7 @@
 		organ_hit_text = " in \the [limb_hit]"
 	if(P.hitsound && !nodmg)
 		var/volume = P.vol_by_damage()
-		playsound(loc, pick(P.hitsound), volume, TRUE, -1)
+		playsound(src, pick(P.hitsound), volume, TRUE, -1)
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// SURREALIS-EDIT - ORIGINAL
 	/*
@@ -393,6 +395,7 @@
 	// [/SURREALIS-EDIT]
 	next_attack_msg.Cut()
 	show_ranged_accuracy_fail(P.firer, aimed_zone, def_zone, roll_out)
+	finish_harm(find_harm_attacker(P))
 
 
 	return on_hit_state ? BULLET_ACT_HIT : BULLET_ACT_BLOCK
@@ -440,6 +443,7 @@
 		if(!blocked)
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// var/armor = run_armor_check(zone, damage_flag, "", "", armor_penetration = I.armor_penetration, damage = I.throwforce, used_weapon = I) // SURREALIS-EDIT - ORIGINAL
+			start_harm(throwingdatum?.thrower || I.thrownby, I, TRUE)
 			var/ap = (damage_flag == "blunt") ? 0 : I.armor_penetration
 			var/armor = run_armor_check(zone, damage_flag, "", "", armor_penetration = ap, damage = I.throwforce, used_weapon = I)
 			// [/SURREALIS-EDIT]
@@ -459,7 +463,8 @@
 			var/was_blunted = ishuman(src) && armor_blunts_attack(actual_damage, armor, I.thrown_bclass)
 			if(was_blunted)
 				actual_damage = ceil(actual_damage * 0.5)
-			if(!apply_damage(actual_damage, I.damtype, zone, 0))
+			describe_harm(zone, throw_damage, armor, ap, actual_damage, was_blunted)
+			if(!apply_damage(actual_damage, I.damtype, zone, 0, wounds_handled = !!I.thrown_bclass))
 				nodmg = TRUE
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 			else
@@ -496,6 +501,7 @@
 			visible_message("<span class='danger'>[src] is hit by [I]![next_attack_msg.Join()]</span>", \
 							"<span class='danger'>I'm hit by [I]![next_attack_msg.Join()]</span>")
 			next_attack_msg.Cut()
+			finish_harm(throwingdatum?.thrower || I.thrownby)
 			if(I.thrownby)
 				log_combat(I.thrownby, src, "threw and hit", I)
 			var/volume = I.get_volume_by_throwforce_and_or_w_class()
@@ -595,7 +601,7 @@
 			to_chat(user, span_warning("I struggle with [src]! [probby]%"))
 		else
 			to_chat(user, span_warning("I struggle with [src]!"))
-		playsound(src.loc, 'sound/foley/struggle.ogg', 100, FALSE, -1)
+		playsound(src, 'sound/foley/struggle.ogg', 100, FALSE, -1)
 		user.Immobilize(2 SECONDS)
 		user.changeNext_move((mind ? CLICK_CD_WRESTLING : CLICK_CD_MELEE))
 		src.Immobilize(1 SECONDS)
@@ -607,7 +613,7 @@
 
 	if(!instant)
 		var/sound_to_play = 'sound/foley/grab.ogg'
-		playsound(src.loc, sound_to_play, 100, FALSE, -1)
+		playsound(src, sound_to_play, 100, FALSE, -1)
 
 
 	user.setGrabState(GRAB_AGGRESSIVE)
@@ -700,7 +706,7 @@
 		M.remove_status_effect(/datum/status_effect/debuff/deadite_grace)
 
 	M.do_attack_animation(src, visual_effect_icon = M.a_intent.animname)
-	playsound(get_turf(M), pick(M.attack_sound), 100, FALSE)
+	playsound(M, pick(M.attack_sound), 100, FALSE)
 
 	var/cached_intent = M.used_intent
 	if(cached_intent)
@@ -725,7 +731,7 @@
 			return FALSE
 
 		if(M.attack_sound)
-			playsound(loc, M.a_intent.hitsound, 100, FALSE)
+			playsound(src, M.a_intent.hitsound, 100, FALSE)
 
 		log_combat(M, src, "attacked", zone=M.zone_selected)
 
@@ -754,6 +760,8 @@
 
 ///As the name suggests, this should be called to apply electric shocks.
 /mob/living/proc/electrocute_act(shock_damage, source, siemens_coeff = 1, flags = NONE)
+	if(source != src && !live_harm_source() && !start_harm(source, "shock"))
+		face_hazard("shock")
 	SEND_SIGNAL(src, COMSIG_LIVING_ELECTROCUTE_ACT, shock_damage, source, siemens_coeff, flags)
 	shock_damage *= siemens_coeff
 	if((flags & SHOCK_TESLA) && (flags_1 & TESLA_IGNORE_1))
@@ -787,7 +795,7 @@
 			span_danger("I feel a powerful shock coursing through my body!"), \
 			span_hear("I hear a heavy electrical crack.")
 		)
-	playsound(get_turf(src), pick('sound/misc/elec (1).ogg', 'sound/misc/elec (2).ogg', 'sound/misc/elec (3).ogg'), 100, FALSE)
+	playsound(src, pick('sound/misc/elec (1).ogg', 'sound/misc/elec (2).ogg', 'sound/misc/elec (3).ogg'), 100, FALSE)
 	return shock_damage
 
 /mob/living/emp_act(severity)

@@ -253,6 +253,7 @@
 				S.reagents.trans_to(result, S.reagents.total_volume)
 			if(istype(S, /obj/item/reagent_containers/food/snacks/rogue/meat/fish))
 				result.faretype = S.faretype
+			result.set_cook_quality(S.cook_quality)
 			qdel(S)
 			new_foods += result
 			items_transformed++

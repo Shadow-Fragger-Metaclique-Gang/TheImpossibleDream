@@ -46,26 +46,30 @@
 /datum/component/combat_vocalizer/proc/on_target_acquired(mob/living/source, key)
 	if(!COOLDOWN_FINISHED(src, last_bark))
 		return
-	if(!length(aggro_lines))
-		return
 	var/mob/living/target = source.ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET)
 	if(!target)
 		return
-	source.say(pick(aggro_lines))
+	var/list/lines = lines_against(source, target)
+	if(!length(lines))
+		return
+	source.say(pick(lines))
 	source.linepoint(target)
 	COOLDOWN_START(src, last_bark, bark_cooldown)
 
 /datum/component/combat_vocalizer/proc/try_combat_bark(mob/living/source, prob_override)
 	if(!COOLDOWN_FINISHED(src, last_bark))
 		return
-	if(!length(aggro_lines))
-		return
 	var/chance = prob_override ? prob_override : bark_chance
 	if(!prob(chance))
 		return
-	if(aggro_lines)
-		source.say(pick(aggro_lines))
+	var/list/lines = lines_against(source, source.ai_bb_get(AIBLK_BASIC_MOB_CURRENT_TARGET))
+	if(!length(lines))
+		return
+	source.say(pick(lines))
 	COOLDOWN_START(src, last_bark, bark_cooldown)
+
+/datum/component/combat_vocalizer/proc/lines_against(mob/living/source, atom/foe)
+	return source.npc_lines_against(foe) || aggro_lines
 
 /datum/component/combat_vocalizer/proc/try_combat_emote(mob/living/source, emote_key)
 	if(!COOLDOWN_FINISHED(src, last_emote))
@@ -91,3 +95,6 @@
 	if(override)
 		aggro_lines = list()
 	aggro_lines += incoming_lines
+
+/mob/living/proc/npc_lines_against(atom/foe)
+	return null

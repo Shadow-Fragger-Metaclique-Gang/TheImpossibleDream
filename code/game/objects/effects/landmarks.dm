@@ -96,12 +96,6 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark)
 	jobspawn_override = list("Pilgrim", "Adventurer", "Migrant", "Trader", "Lamplighter")
 	delete_after_roundstart = FALSE
 
-/obj/effect/landmark/start/mercenarylate
-	name = "Mercenarylate"
-	icon_state = "arrow"
-	jobspawn_override = list("Mercenary")
-	delete_after_roundstart = FALSE
-
 /obj/effect/landmark/start/sieges
 	name = "Siege Spawnpoint"
 	icon_state = "arrow"
@@ -161,8 +155,10 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark)
 	icon_state = "arrow"
 
 /obj/effect/landmark/start/villager
-	name = "Towner"
+	name = "Townsfolk"
 	icon_state = "arrow"
+	jobspawn_override = list("Townsfolk")
+	delete_after_roundstart = FALSE
 
 /obj/effect/landmark/start/keeper
 	name = "Keeper"
@@ -262,10 +258,6 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark)
 
 /obj/effect/landmark/start/gravedigger //UNUSED / DELETE LATER WITH MAP EDITOR
 	name = "Mortician"
-	icon_state = "arrow"
-
-/obj/effect/landmark/start/mercenary
-	name = "Mercenary"
 	icon_state = "arrow"
 
 /obj/effect/landmark/start/vagrant

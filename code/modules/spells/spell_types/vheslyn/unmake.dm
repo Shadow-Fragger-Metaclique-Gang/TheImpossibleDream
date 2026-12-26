@@ -16,5 +16,6 @@
 	if(alert(user, "Do you wish to sacrifice this vessel early?", "Unravel this worthless husk", "Yes", "No") == "No")
 		return
 	
+	user.face_hazard("self-sacrifice")
 	user.death() //Your trait handles the explosion + gib. Its as simple as that.
 	return TRUE
