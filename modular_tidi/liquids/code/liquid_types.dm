@@ -73,9 +73,6 @@ GLOBAL_LIST_INIT(liquid_mat_ids, init_liquid_mat_ids())
 	swimmable = FALSE
 	sheet_icon = 'icons/turf/roguefloor.dmi'
 	sheet_state = "acid"
-	glow_range = 4
-	glow_power = 1
-	glow_color = "#56ff0d"
 
 /datum/liquid/blood
 	name = "Blood"

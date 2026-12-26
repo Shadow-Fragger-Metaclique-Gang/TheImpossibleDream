@@ -156,9 +156,7 @@
 	name = "acid"
 	desc = "Thick, viscous bubbles swell and burst, spewing clouds of choking fumes. What once lay dormant now seethes and gurgles, eating away at all it touches with a merciless hiss. If you touch it, you will regret it."
 	icon_state = "acid"
-	light_outer_range =	4
-	light_power = 1
-	light_color = "#56ff0d"
+	light_outer_range = 0
 
 /turf/open/lava/acid/burn_stuff(AM)
 	. = 0
