@@ -2,7 +2,8 @@
 /particles/weather/hail
 	icon_state				= list("cross"=2, "curl"=5, "puff"=4)
 	color					= "#ccffff"
-	position				= generator("box", list(-500,-256,0), list(400,500,0))
+	spawn_box				= list(-500, -256, 0, 400, 500, 0)
+	follow_x				= 0
 	grow					= list(-0.01,-0.01)
 	gravity					= list(0, -10, 0.5)
 	drift					= generator("circle", 0, 1) // Some random movement for variation

@@ -2,19 +2,26 @@
 	var/list/wet_ground = list()
 	var/next_wetness = 0
 	var/drying_cursor = 0
+	var/drying_began = 0
+	var/drying_share = 0
 
 /datum/controller/subsystem/liquid/proc/dry_ground()
 	if(drying_cursor <= 0)
 		drying_cursor = length(wet_ground)
+		drying_began = world.time
+		drying_share = max(LIQUID_WETNESS_SHARE, CEILING(drying_cursor / LIQUID_WETNESS_FIRES, 1))
 	drying_cursor = min(drying_cursor, length(wet_ground))
-	while(drying_cursor > 0)
+	var/left = drying_share
+	while(drying_cursor > 0 && left-- > 0)
 		var/turf/open/T = wet_ground[drying_cursor]
 		if(!istype(T) || T.dry_out())
 			wet_ground.Cut(drying_cursor, drying_cursor + 1)
 		drying_cursor--
 		if(MC_TICK_CHECK)
 			return
-	next_wetness = world.time + LIQUID_WETNESS_INTERVAL
+	if(drying_cursor > 0)
+		return
+	next_wetness = max(world.time, drying_began + LIQUID_WETNESS_INTERVAL)
 
 /turf/open/proc/dry_out()
 	wetness = max(wetness - LIQUID_WETNESS_DRY_STEP, 0)
@@ -58,10 +65,41 @@
 	var/liquid = basin_liquid || GLOB.liquid_by_reagent[water_reagent] || WATER
 	set_liquid_basin(liquid, water_depth)
 
+/obj/effect/overlay/water
+	vis_flags = VIS_INHERIT_PLANE
+
+/turf
+	var/list/bank_edge_dirs
+
+/turf/proc/set_bank_edge(direction, edge_icon, edge_state, edge_layer)
+	return
+
+/turf/proc/clear_bank_edge(direction)
+	return
+
+/turf/open/water
+	var/list/bank_edges
+
+/turf/open/water/set_bank_edge(direction, edge_icon, edge_state, edge_layer)
+	clear_bank_edge(direction)
+	var/image/edge = image(icon = edge_icon, icon_state = edge_state, layer = edge_layer)
+	edge.appearance_flags = RESET_COLOR
+	LAZYSET(bank_edges, "[direction]", edge)
+	var/obj/effect/overlay/water/holder = water_top_overlay || water_overlay
+	holder?.add_overlay(edge)
+
+/turf/open/water/clear_bank_edge(direction)
+	var/image/edge = LAZYACCESS(bank_edges, "[direction]")
+	if(!edge)
+		return
+	LAZYREMOVE(bank_edges, "[direction]")
+	var/obj/effect/overlay/water/holder = water_top_overlay || water_overlay
+	holder?.cut_overlay(edge)
+
 /turf/open/water/proc/copy_edges_to_overlays()
 	water_overlay?.cut_overlays(TRUE)
 	water_top_overlay?.cut_overlays(TRUE)
-	if(!water_overlay || !length(neighborlay_list))
+	if(!water_overlay)
 		return
 	var/list/edges = list()
 	for(var/image/edge as anything in neighborlay_list)
@@ -70,6 +108,14 @@
 		blended.layer = LIQUID_TRIM_LAYER
 		blended.appearance_flags = RESET_COLOR
 		edges += blended
+	for(var/direction in bank_edges)
+		var/turf/bank = get_step(src, text2num(direction))
+		if(!bank || !(text2num(direction) in bank.bank_edge_dirs))
+			LAZYREMOVE(bank_edges, direction)
+			continue
+		edges += bank_edges[direction]
+	if(!length(edges))
+		return
 	var/obj/effect/overlay/water/holder = water_top_overlay || water_overlay
 	holder.add_overlay(edges)
 
@@ -79,11 +125,11 @@
 		return FALSE
 	var/sheet_changed = !tier != !drawn_tier
 	drawn_tier = tier
-	update_icon()
 	if(water_overlay)
 		water_overlay.alpha = tier ? 255 : 0
 	if(water_top_overlay)
 		water_top_overlay.alpha = tier ? 255 : 0
+	update_icon()
 	if(sheet_changed)
 		QUEUE_SMOOTH_NEIGHBORS(src)
 	return TRUE

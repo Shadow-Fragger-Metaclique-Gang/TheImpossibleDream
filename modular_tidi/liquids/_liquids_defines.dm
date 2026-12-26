@@ -90,6 +90,11 @@
 #define LIQUID_CROSSED_QUERY (1<<7)
 #define LIQUID_CROSSED_WATERLINE (1<<8)
 #define LIQUID_APPLY_DELTAS_PER_FIRE 400
+#define LIQUID_DRAW_CHUNK 16
+#define LIQUID_DRAW_MARGIN 16
+#define LIQUID_DRAW_INTERVAL (0.2 SECONDS)
+#define LIQUID_DRAW_TICK_CHECK 32
+#define LIQUID_DRAWN(T) ((T).z <= SSliquid.drawn_levels && (T).x <= SSliquid.drawn_wide && (T).y <= SSliquid.drawn_high && SSliquid.drawn_chunks[((T).z - 1) * SSliquid.chunks_per_level + round(((T).y - 1) / LIQUID_DRAW_CHUNK) * SSliquid.chunks_wide + round(((T).x - 1) / LIQUID_DRAW_CHUNK) + 1])
 #define LIQUID_APPLY_BANDS_PER_FIRE 400
 #define LIQUID_UBEND_RATE 10
 #define LIQUID_FALL_MIST_THRESHOLD 5
@@ -103,7 +108,7 @@
 
 #define LIQUID_DOUSE_THRESHOLD 5
 #define LIQUID_BEHAVIOR_INTERVAL (5 SECONDS)
-#define LIQUID_SWEEP_SLICE 6000
+#define LIQUID_SWEEP_SLICE 1000
 #define LIQUID_ABSORPTION_INTERVAL (10 SECONDS)
 #define LIQUID_ABSORPTION_MAX_DEPTH FLUID_BAND_EDGE_1
 #define LIQUID_ABSORPTION_WETNESS_MULT 3
@@ -122,6 +127,8 @@
 #define PLATFORM_OVER_LIQUID(T) ((T).platform_atom_count > 0 && (isopenspace(T) || (T).liquid_art || (T).liquid_cell?.basin_level))
 #define LIQUID_WADE_DEPTH LIQUID_TIER_1_DEPTH
 #define LIQUID_WETNESS_INTERVAL (3 SECONDS)
+#define LIQUID_WETNESS_FIRES 10
+#define LIQUID_WETNESS_SHARE 64
 #define LIQUID_WETNESS_DRY_STEP 10
 
 #define SUBMERSION_NONE 0

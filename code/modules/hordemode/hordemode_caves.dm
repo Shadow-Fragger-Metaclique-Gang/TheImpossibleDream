@@ -1,6 +1,8 @@
 /area/rogue/under/strata/horde
 	cave_mouths = 5
 	cave_bedrock = 1
+	cave_bank_type = /turf/open/floor/rogue/dirt/earth/bank
+	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
 	cave_biomes = list(
 		/datum/cave_biome/hollows,
 		/datum/cave_biome/weeping,
@@ -15,25 +17,46 @@
 		list(6, 4, 3, 2, 0, 0),
 	)
 	cave_finds = list(
-		/datum/cave_scene/stash = 100,
+		/datum/cave_scene/stash = 35,
 	)
 
 /datum/cave_scene/stash
 	dead_end = TRUE
-	far = 40
+	far = 70
 	reach = 2
-	floor = /turf/open/floor/rogue/dirt
+	floor = /turf/open/floor/rogue/dirt/earth
 	heart = list(
-		/obj/structure/closet/dirthole/closed/loot = 1,
-		/obj/effect/decal/remains/human = 3,
+		/obj/structure/closet/dirthole/closed/loot/stash = 1,
+		/mob/living/carbon/human/species/skeleton/npc/supereasy/fallen = 2,
+		/mob/living/carbon/human/species/skeleton/npc/easy/fallen = 1,
 	)
 	fill = list(
 		/obj/item/natural/stone = 15,
 	)
 
+/obj/structure/closet/dirthole/closed/loot/stash
+	var/wake_chance = 10
+	var/wake_reach = 3
+	var/list/chests = list(
+		/obj/structure/closet/crate/chest/coffinlootbox = 3,
+		/obj/structure/closet/crate/chest/coffinlootbox_middle = 2,
+		/obj/structure/closet/crate/chest/coffinlootbox_high = 1,
+	)
+
+/obj/structure/closet/dirthole/closed/loot/stash/open(mob/living/user)
+	if(!hole_looted)
+		hole_looted = TRUE
+		var/chest = pickweight(chests)
+		new chest(mastert || get_turf(src))
+		if(prob(wake_chance))
+			for(var/mob/living/carbon/human/species/skeleton/npc/sleeper in range(wake_reach, src))
+				sleeper.rise_again(user)
+	return ..()
+
 /datum/cave_scene/ossuary
 	heart = list(
-		/obj/effect/decal/remains/human = 5,
+		/mob/living/carbon/human/species/skeleton/npc/no_equipment/fallen = 3,
+		/obj/effect/decal/remains/human = 2,
 	)
 	fill = list(
 		/obj/effect/decal/remains/human = 10,
@@ -94,7 +117,7 @@
 	reach = 6
 	heart = list(
 		/obj/structure/spider/cocoon = 3,
-		/obj/effect/decal/remains/human = 2,
+		/mob/living/carbon/human/species/skeleton/npc/no_equipment/fallen = 2,
 	)
 	fill = list(
 		/obj/structure/spider/stickyweb = 40,
@@ -103,7 +126,8 @@
 
 /datum/cave_scene/corpse_garden
 	heart = list(
-		/obj/effect/decal/remains/human = 3,
+		/mob/living/carbon/human/species/skeleton/npc/no_equipment/fallen = 2,
+		/obj/effect/decal/remains/human = 1,
 		/obj/structure/flora/rogueshroom/happy = 3,
 	)
 	fill = list(
@@ -113,7 +137,7 @@
 
 /datum/cave_biome/hollows
 	area_type = /area/rogue/under/cave/horde
-	patch_type = /turf/open/floor/rogue/dirt
+	patch_type = /turf/open/floor/rogue/dirt/earth
 	patch_cover = 45
 	scatter = list(
 		/obj/item/natural/stone = 30,
@@ -141,7 +165,7 @@
 
 /datum/cave_biome/weeping
 	area_type = /area/rogue/under/cavewet/horde
-	floor_type = /turf/open/floor/rogue/dirt
+	floor_type = /turf/open/floor/rogue/dirt/earth
 	patch_type = /turf/open/floor/rogue/stone/naturalstone
 	pool = "w"
 	pool_cover = 12
@@ -175,7 +199,7 @@
 
 /datum/cave_biome/fungal
 	area_type = /area/rogue/under/cave/horde/fungal
-	floor_type = /turf/open/floor/rogue/dirt
+	floor_type = /turf/open/floor/rogue/dirt/earth
 	patch_type = /turf/open/floor/rogue/stone/naturalstone
 	patch_cover = 30
 	pool = "a"
@@ -206,7 +230,7 @@
 
 /datum/cave_biome/silk
 	area_type = /area/rogue/under/cave/spider/horde
-	patch_type = /turf/open/floor/rogue/dirt
+	patch_type = /turf/open/floor/rogue/dirt/earth
 	patch_cover = 35
 	scatter_chance = 22
 	scatter = list(
@@ -262,7 +286,7 @@
 
 /datum/cave_biome/underdark
 	area_type = /area/rogue/under/underdark/horde
-	patch_type = /turf/open/floor/rogue/dirt
+	patch_type = /turf/open/floor/rogue/dirt/earth
 	patch_cover = 50
 	pool = "a"
 	pool_cover = 4
@@ -301,6 +325,7 @@
 
 /area/rogue/under/cave/horde
 	name = "The Hollows"
+	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
 	first_time_text = "THE HOLLOWS"
 	warden_area = FALSE
 	loot_budget = 0
@@ -329,6 +354,7 @@
 
 /area/rogue/under/cavewet/horde
 	name = "The Weeping Caves"
+	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
 	first_time_text = "THE WEEPING CAVES"
 	warden_area = FALSE
 	loot_budget = 0
@@ -348,6 +374,7 @@
 
 /area/rogue/under/cave/spider/horde
 	name = "The Silken Dark"
+	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
 	first_time_text = "THE SILKEN DARK"
 	warden_area = FALSE
 	loot_budget = 0
@@ -361,6 +388,7 @@
 
 /area/rogue/under/cavelava/horde
 	name = "The Ember Veins"
+	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
 	first_time_text = "THE EMBER VEINS"
 	warden_area = FALSE
 	loot_budget = 0
@@ -374,6 +402,7 @@
 
 /area/rogue/under/underdark/horde
 	name = "The Underdark"
+	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
 	loot_budget = 0
 	detail_text = null
 	threat_region = ""

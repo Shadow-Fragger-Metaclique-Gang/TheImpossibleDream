@@ -1,13 +1,21 @@
-GLOBAL_LIST_EMPTY(outdoor_effects)
+/atom/movable/outdoor_effect
+	var/rain_listed = FALSE
 
 /atom/movable/outdoor_effect/Initialize(mapload)
 	. = ..()
-	GLOB.outdoor_effects[src] = TRUE
+	source_turf.list_for_rain()
 
 /atom/movable/outdoor_effect/Destroy(force)
-	if(force)
-		GLOB.outdoor_effects -= src
+	if(force && rain_listed)
+		SSliquid.rain_spots -= src
 	return ..()
+
+/turf/proc/list_for_rain()
+	var/atom/movable/outdoor_effect/spot = outdoor_effect
+	if(!spot || spot.rain_listed || !isopenturf(src) || isopenspace(src))
+		return
+	spot.rain_listed = TRUE
+	SSliquid.rain_spots += spot
 
 /turf/open
 	var/liquid_absorption = 0
@@ -124,10 +132,14 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 	var/next_behaviors = 0
 	var/next_absorption = 0
 	var/absorption_cursor = 1
+	var/absorption_began = 0
 	var/next_evaporation = 0
 	var/evaporation_cursor = 1
+	var/evaporation_began = 0
 	var/list/evaporation_heat
-	var/next_rain = 0
+	var/list/rain_spots = list()
+	var/rain_owed = 0
+	var/last_rain = 0
 
 /datum/controller/subsystem/liquid/proc/run_passes()
 	if(world.time >= next_behaviors)
@@ -143,9 +155,7 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 		absorb_puddles()
 	if(world.time >= next_evaporation)
 		evaporate_puddles()
-	if(world.time >= next_rain)
-		next_rain = world.time + RAIN_INJECT_INTERVAL
-		inject_rain()
+	inject_rain()
 
 /datum/controller/subsystem/liquid/proc/fire_turfs()
 	var/list/turfs = list()
@@ -175,6 +185,8 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 		return
 	if(absorption_cursor > total)
 		absorption_cursor = 1
+	if(absorption_cursor == 1)
+		absorption_began = world.time
 	var/last = min(absorption_cursor + LIQUID_SWEEP_SLICE - 1, total)
 	for(var/i in absorption_cursor to last)
 		var/turf/open/T = puddles[i]
@@ -189,12 +201,14 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 		if(absorbed > 0)
 			T.add_water(absorbed * LIQUID_ABSORPTION_WETNESS_MULT)
 	absorption_cursor = last + 1
-	next_absorption = last < total ? world.time : world.time + LIQUID_ABSORPTION_INTERVAL
+	next_absorption = last < total ? world.time : max(world.time, absorption_began + LIQUID_ABSORPTION_INTERVAL)
 
 /datum/controller/subsystem/liquid/proc/evaporate_puddles()
 	var/total = length(puddles)
 	if(evaporation_cursor > total)
 		evaporation_cursor = 1
+	if(evaporation_cursor == 1)
+		evaporation_began = world.time
 	var/last = min(evaporation_cursor + LIQUID_SWEEP_SLICE - 1, total)
 	var/is_day = GLOB.tod == "day"
 	for(var/i in evaporation_cursor to last)
@@ -214,7 +228,7 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 	if(last < total)
 		return
 	evaporation_heat = null
-	next_evaporation = world.time + LIQUID_EVAP_INTERVAL
+	next_evaporation = max(world.time, evaporation_began + LIQUID_EVAP_INTERVAL)
 
 /datum/controller/subsystem/liquid/proc/heated_turfs()
 	var/list/heated = list()
@@ -231,13 +245,22 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 
 /datum/controller/subsystem/liquid/proc/inject_rain()
 	var/datum/particle_weather/W = SSParticleWeather.runningWeather
-	if(!W?.running || W.target_trait != PARTICLEWEATHER_RAIN || !length(GLOB.outdoor_effects))
+	var/elapsed = min(world.time - last_rain, RAIN_INJECT_INTERVAL)
+	last_rain = world.time
+	var/list/spots = rain_spots
+	if(!W?.running || W.target_trait != PARTICLEWEATHER_RAIN || !length(spots))
+		rain_owed = 0
 		return
-	var/hits = round(length(GLOB.outdoor_effects) * RAIN_INJECT_DENSITY * W.severityMod())
+	rain_owed += length(spots) * RAIN_INJECT_DENSITY * W.severityMod() * elapsed / RAIN_INJECT_INTERVAL
+	var/hits = round(rain_owed)
+	if(hits < 1)
+		return
+	rain_owed -= hits
 	batching_edits = TRUE
 	for(var/i in 1 to hits)
-		var/atom/movable/outdoor_effect/E = pick(GLOB.outdoor_effects)
-		rain_hit(E.source_turf)
+		var/atom/movable/outdoor_effect/spot = pick(spots)
+		if(!spot.weatherproof)
+			rain_hit(spot.source_turf)
 	batching_edits = FALSE
 	if(length(pending_edits) && !length(pending_mats) && engine_zn >= world.maxz)
 		flush_pending_edits("rain")
@@ -249,4 +272,3 @@ GLOBAL_LIST_EMPTY(outdoor_effects)
 		T.add_water(RAIN_INJECT_AMOUNT * LIQUID_ABSORPTION_WETNESS_MULT)
 		return
 	T.add_liquid(WATER, RAIN_INJECT_AMOUNT)
-	T.add_water(RAIN_INJECT_AMOUNT)

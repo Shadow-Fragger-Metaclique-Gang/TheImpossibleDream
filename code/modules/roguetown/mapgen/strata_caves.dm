@@ -67,6 +67,7 @@
 	var/cave_links = 5
 	var/cave_mouths = 0
 	var/cave_bedrock = 0
+	var/cave_bank_type
 	var/cave_mouth_margin = 16
 	var/cave_keep_top = 26
 	var/cave_keep_deep = 22
@@ -161,6 +162,11 @@
 			cave?.ambush_budget = cave_budget_top + cave_budget_step * (levels - level)
 	for(var/turf/spot as anything in wet)
 		fill_cave_pool(spot, wet[spot], spot.z > bottom)
+	if(cave_bank_type)
+		for(var/turf/spot as anything in wet)
+			for(var/turf/near as anything in RANGE_TURFS(1, spot))
+				if(roomy[near] || narrow[near])
+					near.ChangeTurf(cave_bank_type, null, CHANGETURF_IGNORE_AIR)
 	for(var/stair in splittext(rows[levels * world.maxy + 1], ";"))
 		if(stair)
 			carve_cave_stair(splittext(stair, ","), bottom, top)
@@ -184,8 +190,7 @@
 		for(var/turf/open/floor/rogue/ground in forest)
 			if(ground.z != z || min(ground.x, ground.y, width + 1 - ground.x, world.maxy + 1 - ground.y) <= cave_mouth_margin)
 				continue
-			var/surface = SURFACE_OF(ground)
-			if((surface != /turf/open/floor/rogue/grass && surface != /turf/open/floor/rogue/dirt) || ground.is_flooded() || (locate(/obj/structure/flora/newtree) in ground))
+			if(is_surface(ground, /turf/open/floor/rogue/dirt/road) || !(is_grass_floor(ground) || is_dirt_floor(ground)) || ground.is_flooded() || (locate(/obj/structure/flora/newtree) in ground))
 				continue
 			cells[(ground.y - 1) * width + ground.x] = "0"
 	return cells.Join()
@@ -343,7 +348,7 @@
 /area/rogue/under/strata/proc/cave_mouth_ground(turf/open/floor/rogue/ground)
 	if(!istype(ground) || !istype(ground.loc, /area/rogue/outdoors/woods/procedural))
 		return FALSE
-	if(SURFACE_OF(ground) != /turf/open/floor/rogue/grass && SURFACE_OF(ground) != /turf/open/floor/rogue/dirt)
+	if(is_surface(ground, /turf/open/floor/rogue/dirt/road) || !(is_grass_floor(ground) || is_dirt_floor(ground)))
 		return FALSE
 	return !ground.is_flooded() && !ground.is_blocked_turf(TRUE)
 
@@ -514,7 +519,7 @@
 		var/turf/place = pick(spots)
 		if(grown[place])
 			continue
-		if(initial(sample.density) || ispath(kind, /obj/structure/flora/rogueshroom))
+		if((ispath(kind, /obj) && initial(sample.density)) || ispath(kind, /obj/structure/flora/rogueshroom))
 			if(cave_growth_splits(place, roomy, narrow, solid))
 				continue
 			solid[place] = TRUE

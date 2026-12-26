@@ -1,7 +1,8 @@
 /particles/weather/blood_rain
 	icon_state				= "drop"
 	color					= "#ff0000"
-	position				= generator("box", list(-500,-256,0), list(400,500,0))
+	spawn_box				= list(-500, -256, 0, 400, 500, 0)
+	follow_x				= 0
 	grow					= list(-0.01,-0.01)
 	gravity				= list(0, -10, 0.5)
 	drift					= generator("circle", 0, 1) // Some random movement for variation

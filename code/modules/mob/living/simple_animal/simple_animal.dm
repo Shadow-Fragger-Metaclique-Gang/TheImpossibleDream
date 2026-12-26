@@ -946,6 +946,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(!(mobility_flags & MOBILITY_MOVE))
 		walk(src, 0) //stop mid walk
 
+	if(look_levels && look_interrupted())
+		stop_looking()
 	update_transform()
 	update_mob_action_buttons()
 

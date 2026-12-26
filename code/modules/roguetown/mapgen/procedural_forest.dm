@@ -79,6 +79,8 @@
 	var/trailside_reach = 2
 	var/dirt_density = 0.55
 	var/dirt_share = 35
+	var/dirt_type = /turf/open/floor/rogue/dirt
+	var/bank_type
 	var/bank_dirt_bonus = 0.2
 	var/list/bunches = list(
 		/obj/structure/flora/roguegrass = 5,
@@ -231,6 +233,7 @@
 	var/list/wear = spread_from(verges, width, height, trailside_reach)
 	var/list/wanted = list()
 	var/list/soil = list()
+	var/list/shores = list()
 	var/list/richness = new /list(width * height)
 	var/dirt_cells = 0
 
@@ -251,13 +254,18 @@
 		spots[home[index]] += index
 		if(in_thicket && density > dirt_density)
 			dirt_cells++
-		if(in_thicket || reach[index] == 1)
+		if(bank_type && reach[index] == 1)
+			shores += index
+		else if(in_thicket || reach[index] == 1)
 			soil += index
 			richness[index] = density + (reach[index] == 1 ? bank_dirt_bonus : 0)
 		if(prob(in_thicket ? undergrowth_chance : undergrowth_chance * 0.6))
 			wanted[pickweight(undergrowth)]++
 
 	lay_dirt(soil, richness, round(dirt_cells * dirt_share / 100), width, min_x, min_y, z)
+	for(var/index in shores)
+		var/turf/open/floor/shore = locate(min_x + (index - 1) % width, min_y + round((index - 1) / width), z)
+		shore.ChangeTurf(bank_type)
 	var/list/taken = grow_undergrowth(cells, no_trees, home, spots, reach, wanted, width, height, min_x, min_y, z)
 	place_hives(cells, no_trees, home, wooded, taken, order, busy, width, height, min_x, min_y, z)
 
@@ -293,7 +301,7 @@
 		if(bucket < cutoff || (bucket == cutoff && --spare < 0))
 			continue
 		var/turf/open/floor/ground = locate(min_x + (index - 1) % width, min_y + round((index - 1) / width), z)
-		ground.ChangeTurf(/turf/open/floor/rogue/dirt)
+		ground.ChangeTurf(dirt_type)
 
 /area/rogue/outdoors/woods/procedural/proc/grow_undergrowth(list/cells, list/no_trees, list/home, list/spots, list/reach, list/wanted, width, height, min_x, min_y, z)
 	var/list/taken = new /list(width * height)

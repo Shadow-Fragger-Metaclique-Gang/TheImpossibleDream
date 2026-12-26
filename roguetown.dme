@@ -946,6 +946,7 @@
 #include "code\datums\mob_descriptors\descriptors\trait.dm"
 #include "code\datums\mob_descriptors\descriptors\voice.dm"
 #include "code\datums\particle_weathers\_base.dm"
+#include "code\datums\particle_weathers\weather_scroll.dm"
 #include "code\datums\particle_weathers\datum_types\blood_rain.dm"
 #include "code\datums\particle_weathers\datum_types\fog.dm"
 #include "code\datums\particle_weathers\datum_types\hail_storm.dm"

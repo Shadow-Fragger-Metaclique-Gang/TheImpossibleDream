@@ -197,6 +197,12 @@ SUBSYSTEM_DEF(liquid)
 			return
 	if(!live)
 		return
+	if(world.time >= next_draw_check)
+		track_viewers()
+	if(length(draw_queue) || draw_block)
+		draw_queued()
+		if(state != SS_RUNNING)
+			return
 	if(tick_in_flight)
 		var/list/res = call_ext(IMPOSSIBLE_RUST, "byond:liquid_tick_collect")()
 		if(!islist(res))
@@ -311,7 +317,7 @@ SUBSYSTEM_DEF(liquid)
 							refresh_submersion_around(T)
 					else if((kinds & (LIQUID_CROSSED_IMMERSION | LIQUID_CROSSED_WATERLINE)) && T.has_submersible())
 						refresh_submersion_around(T)
-				if((kinds & LIQUID_CROSSED_LEVEL) && (cell.band <= FLUID_EMPTY || !T.liquid_overlay))
+				if((kinds & LIQUID_CROSSED_LEVEL) && (cell.band <= FLUID_EMPTY || !T.liquid_overlay) && (draw_all || LIQUID_DRAWN(T)))
 					update_cell_image(T)
 			result_cursor += LIQUID_DELTA_WIDTH
 			result_deltas_left--
@@ -409,10 +415,11 @@ SUBSYSTEM_DEF(liquid)
 	cell.band_mat = mat
 	cell.band_rgb = rgb
 	if(old_rgb != rgb)
-		cell.band_color = rgb ? "#[num2hex(rgb, 6)]" : null
+		cell.band_color = null
 	if(mat_changed)
 		track_reactive(T, mat)
-	update_cell_image(T)
+	if(draw_all || LIQUID_DRAWN(T))
+		update_cell_image(T)
 	var/is_surface = band >= FLUID_FULL
 	if(was_surface != is_surface || (is_surface && old_rgb != rgb))
 		update_surface_above(T)
@@ -420,7 +427,7 @@ SUBSYSTEM_DEF(liquid)
 		update_surface_sink(T)
 
 /datum/controller/subsystem/liquid/proc/update_surface_sink(turf/bed)
-	var/turf/above = get_step_multiz(bed, UP)
+	var/turf/above = GET_TURF_ABOVE(bed)
 	if(!above || !isopenspace(above))
 		return
 	var/feeding = bed.liquid_cell?.source_rate && above.liquid_bed_below() && get_vis_fluid_level(bed) >= FLUID_FULL

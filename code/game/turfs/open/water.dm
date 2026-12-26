@@ -100,7 +100,7 @@
 		// water that appears mid-round in winter appears *because* ice broke or was cut open,
 		// and re-freezing it on the spot would close the hole the moment it was made. Tracked
 		// only, so the next season change picks it up.
-		GLOB.seasonal_water_turfs |= src
+		GLOB.seasonal_water_turfs[src] = TRUE
 // [SURREALIS-REMOVE] - LIQUIDS
 /*
 /turf/open/water/smooth()

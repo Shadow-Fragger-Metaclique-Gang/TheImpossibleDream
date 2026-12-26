@@ -20,7 +20,7 @@
 /// shuffling would turn every converted tile's smoothing into several separate resmooths
 /// instead of one shared one. Contiguous blocks also read as patchy snowfall, not static.
 /proc/season_chunk_shuffle(list/things)
-	var/list/chunk_lookup = list() // "z_cx_cy" -> that block's list
+	var/alist/chunk_lookup = alist() // "z_cx_cy" -> that block's list
 	var/list/chunk_order = list() // the same lists, as a flat list we can shuffle
 	for(var/atom/A as anything in things)
 		var/turf/T = get_turf(A)
@@ -37,10 +37,10 @@
 	for(var/list/bucket as anything in shuffle(chunk_order))
 		. += bucket
 
-GLOBAL_LIST_EMPTY(seasonal_grass_turfs)
-GLOBAL_LIST_EMPTY(seasonal_flora_objs)
-GLOBAL_LIST_EMPTY(seasonal_water_turfs)
-GLOBAL_LIST_EMPTY(seasonal_icon_turfs)
+GLOBAL_LIST_INIT(seasonal_grass_turfs, alist())
+GLOBAL_LIST_INIT(seasonal_flora_objs, alist())
+GLOBAL_LIST_INIT(seasonal_water_turfs, alist())
+GLOBAL_LIST_INIT(seasonal_icon_turfs, alist())
 GLOBAL_LIST_EMPTY(seasonal_decal_objs)
 
 SUBSYSTEM_DEF(season)
@@ -340,7 +340,7 @@ SUBSYSTEM_DEF(season)
 		var/turf/open/floor/rogue/frozen_water/F = T
 		new_turf = F.thaw()
 	if(new_turf)
-		GLOB.seasonal_water_turfs |= new_turf
+		GLOB.seasonal_water_turfs[new_turf] = TRUE
 
 /// Should winter_type terrain (dirt, road, cobblestone, cobblerock) currently be in its Winter
 /// form? Tied to the same months grass turns to snow - paths pick up their scatter of snow on the

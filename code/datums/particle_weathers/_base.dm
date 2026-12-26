@@ -7,12 +7,14 @@
 
 
 	spawning = 0
-	width					= 800	// I think this is supposed to be in pixels, but it doesn't match bounds, so idk - 800x800 seems to prevent particle-less edges
-	height					= 800
+	var/list/spawn_box = list(-500, -256, 0, 500, 500, 0)
+	var/list/kill_box = list(-500, -256, -10, 500, 500, 10)
+	var/wander = 64
+	var/follow_x = 1
+	var/follow_y = 1
+	var/list/reach
+	var/mean_life = 1
 	count					= 1200 // max live particles rendered per client
-	//Set bounds to rough screensize + some extra on the side and top movement for "wind"
-	bound1					= list(-500,-256,-10)
-	bound2					= list(500,500,10)
 	lifespan				= 285	// live for 30s max (fadein + lifespan + fade)
 	fade					= 10	// 1s fade out
 	fadein					= 5		// 0.5s fade in
@@ -29,12 +31,14 @@
 	//If we have no severity, just stop spawning
 	if(!severityMod)
 		spawning = 0
+		SSParticleWeather.update_rates()
 		return
 
 	var newSpawning = max(minSpawning, maxSpawning * severityMod)
 
 	//The higher the severity, the faster the change - elastic easing for flappy wind
 	spawning = newSpawning
+	SSParticleWeather.update_rates()
 
 /**
  * Shitty particle weather by Gomble

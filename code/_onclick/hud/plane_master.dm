@@ -271,14 +271,27 @@
 	screen_loc = "CENTER-2:-16, CENTER"
 	//render_relay_plane = RENDER_PLANE_GAME
 
-/atom/movable/screen/plane_master/weather_effect/Initialize(mapload)
-	. = ..()
-	//filters += filter(type="alpha", render_source=WEATHER_RENDER_TARGET)
-	SSoutdoor_effects.weather_planes_need_vis |= src
+/atom/movable/screen/plane_master/weather_particles
+	name = "weather particle plane master"
+	plane = WEATHER_PARTICLE_PLANE
+	blend_mode = BLEND_OVERLAY
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	var/datum/weather_scroll/scroll
 
-/atom/movable/screen/plane_master/weather_effect/Destroy()
+/atom/movable/screen/plane_master/weather_particles/Initialize(mapload)
 	. = ..()
-	SSoutdoor_effects.weather_planes_need_vis -= src
+	scroll = new
+	SSParticleWeather.weather_screens += src
+	SSParticleWeather.style_screen(src)
+
+/atom/movable/screen/plane_master/weather_particles/Destroy()
+	SSParticleWeather.weather_screens -= src
+	QDEL_NULL(scroll)
+	return ..()
+
+/atom/movable/screen/plane_master/weather_particles/backdrop(mob/mymob)
+	if(istype(mymob))
+		scroll?.bind(mymob)
 /* Our sunlight planemaster mashes all of our sunlight overlays together into one				*/
 /* The fullscreen then grabs the plane_master with a layer filter, and colours it				*/
 /* We do this so the sunlight fullscreen acts as a big lighting object, in our lighting plane */

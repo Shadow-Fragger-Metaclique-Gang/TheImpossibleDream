@@ -23,7 +23,7 @@
 /turf/open/floor/rogue/grass/Initialize(mapload)
 	if(type != /turf/open/floor/rogue/grass)
 		return ..()
-	GLOB.seasonal_grass_turfs |= src
+	GLOB.seasonal_grass_turfs[src] = TRUE
 	. = ..()
 	if(!mapload)
 		// Map-loaded turfs get caught by SSseason's own startup sweep - only newly spawned

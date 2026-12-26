@@ -32,7 +32,7 @@
 	roll_variant()
 	. = ..()
 	if(winter_type || summer_type)
-		GLOB.seasonal_icon_turfs |= src
+		GLOB.seasonal_icon_turfs[src] = TRUE
 
 /turf/open/floor/rogue/proc/roll_variant()
 	if(variant_count && prob(variant_chance))
@@ -107,9 +107,9 @@
 	GLOB.seasonal_grass_turfs -= src
 	GLOB.seasonal_icon_turfs -= src
 	if(winter_type || summer_type)
-		GLOB.seasonal_icon_turfs |= src
+		GLOB.seasonal_icon_turfs[src] = TRUE
 	if(SURFACE_OF(src) == /turf/open/floor/rogue/grass)
-		GLOB.seasonal_grass_turfs |= src
+		GLOB.seasonal_grass_turfs[src] = TRUE
 		if(SSseason.current_season)
 			SSseason.apply_season_to_turf(src)
 

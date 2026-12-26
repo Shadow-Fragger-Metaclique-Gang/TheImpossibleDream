@@ -134,7 +134,9 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	if(burn_power != old_fuel || spread_chance != old_spread)
 		queue_fuel()
 
-/turf/update_sky_and_weather_states()
+/turf/update_sky_and_weather_states(alist/sky_memo)
+	if(!SSfire.live)
+		return ..()
 	var/was_exposed = fire_exposed() ? 1 : 0
 	. = ..()
 	var/is_exposed = fire_exposed() ? 1 : 0

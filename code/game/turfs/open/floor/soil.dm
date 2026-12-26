@@ -101,9 +101,9 @@
 		H.update_inv_shoes()
 
 /turf/open/floor/rogue/soil/update_water()
-	if(!is_dirt_floor(src))
+	if(!ispath(SURFACE_OF(src), /turf/open/floor/rogue/dirt))
 		return ..()
-	if(!is_surface(src, /turf/open/floor/rogue/dirt/road))
+	if(!ispath(SURFACE_OF(src), /turf/open/floor/rogue/dirt/road))
 		color = wetness > 10 ? "#95776a" : null
 		return TRUE
 	for(var/D in GLOB.cardinals)

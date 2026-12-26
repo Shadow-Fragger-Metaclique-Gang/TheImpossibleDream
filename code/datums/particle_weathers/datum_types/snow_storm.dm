@@ -2,7 +2,8 @@
 /particles/weather/snow
 	icon_state				= list("cross"=2, "snow_1"=5, "snow_2"=2, "snow_3"=2,)
 	color					= "#ffffff"
-	position				= generator("box", list(-500,-256,5), list(500,500,0))
+	spawn_box				= list(-500, -256, 5, 500, 500, 0)
+	wander					= 96
 	spin					= generator("num",-10,10)
 	gravity				= list(0, -2, 0.1)
 	drift					= generator("circle", 0, 3) // Some random movement for variation

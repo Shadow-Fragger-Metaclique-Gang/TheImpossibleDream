@@ -7,16 +7,11 @@
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	anchored = TRUE
 	var/list/trims
-	var/list/current_trim_dirs
 	var/shown_key
 
 /obj/effect/liquid/Initialize(mapload)
 	. = ..()
 	alpha = 0
-	trims = list()
-	current_trim_dirs = list()
-	for(var/direction in GLOB.cardinals)
-		current_trim_dirs["[direction]"] = FALSE
 
 /obj/effect/liquid/Destroy()
 	for(var/direction in trims)
@@ -37,6 +32,8 @@
 	var/turf/bed = here.liquid_bed_below()
 	if(bed?.liquid_cell && SSliquid.get_vis_fluid_level(bed) >= FLUID_FULL)
 		is_lake_surface = TRUE
+	if(!is_lake_surface && !trims)
+		return
 	for(var/direction in GLOB.cardinals)
 		var/needed = FALSE
 		if(is_lake_surface)
@@ -44,17 +41,16 @@
 			if(turf_to_check && !isopenspace(turf_to_check) && !istype(turf_to_check, /turf/open/water))
 				needed = !(turf_to_check.liquid_cell && SSliquid.get_vis_fluid_level(turf_to_check) >= FLUID_FULL)
 		var/key = "[direction]"
-		if(current_trim_dirs[key] == needed)
-			continue
-		current_trim_dirs[key] = needed
+		var/obj/effect/liquid_trim/trim = trims?[key]
 		if(!needed)
-			var/obj/effect/liquid_trim/gone = trims[key]
-			gone?.moveToNullspace()
+			if(trim?.loc)
+				trim.moveToNullspace()
 			continue
-		if(!trims[key])
-			trims[key] = new /obj/effect/liquid_trim(null, direction)
-		var/obj/effect/liquid_trim/shown = trims[key]
-		shown.forceMove(here)
+		if(!trim)
+			trim = new /obj/effect/liquid_trim(null, direction)
+			LAZYSET(trims, key, trim)
+		if(trim.loc != here)
+			trim.forceMove(here)
 
 /obj/effect/liquid_trim
 	icon = 'modular_tidi/liquids/icons/liquid.dmi'
@@ -109,6 +105,16 @@
 		return null
 	if(cell.band_color)
 		return cell.band_color
+	if(cell.band_rgb)
+		var/key = "[cell.band_rgb]"
+		var/hex = band_hex[key]
+		if(!hex)
+			if(length(band_hex) > 4096)
+				band_hex = list()
+			hex = "#[num2hex(cell.band_rgb, 6)]"
+			band_hex[key] = hex
+		cell.band_color = hex
+		return hex
 	if(cell.band_mat < 1 || cell.band_mat > length(GLOB.liquid_mat_paths))
 		return null
 	var/datum/liquid/fluid = GLOB.liquid_types[GLOB.liquid_mat_paths[cell.band_mat]]
@@ -132,13 +138,13 @@
 	overlay_template.dir = ndir
 	overlay_template.layer = nlayer
 	overlay_template.plane = nplane
+	overlay_template.alpha = nalpha
 	if(stacked)
 		overlay_template.color = liquid_stacked_color(ncolor)
 	else if(istext(ncolor) && darken_band > 0)
 		overlay_template.color = color_matrix_multiply(color_hex2color_matrix(ncolor), color_matrix_lightness_mult(max(1 - (0.07 * darken_band), 0)))
 	else
 		overlay_template.color = ncolor
-	overlay_template.alpha = nalpha
 	var/mutable_appearance/copy = new(overlay_template)
 	copy.plane = nplane
 	cached = copy
@@ -158,7 +164,7 @@
 	overlay.appearance = overlay_appearance(state, ndir, ncolor, darken_band, nalpha, nlayer, nplane, stacked, key)
 
 /datum/controller/subsystem/liquid/proc/update_cell_image(turf/T)
-	if(T.liquid_art)
+	if(T.liquid_art || (!draw_all && !LIQUID_DRAWN(T)))
 		return
 	var/datum/liquid_cell/cell = T.liquid_cell
 	var/live_level = LIQUID_LEVEL(T)
@@ -222,3 +228,120 @@
 	for(var/direction in GLOB.cardinals)
 		var/turf/neighbor = get_step(above, direction)
 		neighbor?.liquid_overlay?.update_icon()
+
+/datum/controller/subsystem/liquid
+#ifdef UNIT_TESTS
+	var/draw_all = TRUE
+#else
+	var/draw_all = FALSE
+#endif
+	var/list/drawn_chunks = list()
+	var/list/viewer_chunks = list()
+	var/list/watching_clients = list()
+	var/list/draw_queue = list()
+	var/draw_next = 1
+	var/list/draw_block
+	var/draw_at = 1
+	var/chunks_wide = 0
+	var/chunks_high = 0
+	var/chunks_per_level = 0
+	var/drawn_levels = 0
+	var/drawn_wide = 0
+	var/drawn_high = 0
+	var/next_draw_check = 0
+	var/list/band_hex = list()
+
+/datum/controller/subsystem/liquid/proc/size_draw_chunks()
+	var/wide = CEILING(world.maxx / LIQUID_DRAW_CHUNK, 1)
+	var/high = CEILING(world.maxy / LIQUID_DRAW_CHUNK, 1)
+	if(world.maxx == drawn_wide && world.maxy == drawn_high)
+		if(drawn_levels < world.maxz)
+			drawn_levels = world.maxz
+			drawn_chunks.len = chunks_per_level * drawn_levels
+		return
+	chunks_wide = wide
+	chunks_high = high
+	chunks_per_level = wide * high
+	drawn_wide = world.maxx
+	drawn_high = world.maxy
+	drawn_levels = world.maxz
+	drawn_chunks = new /list(chunks_per_level * drawn_levels)
+	viewer_chunks = list()
+	watching_clients = list()
+	draw_queue = list()
+	draw_next = 1
+	draw_block = null
+
+/datum/controller/subsystem/liquid/proc/track_viewers()
+	next_draw_check = world.time + LIQUID_DRAW_INTERVAL
+	size_draw_chunks()
+	var/list/absent = watching_clients
+	watching_clients = list()
+	for(var/client/viewer as anything in GLOB.clients)
+		var/turf/eye = get_turf(viewer.eye) || get_turf(viewer.mob)
+		if(!eye)
+			continue
+		absent -= viewer.ckey
+		watching_clients += viewer.ckey
+		var/list/size = getviewsize(viewer.view)
+		watch_from(viewer.ckey, eye, CEILING(max(size[1], size[2]) / 2, 1) + LIQUID_DRAW_MARGIN)
+	for(var/key in absent)
+		unwatch(key)
+
+/datum/controller/subsystem/liquid/proc/watch_from(key, turf/eye, reach)
+	var/west = round((max(eye.x - reach, 1) - 1) / LIQUID_DRAW_CHUNK)
+	var/east = round((min(eye.x + reach, world.maxx) - 1) / LIQUID_DRAW_CHUNK)
+	var/south = round((max(eye.y - reach, 1) - 1) / LIQUID_DRAW_CHUNK)
+	var/north = round((min(eye.y + reach, world.maxy) - 1) / LIQUID_DRAW_CHUNK)
+	var/span = "[west] [south] [east] [north] [eye.z]"
+	var/list/held = viewer_chunks[key]
+	if(held && held[1] == span)
+		return
+	var/list/taken = list(span)
+	for(var/turf/level = GET_TURF_ABOVE(eye) || eye, level, level = GET_TURF_BELOW(level))
+		var/base = (level.z - 1) * chunks_per_level
+		for(var/cy in south to north)
+			for(var/cx in west to east)
+				var/chunk = base + cy * chunks_wide + cx + 1
+				taken += chunk
+				if(!(drawn_chunks[chunk]++))
+					draw_queue += chunk
+	release_chunks(held)
+	viewer_chunks[key] = taken
+
+/datum/controller/subsystem/liquid/proc/unwatch(key)
+	release_chunks(viewer_chunks[key])
+	viewer_chunks -= key
+
+/datum/controller/subsystem/liquid/proc/release_chunks(list/held)
+	for(var/i in 2 to length(held))
+		drawn_chunks[held[i]]--
+
+/datum/controller/subsystem/liquid/proc/draw_queued()
+	while(TRUE)
+		if(!draw_block)
+			if(draw_next > length(draw_queue))
+				draw_queue = list()
+				draw_next = 1
+				return
+			var/chunk = draw_queue[draw_next++]
+			if(!drawn_chunks[chunk])
+				continue
+			var/within = (chunk - 1) % chunks_per_level
+			var/west = (within % chunks_wide) * LIQUID_DRAW_CHUNK + 1
+			var/south = round(within / chunks_wide) * LIQUID_DRAW_CHUNK + 1
+			var/z = round((chunk - 1) / chunks_per_level) + 1
+			draw_block = block(locate(west, south, z), locate(min(west + LIQUID_DRAW_CHUNK - 1, world.maxx), min(south + LIQUID_DRAW_CHUNK - 1, world.maxy), z))
+			draw_at = 1
+		var/list/turfs = draw_block
+		while(draw_at <= length(turfs))
+			var/turf/T = turfs[draw_at++]
+			if(T.liquid_cell || T.liquid_overlay)
+				update_cell_image(T)
+			else if(isopenspace(T))
+				var/turf/bed = GET_TURF_BELOW(T)
+				if(bed?.liquid_cell)
+					update_cell_image(T)
+			if(!(draw_at % LIQUID_DRAW_TICK_CHECK) && MC_TICK_CHECK)
+				return
+		draw_block = null

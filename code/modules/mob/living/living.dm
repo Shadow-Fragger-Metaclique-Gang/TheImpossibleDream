@@ -2175,6 +2175,8 @@
 	else
 		if(layer == LYING_MOB_LAYER)
 			layer = initial(layer)
+	if(look_levels && look_interrupted())
+		stop_looking()
 	update_cone_show()
 	update_transform()
 	lying_prev = lying
@@ -2658,8 +2660,11 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 		return
 	set_look(look_levels)
 
+/mob/living/proc/look_interrupted()
+	return incapacitated(ignore_restraints = TRUE) || IsKnockdown()
+
 /mob/living/proc/shift_look(direction)
-	if(incapacitated(ignore_restraints = TRUE) || eyesclosed)
+	if(look_interrupted() || eyesclosed)
 		return
 	var/shown = look_eye ? look_eye.z - z : 0
 	var/wanted = shown + direction
@@ -2685,7 +2690,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	if(client.pixel_x || client.pixel_y)
 		stop_looking()
 		return
-	if(!can_look_up())
+	if(!can_look_up() || IsKnockdown())
 		return
 
 //	changeNext_move(CLICK_CD_MELEE)
@@ -2792,6 +2797,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 		visible_message(message)
 	else
 		to_chat(src, message)
+	weather_scroll()?.shift(world.icon_size * _x - client.pixel_x, world.icon_size * _y - client.pixel_y, ttime, LINEAR_EASING, FALSE)
 	animate(client, pixel_x = world.icon_size*_x, pixel_y = world.icon_size*_y, ttime)
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 	update_cone_show()
@@ -2809,7 +2815,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	if(client.perspective != MOB_PERSPECTIVE)
 		stop_looking()
 		return
-	if(!can_look_up())
+	if(!can_look_up() || IsKnockdown())
 		return
 	if(!istype(T))
 		return
@@ -2830,7 +2836,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	else
 		to_chat(src, span_info("[src] looks down through [T]."))
 
-	if(!do_after(src, ttime, target = src))
+	if(!do_after(src, ttime, target = src) || look_interrupted())
 		return
 
 	changeNext_move(CLICK_CD_MELEE)
@@ -2844,6 +2850,7 @@ GLOBAL_LIST_INIT(sight_trait_signals, build_sight_trait_signals())
 	if(!client || (!client.pixel_x && !client.pixel_y && client.perspective == MOB_PERSPECTIVE && client.eye == client.mob))
 		QDEL_NULL(look_eye)
 		return
+	weather_scroll()?.shift(-client.pixel_x, -client.pixel_y, 2, SINE_EASING, FALSE)
 	animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
 	if(client)
 		client.pixel_x = 0

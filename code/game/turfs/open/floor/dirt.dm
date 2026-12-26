@@ -91,3 +91,21 @@
 	snowy = TRUE
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_DIRT_ROAD + SMOOTH_GROUP_FLOOR_DIRT_ROAD_SNOW
 	smoothing_list = SMOOTH_GROUP_FLOOR_OPEN_SPACE + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_STONE
+
+/turf/open/floor/rogue/dirt/earth
+	name = "earth"
+	desc = "Dark earth packed hard around stones."
+	icon = 'icons/turf/earth.dmi'
+	icon_state = "earth"
+	variant_state = "earth"
+	variant_count = 5
+	neighborlay = "earthbank"
+	smoothing_flags = SMOOTH_EDGE | SMOOTH_EDGE_CORNER
+	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_DIRT
+	smoothing_list = SMOOTH_GROUP_FLOOR_DIRT + SMOOTH_GROUP_FLOOR_DIRT_ROAD + SMOOTH_GROUP_FLOOR_GRASS + SMOOTH_GROUP_FLOOR_SAND + SMOOTH_GROUP_FLOOR_STONE + SMOOTH_GROUP_FLOOR_NATURAL_STONE + SMOOTH_GROUP_FLOOR_WOOD + SMOOTH_GROUP_FLOOR_SNOW + SMOOTH_GROUP_FLOOR_DIRT_ROAD_SNOW + SMOOTH_GROUP_CLOSED + SMOOTH_GROUP_WALLS
+	winter_type = null
+
+/turf/open/floor/rogue/dirt/earth/bank
+	name = "bank"
+	desc = "A lip of stony earth at the water's edge."
+	slowdown = 0

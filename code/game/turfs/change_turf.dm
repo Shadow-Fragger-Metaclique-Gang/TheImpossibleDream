@@ -100,7 +100,8 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 
 	var/oldPA = primary_area
 
-	STOP_PROCESSING(SSweather,src)
+	if(datum_flags & PROCESSING_WEATHER)
+		STOP_PROCESSING(SSweather,src)
 
 	var/list/old_baseturfs = baseturfs
 

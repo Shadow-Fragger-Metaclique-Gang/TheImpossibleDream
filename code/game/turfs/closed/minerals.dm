@@ -343,6 +343,12 @@
 	spreadChance = 0
 	spread = 0
 
+/turf/closed/mineral/rogue/Initialize(mapload)
+	var/area/place = loc
+	if(place.rock_icon)
+		icon = place.rock_icon
+	return ..()
+
 /turf/closed/mineral/rogue/gold
 	icon_state = MAP_SWITCH("mineral", "gold")
 	mineralType = /obj/item/rogueore/gold

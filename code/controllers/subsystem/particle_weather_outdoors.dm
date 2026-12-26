@@ -43,8 +43,6 @@ SUBSYSTEM_DEF(outdoor_effects)
 	wait = LIGHTING_INTERVAL
 	flags = SS_TICKER
 	init_order = INIT_ORDER_OUTDOOR_EFFECTS
-	var/list/atom/movable/screen/plane_master/weather_effect/weather_planes_need_vis = list()
-
 	var/list/atom/movable/screen/fullscreen/lighting_backdrop/sunlight/sunlighting_planes = list()
 	var/datum/time_of_day/current_step_datum
 	var/datum/time_of_day/next_step_datum
@@ -147,31 +145,19 @@ SUBSYSTEM_DEF(outdoor_effects)
 	if(!init_tick_checks)
 		MC_SPLIT_TICK
 	var/i = 0
-
-	//Add our weather particle obj to any new weather screens
-	if(SSParticleWeather.initialized)
-		if(length(weather_planes_need_vis))
-			for (i in 1 to weather_planes_need_vis.len)
-				var/atom/movable/screen/plane_master/weather_effect/W = weather_planes_need_vis[i]
-				if(W)
-					W.vis_contents = list(SSParticleWeather.getweatherEffect())
-				if(init_tick_checks)
-					CHECK_TICK
-				else if (MC_TICK_CHECK)
-					break
-			if (i)
-				weather_planes_need_vis.Cut(1, i+1)
-				i = 0
+	var/alist/sky_memo = length(GLOB.SUNLIGHT_QUEUE_WORK) ? alist() : null
 
 	for (i in 1 to GLOB.SUNLIGHT_QUEUE_WORK.len)
 		var/turf/T = GLOB.SUNLIGHT_QUEUE_WORK[i]
 		if(T)
-			T.update_sky_and_weather_states()
+			T.update_sky_and_weather_states(sky_memo)
 			if(T.outdoor_effect)
 				GLOB.SUNLIGHT_QUEUE_UPDATE += T.outdoor_effect
 
 		if(init_tick_checks)
-			CHECK_TICK
+			if(TICK_CHECK)
+				stoplag()
+				sky_memo = alist()
 		else if (MC_TICK_CHECK)
 			break
 	if (i)
@@ -291,12 +277,14 @@ SUBSYSTEM_DEF(outdoor_effects)
 
 //get our weather overlay
 /datum/controller/subsystem/outdoor_effects/proc/get_weather_overlay() //TODO VANDERLIN: Restore this to 32x48 for some extra
-	var/mutable_appearance/MA = new /mutable_appearance()
-	MA.icon				= 'icons/effects/weather_overlay.dmi'
-	MA.icon_state			= "weather_overlay"
-	MA.plane				= WEATHER_OVERLAY_PLANE
-	MA.blend_mode			= BLEND_OVERLAY
-	MA.invisibility		= INVISIBILITY_LIGHTING
+	var/static/mutable_appearance/MA
+	if(!MA)
+		MA = new /mutable_appearance()
+		MA.icon				= 'icons/effects/weather_overlay.dmi'
+		MA.icon_state			= "weather_overlay"
+		MA.plane				= WEATHER_OVERLAY_PLANE
+		MA.blend_mode			= BLEND_OVERLAY
+		MA.invisibility		= INVISIBILITY_LIGHTING
 	return MA
 
 

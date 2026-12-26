@@ -5,26 +5,29 @@ SUBSYSTEM_DEF(adjacent_air)
 	wait = 10
 	priority = FIRE_PRIORITY_ATMOS_ADJACENCY
 	var/list/queue = list()
+	var/alist/queued = alist()
+	var/queue_head = 0
 
 /datum/controller/subsystem/adjacent_air/stat_entry()
 	#ifdef TESTING
-	return ..("P:[length(queue)], S:[GLOB.atmos_adjacent_savings[1]], T:[GLOB.atmos_adjacent_savings[2]]")
+	return ..("P:[length(queue) - queue_head], S:[GLOB.atmos_adjacent_savings[1]], T:[GLOB.atmos_adjacent_savings[2]]")
 	#else
-	return ..("P:[length(queue)]")
+	return ..("P:[length(queue) - queue_head]")
 	#endif
 
 /datum/controller/subsystem/adjacent_air/Initialize(mapload)
-	while(length(queue))
+	while(queue_head < length(queue))
 		fire(mc_check = FALSE)
 	return ..()
 
 /datum/controller/subsystem/adjacent_air/fire(resumed = FALSE, mc_check = TRUE)
 
 	var/list/queue = src.queue
+	var/alist/queued = src.queued
 
-	while (length(queue))
-		var/turf/currT = queue[1]
-		queue.Cut(1,2)
+	while (queue_head < length(queue))
+		var/turf/currT = queue[++queue_head]
+		queued -= currT
 
 		currT.ImmediateCalculateAdjacentTurfs()
 
@@ -33,6 +36,10 @@ SUBSYSTEM_DEF(adjacent_air)
 				break
 		else
 			CHECK_TICK
+
+	if(queue_head)
+		queue.Cut(1, queue_head + 1)
+		queue_head = 0
 
 /atom/var/CanAtmosPass = ATMOS_PASS_YES
 /atom/var/CanAtmosPassVertical = ATMOS_PASS_YES

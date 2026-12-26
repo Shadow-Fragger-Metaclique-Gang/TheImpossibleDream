@@ -18,7 +18,7 @@
 
 /// Registers into SSseason's tracking list, and - for anything spawned mid-round rather than at map load - immediately catches it up to the current season instead of leaving it looking like whatever season it happened to default to.
 /obj/structure/flora/proc/register_seasonal_flora(mapload)
-	GLOB.seasonal_flora_objs += src
+	GLOB.seasonal_flora_objs[src] = TRUE
 	if(!mapload)
 		apply_flora_season(SSseason.get_target_flora_season())
 
@@ -474,102 +474,55 @@
 
 /obj/structure/flora/newleaf/winter
 	leaf_season = FLORA_SEASON_WINTER
-//Get adjacencies and trim the ones that should not be used. Disgusting adap
-/obj/structure/flora/newleaf/proc/treesmooth()
-	cut_overlays()
-	var/list/adjacencies = list()
-	for(var/testing_dir in GLOB.alldirs)
-		adjacencies["[testing_dir]"] = TRUE
+/obj/structure/flora/newleaf/proc/edge_overlay(edge_dir)
+	var/static/list/edge_cache = list()
+	var/list/by_state = edge_cache[icon]
+	if(!by_state)
+		by_state = list()
+		edge_cache[icon] = by_state
+	var/key = "[leaf_season]-[edge_dir]"
+	var/image/overlay = by_state[key]
+	if(!overlay)
+		overlay = image(icon, null, "sides-[leaf_season]", TURF_DECAL_LAYER, edge_dir)
+		overlay.pixel_x = (edge_dir & EAST) ? 32 : ((edge_dir & WEST) ? -32 : 0)
+		overlay.pixel_y = (edge_dir & NORTH) ? 32 : ((edge_dir & SOUTH) ? -32 : 0)
+		by_state[key] = overlay
+	return overlay
 
-
-		var/turf/neighbortest = get_step(src, testing_dir) //Neighbor we're testing.
-		if(iswallturf(neighbortest) || !neighbortest) //Can't neighbor onto a wall, otherwise we would need a LOT more assets. 	// A neighboring turf may not have completed Initialize().
-			adjacencies["[testing_dir]"] = FALSE
-			continue
-		if(locate(/obj/structure/flora/newleaf) in neighbortest)
-			adjacencies["[testing_dir]"] = FALSE
-			continue
-		var/obj/structure/flora/newleaf/corner/scanned_corner = locate(/obj/structure/flora/newleaf/corner) in neighbortest
-		if(!isnull(scanned_corner))
-			var/dir2scan = GLOB.reverse_dir[scanned_corner.dir] //try turn(180) if this shit don't work
-			if(testing_dir & dir2scan || testing_dir == scanned_corner.dir) //If the bitflag for that dir contains the dir we're scanning for
-				adjacencies["[testing_dir]"] = FALSE
-
-
-	adjacencies["[NORTHWEST]"] = adjacencies["[NORTHWEST]"] && adjacencies["[NORTH]"] && adjacencies["[WEST]"]
-	adjacencies["[NORTHEAST]"] = adjacencies["[NORTHEAST]"] && adjacencies["[NORTH]"] && adjacencies["[EAST]"]
-	adjacencies["[SOUTHWEST]"] = adjacencies["[SOUTHWEST]"] && adjacencies["[SOUTH]"] && adjacencies["[WEST]"]
-	adjacencies["[SOUTHEAST]"] = adjacencies["[SOUTHEAST]"] && adjacencies["[SOUTH]"] && adjacencies["[EAST]"]
-
-	return adjacencies
-/obj/structure/flora/newleaf/proc/arborlay(dir, edgeicon, offset = FALSE)
-	var/add
-	var/neighbor_y = 0
-	var/neighbor_x = 0
-	switch(dir)
-		if(NORTH)
-			add =NORTH
-			neighbor_y = 32
-		if(SOUTH)
-			add =SOUTH
-			neighbor_y = -32
-		if(EAST)
-			add =EAST
-			neighbor_x = 32
-		if(WEST)
-			add =WEST
-			neighbor_x = -32
-		if(NORTHWEST)
-			add = NORTHWEST
-			neighbor_y =32
-			neighbor_x = -32
-		if(SOUTHWEST)
-			add = SOUTHWEST
-			neighbor_y = -32
-			neighbor_x = -32
-		if(SOUTHEAST)
-			add = SOUTHEAST
-			neighbor_y = -32
-			neighbor_x = 32
-		if(NORTHEAST)
-			add = NORTHEAST
-			neighbor_x = 32
-			neighbor_y = 32
-
-
-	var/edge_layer = TURF_DECAL_LAYER
-	var/image/overlay = image(
-		icon,
-		src,
-		"sides-[leaf_season]",
-		edge_layer,
-		add,
-		pixel_x = offset ? neighbor_x : 0,
-		pixel_y = offset ? neighbor_y : 0
-	)
-	overlay.pixel_x = neighbor_x //Needs to be added redundantly or it just doesn't fucking work for some reason
-	overlay.pixel_y = neighbor_y
-	overlay.icon_state = "sides-[leaf_season]"
-	overlays+= overlay
+#define LEAF_EDGE(dir) (1 << (dir))
 
 /obj/structure/flora/newleaf/proc/build_arborlays()
-	var/list/adjacencies = treesmooth()
-
-	if(!length(adjacencies))
+	cut_overlays()
+	var/open_edges = 0
+	for(var/testing_dir in GLOB.alldirs)
+		var/turf/neighbortest = get_step(src, testing_dir)
+		if(!neighbortest || iswallturf(neighbortest) || (locate(/obj/structure/flora/newleaf) in neighbortest))
+			continue
+		open_edges |= LEAF_EDGE(testing_dir)
+	if(!open_edges)
 		return
-	if(adjacencies["[NORTH]"])
-		arborlay(NORTH)
-	if(adjacencies["[SOUTH]"])
-		arborlay(SOUTH)
-	if(adjacencies["[EAST]"])
-		arborlay(EAST)
-	if(adjacencies["[WEST]"])
-		arborlay(WEST)
-	if(adjacencies["[NORTHWEST]"])
-		arborlay(NORTHWEST)
-	if(adjacencies["[NORTHEAST]"])
-		arborlay(NORTHEAST)
-	if(adjacencies["[SOUTHEAST]"])
-		arborlay(SOUTHEAST)
-	if(adjacencies["[SOUTHWEST]"])
-		arborlay(SOUTHWEST)
+	var/north = open_edges & LEAF_EDGE(NORTH)
+	var/south = open_edges & LEAF_EDGE(SOUTH)
+	var/east = open_edges & LEAF_EDGE(EAST)
+	var/west = open_edges & LEAF_EDGE(WEST)
+	var/list/edges = list()
+	if(north)
+		edges += edge_overlay(NORTH)
+	if(south)
+		edges += edge_overlay(SOUTH)
+	if(east)
+		edges += edge_overlay(EAST)
+	if(west)
+		edges += edge_overlay(WEST)
+	if(north && west && (open_edges & LEAF_EDGE(NORTHWEST)))
+		edges += edge_overlay(NORTHWEST)
+	if(north && east && (open_edges & LEAF_EDGE(NORTHEAST)))
+		edges += edge_overlay(NORTHEAST)
+	if(south && east && (open_edges & LEAF_EDGE(SOUTHEAST)))
+		edges += edge_overlay(SOUTHEAST)
+	if(south && west && (open_edges & LEAF_EDGE(SOUTHWEST)))
+		edges += edge_overlay(SOUTHWEST)
+	if(length(edges))
+		overlays += edges
+
+#undef LEAF_EDGE

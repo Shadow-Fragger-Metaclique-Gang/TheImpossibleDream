@@ -159,7 +159,8 @@
 		T.multiz_turf_del(src, UP)
 	if(neighborlay_list)
 		remove_neighborlays()
-	STOP_PROCESSING(SSweather,src)
+	if(datum_flags & PROCESSING_WEATHER)
+		STOP_PROCESSING(SSweather,src)
 	if(force)
 		..()
 		//this will completely wipe turf state

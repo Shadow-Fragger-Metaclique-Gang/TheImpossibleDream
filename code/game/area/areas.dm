@@ -113,6 +113,7 @@
 	var/ambush_tp_ceiling = 0
 	var/ambush_budget = 0
 	var/ambush_in_dark = FALSE
+	var/rock_icon
 	var/last_ambush_time = 0
 
 	var/converted_type

@@ -42,6 +42,8 @@
 	if(carried && changed.liquid_cell != carried)
 		changed.adopt_liquid_cell(carried)
 	liquid_terrain_changed(changed)
+	if(changed.outdoor_effect && !changed.outdoor_effect.rain_listed)
+		changed.list_for_rain()
 	if(was_dense != changed.density)
 		var/turf/above = GET_TURF_ABOVE(changed)
 		above?.set_floor_breach(!changed.density)
@@ -60,6 +62,7 @@
 	cell.reported_depth = carried.reported_depth
 	cell.band = carried.band
 	cell.band_mat = carried.band_mat
+	cell.band_rgb = carried.band_rgb
 	cell.band_color = carried.band_color
 	cell.seep_ticks = carried.seep_ticks
 	if(carried.source_rate && !cell.source_rate)
