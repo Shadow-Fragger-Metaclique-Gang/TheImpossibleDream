@@ -9,23 +9,11 @@
 	var/list/trims
 	var/shown_key
 	var/sheet_dir
-	var/datum/liquid/glow
 
 /obj/effect/liquid/Initialize(mapload)
 	. = ..()
 	alpha = 0
 	sheet_dir = pick(GLOB.cardinals)
-
-/obj/effect/liquid/proc/set_glow(datum/liquid/fluid)
-	if(!fluid?.glow_range)
-		fluid = null
-	if(glow == fluid)
-		return
-	glow = fluid
-	if(fluid)
-		set_light(fluid.glow_range, 0, fluid.glow_power, l_color = fluid.glow_color)
-	else
-		set_light(0)
 
 /obj/effect/liquid/Destroy()
 	for(var/direction in trims)
@@ -207,7 +195,6 @@
 			sheet ||= most
 
 	if(below)
-		overlay.set_glow(sheet)
 		if(sheet?.sheet_state)
 			apply_overlay_appearance(overlay, sheet.sheet_state, overlay.sheet_dir, null, 0, 255, initial(overlay.layer), initial(overlay.plane), FALSE, sheet.sheet_icon)
 			overlay.update_icon()
@@ -243,10 +230,8 @@
 			nalpha = 230
 		if(FLUID_FULL, FLUID_OVERFLOW)
 			nalpha = 255
-	var/turf/above = sheet?.glow_range && fluid_level >= FLUID_FULL ? GET_TURF_ABOVE(T) : null
-	overlay.set_glow(nalpha && above?.liquid_bed_below() != T ? sheet : null)
 	if(nalpha && sheet?.sheet_state)
-		apply_overlay_appearance(overlay, sheet.sheet_state, overlay.sheet_dir, null, 0, 255, WATER_OVERLAY_LAYER, FLOOR_PLANE, FALSE, sheet.sheet_icon)
+		apply_overlay_appearance(overlay, sheet.sheet_state, overlay.sheet_dir, null, 0, sheet.sheet_opaque ? 255 : nalpha, WATER_OVERLAY_LAYER, FLOOR_PLANE, FALSE, sheet.sheet_icon)
 		return
 	apply_overlay_appearance(overlay, state, ndir, ncolor, fluid_level, nalpha, WATER_OVERLAY_LAYER, FLOOR_PLANE)
 

@@ -425,6 +425,7 @@ SUBSYSTEM_DEF(liquid)
 		update_surface_above(T)
 	if(band_changed || mat_changed)
 		update_surface_sink(T)
+		update_glow(T)
 
 /datum/controller/subsystem/liquid/proc/update_surface_sink(turf/bed)
 	var/turf/above = GET_TURF_ABOVE(bed)

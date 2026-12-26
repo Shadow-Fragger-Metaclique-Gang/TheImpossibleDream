@@ -42,6 +42,7 @@ GLOBAL_LIST_INIT(liquid_mat_ids, init_liquid_mat_ids())
 	var/swimmable = TRUE
 	var/sheet_icon
 	var/sheet_state
+	var/sheet_opaque = FALSE
 	var/glow_range = 0
 	var/glow_power = 0
 	var/glow_color
@@ -59,6 +60,7 @@ GLOBAL_LIST_INIT(liquid_mat_ids, init_liquid_mat_ids())
 	swimmable = FALSE
 	sheet_icon = 'icons/turf/roguefloor.dmi'
 	sheet_state = "lava"
+	sheet_opaque = TRUE
 	glow_range = 4
 	glow_power = 0.75
 	glow_color = LIGHT_COLOR_LAVA
