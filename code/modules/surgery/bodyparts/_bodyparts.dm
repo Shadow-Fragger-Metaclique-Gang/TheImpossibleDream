@@ -341,6 +341,7 @@
 /obj/item/bodypart/proc/receive_damage(brute = 0, burn = 0, stamina = 0, blocked = 0, updating_health = TRUE, required_status = null, bclass, wounds_handled = FALSE)
 // [/SURREALIS-EDIT]
 	update_HP()
+	capped_damage = 0
 	var/hit_percent = (100-blocked)/100
 	if((!brute && !burn && !stamina) || hit_percent <= 0)
 		return FALSE
@@ -377,6 +378,8 @@
 		burn_dam = max(burn_dam, max_damage)
 	else
 		burn_dam += burn
+
+	capped_damage = max(brute + burn - (brute_dam - brute_was) - (burn_dam - burn_was), 0)
 
 	//We've dealt the physical damages, if there's room lets apply the stamina damage.
 	stamina_dam += round(CLAMP(stamina, 0, max_stamina_damage - stamina_dam), DAMAGE_PRECISION)

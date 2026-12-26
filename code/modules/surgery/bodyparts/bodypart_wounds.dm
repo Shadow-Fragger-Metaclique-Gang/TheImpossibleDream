@@ -242,6 +242,7 @@
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// var/crit_attempt = try_crit(sundering ? BCLASS_SUNDER : bclass, dam, user, zone_precise, silent, crit_message) // SURREALIS-EDIT - ORIGINAL
 		var/crit_attempt = try_crit(sundering ? BCLASS_SUNDER : bclass, dam, user, zone_precise, silent, crit_message, raw_damage, armor_block, crit_resistance, was_blunted, weapon)
+		capped_damage = 0
 		// [/SURREALIS-EDIT]
 		if(crit_attempt)
 			if((bclass in GLOB.gore_bclasses) && istype(crit_attempt, /datum/wound))

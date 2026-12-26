@@ -216,6 +216,7 @@
 
 /obj/projectile/bullet/reusable/heavy_bolt
 	name = "heavy bolt"
+	antibeast_factor = ANTIBEAST_GREATER
 	damage = 100 // +30 damage over the regular bolt.
 	damage_type = BRUTE
 	// [SURREALIS-EDIT] - VRCOMBAT
@@ -326,6 +327,7 @@
 
 /obj/projectile/bullet/reusable/heavy_bolt/bronze
 	name = "bronze heavy bolt"
+	antibeast_factor = ANTIBEAST_SUPERIOR
 	icon_state = "bronzebolt_proj"
 	speed = 0.8
 
@@ -366,6 +368,7 @@
 
 /obj/projectile/bullet/reusable/heavy_bolt/silver
 	name = "heavy silver bolt"
+	antibeast_factor = ANTIBEAST_SUPREME
 	damage = 110
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// armor_penetration = PEN_BSTEEL // SURREALIS-EDIT - ORIGINAL
@@ -391,6 +394,7 @@
 
 /obj/projectile/bullet/reusable/heavy_bolt/stake
 	name = "siegestake"
+	antibeast_factor = ANTIBEAST_SUPERIOR
 	damage = 67
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// armor_penetration = PEN_BSTEEL // SURREALIS-EDIT - ORIGINAL
@@ -418,6 +422,7 @@
 
 /obj/projectile/bullet/reusable/heavy_bolt/stake_silver
 	name = "silver-tipped siegestake"
+	antibeast_factor = ANTIBEAST_SUPERIOR
 	damage = 78 // In essence, a lesser version of the traditional silver siegebolts.
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// armor_penetration = PEN_BSTEEL // SURREALIS-EDIT - ORIGINAL
