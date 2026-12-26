@@ -22,17 +22,11 @@
 /turf/open/floor/rogue/pool/lava
 	name = "molten pool"
 	icon_state = "lava"
-	light_outer_range = 4
-	light_power = 0.75
-	light_color = LIGHT_COLOR_LAVA
 	pool_liquid = /datum/liquid/lava
 
 /turf/open/floor/rogue/pool/acid
 	name = "acid pool"
 	icon_state = "acid"
-	light_outer_range = 4
-	light_power = 1
-	light_color = "#56ff0d"
 	pool_liquid = /datum/liquid/acid
 
 /turf/open/floor/rogue/pool/blood
@@ -78,9 +72,6 @@
 /turf/open/floor/rogue/water_bed/lava
 	name = "lava bed"
 	desc = "Scorched rock under molten stone."
-	light_outer_range = 4
-	light_power = 0.75
-	light_color = LIGHT_COLOR_LAVA
 	bed_liquid = /datum/liquid/lava
 	bed_rate = LIQUID_HAZARD_SOURCE_RATE
 
@@ -95,9 +86,6 @@
 /turf/open/floor/rogue/water_bed/acid
 	name = "acid bed"
 	desc = "Pitted rock under a pool of acid."
-	light_outer_range = 4
-	light_power = 1
-	light_color = "#56ff0d"
 	bed_liquid = /datum/liquid/acid
 	bed_rate = LIQUID_HAZARD_SOURCE_RATE
 

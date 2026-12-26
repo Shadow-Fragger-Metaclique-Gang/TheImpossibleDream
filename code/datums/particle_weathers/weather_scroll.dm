@@ -110,6 +110,7 @@ SUBSYSTEM_DEF(weather_scroll)
 	var/alpha_to = 255
 	var/fade_start = 0
 	var/fade_end = 0
+	var/boost_until = 0
 
 /datum/weather_sheet/New()
 	emitter = new
@@ -160,6 +161,7 @@ SUBSYSTEM_DEF(weather_scroll)
 	var/glide_until = 0
 	var/glide_easing = LINEAR_EASING
 	var/generation = 0
+	var/warm_stamp = 0
 	var/handoffs = 0
 	var/queued = FALSE
 	var/settling = FALSE
@@ -268,8 +270,17 @@ SUBSYSTEM_DEF(weather_scroll)
 	glide_until = world.time + time
 	glide_easing = easing
 	if(!incoming && (leaving(shift_x, cam_x - shown.anchor_x, time) || leaving(shift_y, cam_y - shown.anchor_y, time)))
+		warm_stamp++
 		incoming = claim(cam_x + (travelling ? ahead(shift_x, time) : 0), cam_y + (travelling ? ahead(shift_y, time) : 0), WEATHER_SHEET_WARMING)
-		addtimer(CALLBACK(src, PROC_REF(swap), generation), warm_time())
+		addtimer(CALLBACK(src, PROC_REF(swap), generation, warm_stamp), warm_time())
+	if(outrun(shift_x, cam_x - shown.anchor_x) || outrun(shift_y, cam_y - shown.anchor_y))
+		if(incoming && (abs(cam_x - incoming.anchor_x) > WEATHER_SCROLL_MARGIN - world.icon_size * 2 || abs(cam_y - incoming.anchor_y) > WEATHER_SCROLL_MARGIN - world.icon_size * 2))
+			incoming.release()
+			incoming = null
+		if(!incoming)
+			incoming = claim(cam_x + SIGN(shift_x) * (WEATHER_SCROLL_MARGIN - world.icon_size * 2), cam_y + SIGN(shift_y) * (WEATHER_SCROLL_MARGIN - world.icon_size * 2), WEATHER_SHEET_WARMING)
+		warm_stamp++
+		promote()
 	aim()
 	for(var/datum/weather_sheet/sheet in sheets)
 		if(sheet.state)
@@ -281,7 +292,10 @@ SUBSYSTEM_DEF(weather_scroll)
 /datum/weather_scroll/proc/leaving(step, offset, time)
 	if(!step || (step > 0) != (offset > 0))
 		return FALSE
-	return abs(offset) > WEATHER_SCROLL_MARGIN - lead(step, time)
+	return lead(step, time) < WEATHER_SCROLL_MARGIN && abs(offset) > WEATHER_SCROLL_MARGIN - lead(step, time)
+
+/datum/weather_scroll/proc/outrun(step, offset)
+	return step && (step > 0) == (offset > 0) && abs(offset) > WEATHER_SCROLL_MARGIN - world.icon_size * 2
 
 /datum/weather_scroll/proc/lead(step, time)
 	return abs(step) / max(time, world.tick_lag) * (warm_time() + WEATHER_SCROLL_FADE + 2)
@@ -295,17 +309,23 @@ SUBSYSTEM_DEF(weather_scroll)
 
 /datum/weather_scroll/proc/rate(datum/weather_sheet/sheet)
 	var/particles/weather/master = SSParticleWeather.particleEffect
-	if(sheet.state != WEATHER_SHEET_WARMING || !master.spawning)
+	if((sheet.state != WEATHER_SHEET_WARMING && world.time >= sheet.boost_until) || !master.spawning)
 		return master.spawning
 	return max(master.spawning, min(master.count, master.spawning * master.mean_life) / warm_time())
 
-/datum/weather_scroll/proc/swap(stamp)
-	if(stamp != generation || !incoming)
+/datum/weather_scroll/proc/swap(stamp, token)
+	if(stamp != generation || token != warm_stamp || !incoming)
 		return
+	promote()
+
+/datum/weather_scroll/proc/promote()
 	var/datum/weather_sheet/outgoing = shown
 	shown = incoming
 	incoming = null
 	handoffs++
+	if(shown.fresh)
+		shown.boost_until = world.time + warm_time()
+		addtimer(CALLBACK(src, PROC_REF(update_rates)), warm_time() + world.tick_lag)
 	shown.state = WEATHER_SHEET_SHOWN
 	shown.fade_to(255)
 	outgoing.state = WEATHER_SHEET_LEAVING
@@ -380,6 +400,7 @@ SUBSYSTEM_DEF(weather_scroll)
 	chosen.alpha_to = chosen.alpha_from
 	chosen.fade_start = 0
 	chosen.fade_end = 0
+	chosen.boost_until = 0
 	chosen.fresh = TRUE
 	chosen.particles = new master.type
 	chosen.particles.width = wide

@@ -93,7 +93,7 @@
 	if(!istype(gap) || gap.swim_surface_bed() || !face?.npc_scalable())
 		return null
 	var/turf/rim = GET_TURF_ABOVE(face)
-	return (rim && !rim.density && !isopenspace(rim)) ? rim : null
+	return (rim && !isopenspace(rim)) ? rim : null
 
 /turf/proc/nav_stair_links()
 	var/obj/structure/stairs/stair = locate() in src
@@ -171,7 +171,7 @@
 	return profile
 
 /mob/living/proc/nav_abilities()
-	return (npc_on_patrol() ? NAV_ABILITY_NO_CLIMB : 0) | (digs_rock() ? NAV_ABILITY_DIGS : 0) | (smashes_walls() ? NAV_ABILITY_SMASHES : 0) | (breach_pace() << NAV_ABILITY_PACE_SHIFT) | (scales_walls() ? NAV_ABILITY_SCALES : 0)
+	return (npc_on_patrol() ? NAV_ABILITY_NO_CLIMB : 0) | (digs_rock() ? NAV_ABILITY_DIGS : 0) | (smashes_walls() ? NAV_ABILITY_SMASHES : 0) | (breach_pace() << NAV_ABILITY_PACE_SHIFT) | (scales_walls() ? NAV_ABILITY_SCALES : 0) | (clings_walls() ? NAV_ABILITY_CLINGS : 0)
 
 /mob/living/proc/scales_walls()
 	return FALSE
@@ -181,6 +181,21 @@
 
 /mob/living/simple_animal/scales_walls()
 	return dextrous && !npc_on_patrol()
+
+/mob/living/proc/clings_walls()
+	return FALSE
+
+/mob/living/carbon/human/clings_walls()
+	return scales_walls() && highest_ac_worn() <= ARMOR_CLASS_LIGHT && grip_cost() * 6 < max_stamina
+
+/mob/living/proc/grip_cost()
+	return round(30 / max(get_skill_level(/datum/skill/misc/climbing), SKILL_LEVEL_NOVICE), 1)
+
+/mob/living/proc/grip_ready()
+	return stamina + grip_cost() * 6 < max_stamina
+
+/mob/living/proc/grip_failing()
+	return stamina + grip_cost() * 4 >= max_stamina
 
 /mob/living/proc/nav_leap()
 	return 0

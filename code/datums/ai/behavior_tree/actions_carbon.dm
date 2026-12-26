@@ -401,6 +401,9 @@
 	// Only plan techniques when the combat branch would run
 	var/fighting = current_target && !blackboard[AIBLK_BASIC_MOB_FLEEING]
 
+	if(climbing && !mid_climb && grip_failing())
+		npc_let_go()
+
 	if(npc_obeying(blackboard))
 		if(blackboard[AIBLK_TRAVEL_DESTINATION])
 			blackboard[AIBLK_UTIL_CHOICE] = HUMANOID_UTIL_TRAVEL

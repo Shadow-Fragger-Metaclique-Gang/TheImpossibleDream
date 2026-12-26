@@ -84,6 +84,7 @@
 #define NAV_ABILITY_SMASHES (1<<2)
 #define NAV_ABILITY_PACE_SHIFT 3
 #define NAV_ABILITY_SCALES (1<<5)
+#define NAV_ABILITY_CLINGS (1<<6)
 
 #define NAV_NIBBLE(v) ascii2text(48 + (v))
 

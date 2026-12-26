@@ -4,6 +4,7 @@
 	color					= "#ccffff"
 	spawn_box				= list(-500, -256, 0, 400, 500, 0)
 	follow_x				= 0
+	follow_y				= 0
 	grow					= list(-0.01,-0.01)
 	gravity				= list(0, -10, 0.5)
 	drift					= generator("circle", 0, 1) // Some random movement for variation

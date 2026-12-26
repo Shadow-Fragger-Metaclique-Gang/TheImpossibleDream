@@ -33,6 +33,7 @@ const WALL_SMASH_COSTS: [f32; 4] = [WALL_BREAK_COST, 30.0 * STRAIGHT_COST, 10.0 
 const OBJECT_SMASH_COSTS: [f32; 4] = [BREAK_COST, 10.0 * STRAIGHT_COST, 3.0 * STRAIGHT_COST, 3.0 * STRAIGHT_COST];
 const DESCENT_COST: f32 = 3.0 * STRAIGHT_COST;
 const SCALE_COST: f32 = 4.0 * STRAIGHT_COST;
+const HANG_COST: f32 = 100.0 * STRAIGHT_COST;
 
 /// Used to avoid ending a path on a tile claimed by another mob
 pub struct StopRule<'a> {
@@ -60,6 +61,7 @@ pub struct PathProfile {
     pub smashes: bool,
     pub descends: bool,
     pub scales: bool,
+    pub clings: bool,
     pub pace: usize,
 }
 
@@ -68,8 +70,9 @@ pub const DIGS: u32 = 1 << 25;
 pub const SMASHES: u32 = 1 << 26;
 pub const PACE_SHIFT: u32 = 27;
 pub const SCALES: u32 = 1 << 29;
+pub const CLINGS: u32 = 1 << 30;
 pub const ABILITY_SHIFT: u32 = 24;
-pub const ABILITY_MASK: u32 = 63;
+pub const ABILITY_MASK: u32 = 127;
 
 impl PathProfile {
     pub fn unpack(bits: u32) -> PathProfile {
@@ -91,6 +94,7 @@ impl PathProfile {
             digs: bits & DIGS != 0,
             smashes: bits & SMASHES != 0,
             scales: bits & SCALES != 0,
+            clings: bits & CLINGS != 0,
             pace: ((bits >> PACE_SHIFT) & 3) as usize,
         }
     }
@@ -175,6 +179,13 @@ fn enclosed(mirror: &GridMirror, goal: (i32, i32, i32), start: u32, profile: &Pa
         for level in levels.into_iter().filter(|&level| level != 0) {
             from(x, y, level);
         }
+        if (profile.scales && cell::footing(code) || profile.clings && code & cell::TURF_DENSE != 0) && levels[1] != 0 && mirror.in_bounds(x, y, levels[1]) && cell::scalable(mirror.cell_at(x, y, levels[1])) {
+            for (dx, dy) in [(0, 1), (0, -1), (1, 0), (-1, 0)] {
+                if mirror.in_bounds(x + dx, y + dy, z) && cell::dry_gap(mirror.cell_at(x + dx, y + dy, z)) {
+                    from(x + dx, y + dy, levels[1]);
+                }
+            }
+        }
         if !cell::footing(code) {
             continue;
         }
@@ -196,13 +207,6 @@ fn enclosed(mirror: &GridMirror, goal: (i32, i32, i32), start: u32, profile: &Pa
         if profile.descends && levels[0] != 0 && mirror.in_bounds(x, y, levels[0]) && cell::dry_gap(mirror.cell_at(x, y, levels[0])) {
             for (dx, dy) in [(0, 1), (0, -1), (1, 0), (-1, 0)] {
                 from(x + dx, y + dy, levels[0]);
-            }
-        }
-        if profile.scales && levels[1] != 0 && mirror.in_bounds(x, y, levels[1]) && cell::scalable(mirror.cell_at(x, y, levels[1])) {
-            for (dx, dy) in [(0, 1), (0, -1), (1, 0), (-1, 0)] {
-                if mirror.in_bounds(x + dx, y + dy, z) && cell::dry_gap(mirror.cell_at(x + dx, y + dy, z)) {
-                    from(x + dx, y + dy, levels[1]);
-                }
             }
         }
     }
@@ -681,7 +685,7 @@ pub fn find_path_believing(
         }
 
         let above = mirror.z_above(cz);
-        if profile.scales && above != 0 && mirror.in_bounds(cx, cy, above) && cell::dry_gap(mirror.cell_at(cx, cy, above)) {
+        if (profile.scales || profile.clings) && above != 0 && mirror.in_bounds(cx, cy, above) && cell::dry_gap(mirror.cell_at(cx, cy, above)) {
             for (dx, dy) in [(0, 1), (0, -1), (1, 0), (-1, 0)] {
                 let (nx, ny) = (cx + dx, cy + dy);
                 if !mirror.in_bounds(nx, ny, cz) || !cell::scalable(mirror.cell_at(nx, ny, cz)) {
@@ -691,13 +695,14 @@ pub fn find_path_believing(
                 let Some(code) = believed_cell(mirror, current, rim, &mut noticed) else {
                     continue;
                 };
-                if !cell::footing(code) {
+                let hangs = code & cell::TURF_DENSE != 0;
+                if hangs && !(profile.clings && laterally_admissible(code, profile)) || !hangs && !(profile.scales && cell::footing(code)) {
                     continue;
                 }
                 if rim != goal && avoid.contains(&rim) || rim == goal && stop.is_some_and(|rule| rule.min_dist > 0) {
                     continue;
                 }
-                neighbors[neighbor_count] = (rim, code, SCALE_COST);
+                neighbors[neighbor_count] = (rim, code, if hangs { SCALE_COST + HANG_COST } else { SCALE_COST });
                 neighbor_count += 1;
             }
         }

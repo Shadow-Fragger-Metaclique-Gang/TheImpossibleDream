@@ -1,5 +1,5 @@
 /obj/effect/liquid
-	icon = 'modular_tidi/liquids/icons/liquid.dmi'
+	icon = LIQUID_ICON
 	vis_flags = VIS_INHERIT_PLANE
 	icon_state = "together"
 	plane = FLOOR_PLANE
@@ -8,10 +8,24 @@
 	anchored = TRUE
 	var/list/trims
 	var/shown_key
+	var/sheet_dir
+	var/datum/liquid/glow
 
 /obj/effect/liquid/Initialize(mapload)
 	. = ..()
 	alpha = 0
+	sheet_dir = pick(GLOB.cardinals)
+
+/obj/effect/liquid/proc/set_glow(datum/liquid/fluid)
+	if(!fluid?.glow_range)
+		fluid = null
+	if(glow == fluid)
+		return
+	glow = fluid
+	if(fluid)
+		set_light(fluid.glow_range, 0, fluid.glow_power, l_color = fluid.glow_color)
+	else
+		set_light(0)
 
 /obj/effect/liquid/Destroy()
 	for(var/direction in trims)
@@ -53,7 +67,7 @@
 			trim.forceMove(here)
 
 /obj/effect/liquid_trim
-	icon = 'modular_tidi/liquids/icons/liquid.dmi'
+	icon = LIQUID_ICON
 	vis_flags = VIS_INHERIT_PLANE
 	plane = FLOOR_PLANE
 	layer = LIQUID_TRIM_LAYER
@@ -100,6 +114,11 @@
 		return live
 	return cell.band
 
+/datum/controller/subsystem/liquid/proc/cell_vis_liquid(datum/liquid_cell/cell)
+	if(!cell || cell.band_mat < 1 || cell.band_mat > length(GLOB.liquid_mat_paths))
+		return null
+	return GLOB.liquid_types[GLOB.liquid_mat_paths[cell.band_mat]]
+
 /datum/controller/subsystem/liquid/proc/cell_vis_color(datum/liquid_cell/cell)
 	if(!cell)
 		return null
@@ -115,14 +134,12 @@
 			band_hex[key] = hex
 		cell.band_color = hex
 		return hex
-	if(cell.band_mat < 1 || cell.band_mat > length(GLOB.liquid_mat_paths))
-		return null
-	var/datum/liquid/fluid = GLOB.liquid_types[GLOB.liquid_mat_paths[cell.band_mat]]
+	var/datum/liquid/fluid = cell_vis_liquid(cell)
 	return fluid?.color
 
-/datum/controller/subsystem/liquid/proc/overlay_appearance(state, ndir, ncolor, darken_band, nalpha, nlayer = WATER_OVERLAY_LAYER, nplane = FLOOR_PLANE, stacked = FALSE, key)
+/datum/controller/subsystem/liquid/proc/overlay_appearance(state, ndir, ncolor, darken_band, nalpha, nlayer = WATER_OVERLAY_LAYER, nplane = FLOOR_PLANE, stacked = FALSE, key, nicon = LIQUID_ICON)
 	if(isnull(key))
-		key = "[state]|[ndir]|[ncolor]|[darken_band]|[nalpha]|[nlayer]|[nplane]|[stacked]"
+		key = "[nicon]|[state]|[ndir]|[ncolor]|[darken_band]|[nalpha]|[nlayer]|[nplane]|[stacked]"
 	var/cached = overlay_appearance_cache[key]
 	if(cached)
 		return cached
@@ -131,9 +148,9 @@
 	var/static/mutable_appearance/overlay_template
 	if(!overlay_template)
 		overlay_template = new()
-		overlay_template.icon = 'modular_tidi/liquids/icons/liquid.dmi'
 		overlay_template.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 		overlay_template.vis_flags = VIS_INHERIT_PLANE
+	overlay_template.icon = nicon
 	overlay_template.icon_state = state
 	overlay_template.dir = ndir
 	overlay_template.layer = nlayer
@@ -151,17 +168,17 @@
 	overlay_appearance_cache[key] = cached
 	return cached
 
-/datum/controller/subsystem/liquid/proc/apply_overlay_appearance(obj/effect/liquid/overlay, state, ndir, ncolor, darken_band, nalpha, nlayer, nplane, stacked = FALSE)
+/datum/controller/subsystem/liquid/proc/apply_overlay_appearance(obj/effect/liquid/overlay, state, ndir, ncolor, darken_band, nalpha, nlayer, nplane, stacked = FALSE, nicon = LIQUID_ICON)
 	if(nalpha <= 0)
 		if(overlay.alpha)
 			overlay.alpha = 0
 		overlay.shown_key = null
 		return
-	var/key = "[state]|[ndir]|[ncolor]|[darken_band]|[nalpha]|[nlayer]|[nplane]|[stacked]"
+	var/key = "[nicon]|[state]|[ndir]|[ncolor]|[darken_band]|[nalpha]|[nlayer]|[nplane]|[stacked]"
 	if(overlay.shown_key == key)
 		return
 	overlay.shown_key = key
-	overlay.appearance = overlay_appearance(state, ndir, ncolor, darken_band, nalpha, nlayer, nplane, stacked, key)
+	overlay.appearance = overlay_appearance(state, ndir, ncolor, darken_band, nalpha, nlayer, nplane, stacked, key, nicon)
 
 /datum/controller/subsystem/liquid/proc/update_cell_image(turf/T)
 	if(T.liquid_art || (!draw_all && !LIQUID_DRAWN(T)))
@@ -181,12 +198,20 @@
 			QDEL_NULL(T.liquid_overlay)
 		return
 	var/obj/effect/liquid/overlay = T.ensure_liquid_overlay()
+	var/datum/liquid/sheet = cell_vis_liquid(below ? below.liquid_cell : cell)
 	var/ncolor = cell_vis_color(cell)
 	if(!ncolor && cell && DEPTH_REACHES(cell.reported_depth, MIN_FLUID_VOLUME))
 		var/datum/liquid/most = T.dominant_liquid()
 		ncolor = most?.color
+		if(!below)
+			sheet ||= most
 
 	if(below)
+		overlay.set_glow(sheet)
+		if(sheet?.sheet_state)
+			apply_overlay_appearance(overlay, sheet.sheet_state, overlay.sheet_dir, null, 0, 255, initial(overlay.layer), initial(overlay.plane), FALSE, sheet.sheet_icon)
+			overlay.update_icon()
+			return
 		var/state = "together"
 		var/ndir = initial(overlay.dir)
 		var/nalpha = 205
@@ -218,6 +243,11 @@
 			nalpha = 230
 		if(FLUID_FULL, FLUID_OVERFLOW)
 			nalpha = 255
+	var/turf/above = sheet?.glow_range && fluid_level >= FLUID_FULL ? GET_TURF_ABOVE(T) : null
+	overlay.set_glow(nalpha && above?.liquid_bed_below() != T ? sheet : null)
+	if(nalpha && sheet?.sheet_state)
+		apply_overlay_appearance(overlay, sheet.sheet_state, overlay.sheet_dir, null, 0, 255, WATER_OVERLAY_LAYER, FLOOR_PLANE, FALSE, sheet.sheet_icon)
+		return
 	apply_overlay_appearance(overlay, state, ndir, ncolor, fluid_level, nalpha, WATER_OVERLAY_LAYER, FLOOR_PLANE)
 
 /datum/controller/subsystem/liquid/proc/update_surface_above(turf/bed)

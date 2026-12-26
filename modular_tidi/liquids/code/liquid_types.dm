@@ -40,6 +40,11 @@ GLOBAL_LIST_INIT(liquid_mat_ids, init_liquid_mat_ids())
 	var/flow_permille = 1000
 	var/douses = TRUE
 	var/swimmable = TRUE
+	var/sheet_icon
+	var/sheet_state
+	var/glow_range = 0
+	var/glow_power = 0
+	var/glow_color
 
 /datum/liquid/water
 	name = "Water"
@@ -52,6 +57,11 @@ GLOBAL_LIST_INIT(liquid_mat_ids, init_liquid_mat_ids())
 	flow_permille = 250
 	douses = FALSE
 	swimmable = FALSE
+	sheet_icon = 'icons/turf/roguefloor.dmi'
+	sheet_state = "lava"
+	glow_range = 4
+	glow_power = 0.75
+	glow_color = LIGHT_COLOR_LAVA
 
 /datum/liquid/acid
 	name = "Acid"
@@ -59,6 +69,11 @@ GLOBAL_LIST_INIT(liquid_mat_ids, init_liquid_mat_ids())
 	fluid_flags = FLUID_CORROSIVE
 	douses = FALSE
 	swimmable = FALSE
+	sheet_icon = 'icons/turf/roguefloor.dmi'
+	sheet_state = "acid"
+	glow_range = 4
+	glow_power = 1
+	glow_color = "#56ff0d"
 
 /datum/liquid/blood
 	name = "Blood"

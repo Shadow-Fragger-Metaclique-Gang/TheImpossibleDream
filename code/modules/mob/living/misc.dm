@@ -61,6 +61,23 @@
 	bash_down(barrier)
 	return TRUE
 
+/mob/living/proc/weakest_wall(turf/wanted)
+	if(!wanted.nav_breakable())
+		return wanted
+	var/turf/weakest = wanted
+	for(var/direction in GLOB.alldirs)
+		var/turf/near = get_step(src, direction)
+		if(near?.density && near.nav_breakable() && near.turf_integrity < weakest.turf_integrity && Adjacent(near))
+			weakest = near
+	return weakest
+
+/mob/living/proc/npc_let_go()
+	var/turf/open/transparent/openspace/hold = loc
+	if(!istype(hold))
+		return
+	clear_ai_path()
+	INVOKE_ASYNC(hold, TYPE_PROC_REF(/turf/open/transparent/openspace, climb_down), src)
+
 /mob/living/simple_animal/attack_damage()
 	return rand(melee_damage_lower, melee_damage_upper)
 

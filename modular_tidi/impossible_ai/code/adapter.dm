@@ -108,6 +108,7 @@
 	var/breaks_in = caller.breaks_in()
 	var/digs = caller.digs_rock()
 	var/scales = caller.scales_walls()
+	var/clings = caller.clings_walls()
 	for(var/i in 2 to length(path))
 		var/turf/from = path[i - 1]
 		var/turf/into = path[i]
@@ -123,11 +124,12 @@
 			if(into.density || into.is_blocked_turf(TRUE))
 				return FALSE
 			continue
-		if(scales && !source_stairs && from.pit_rim(step_dir) == into)
-			if(into.is_blocked_turf(TRUE))
+		var/turf/rim = (into.z > from.z && !source_stairs) ? from.pit_rim(step_dir) : null
+		if(rim == into && !into.density)
+			if(!scales || into.is_blocked_turf(TRUE))
 				return FALSE
 			continue
-		if(source_stairs ? source_stairs.get_transit_destination(step_dir) != into : from.z != into.z)
+		if(source_stairs ? source_stairs.get_transit_destination(step_dir) != into : (from.z != into.z && (rim != into || !clings)))
 			return FALSE
 		if((into.density && !(breaks_in && (into.nav_breakable() || (digs && into.nav_diggable())))) || !into.can_traverse_safely(caller))
 			return FALSE

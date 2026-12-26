@@ -671,7 +671,10 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 	if(!iscarbon(corpse))
 		return TRUE
 	var/mob/living/carbon/carbon_corpse = corpse
-	return !carbon_corpse.mind && !carbon_corpse.last_mind
+	if(carbon_corpse.mind || carbon_corpse.last_mind)
+		return FALSE
+	var/obj/item/bodypart/chest = carbon_corpse.get_bodypart(BODY_ZONE_CHEST)
+	return !chest?.skeletonized
 
 /bt_action/find
 	var/set_key

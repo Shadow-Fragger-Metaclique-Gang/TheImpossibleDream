@@ -6,6 +6,9 @@
 	var/area_type = /area/rogue/under/cave
 	var/floor_type = /turf/open/floor/rogue/stone/naturalstone
 	var/patch_type
+	var/soil_type = /turf/open/floor/rogue/dirt
+	var/bank_type
+	var/datum/rock_look/rock_look
 	var/patch_cover = 50
 	var/pool = "."
 	var/pool_cover = 0
@@ -28,12 +31,10 @@
 		/obj/structure/flora/mushroomcluster = 4,
 		/obj/item/natural/stone = 4,
 		/obj/structure/flora/roguegrass/thorn_bush = 3,
-		/obj/effect/decal/remains/human = 3,
 	)
 	var/list/alone = list(
 		/obj/structure/flora/roguegrass = 50,
 		/obj/item/natural/stone = 50,
-		/obj/effect/decal/remains/human = 40,
 	)
 
 /datum/cave_room
@@ -50,8 +51,8 @@
 	var/dead_end = FALSE
 	var/far = 0
 	var/reach = 3
-	var/floor
-	var/floor_reach = 1
+	var/soil = FALSE
+	var/soil_reach = 1
 	var/list/heart = list()
 	var/list/fill = list()
 	var/rim_chance = 0
@@ -67,8 +68,9 @@
 	var/cave_links = 5
 	var/cave_mouths = 0
 	var/cave_bedrock = 0
-	var/cave_bank_type
 	var/cave_mouth_margin = 16
+	var/list/cave_apart = list()
+	var/list/cave_spaced
 	var/cave_keep_top = 26
 	var/cave_keep_deep = 22
 	var/cave_budget_top = 16
@@ -162,11 +164,11 @@
 			cave?.ambush_budget = cave_budget_top + cave_budget_step * (levels - level)
 	for(var/turf/spot as anything in wet)
 		fill_cave_pool(spot, wet[spot], spot.z > bottom)
-	if(cave_bank_type)
-		for(var/turf/spot as anything in wet)
-			for(var/turf/near as anything in RANGE_TURFS(1, spot))
-				if(roomy[near] || narrow[near])
-					near.ChangeTurf(cave_bank_type, null, CHANGETURF_IGNORE_AIR)
+	for(var/turf/spot as anything in wet)
+		for(var/turf/near as anything in RANGE_TURFS(1, spot))
+			var/datum/cave_biome/look = roomy[near] || narrow[near]
+			if(look?.bank_type)
+				near.ChangeTurf(look.bank_type, null, CHANGETURF_IGNORE_AIR)
 	for(var/stair in splittext(rows[levels * world.maxy + 1], ";"))
 		if(stair)
 			carve_cave_stair(splittext(stair, ","), bottom, top)
@@ -242,8 +244,38 @@
 			continue
 		var/datum/cave_biome/biome = biomes[kind]
 		var/area/cave = new biome.area_type
+		cave.rock_look = biome.rock_look
 		cave.contents += regions[kind]
 		areas[kind] = cave
+	wear_cave_rock(kinds, lenders, width, z, biomes)
+
+/area/rogue/under/strata/proc/wear_cave_rock(list/kinds, list/lenders, width, z, list/datum/cave_biome/biomes)
+	var/cells = length(kinds)
+	var/list/owners = new /list(cells)
+	var/list/frontier = list()
+	for(var/index in 1 to cells)
+		if(kinds[index])
+			owners[index] = lenders[index] || kinds[index]
+			frontier += index
+	var/list/offsets = list(1, -1, width, -width)
+	var/cursor = 1
+	while(cursor <= length(frontier))
+		var/index = frontier[cursor++]
+		for(var/offset in offsets)
+			var/next = index + offset
+			if(next < 1 || next > cells || owners[next] || (offset == 1 && !(index % width)) || (offset == -1 && index % width == 1))
+				continue
+			owners[next] = owners[index]
+			frontier += next
+	for(var/index in frontier)
+		if(kinds[index])
+			continue
+		var/datum/cave_biome/biome = biomes[owners[index]]
+		if(!biome.rock_look)
+			continue
+		var/turf/closed/mineral/rogue/rock = locate((index - 1) % width + 1, round((index - 1) / width) + 1, z)
+		if(istype(rock) && rock.loc == src)
+			rock.wear_rock(biome.rock_look)
 
 /area/rogue/under/strata/proc/blend_biomes(list/kinds, width)
 	var/list/lenders = new /list(length(kinds))
@@ -433,6 +465,7 @@
 	var/list/grown = list()
 	var/list/solid = list()
 	var/list/crowded = list()
+	cave_spaced = list()
 	stage_caves(rooms, roomy, narrow, grown, solid, crowded)
 	for(var/turf/spot as anything in roomy)
 		if(grown[spot])
@@ -450,11 +483,29 @@
 			continue
 		if(prob(biome.shore_chance) && cave_poolside(spot, wet))
 			var/growth = pickweight(biome.shore)
-			new growth(spot)
-			grown[spot] = TRUE
+			if(!cave_piece_crowds(growth, spot))
+				new growth(spot)
+				note_cave_piece(growth, spot)
+				grown[spot] = TRUE
 			continue
 		if(prob(biome.scatter_chance))
 			grow_cave_bunch(spot, biome, pickweight(biome.scatter), FALSE, roomy, narrow, grown, solid, crowded)
+	cave_spaced = null
+
+/area/rogue/under/strata/proc/cave_piece_crowds(kind, turf/place)
+	var/gap = cave_apart[kind]
+	if(!gap)
+		return FALSE
+	for(var/turf/other as anything in cave_spaced[kind])
+		if(other.z == place.z && get_dist(other, place) < gap)
+			return TRUE
+	return FALSE
+
+/area/rogue/under/strata/proc/note_cave_piece(kind, turf/place)
+	if(!cave_apart[kind])
+		return
+	cave_spaced[kind] ||= list()
+	cave_spaced[kind] += place
 
 /area/rogue/under/strata/proc/stage_caves(list/datum/cave_room/rooms, list/roomy, list/narrow, list/grown, list/solid, list/crowded)
 	var/list/scenes = list()
@@ -491,10 +542,10 @@
 			continue
 		if(round(sqrt((spot.x - room.center.x) ** 2 + (spot.y - room.center.y) ** 2), 1) <= scene.reach)
 			rings[round(sqrt((spot.x - room.center.x) ** 2 + (spot.y - room.center.y) ** 2), 1) + 1] += spot
-	if(scene.floor)
-		for(var/ring in 1 to min(scene.floor_reach, scene.reach) + 1)
+	if(scene.soil)
+		for(var/ring in 1 to min(scene.soil_reach, scene.reach) + 1)
 			for(var/turf/spot as anything in rings[ring])
-				spot.ChangeTurf(scene.floor, null, CHANGETURF_IGNORE_AIR)
+				spot.ChangeTurf(room.biome.soil_type, null, CHANGETURF_IGNORE_AIR)
 	for(var/kind in scene.heart)
 		for(var/piece in 1 to scene.heart[kind])
 			for(var/list/ring as anything in rings)
@@ -526,6 +577,7 @@
 			for(var/turf/near as anything in RANGE_TURFS(2, place))
 				crowded[near] = TRUE
 		new kind(place)
+		note_cave_piece(kind, place)
 		grown[place] = TRUE
 		return TRUE
 	return FALSE
@@ -573,7 +625,7 @@
 		var/turf/place = attempt == 1 ? spot : locate(spot.x + round((rand() + rand() - 1) * reach, 1), spot.y + round((rand() + rand() - 1) * reach, 1), spot.z)
 		if(!place || grown[place] || (roomy[place] != biome && (bulky || narrow[place] != biome)))
 			continue
-		if(locate(/obj/structure/stairs) in place)
+		if((locate(/obj/structure/stairs) in place) || cave_piece_crowds(growth, place))
 			continue
 		if(bulky)
 			if(cave_growth_splits(place, roomy, narrow, solid))
@@ -582,6 +634,7 @@
 			for(var/turf/near as anything in RANGE_TURFS(2, place))
 				crowded[near] = TRUE
 		new growth(place)
+		note_cave_piece(growth, place)
 		grown[place] = TRUE
 		if(++placed >= size)
 			break

@@ -135,6 +135,15 @@
 			return NODE_SUCCESS
 		next_step = root.path[1]
 	root.advance_next_move_tick()
+	if(user.climbing && isopenspace(current_turf))
+		if(user.mid_climb)
+			return NODE_SUCCESS
+		if(next_step.density && next_step.z == current_turf.z)
+			if(world.time >= user.next_door_bash && !user.break_in(user.weakest_wall(next_step)))
+				user.clear_ai_path()
+				step_failed(user, root)
+				return NODE_FAILURE
+			return NODE_SUCCESS
 	if(get_dist(current_turf, next_step) > 1)
 		if(current_turf.z == next_step.z && user.can_leap_gap(current_turf, next_step) && user.ai_leap(next_step))
 			root.path_failures = 0
@@ -155,11 +164,12 @@
 	if(next_step.z > current_turf.z && !(locate(/obj/structure/stairs) in current_turf))
 		var/scale_dir = get_dir(current_turf, next_step) & ~(UP|DOWN)
 		if(current_turf.pit_rim(scale_dir) == next_step)
-			if(!user.scales_walls() || !user.can_zTravel(GET_TURF_ABOVE(current_turf), UP))
+			var/turf/hold = GET_TURF_ABOVE(current_turf)
+			if(!(next_step.density ? user.clings_walls() : user.scales_walls()) || !user.can_zTravel(hold, UP))
 				user.clear_ai_path()
 				step_failed(user, root)
 				return NODE_FAILURE
-			if(!user.mid_climb)
+			if(!user.mid_climb && (!next_step.density || (user.grip_ready() && !(locate(/mob/living) in hold))))
 				INVOKE_ASYNC(get_step(current_turf, scale_dir), TYPE_PROC_REF(/atom, attack_hand), user)
 			return NODE_SUCCESS
 	if(!next_step.can_traverse_safely(user))
