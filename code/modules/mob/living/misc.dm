@@ -71,12 +71,29 @@
 			weakest = near
 	return weakest
 
+/mob/living/proc/way_in_beside(turf/wall)
+	var/turf/hold = loc
+	var/facing = get_dir(hold, wall)
+	return hold.way_in_beside(facing, turn(facing, 90)) || hold.way_in_beside(facing, turn(facing, -90))
+
+/turf/proc/way_in_beside(facing, side)
+	var/turf/near = get_step(src, side)
+	var/turf/beside = near && get_step(near, facing)
+	if(!beside || beside.density || isopenspace(beside) || beside.is_blocked_turf(TRUE))
+		return FALSE
+	if(!isopenspace(near))
+		return !near.density
+	var/turf/under = GET_TURF_BELOW(near)
+	return under?.pit_rim(facing) == beside
+
 /mob/living/proc/npc_let_go()
 	var/turf/open/transparent/openspace/hold = loc
-	if(!istype(hold))
-		return
+	if(istype(hold))
+		INVOKE_ASYNC(src, PROC_REF(npc_climb_down), hold)
+
+/mob/living/proc/npc_climb_down(turf/open/transparent/openspace/hold)
+	hold.climb_down(src)
 	clear_ai_path()
-	INVOKE_ASYNC(hold, TYPE_PROC_REF(/turf/open/transparent/openspace, climb_down), src)
 
 /mob/living/simple_animal/attack_damage()
 	return rand(melee_damage_lower, melee_damage_upper)

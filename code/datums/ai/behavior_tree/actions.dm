@@ -138,6 +138,9 @@
 	if(user.climbing && isopenspace(current_turf))
 		if(user.mid_climb)
 			return NODE_SUCCESS
+		if(user.grip_failing() || (next_step.density && user.way_in_beside(next_step)))
+			user.npc_let_go()
+			return NODE_SUCCESS
 		if(next_step.density && next_step.z == current_turf.z)
 			if(world.time >= user.next_door_bash && !user.break_in(user.weakest_wall(next_step)))
 				user.clear_ai_path()
