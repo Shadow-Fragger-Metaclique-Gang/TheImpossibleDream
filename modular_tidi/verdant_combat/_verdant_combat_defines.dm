@@ -241,6 +241,7 @@
 	#define CRIT_CURVE_EXPONENT			2
 	/// A single hit dealing at least this plus the target's CON ignores the curve.
 	#define CRIT_CURVE_OVERKILL			90
+	#define CRIT_CURVE_OVERKILL_PROJECTILE	105
 	/// Flat multiplier on every crit chance.
 	#define CRIT_CHANCE_GLOBAL_MULT		0.75
 	#define CRIT_SPELL_MULT				0.5

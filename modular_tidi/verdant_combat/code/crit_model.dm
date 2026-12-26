@@ -8,6 +8,7 @@
 	var/last_bleed_increase = 0
 	var/spell_crit_halved = FALSE
 	var/capped_damage = 0
+	var/projectile_crit = FALSE
 	var/overkill_crit = FALSE
 
 GLOBAL_LIST_INIT(clamping_tool_behaviors, list(TOOL_HEMOSTAT, TOOL_WIRECUTTER, TOOL_IMPROVISED_HEMOSTAT))
@@ -70,7 +71,7 @@ GLOBAL_LIST_INIT(clamping_tool_behaviors, list(TOOL_HEMOSTAT, TOOL_WIRECUTTER, T
 
 #ifndef HUGBOX
 /obj/item/bodypart/proc/crit_curve_mult(damage_dividend, dam)
-	if(overkill_crit || dam >= CRIT_CURVE_OVERKILL + owner.STACON)
+	if(overkill_crit || dam >= (projectile_crit ? CRIT_CURVE_OVERKILL_PROJECTILE : CRIT_CURVE_OVERKILL) + owner.STACON)
 		return 1
 	var/prior_fraction = max(0, damage_dividend - (max(dam - capped_damage, 0) / max_damage))
 	var/readiness = min(1, prior_fraction / CRIT_CURVE_FULL_FRACTION) ** CRIT_CURVE_EXPONENT
