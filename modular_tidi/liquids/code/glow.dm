@@ -3,6 +3,7 @@
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	invisibility = INVISIBILITY_ABSTRACT
 	var/turf/holder
+	var/turf/warmed
 	var/datum/liquid/shown
 
 /obj/effect/liquid_glow/proc/shine(datum/liquid/fluid)
@@ -11,7 +12,15 @@
 	shown = fluid
 	set_light(fluid.glow_range, 0, fluid.glow_power, l_color = fluid.glow_color)
 
+/obj/effect/liquid_glow/proc/warm(turf/site)
+	if(warmed == site)
+		return
+	warmed?.radiate_heat(-1)
+	warmed = site
+	site?.radiate_heat(1)
+
 /obj/effect/liquid_glow/Destroy()
+	warm(null)
 	if(SSliquid.glows[holder] == src)
 		SSliquid.glows -= holder
 	holder = null
@@ -27,7 +36,7 @@
 		return
 	var/level = T.liquid_art || isopenspace(T) ? FLUID_EMPTY : get_vis_fluid_level(T)
 	var/datum/liquid/fluid = level > FLUID_EMPTY ? cell_vis_liquid(cell) : null
-	if(!fluid?.glow_range)
+	if(!fluid?.glow_range && !fluid?.radiates_heat)
 		if(lit)
 			qdel(lit)
 		return
@@ -40,3 +49,4 @@
 	else if(lit.loc != site)
 		lit.forceMove(site)
 	lit.shine(fluid)
+	lit.warm(fluid.radiates_heat ? site : null)

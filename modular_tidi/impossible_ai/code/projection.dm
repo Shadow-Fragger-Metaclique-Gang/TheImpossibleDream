@@ -12,7 +12,7 @@
 		code |= NAV_CELL_LOS_SOFT
 	if(isopenspace(src))
 		code |= NAV_CELL_OPENSPACE
-	var/rank = (istype(src, /turf/open/lava) || (liquid_cell && scalding())) ? NAV_RANK_UNSAFE : (density && nav_breakable() ? NAV_RANK_BREAKABLE : 0)
+	var/rank = (istype(src, /turf/open/lava) || (radiant_heat && !density) || (liquid_cell && scalding())) ? NAV_RANK_UNSAFE : (density && nav_breakable() ? NAV_RANK_BREAKABLE : 0)
 	for(var/atom/movable/thing as anything in contents)
 		if(thing.opacity)
 			code |= NAV_CELL_LOS_SOFT

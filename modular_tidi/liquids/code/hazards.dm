@@ -111,14 +111,79 @@ GLOBAL_LIST_INIT(liquid_zone_heights, list(BODY_ZONE_L_LEG = 0, BODY_ZONE_R_LEG 
 		qdel(O)
 		return TRUE
 	var/mob/living/L = thing
-	if(iscarbon(L))
-		var/mob/living/carbon/C = L
-		var/obj/item/clothing/S = C.get_item_by_slot(SLOT_ARMOR)
-		var/obj/item/clothing/H = C.get_item_by_slot(SLOT_HEAD)
-		if(S && H && S.clothing_flags & LAVAPROTECT && H.clothing_flags & LAVAPROTECT)
-			return TRUE
+	if(L.lava_proofed())
+		return TRUE
 	scorch_mob(L, LAVA_ZONE_STRIKE, LAVA_CORPSE_WASTING, 0, 30, TRUE, "THE LAVA BURNS!")
 	return TRUE
+
+/mob/living/proc/lava_proofed()
+	return FALSE
+
+/mob/living/carbon/lava_proofed()
+	var/obj/item/clothing/S = get_item_by_slot(SLOT_ARMOR)
+	var/obj/item/clothing/H = get_item_by_slot(SLOT_HEAD)
+	return S && H && (S.clothing_flags & LAVAPROTECT) && (H.clothing_flags & LAVAPROTECT)
+
+/turf
+	var/radiant_heat = 0
+
+/turf/proc/radiate_heat(change)
+	for(var/turf/near as anything in RANGE_TURFS(1, src))
+		if(near == src)
+			continue
+		var/was = near.radiant_heat
+		near.radiant_heat += change
+		if(!was != !near.radiant_heat)
+			nav_mark_dirty(near)
+		if(change > 0)
+			for(var/mob/living/L in near)
+				SSliquid.heated[L] ||= TRUE
+
+/turf/proc/holds_heat_source()
+	return locate(/obj/effect/liquid_glow) in src
+
+/turf/open/lava/holds_heat_source()
+	return TRUE
+
+/mob/living/proc/heat_shielded()
+	return !lava_will_burn(src) || lava_proofed() || HAS_TRAIT(src, TRAIT_NOFIRE) || has_status_effect(/datum/status_effect/buff/emberward)
+
+/mob/living/carbon/human/heat_shielded()
+	return ..() || get_thermal_protection() >= FIRE_IMMUNITY_MAX_TEMP_PROTECT
+
+/mob/living/proc/scorch_from_heat(amount)
+	adjustFireLoss(amount)
+
+/mob/living/carbon/scorch_from_heat(amount)
+	var/share = amount / max(length(bodyparts), 1)
+	for(var/obj/item/bodypart/part in bodyparts)
+		if(QDELETED(src))
+			return
+		if(QDELETED(part) || part.owner != src)
+			continue
+		arcyne_strike(src, src, null, share, part.body_zone, BCLASS_BURN, AP_BSTEEL, "lava", TRUE, TRUE, FALSE, BURN, 0, TRUE)
+
+/datum/controller/subsystem/liquid
+	var/list/heated = list()
+	var/next_heat = 0
+
+/datum/controller/subsystem/liquid/proc/heat_mobs()
+	next_heat = world.time + LIQUID_HEAT_INTERVAL
+	var/list/gone
+	for(var/mob/living/L in heated)
+		var/turf/T = L.loc
+		if(QDELETED(L) || L.stat == DEAD || !isturf(T) || !T.radiant_heat)
+			LAZYADD(gone, L)
+			continue
+		if(T.holds_heat_source() || L.heat_shielded())
+			continue
+		L.face_hazard("lava")
+		if(heated[L] == TRUE)
+			heated[L] = 2
+			to_chat(L, span_userdanger("The heat off the lava sears me!"))
+		L.scorch_from_heat((HAS_TRAIT(L, TRAIT_FIRE_RESIST) ? 0.5 : 1) * LAVA_HEAT_STRIKE * T.radiant_heat)
+	for(var/mob/living/L as anything in gone)
+		heated -= L
 
 /proc/acid_scorch(atom/movable/thing)
 	if(isobj(thing))
@@ -456,6 +521,8 @@ GLOBAL_LIST_INIT(liquid_zone_heights, list(BODY_ZONE_L_LEG = 0, BODY_ZONE_R_LEG 
 
 /turf/open/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
+	if(radiant_heat && isliving(AM))
+		SSliquid.heated[AM] ||= TRUE
 	if(!liquid_cell && !isopenspace(src))
 		return
 	if(iseffect(AM) || istype(AM, /obj/projectile))

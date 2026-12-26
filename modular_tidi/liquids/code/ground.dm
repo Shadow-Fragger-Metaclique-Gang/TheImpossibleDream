@@ -149,6 +149,8 @@
 		react_liquids()
 	if(world.time >= next_kindle && length(lava_beds))
 		kindle_shores()
+	if(world.time >= next_heat && length(heated))
+		heat_mobs()
 	if(world.time >= next_current && length(currents))
 		push_currents()
 	if(world.time >= next_absorption)

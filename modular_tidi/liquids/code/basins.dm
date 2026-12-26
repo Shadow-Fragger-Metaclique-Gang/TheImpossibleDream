@@ -14,6 +14,15 @@
 /turf/open/lava/Initialize(mapload)
 	. = ..()
 	set_liquid_basin(basin_liquid, LIQUID_TIER_2_DEPTH)
+	var/datum/liquid/fluid = GLOB.liquid_types[basin_liquid]
+	if(fluid.radiates_heat)
+		radiate_heat(1)
+
+/turf/open/lava/Destroy()
+	var/datum/liquid/fluid = GLOB.liquid_types[basin_liquid]
+	if(fluid.radiates_heat)
+		radiate_heat(-1)
+	return ..()
 
 /datum/controller/subsystem/liquid/proc/wake_art_basins(turf/T, datum/liquid_cell/cell, sum)
 	if(cell.basin_level)

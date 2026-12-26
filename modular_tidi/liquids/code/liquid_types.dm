@@ -46,6 +46,7 @@ GLOBAL_LIST_INIT(liquid_mat_ids, init_liquid_mat_ids())
 	var/glow_range = 0
 	var/glow_power = 0
 	var/glow_color
+	var/radiates_heat = FALSE
 
 /datum/liquid/water
 	name = "Water"
@@ -64,6 +65,7 @@ GLOBAL_LIST_INIT(liquid_mat_ids, init_liquid_mat_ids())
 	glow_range = 4
 	glow_power = 0.75
 	glow_color = LIGHT_COLOR_LAVA
+	radiates_heat = TRUE
 
 /datum/liquid/acid
 	name = "Acid"
