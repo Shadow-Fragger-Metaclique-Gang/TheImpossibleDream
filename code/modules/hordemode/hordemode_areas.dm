@@ -26,7 +26,7 @@
 	lakes_max = 7
 	dirt_type = /turf/open/floor/rogue/dirt/earth
 	bank_type = /turf/open/floor/rogue/dirt/earth/bank
-	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
+	rock_look = /datum/rock_look/earth
 	converted_type = /area/rogue/indoors/shelter/woods/horde
 	ambush_factions = null
 	ambush_mobs = null

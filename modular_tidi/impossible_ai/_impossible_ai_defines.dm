@@ -31,6 +31,7 @@
 #define NAV_CELL_TURF_DENSE (1<<3)
 #define NAV_CELL_LOS_HARD (1<<4)
 #define NAV_CELL_LOS_SOFT (1<<5)
+#define NAV_CELL_SCALABLE (1<<6)
 #define NAV_CELL_OPENSPACE (1<<7)
 #define NAV_CELL_CODE_MASK 255
 #define NAV_CELL_TINT_SHIFT 8
@@ -82,6 +83,7 @@
 #define NAV_ABILITY_DIGS (1<<1)
 #define NAV_ABILITY_SMASHES (1<<2)
 #define NAV_ABILITY_PACE_SHIFT 3
+#define NAV_ABILITY_SCALES (1<<5)
 
 #define NAV_NIBBLE(v) ascii2text(48 + (v))
 

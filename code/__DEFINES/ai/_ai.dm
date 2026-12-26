@@ -13,7 +13,7 @@
 #define AI_INT_SCALE_PROB(pawn, chance) prob(min(chance, chance * pawn.STAINT / AI_INT_BASELINE))
 
 ///Carbon checks
-#define SHOULD_RESIST(source) (source.on_fire || (source.buckled && !source.npc_steed()) || HAS_TRAIT(source, TRAIT_RESTRAINED) || source.pulledby)
+#define SHOULD_RESIST(source) (source.on_fire || (source.buckled && !source.npc_steed()) || HAS_TRAIT(source, TRAIT_RESTRAINED) || (source.pulledby && !source.npc_led()))
 #define SHOULD_STAND(source) (source.resting)
 
 // How far should we, by default, be looking for interesting things to de-idle?

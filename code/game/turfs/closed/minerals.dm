@@ -343,11 +343,28 @@
 	spreadChance = 0
 	spread = 0
 
+/datum/rock_look
+	var/icon
+	var/overhang = 0
+	var/plane = WALL_PLANE
+
+/datum/rock_look/earth
+	icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
+	overhang = 6
+	plane = FLOOR_PLANE
+
 /turf/closed/mineral/rogue/Initialize(mapload)
 	var/area/place = loc
-	if(place.rock_icon)
-		icon = place.rock_icon
+	if(place.rock_look)
+		wear_rock(place.rock_look)
 	return ..()
+
+/turf/closed/mineral/rogue/proc/wear_rock(datum/rock_look/look)
+	var/static/list/shifts = list()
+	icon = initial(look.icon)
+	plane = initial(look.plane)
+	if(initial(look.overhang))
+		transform = (shifts[look] ||= matrix(1, 0, -initial(look.overhang), 0, 1, -initial(look.overhang)))
 
 /turf/closed/mineral/rogue/gold
 	icon_state = MAP_SWITCH("mineral", "gold")

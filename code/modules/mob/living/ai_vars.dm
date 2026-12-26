@@ -145,7 +145,7 @@
 						has_dense_object = TRUE
 						break
 
-				if(!T.density && !has_dense_object && T.CanPass(src, T))
+				if(!T.density && !has_dense_object && T.CanPass(src, T) && T.can_traverse_safely(src))
 					ai_root.path = list(T)
 					ai_root.move_destination = T
 					SSai.claim_turf(T, src)

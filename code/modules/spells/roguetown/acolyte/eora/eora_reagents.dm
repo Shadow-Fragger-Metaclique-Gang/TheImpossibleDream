@@ -18,6 +18,9 @@
 	if(M.mind && !M.mind.active)
 		to_chat(user, "[M]'s heart is inert. Maybe it will respond later?")
 		return FALSE
+	if(closed)
+		to_chat(user, span_warning("[src] is closed!"))
+		return FALSE
 
 	. = ..()
 	if(iscarbon(M))

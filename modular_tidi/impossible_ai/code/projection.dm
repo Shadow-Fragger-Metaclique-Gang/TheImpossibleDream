@@ -6,6 +6,8 @@
 		code |= NAV_CELL_TURF_DENSE
 		if(opacity)
 			code |= NAV_CELL_LOS_HARD
+		if(npc_scalable())
+			code |= NAV_CELL_SCALABLE
 	if(opacity)
 		code |= NAV_CELL_LOS_SOFT
 	if(isopenspace(src))
@@ -78,6 +80,20 @@
 		return null
 	var/turf/floor = GET_TURF_BELOW(gap)
 	return isopenspace(floor) ? null : floor
+
+/turf/proc/npc_scalable()
+	return FALSE
+
+/turf/closed/npc_scalable()
+	return density && wallclimb && !climbdiff
+
+/turf/proc/pit_rim(direction)
+	var/turf/open/transparent/openspace/gap = GET_TURF_ABOVE(src)
+	var/turf/face = get_step(src, direction)
+	if(!istype(gap) || gap.swim_surface_bed() || !face?.npc_scalable())
+		return null
+	var/turf/rim = GET_TURF_ABOVE(face)
+	return (rim && !rim.density && !isopenspace(rim)) ? rim : null
 
 /turf/proc/nav_stair_links()
 	var/obj/structure/stairs/stair = locate() in src
@@ -155,7 +171,16 @@
 	return profile
 
 /mob/living/proc/nav_abilities()
-	return (npc_on_patrol() ? NAV_ABILITY_NO_CLIMB : 0) | (digs_rock() ? NAV_ABILITY_DIGS : 0) | (smashes_walls() ? NAV_ABILITY_SMASHES : 0) | (breach_pace() << NAV_ABILITY_PACE_SHIFT)
+	return (npc_on_patrol() ? NAV_ABILITY_NO_CLIMB : 0) | (digs_rock() ? NAV_ABILITY_DIGS : 0) | (smashes_walls() ? NAV_ABILITY_SMASHES : 0) | (breach_pace() << NAV_ABILITY_PACE_SHIFT) | (scales_walls() ? NAV_ABILITY_SCALES : 0)
+
+/mob/living/proc/scales_walls()
+	return FALSE
+
+/mob/living/carbon/human/scales_walls()
+	return !npc_on_patrol()
+
+/mob/living/simple_animal/scales_walls()
+	return dextrous && !npc_on_patrol()
 
 /mob/living/proc/nav_leap()
 	return 0

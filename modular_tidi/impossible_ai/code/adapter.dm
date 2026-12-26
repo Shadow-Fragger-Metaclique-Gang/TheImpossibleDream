@@ -107,6 +107,7 @@
 	var/descends = caller.ai_root?.short_sighted
 	var/breaks_in = caller.breaks_in()
 	var/digs = caller.digs_rock()
+	var/scales = caller.scales_walls()
 	for(var/i in 2 to length(path))
 		var/turf/from = path[i - 1]
 		var/turf/into = path[i]
@@ -120,6 +121,10 @@
 		var/obj/structure/stairs/source_stairs = locate() in from
 		if(descends && !source_stairs && from.pit_floor(step_dir) == into)
 			if(into.density || into.is_blocked_turf(TRUE))
+				return FALSE
+			continue
+		if(scales && !source_stairs && from.pit_rim(step_dir) == into)
+			if(into.is_blocked_turf(TRUE))
 				return FALSE
 			continue
 		if(source_stairs ? source_stairs.get_transit_destination(step_dir) != into : from.z != into.z)

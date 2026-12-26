@@ -86,7 +86,7 @@ GLOBAL_LIST_INIT(npc_weakpoint_zone_weights, list(
 		return null
 
 	var/obj/item/held_weapon = get_active_held_item()
-	if(!istype(held_weapon, /obj/item/rogueweapon) && !istype(held_weapon, /obj/item/gun))
+	if(npc_can_use_items() && !istype(held_weapon, /obj/item/rogueweapon) && !istype(held_weapon, /obj/item/gun))
 		for(var/obj/item/rogueweapon/candidate in range(1, src))
 			if(!isturf(candidate.loc))
 				continue

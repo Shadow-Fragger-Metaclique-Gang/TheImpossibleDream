@@ -93,6 +93,7 @@
 	else if(user.used_intent.type == INTENT_POUR)
 		if(closed)
 			to_chat(user, span_warning("[src] is closed!"))
+			return
 		if(!canconsume(M, user))
 			return
 		if(M != user)

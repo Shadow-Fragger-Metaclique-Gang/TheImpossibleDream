@@ -380,7 +380,7 @@
 	root.advance_next_move_tick()
 	if(get_dist(user, current_target) < minimum_distance)
 		var/turf/give_ground = get_step_away(user, current_target)
-		if(give_ground && !give_ground.is_blocked_turf(exclude_mobs = TRUE))
+		if(give_ground && !give_ground.is_blocked_turf(exclude_mobs = TRUE) && give_ground.can_traverse_safely(user))
 			user.Move(give_ground, get_dir(user, give_ground))
 			user.face_atom(current_target)
 			return
@@ -463,7 +463,7 @@
 		if(BT_SPACING_STEP)
 			user.face_atom(current_target)
 			var/turf/next_step = get_step_away(user, current_target)
-			if(isnull(next_step) || next_step.is_blocked_turf(exclude_mobs = TRUE))
+			if(isnull(next_step) || next_step.is_blocked_turf(exclude_mobs = TRUE) || !next_step.can_traverse_safely(user))
 				var/list/all_dirs = GLOB.alldirs.Copy()
 				all_dirs -= get_dir(user, next_step)
 				all_dirs -= get_dir(user, current_target)
@@ -471,7 +471,7 @@
 				next_step = null
 				for(var/dir in all_dirs)
 					var/turf/candidate = get_step(user, dir)
-					if(!isnull(candidate) && !candidate.is_blocked_turf(exclude_mobs = TRUE))
+					if(!isnull(candidate) && !candidate.is_blocked_turf(exclude_mobs = TRUE) && candidate.can_traverse_safely(user))
 						next_step = candidate
 						break
 				if(!next_step)

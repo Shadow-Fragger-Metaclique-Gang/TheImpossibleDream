@@ -446,7 +446,7 @@
 		npc_drop_kick(root, blackboard)
 
 	if(npc_resist_wanted(blackboard[AIBLK_RESISTING]))
-		if(isliving(pulledby))
+		if(isliving(pulledby) && !npc_led())
 			root.set_blackboard_key(AIBLK_BASIC_MOB_CURRENT_TARGET, pulledby)
 			root.set_blackboard_key(AIBLK_HIGHEST_THREAT_MOB, pulledby)
 		if(!doing && !blackboard[AIBLK_SWING_AT])

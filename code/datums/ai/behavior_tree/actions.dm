@@ -152,6 +152,20 @@
 				return NODE_FAILURE
 			INVOKE_ASYNC(gap, TYPE_PROC_REF(/turf/open/transparent/openspace, climb_down), user)
 			return NODE_SUCCESS
+	if(next_step.z > current_turf.z && !(locate(/obj/structure/stairs) in current_turf))
+		var/scale_dir = get_dir(current_turf, next_step) & ~(UP|DOWN)
+		if(current_turf.pit_rim(scale_dir) == next_step)
+			if(!user.scales_walls() || !user.can_zTravel(GET_TURF_ABOVE(current_turf), UP))
+				user.clear_ai_path()
+				step_failed(user, root)
+				return NODE_FAILURE
+			if(!user.mid_climb)
+				INVOKE_ASYNC(get_step(current_turf, scale_dir), TYPE_PROC_REF(/atom, attack_hand), user)
+			return NODE_SUCCESS
+	if(!next_step.can_traverse_safely(user))
+		user.clear_ai_path()
+		step_failed(user, root)
+		return NODE_FAILURE
 	if(step(user, get_dir(current_turf, next_step) & ~(UP|DOWN)) || get_turf(user) == next_step)
 		root.path_failures = 0
 		user.npc_shut_door_behind(current_turf)

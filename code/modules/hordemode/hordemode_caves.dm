@@ -2,7 +2,7 @@
 	cave_mouths = 5
 	cave_bedrock = 1
 	cave_bank_type = /turf/open/floor/rogue/dirt/earth/bank
-	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
+	rock_look = /datum/rock_look/earth
 	cave_biomes = list(
 		/datum/cave_biome/hollows,
 		/datum/cave_biome/weeping,
@@ -325,7 +325,7 @@
 
 /area/rogue/under/cave/horde
 	name = "The Hollows"
-	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
+	rock_look = /datum/rock_look/earth
 	first_time_text = "THE HOLLOWS"
 	warden_area = FALSE
 	loot_budget = 0
@@ -354,7 +354,7 @@
 
 /area/rogue/under/cavewet/horde
 	name = "The Weeping Caves"
-	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
+	rock_look = /datum/rock_look/earth
 	first_time_text = "THE WEEPING CAVES"
 	warden_area = FALSE
 	loot_budget = 0
@@ -374,7 +374,7 @@
 
 /area/rogue/under/cave/spider/horde
 	name = "The Silken Dark"
-	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
+	rock_look = /datum/rock_look/earth
 	first_time_text = "THE SILKEN DARK"
 	warden_area = FALSE
 	loot_budget = 0
@@ -388,7 +388,7 @@
 
 /area/rogue/under/cavelava/horde
 	name = "The Ember Veins"
-	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
+	rock_look = /datum/rock_look/earth
 	first_time_text = "THE EMBER VEINS"
 	warden_area = FALSE
 	loot_budget = 0
@@ -402,7 +402,7 @@
 
 /area/rogue/under/underdark/horde
 	name = "The Underdark"
-	rock_icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
+	rock_look = /datum/rock_look/earth
 	loot_budget = 0
 	detail_text = null
 	threat_region = ""

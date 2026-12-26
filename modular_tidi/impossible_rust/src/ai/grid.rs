@@ -17,6 +17,7 @@ pub mod cell {
     pub const LOS_HARD: u8 = 1 << 4;
     pub const LOS_SOFT: u8 = 1 << 5;
     pub const Z_MOVER: u8 = 1 << 6;
+    pub const SCALABLE: u8 = 1 << 6;
     pub const OPENSPACE: u8 = 1 << 7;
 
     pub const SOLID: u8 = 4;
@@ -63,6 +64,14 @@ pub mod cell {
 
     pub fn dry_gap(code: u8) -> bool {
         code & TURF_DENSE == 0 && code & OPENSPACE != 0 && code & CLASS_MASK == CLASS_NONE
+    }
+
+    pub fn z_mover(code: u8) -> bool {
+        code & (TURF_DENSE | Z_MOVER) == Z_MOVER
+    }
+
+    pub fn scalable(code: u8) -> bool {
+        code & (TURF_DENSE | SCALABLE) == TURF_DENSE | SCALABLE
     }
 
     pub fn can_open(code: u8) -> bool {

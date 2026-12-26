@@ -342,7 +342,7 @@ GLOBAL_LIST_INIT(find_and_set_interested_atoms, typecacheof(list(/obj/item, /mob
 
 /bt_action/melee/proc/step_toward(mob/living/user, datum/behavior_tree/node/parallel/root/root, atom/current_target)
 	var/turf/next_step = get_step_towards(user, current_target)
-	if(!next_step || next_step.is_blocked_turf(exclude_mobs = TRUE, source_atom = user))
+	if(!next_step || next_step.is_blocked_turf(exclude_mobs = TRUE, source_atom = user) || !next_step.can_traverse_safely(user))
 		return
 	root.path = list(next_step)
 	root.move_destination = current_target

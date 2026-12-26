@@ -48,6 +48,12 @@
 	execute_resist()
 	return !QDELETED(src) && SHOULD_RESIST(src)
 
+/mob/living/proc/npc_led()
+	return FALSE
+
+/mob/living/carbon/human/npc_led()
+	return pulledby && pulledby.grab_state < GRAB_AGGRESSIVE && faction_check_mob(pulledby) && !ai_bb_get(AIBLK_BASIC_MOB_FLEEING)
+
 /mob/living/proc/npc_stand_wanted(seconds_per_tick)
 	if(IsKnockdown() || IsStun() || IsParalyzed())
 		return FALSE

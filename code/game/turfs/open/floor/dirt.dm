@@ -98,7 +98,7 @@
 	icon = 'icons/turf/earth.dmi'
 	icon_state = "earth"
 	variant_state = "earth"
-	variant_count = 5
+	variant_grid = 8
 	neighborlay = "earthbank"
 	smoothing_flags = SMOOTH_EDGE | SMOOTH_EDGE_CORNER
 	smoothing_groups = SMOOTH_GROUP_OPEN_FLOOR + SMOOTH_GROUP_FLOOR_DIRT

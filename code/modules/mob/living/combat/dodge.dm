@@ -62,7 +62,7 @@
 	for(var/atom/movable/AM in check_turf.contents)
 		if(AM.density)
 			return FALSE
-	return TRUE
+	return client || check_turf.can_traverse_safely(src)
 
 /mob/living/proc/dodge_turf_away_from(atom/threat)
 	var/dx = x - threat.x

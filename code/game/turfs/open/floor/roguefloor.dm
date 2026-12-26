@@ -18,6 +18,7 @@
 	var/variant_state
 	var/variant_count = 0
 	var/variant_chance = 100
+	var/variant_grid = 0
 	var/demolition_only = FALSE
 	var/worked = FALSE
 
@@ -35,7 +36,9 @@
 		GLOB.seasonal_icon_turfs[src] = TRUE
 
 /turf/open/floor/rogue/proc/roll_variant()
-	if(variant_count && prob(variant_chance))
+	if(variant_grid)
+		icon_state = "[variant_state]-[x % variant_grid]-[y % variant_grid]"
+	else if(variant_count && prob(variant_chance))
 		icon_state = "[variant_state][rand(1, variant_count)]"
 
 /turf/open/floor/rogue/ChangeTurf(path, list/new_baseturfs, flags)
@@ -92,6 +95,7 @@
 	variant_state = initial(look.variant_state)
 	variant_count = initial(look.variant_count)
 	variant_chance = initial(look.variant_chance)
+	variant_grid = initial(look.variant_grid)
 	prettifyturf = initial(look.prettifyturf)
 	dir = prettifyturf ? pick(GLOB.cardinals) : initial(look.dir)
 	roll_variant()
