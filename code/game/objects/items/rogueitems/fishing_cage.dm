@@ -16,7 +16,7 @@
 	. = ..()
 
 	var/turf/T = get_step(user, user.dir)
-	if(!istype(T, /turf/open/water))
+	if(!T?.is_open_water())
 		to_chat(user, span_warning("This goes into water!"))
 		return
 
@@ -32,10 +32,12 @@
 		return
 
 	if(do_after(user, deploy_speed, target = src))
-		user.transferItemToLoc(src, T)
+		if(!user.temporarilyRemoveItemFromInventory(src))
+			return
+		anchored = 1
+		forceMove(T)
 		deployed = 1
 		icon_state = "fishingcage_deployed"
-		anchored = 1
 
 /obj/item/fishingcage/attack_hand(mob/user)
 	if(deployed)

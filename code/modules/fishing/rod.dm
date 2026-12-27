@@ -417,6 +417,7 @@
 		return
 	if(!COOLDOWN_FINISHED(src, casting_cd))
 		return
+	target = water_surface_over(target, user.z)
 	// Inside of storages, or camera weirdness
 	if(target.z != user.z || !(target in view(user.client?.view || world.view, user)))
 		return
@@ -444,10 +445,13 @@
 	if(!hook)
 		return
 	var/dropped = FALSE
-	if(isopenspace(atom_hit_by_hook_projectile))
+	while(isopenspace(atom_hit_by_hook_projectile))
+		var/turf/open/transparent/openspace/surface = atom_hit_by_hook_projectile
+		if(surface.prepare_fishing())
+			dropped = FALSE
+			break
 		dropped = TRUE
-		while(isopenspace(atom_hit_by_hook_projectile))
-			atom_hit_by_hook_projectile = GET_TURF_BELOW(atom_hit_by_hook_projectile) // we know this will always be a turf so no need for get_turf
+		atom_hit_by_hook_projectile = GET_TURF_BELOW(surface)
 
 	if(dropped)
 		for(var/mob/living/mob in atom_hit_by_hook_projectile.contents)

@@ -52,6 +52,7 @@
 	var/bed_liquid = WATER
 	var/bed_rate = LIQUID_BED_SOURCE_RATE
 	var/freeze_type = /turf/open/floor/rogue/frozen_water/deep
+	var/fishing_datum = /datum/fish_source/cleanshallow
 
 /turf/open/floor/rogue/water_bed/Initialize(mapload)
 	. = ..()
@@ -63,6 +64,13 @@
 		set_liquid_flow(dir)
 	if(freeze_type)
 		GLOB.seasonal_water_turfs[src] = TRUE
+	if(fishing_datum)
+		SSwild_fish.beds[src] = TRUE
+
+/turf/open/floor/rogue/water_bed/Destroy()
+	if(fishing_datum)
+		SSwild_fish.beds -= src
+	return ..()
 
 /turf/open/floor/rogue/water_bed/is_liquid_bed()
 	return TRUE
@@ -105,6 +113,7 @@
 	bed_liquid = /datum/liquid/lava
 	bed_rate = LIQUID_HAZARD_SOURCE_RATE
 	freeze_type = null
+	fishing_datum = null
 
 /turf/open/floor/rogue/water_bed/lava/Initialize(mapload)
 	. = ..()
@@ -120,11 +129,13 @@
 	bed_liquid = /datum/liquid/acid
 	bed_rate = LIQUID_HAZARD_SOURCE_RATE
 	freeze_type = null
+	fishing_datum = null
 
 /turf/open/floor/rogue/water_bed/river
 	name = "river bottom"
 	desc = "The rocky bed of a flowing river."
 	flows = TRUE
+	fishing_datum = /datum/fish_source/river
 
 /turf/open/floor/rogue/water_bed/river/Initialize(mapload)
 	. = ..()

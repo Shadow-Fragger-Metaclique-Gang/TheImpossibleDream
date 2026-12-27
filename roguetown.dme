@@ -2111,6 +2111,7 @@
 #include "code\modules\fishing\minigame.dm"
 #include "code\modules\fishing\rod.dm"
 #include "code\modules\fishing\tackle.dm"
+#include "code\modules\fishing\wild_fish.dm"
 #include "code\modules\fishing\fish_stats\_traits.dm"
 #include "code\modules\fishing\sources\_source.dm"
 #include "code\modules\fishing\sources\cage.dm"

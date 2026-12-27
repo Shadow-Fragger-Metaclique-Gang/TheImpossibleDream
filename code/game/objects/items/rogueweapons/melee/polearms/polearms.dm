@@ -409,8 +409,9 @@
 	var/sl = user.get_skill_level(/datum/skill/labor/fishing)
 	var/ft = 150
 	var/fpp =	90 - (sl * 15)
-	if(istype(target, /turf/open/water))
-		var/turf/water = target
+	target = water_surface_over(target, user.z)
+	var/turf/water = target
+	if(istype(water) && water.is_open_water())
 		if(user.used_intent.type == SPEAR_CAST && !user.doing)
 			if(target in range(user,3))
 				user.visible_message("<span class='warning'>[user] searches for a fish!</span>", \
@@ -705,8 +706,9 @@
 	var/sl = user.get_skill_level(/datum/skill/labor/fishing) // User's skill level
 	var/ft = 160 //Time to get a catch, in ticks
 	var/fpp =	90 - (sl * 15) // Fishing power penalty based on fishing skill level
-	if(istype(target, /turf/open/water))
-		var/turf/water = target
+	target = water_surface_over(target, user.z)
+	var/turf/water = target
+	if(istype(water) && water.is_open_water())
 		if(user.used_intent.type == SPEAR_CAST && !user.doing)
 			if(target in range(user,3))
 				user.visible_message("<span class='warning'>[user] searches for a fish!</span>", \
