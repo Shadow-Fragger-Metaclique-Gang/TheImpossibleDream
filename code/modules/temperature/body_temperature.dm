@@ -195,7 +195,7 @@
 
 /atom/movable/screen/alert/status_effect/debuff/freezing
 	name = "Freezing"
-	desc = "The cold has reached my bones. I need warmth, now."
+	desc = "The cold has reached my bones."
 	icon_state = "chilled"
 
 /datum/status_effect/debuff/freezing/on_apply()
