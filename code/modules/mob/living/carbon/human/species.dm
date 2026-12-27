@@ -2547,7 +2547,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 #undef FIRE_FLARE_CHANCE_PER_STACK
 
 /datum/species/proc/Canignite_mob(mob/living/carbon/human/H)
-	if(HAS_TRAIT(H, TRAIT_NOFIRE))
+	if(HAS_TRAIT(H, TRAIT_NOFIRE) || HAS_TRAIT(H, TRAIT_NO_IGNITE))
 		return FALSE
 	return TRUE
 

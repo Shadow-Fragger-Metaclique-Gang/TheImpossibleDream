@@ -152,6 +152,9 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 		add_scorch(-scorch)
 
 /obj/item/clothing/fire_act(added, maxstacks)
+	var/mob/living/wearer = loc
+	if(isliving(wearer) && HAS_TRAIT(wearer, TRAIT_NO_IGNITE) && !(src in wearer.held_items))
+		return
 	. = ..()
 	if(resistance_flags & ON_FIRE)
 		add_scorch(GEAR_SCORCH_LIT)
@@ -213,7 +216,7 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	wearer.relight(src)
 
 /mob/living/proc/set_alight(strength = 1, zone)
-	if(strength <= 0 || QDELETED(src) || HAS_TRAIT(src, TRAIT_NOFIRE) || ("lava" in weather_immunities) || has_status_effect(/datum/status_effect/buff/emberward))
+	if(strength <= 0 || QDELETED(src) || HAS_TRAIT(src, TRAIT_NOFIRE) || HAS_TRAIT(src, TRAIT_NO_IGNITE) || ("lava" in weather_immunities) || has_status_effect(/datum/status_effect/buff/emberward))
 		return FALSE
 	var/blamed = !live_harm_source() && face_hazard("fire")
 	var/was_burning = on_fire
@@ -227,7 +230,7 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	return set_alight(GEAR_ENGULF_STRENGTH, zone)
 
 /mob/living/carbon/human/engulf(zone)
-	if(QDELETED(src) || HAS_TRAIT(src, TRAIT_NOFIRE) || ("lava" in weather_immunities) || has_status_effect(/datum/status_effect/buff/emberward))
+	if(QDELETED(src) || HAS_TRAIT(src, TRAIT_NOFIRE) || HAS_TRAIT(src, TRAIT_NO_IGNITE) || ("lava" in weather_immunities) || has_status_effect(/datum/status_effect/buff/emberward))
 		return FALSE
 	zone = check_zone(zone || pick(GLOB.gear_fire_zones))
 	if(!get_bodypart(zone))
@@ -310,7 +313,7 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	return !!fire
 
 /mob/living/carbon/human/proc/relight(obj/item/clothing/item)
-	if(!item.fire_material())
+	if(!item.fire_material() || HAS_TRAIT(src, TRAIT_NO_IGNITE))
 		return
 	for(var/zone in GLOB.gear_fire_zones)
 		if(zone2covered(zone, item.body_parts_covered_dynamic) && !item.burnt_out(zone))
