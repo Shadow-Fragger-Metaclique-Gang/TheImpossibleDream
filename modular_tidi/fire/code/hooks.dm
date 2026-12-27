@@ -4,7 +4,7 @@
 /obj/effect/hotspot/vampiric
 	engine_managed = FALSE
 
-GLOBAL_VAR_INIT(magic_fire_spreads, FALSE)
+GLOBAL_VAR_INIT(magic_fire_spreads, TRUE)
 GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 
 /obj/effect/hotspot/magic
@@ -12,7 +12,8 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	var/spreads
 
 /obj/effect/hotspot/magic/Initialize(mapload, starting_volume, starting_temperature, life, mob/living/culprit)
-	engine_managed = isnull(spreads) ? GLOB.magic_fire_spreads : spreads
+	var/turf/spot = loc
+	engine_managed = isturf(spot) && spot.light_fire(firelevel, culprit, spreads)
 	return ..()
 
 /obj/effect/hotspot/magic/meteor_storm
@@ -80,6 +81,17 @@ GLOBAL_VAR_INIT(burning_mobs_ignite, FALSE)
 	if(ignite_liquid() || prob(fire_catch_chance(lights_objects)))
 		fire_queue(FIRE_OP_IGNITE, src, 1)
 		SSfire.blame_tile(src, culprit)
+
+/turf/proc/light_fire(level = 1, mob/living/culprit, spreads)
+	if(isnull(spreads))
+		spreads = GLOB.magic_fire_spreads
+	if(!spreads || !SSfire.live || liquid_douse_depth())
+		return FALSE
+	if(!ignite_liquid() && !has_fire_fuel())
+		return FALSE
+	fire_queue(FIRE_OP_IGNITE, src, level)
+	SSfire.blame_tile(src, culprit)
+	return TRUE
 
 /turf/proc/splash_burning_oil(mob/living/culprit)
 	if(liquid_douse_depth())

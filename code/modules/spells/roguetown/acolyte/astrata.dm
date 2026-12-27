@@ -214,6 +214,8 @@
 	else if(isatom(target))
 		var/atom/A = target
 		A.fire_act()
+	var/turf/struck = get_turf(target)
+	struck?.light_fire(1, firer)
 	qdel(src)
 
 ///////////////////////////

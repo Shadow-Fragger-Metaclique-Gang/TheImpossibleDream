@@ -127,7 +127,6 @@
 	if(arcyne_aoe_radius > 0)
 		var/struct_radius = structural_damage_radius ? structural_damage_radius : arcyne_aoe_radius
 		for(var/turf/T in range(struct_radius, epicenter))
-			T.fire_act()
 			for(var/atom/A in T)
 				if(ismob(A))
 					continue
@@ -138,6 +137,8 @@
 					damaged.take_damage(structural_damage, BRUTE, "blunt", 1)
 			for(var/turf/closed/wall/damagedwalls in view(struct_radius, epicenter))
 				damagedwalls.take_damage(structural_damage, BRUTE, "blunt", 1)
+		for(var/turf/T in range(struct_radius, epicenter))
+			T.light_fire(2, firer)
 
 	return TRUE
 
@@ -256,7 +257,7 @@
 	for(var/turf/T in range(radius, epicenter))
 		new /obj/effect/temp_visual/dragonfire(T)
 		new /obj/effect/curtain_fire(T, PILLAR_OF_FLAME_CURTAIN_LIFE, caster, aim_zone)
-		T.fire_act()
+		T.light_fire(2, caster)
 		for(var/atom/A in T)
 			if(!ismob(A))
 				A.fire_act()
@@ -458,7 +459,6 @@
 		new /obj/effect/temp_visual/fire(T)
 		if(prob(50))
 			new /obj/effect/temp_visual/explosion(T)
-		T.fire_act()
 		if(prob(hotspot_chance))
 			new /obj/effect/curtain_fire(T, hotspot_life, caster)
 		if(istype(T, /turf/closed/wall))
@@ -481,6 +481,7 @@
 		for(var/obj/structure/damaged in T)
 			if(!istype(damaged, /obj/structure/flora/newbranch))
 				damaged.take_damage(blast_structural, BRUTE, "blunt", TRUE)
+		T.light_fire(3, caster)
 	if(!QDELETED(caster))
 		addtimer(CALLBACK(src, PROC_REF(exhaust_caster), caster), exhaust_delay)
 

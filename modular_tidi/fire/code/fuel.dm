@@ -67,10 +67,11 @@
 		return
 	if(break_sound)
 		playsound(src, break_sound, 100, TRUE)
+	var/datum/harm_source/arsonist = SSfire.arsonists[src]
 	var/turf/above = GET_TURF_ABOVE(src)
 	turf_destruction("fire")
-	collapse_loose_timber()
-	above?.collapse_loose_timber()
+	collapse_loose(arsonist)
+	above?.collapse_loose(arsonist)
 
 /turf/open/floor/rogue/burn_tile()
 	scorch()
@@ -79,38 +80,107 @@
 /turf/open/floor/rogue/proc/burn_away()
 	if(!is_timber() || get_break_obstacle())
 		return
-	fall_apart()
-	collapse_loose_timber()
+	var/datum/harm_source/arsonist = SSfire.arsonists[src]
+	var/turf/landing = get_landing()
+	var/list/victims = landing?.get_occupants()
+	var/turf/remains = break_through()
+	if(isopenspace(remains))
+		remains.clear_fire()
+		landing?.crush_occupants(victims, arsonist, COLLAPSE_TIMBER_DAMAGE)
+	collapse_loose(arsonist)
 
-/turf/proc/fall_apart()
+/turf/proc/clear_fire()
+	fire_queue(FIRE_OP_EXTINGUISH, src)
+	SSfire.set_level(src, 0)
+
+/turf/proc/get_landing()
+	. = GET_TURF_BELOW(src)
+	while(isopenspace(.))
+		var/turf/deeper = GET_TURF_BELOW(.)
+		if(!deeper)
+			return
+		. = deeper
+
+/turf/proc/get_occupants()
+	. = list()
+	for(var/mob/living/L in src)
+		. += L
+
+/turf/proc/crush_occupants(list/victims, datum/harm_source/culprit, damage)
+	new /obj/effect/temp_visual/small_smoke/halfsecond(src)
+	for(var/mob/living/L as anything in victims)
+		if(!QDELETED(L) && L.loc == src)
+			L.crushed_by_building(culprit, damage)
+
+/mob/living/proc/crushed_by_building(datum/harm_source/culprit, damage)
+	if(status_flags & GODMODE)
+		return
+	var/hit_zone = (mobility_flags & MOBILITY_STAND) ? BODY_ZONE_HEAD : pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST)
+	damage = rand(damage * 0.5, damage)
+	var/blamed = resume_harm(culprit, "collapsing building") || face_hazard("collapsing building")
+	apply_damage(armor_reduced_damage(damage, run_armor_check(hit_zone, "blunt", damage = damage), "blunt"), BRUTE, hit_zone, 0)
+	Knockdown(COLLAPSE_KNOCKDOWN)
+	if(blamed)
+		pause_harm()
+
+/turf/proc/fall_apart(datum/harm_source/culprit)
 	return
 
-/turf/open/floor/rogue/fall_apart()
-	var/turf/remains = break_through()
-	if(!isopenspace(remains))
-		return
-	fire_queue(FIRE_OP_EXTINGUISH, remains)
-	SSfire.set_level(remains, 0)
+/turf/open/floor/fall_apart(datum/harm_source/culprit)
+	give_way(culprit, is_timber())
 
-/turf/closed/wall/fall_apart()
+/turf/closed/wall/fall_apart(datum/harm_source/culprit)
+	var/timber = burn_power > 0
 	var/turf/above = GET_TURF_ABOVE(src)
 	dismantle_wall()
-	var/turf/remains = locate(x, y, z)
-	if(remains.is_loose_timber())
-		remains.fall_apart()
-	above?.collapse_loose_timber()
+	give_way(culprit, timber)
+	above?.collapse_loose(culprit)
 
-/turf/proc/is_loose_timber()
+/turf/proc/give_way(datum/harm_source/culprit, timber)
+	var/turf/landing = get_landing()
+	var/list/victims = landing?.get_occupants()
+	playsound(src, timber ? 'sound/combat/hits/onwood/destroywalldoor.ogg' : 'sound/combat/hits/onstone/stonedeath.ogg', 100, TRUE)
+	var/turf/hole = ChangeTurf(/turf/open/transparent/openspace, /turf/open/transparent/openspace, CHANGETURF_INHERIT_AIR)
+	hole.drop_contents()
+	hole.clear_fire()
+	landing?.crush_occupants(victims, culprit, timber ? COLLAPSE_TIMBER_DAMAGE : COLLAPSE_STONE_DAMAGE)
+
+/turf/open/floor/proc/is_built()
 	return FALSE
 
-/turf/open/floor/rogue/is_loose_timber()
-	return is_timber() && isopenturf(GET_TURF_BELOW(src)) && !get_break_obstacle()
+/turf/open/floor/carpet/is_built()
+	return TRUE
 
-/turf/closed/wall/is_loose_timber()
+/turf/open/floor/rogue/is_built()
+	return worked || demolition_only || is_timber()
+
+/turf/open/floor/rogue/carpet/is_built()
+	return TRUE
+
+/turf/open/floor/rogue/hay/is_built()
+	return TRUE
+
+/turf/open/floor/rogue/metal/is_built()
+	return TRUE
+
+/turf/proc/is_loose()
+	return FALSE
+
+/turf/open/floor/is_loose()
+	return is_built() && isopenturf(GET_TURF_BELOW(src)) && !get_break_obstacle()
+
+/turf/closed/wall/is_loose()
 	return burn_power > 0 && isopenturf(GET_TURF_BELOW(src))
 
+/turf/closed/wall/mineral/rogue/is_loose()
+	var/turf/below = GET_TURF_BELOW(src)
+	if(!isopenturf(below) || max_integrity >= UNBREAKABLE_WALL_INTEGRITY)
+		return FALSE
+	var/area/rogue/hollow = below.loc
+	return !istype(hollow) || !hollow.ceiling_protected
+
 /turf/proc/get_loose_span()
-	if(!is_loose_timber())
+	if(!is_loose())
 		return
 	var/list/span = list()
 	span[src] = TRUE
@@ -120,18 +190,29 @@
 			var/turf/beside = get_step(piece, dir)
 			if(!beside || span[beside] || isopenspace(beside))
 				continue
-			if(!beside.is_loose_timber())
+			if(!beside.is_loose())
 				return
 			span[beside] = TRUE
 	return span
 
-/turf/proc/collapse_loose_timber()
+/turf/proc/collapse_loose(datum/harm_source/culprit)
 	for(var/dir in list(0) + GLOB.cardinals)
 		var/turf/start = dir ? get_step(src, dir) : src
-		var/list/span = start?.get_loose_span()
-		for(var/turf/piece as anything in span)
-			if(piece.is_loose_timber())
-				piece.fall_apart()
+		for(var/turf/piece as anything in start?.get_loose_span())
+			if(piece.is_loose())
+				piece.fall_apart(culprit)
+
+/obj/structure/stairs/burn()
+	var/turf/foot = get_turf(src)
+	var/datum/harm_source/arsonist = SSfire.arsonists[foot]
+	var/list/landings = list(foot)
+	for(var/way in list(dir, REVERSE_DIR(dir)))
+		var/turf/far_end = get_target_loc(way)
+		if(far_end)
+			landings += far_end
+	. = ..()
+	for(var/turf/landing as anything in landings)
+		landing.collapse_loose(arsonist)
 
 /turf/open/floor/carpet/burn_tile()
 	scorch()

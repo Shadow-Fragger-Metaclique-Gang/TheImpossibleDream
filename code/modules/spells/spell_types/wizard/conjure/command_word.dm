@@ -346,6 +346,7 @@
 	for(var/turf/T in range(1, epicenter))
 		new /obj/effect/temp_visual/dragonfire(T)
 		new /obj/effect/curtain_fire(T, curtain_life, caster)
+		T.light_fire(2, caster)
 		for(var/mob/living/victim in T)
 			if(victim == summon || victim == caster || victim.stat == DEAD)
 				continue

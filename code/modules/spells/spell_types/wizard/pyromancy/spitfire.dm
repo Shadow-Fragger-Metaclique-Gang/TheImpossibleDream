@@ -85,5 +85,6 @@
 	else if(isatom(target))
 		var/atom/A = target
 		A.fire_act()
+	epicenter?.light_fire(1, firer)
 
 #undef SPITFIRE_DAMAGE

@@ -113,6 +113,7 @@
 		return
 	for(var/turf/T in turfs)
 		new /obj/effect/curtain_fire(T, curtain_life, caster, aim_zone)
+		T.light_fire(2, caster)
 	playsound(turfs[1], pick('sound/misc/explode/incendiary (1).ogg', 'sound/misc/explode/incendiary (2).ogg'), 120, TRUE, 6)
 
 /obj/effect/temp_visual/telegraph/wall/fire

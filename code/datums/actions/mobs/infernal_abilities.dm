@@ -47,6 +47,7 @@
 
 /datum/action/cooldown/spell/telegraphed_strike/mob_ability/ground/meteor_storm/on_pattern_turf(turf/T, mob/living/H, facing)
 	new /obj/effect/temp_visual/dragonfire(T)
+	T.light_fire(2, H)
 
 /datum/action/cooldown/spell/telegraphed_strike/mob_ability/ground/meteor_storm/on_hit_target(mob/living/H, mob/living/L, facing)
 	if(ignite_strength)

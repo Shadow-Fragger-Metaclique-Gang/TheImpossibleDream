@@ -16,6 +16,7 @@
 	plane = FLOOR_PLANE
 	pass_flags = LETPASSTHROW
 	flags_1 = CHECK_RICOCHET_1 | ON_BORDER_1
+	resistance_flags = FLAMMABLE
 	blade_dulling = DULLING_BASHCHOP
 	hammer_repair = /datum/skill/craft/carpentry
 	destroy_sound = 'sound/combat/hits/onwood/destroywalldoor.ogg'
@@ -27,8 +28,8 @@
 	. = ..()
 	var/static/list/loc_connections = list(COMSIG_ATOM_EXIT = PROC_REF(on_exit))
 	AddElement(/datum/element/connect_loc, loc_connections)
-	if(mapload)
-		resistance_flags |= INDESTRUCTIBLE
+	if(mapload && (stonework || !istype(get_area(src), /area/rogue/indoors/horde_lodge)))
+		resistance_flags = (resistance_flags | INDESTRUCTIBLE) & ~FLAMMABLE
 	return
 
 /obj/structure/stairs/proc/on_exit(datum/source, atom/movable/leaving, atom/new_location)
@@ -115,6 +116,7 @@
 	name = "stone stairs"
 	icon = 'icons/obj/stairs.dmi'
 	icon_state = "stonestairs"
+	resistance_flags = NONE
 	max_integrity = 600
 	stonework = TRUE
 	blade_dulling = DULLING_BASH
@@ -127,6 +129,7 @@
 
 /obj/structure/stairs/fancy
 	icon_state = "fancy_stairs"
+	resistance_flags = NONE
 	max_integrity = 600
 	stonework = TRUE
 	blade_dulling = DULLING_BASH

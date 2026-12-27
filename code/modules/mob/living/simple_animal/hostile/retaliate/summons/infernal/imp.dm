@@ -76,6 +76,8 @@
 			qdel(src)
 			return BULLET_ACT_BLOCK
 	. = ..()
+	var/turf/struck = get_turf(target)
+	struck?.light_fire(1, firer)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/infernal/imp/death(gibbed)
 	..()

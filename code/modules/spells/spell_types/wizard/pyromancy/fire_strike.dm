@@ -89,6 +89,7 @@
 
 	for(var/turf/T in range(blast_radius, center))
 		new /obj/effect/curtain_fire(T, curtain_life, owner)
+		T.light_fire(2, owner)
 
 	var/datum/effect_system/smoke_spread/smoke = new
 	smoke.set_up(4, center)

@@ -80,6 +80,7 @@
 			if(ismob(A))
 				continue
 			A.fire_act()
+		T.light_fire(2, H)
 
 /obj/effect/temp_visual/dragonfire
 	icon = 'icons/effects/fire.dmi'

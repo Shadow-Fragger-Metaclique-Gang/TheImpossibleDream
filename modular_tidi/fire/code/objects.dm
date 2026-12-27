@@ -78,6 +78,15 @@
 /obj/structure/mineral_door/wood/donjon/stone
 	fuel_left = 0
 
+/obj/structure/stairs
+	fuel_dense = 30
+
+/obj/structure/stairs/stone
+	fuel_left = 0
+
+/obj/structure/stairs/fancy
+	fuel_left = 0
+
 /obj/structure/mineral_door/swing_door
 	fuel_dense = 25
 
@@ -482,6 +491,17 @@
 		greasy -= share
 		L.corpse_fuel -= share
 		L.adjustFireLoss(share * FIRE_CORPSE_DAMAGE)
+
+/turf/proc/has_fire_fuel()
+	if(burn_power > 0)
+		return TRUE
+	for(var/obj/O in src)
+		if(OBJECT_BURNS(O) && (O.solid_fuel() || O.reagents?.flammable_volume()))
+			return TRUE
+	for(var/mob/living/L in src)
+		if(L.stat == DEAD && L.corpse_fuel > 0 && !HAS_TRAIT(L, TRAIT_NOFIRE))
+			return TRUE
+	return FALSE
 
 /turf/proc/fire_catch_chance(lights_objects = FALSE)
 	if(liquid_douse_depth())

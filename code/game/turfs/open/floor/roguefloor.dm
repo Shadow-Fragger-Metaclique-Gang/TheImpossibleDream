@@ -145,7 +145,7 @@
 		visible_message(span_danger("[src] gives way!"))
 		break_through()
 
-/turf/open/floor/rogue/proc/get_break_obstacle()
+/turf/open/floor/proc/get_break_obstacle()
 	var/turf/below = get_step_multiz(src, DOWN)
 	var/area/rogue/hollow = below?.loc
 	if(istype(hollow) && hollow.ceiling_protected)
@@ -155,7 +155,7 @@
 	if(locate(/obj/structure/stairs) in src)
 		return "The staircase is in the way."
 
-/turf/open/floor/rogue/proc/is_timber()
+/turf/open/floor/proc/is_timber()
 	return footstep == FOOTSTEP_WOOD || istype(src, /turf/open/floor/rogue/twig)
 
 /turf/open/floor/rogue/proc/break_through()
