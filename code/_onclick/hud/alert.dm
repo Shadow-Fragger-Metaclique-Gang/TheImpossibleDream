@@ -259,12 +259,12 @@
 
 /atom/movable/screen/alert/hot
 	name = "Too Hot"
-	desc = ""
-	icon_state = "hot"
+	desc = "The heat is making me sweat. I should drink, or take off some layers."
+	icon_state = "fire"
 
 /atom/movable/screen/alert/cold
 	name = "Too Cold"
-	desc = ""
+	desc = "The cold is slowing me down. I should dress warmer, dry off, or find a fire."
 	icon_state = "cold"
 
 /atom/movable/screen/alert/lowpressure

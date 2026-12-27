@@ -1925,7 +1925,7 @@
 	if(!blessed_sunder?.on_fire)
 		blessed_sunder?.ignite(silent)
 
-/mob/living/proc/SoakMob(locations)
+/mob/living/proc/SoakMob(locations, amount = 100)
 	if(locations & CHEST)
 		extinguish_mob()
 

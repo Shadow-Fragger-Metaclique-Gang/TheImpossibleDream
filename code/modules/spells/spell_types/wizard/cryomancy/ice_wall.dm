@@ -4,7 +4,7 @@
 	button_icon = 'icons/mob/actions/mage_cryomancy.dmi'
 	name = "Ice Wall"
 	desc = "Conjure a 5x1 wall of solid ice, blocking anyone and anything from shooting or moving through it. \
-	Those caught beside it as it erupts are left frosted. The wall lasts for 20 seconds or until shattered."
+	Those caught beside it as it erupts are chilled. The wall lasts for 20 seconds or until shattered."
 	button_icon_state = "frost_blast"
 	sound = 'sound/spellbooks/crystal.ogg'
 	spell_color = GLOW_COLOR_ICE
@@ -36,6 +36,6 @@
 		if(L.mob_timers[ICEWALL_FROST_PASS_KEY] == world.time)
 			continue
 		L.mob_timers[ICEWALL_FROST_PASS_KEY] = world.time
-		apply_frost_stack(L)
+		L.chill()
 
 #undef ICEWALL_FROST_PASS_KEY

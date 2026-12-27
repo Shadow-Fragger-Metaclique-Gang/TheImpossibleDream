@@ -29,7 +29,7 @@
 	desc = "Prime your next melee strike to unleash a 3x3 blast based on your last rhythm. Build 3 rhythm procs to unlock.\n\n\
 	<b>Resonating:</b> Parry-bypassing brute damage.\n\
 	<b>Concussive:</b> Brute damage + knockback.\n\
-	<b>Frigid:</b> Applies frost stacks to slow/freezes.\n\
+	<b>Frigid:</b> Drains body heat, slowing and freezing.\n\
 	<b>Regenerating (T2 Bard only):</b> Heal-over-time on hit for your audience."
 	button_icon = 'icons/mob/actions/bardsongs.dmi'
 	button_icon_state = "crescendo"
@@ -210,7 +210,7 @@
 				continue
 			if(spell_guard_check(L, TRUE))
 				continue
-			apply_frost_stack(L, 3)
+			L.chill(3)
 			L.visible_message(span_danger("A wave of frost chills [L] to the bone!"))
 
 /datum/action/cooldown/spell/crescendo/proc/crescendo_regenerating(mob/living/carbon/human/user)

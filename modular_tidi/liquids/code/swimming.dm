@@ -22,9 +22,13 @@
 
 /turf/open/transparent/openspace/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
-	if(!isliving(AM) || AM.throwing || !swim_surface_bed())
+	if(isliving(AM) && !AM.throwing)
+		enter_water(AM, oldLoc)
+
+/turf/open/transparent/openspace/proc/enter_water(mob/living/L, atom/oldLoc)
+	var/turf/bed = swim_surface_bed()
+	if(!bed)
 		return
-	var/mob/living/L = AM
 	if(HAS_TRAIT(L, TRAIT_CURSE_ABYSSOR))
 		L.freak_out()
 		L.visible_message(span_warning("[L] spasms violently upon touching the water!"), span_danger("The water... it burns me!"))
@@ -32,13 +36,12 @@
 		return
 	if(L.movement_type & FLYING)
 		return
-	var/turf/bed = swim_surface_bed()
 	if(bed.liquid_douse_depth())
 		L.SoakMob(FULL_BODY)
 	if(istype(oldLoc, type))
-		playsound(AM, pick('sound/foley/watermove (1).ogg','sound/foley/watermove (2).ogg'), 100, FALSE)
+		playsound(L, pick('sound/foley/watermove (1).ogg','sound/foley/watermove (2).ogg'), 100, FALSE)
 	else
-		playsound(AM, 'sound/foley/waterenter.ogg', 100, FALSE)
+		playsound(L, 'sound/foley/waterenter.ogg', 100, FALSE)
 	if(SINKS_IN_WATER(L))
 		L.sink_to_bed()
 
@@ -133,6 +136,9 @@
 	var/turf/here = loc
 	if(!isturf(here))
 		return FALSE
+	if(direction == UP && here.surface_swimmable() && istype(GET_TURF_ABOVE(here), /turf/open/floor/rogue/frozen_water))
+		break_ice_overhead()
+		return TRUE
 	var/turf/open/transparent/openspace/surface = direction == DOWN ? here : GET_TURF_ABOVE(here)
 	if(!istype(surface))
 		return FALSE
@@ -149,6 +155,20 @@
 	forceMove(destination)
 	changeNext_move(CLICK_CD_MELEE)
 	return TRUE
+
+/mob/living/proc/break_ice_overhead()
+	if(SINKS_IN_WATER(src))
+		to_chat(src, span_warning("It's too heavy to swim up!"))
+		return
+	changeNext_move(CLICK_CD_MELEE)
+	visible_message(span_warning("[src] pounds on the ice overhead!"), span_warning("I pound on the ice overhead!"))
+	if(!do_after(src, 10 SECONDS, allow_movement = TRUE))
+		return
+	var/turf/open/floor/rogue/frozen_water/ice = GET_TURF_ABOVE(get_turf(src))
+	if(!istype(ice) || length(ice.baseturfs) <= 1)
+		return
+	playsound(ice, 'sound/foley/hit_rock.ogg', 100, TRUE)
+	ice.turf_destruction("blunt")
 
 /mob/living/carbon/human/proc/fresh_body_ac()
 	update_worn_ac_cache()

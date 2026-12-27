@@ -6,6 +6,7 @@
 	layer = FLY_LAYER
 	anchored = TRUE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	appearance_flags = TILE_BOUND|PIXEL_SCALE|RESET_COLOR
 	pixel_x = -32
 	pixel_y = -32
 	color = "#b5afa8"

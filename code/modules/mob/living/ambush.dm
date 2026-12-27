@@ -354,7 +354,7 @@ GLOBAL_LIST_INIT(melee_combat_skills, list( \
 			continue
 		for(var/direction in GLOB.cardinals)
 			var/turf/open/floor/next = get_step(here, direction)
-			if(!istype(next) || !isnull(steps[next]) || next.is_flooded() || next.radiant_heat || next.is_blocked_turf(TRUE))
+			if(!istype(next) || !isnull(steps[next]) || next.is_flooded() || IS_SCORCHING(next) || next.is_blocked_turf(TRUE))
 				continue
 			steps[next] = taken + 1
 			frontier += next
@@ -376,7 +376,7 @@ GLOBAL_LIST_INIT(melee_combat_skills, list( \
 /proc/get_adjacent_ambush_turfs(turf/T)
 	var/list/adjacent = list()
 	for(var/turf/AT in get_adjacent_turfs(T))
-		if(AT.density || AT.radiant_heat || T.LinkBlockedWithAccess(AT, null))
+		if(AT.density || IS_SCORCHING(AT) || T.LinkBlockedWithAccess(AT, null))
 			continue
 		adjacent += AT
 	return adjacent

@@ -1,8 +1,8 @@
 /datum/action/cooldown/spell/projectile/rimecast
 	button_icon = 'icons/mob/actions/mage_cryomancy.dmi'
 	name = "Rimecast"
-	desc = "Conjure ice and hurl it in one of two forms. Lance drives a single spear straight ahead, punching through up to three foes in a line, leaving two stacks of frost on each. \
-	Burst lobs an arcing shard that shatters on impact in a 3x3 area, dealing 66% damage to non primary targets while leaving one stack of frost on all of them. \
+	desc = "Conjure ice and hurl it in one of two forms. Lance drives a single spear straight ahead, punching through up to three foes in a line, deeply chilling each. \
+	Burst lobs an arcing shard that shatters on impact in a 3x3 area, dealing 66% damage to non primary targets while chilling all of them. \
 	Toggle firing mode (Shift+G) while the spell is active: Lance or Burst."
 	button_icon_state = "ice_burst"
 	sound = 'sound/spellbooks/icicle.ogg'
@@ -75,7 +75,7 @@
 
 /datum/action/cooldown/spell/projectile/rimecast/get_spell_statistics(mob/living/user)
 	var/list/stats = ..()
-	stats += span_info("Firing mode (toggle with Shift+G): Ice Lance (Pierces up to 3 foes for 2 frost each) / Ice Burst (arced 3x3 shatter for 1 frost).")
+	stats += span_info("Firing mode (toggle with Shift+G): Ice Lance (Pierces up to 3 foes, deep chill) / Ice Burst (arced 3x3 shatter, light chill).")
 	return stats
 
 /obj/projectile/magic/ice_lance
@@ -119,7 +119,7 @@
 			if(L.on_fire)
 				L.adjust_fire_stacks(-1)
 				L.visible_message(span_warning("The frost dampens the flames on [L]!"))
-			apply_frost_stack(L, 2)
+			L.chill(2)
 			playsound(L, pick('sound/combat/fracture/fracturedry (1).ogg', 'sound/combat/fracture/fracturedry (2).ogg', 'sound/combat/fracture/fracturedry (3).ogg'), 80, TRUE)
 			new /obj/effect/temp_visual/snap_freeze(get_turf(L))
 		hits++
@@ -217,7 +217,7 @@
 					skip_animation = TRUE, SPELL_STRIKE_SCALING) == ARCYNE_STRIKE_WARDED)
 				// [/SURREALIS-EDIT]
 					continue
-				apply_frost_stack(L, 1)
+				L.chill()
 				new /obj/effect/temp_visual/spell_impact(get_turf(L), GLOW_COLOR_ICE, SPELL_IMPACT_MEDIUM)
 
 	// Apply frost to direct hit target (AOE loop skips them)
@@ -226,7 +226,7 @@
 		if(L.on_fire)
 			L.adjust_fire_stacks(-1)
 			L.visible_message(span_warning("The frost dampens the flames on [L]!"))
-		apply_frost_stack(L, 1)
+		L.chill()
 
 	qdel(src)
 	return TRUE

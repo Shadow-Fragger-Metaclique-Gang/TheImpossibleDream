@@ -15,9 +15,9 @@
 /obj/effect/liquid_glow/proc/warm(turf/site)
 	if(warmed == site)
 		return
-	warmed?.radiate_heat(-1)
+	warmed?.radiate(GLOB.lava_radiance, -1)
 	warmed = site
-	site?.radiate_heat(1)
+	site?.radiate(GLOB.lava_radiance, 1)
 
 /obj/effect/liquid_glow/Destroy()
 	warm(null)

@@ -106,6 +106,11 @@
 	//Random events (vomiting etc)
 	handle_random_events()
 
+	if(stat != DEAD)
+		handle_temperature()
+		if(QDELETED(src))
+			return
+
 	handle_traits() // eye, ear, brain damages
 	handle_status_effects() //all special effects, stun, knockdown, jitteryness, hallucination, sleeping, etc
 

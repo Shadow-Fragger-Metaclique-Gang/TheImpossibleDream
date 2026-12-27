@@ -77,7 +77,7 @@
 		return
 	if(isliving(target))
 		var/mob/living/targeted = target
-		targeted.apply_status_effect(/datum/status_effect/debuff/cold)
+		targeted.chill()
 		targeted.visible_message(span_danger("[source] chills [targeted]!"))
 		src.last_used = world.time
 
@@ -85,7 +85,7 @@
 	if(world.time < src.last_used + 20 SECONDS)
 		return
 	if(isliving(attacker) && attacker != owner)
-		attacker.apply_status_effect(/datum/status_effect/debuff/cold)
+		attacker.chill()
 		attacker.visible_message(span_danger("[I] chills [attacker]!"))
 		src.last_used = world.time
 

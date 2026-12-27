@@ -76,8 +76,8 @@
 			return
 		if(blocked >= 100)
 			return
-		if(has_frost_stacks(M))
-			remove_frost_stack(M)
+		if(M.bodytemperature < BODYTEMP_COLD)
+			M.thaw()
 			visible_message(span_warning("The fire thaws the frost on [target]!"))
 			playsound(target, 'sound/items/firesnuff.ogg', 100)
 			new /obj/effect/temp_visual/snap_freeze(get_turf(M))

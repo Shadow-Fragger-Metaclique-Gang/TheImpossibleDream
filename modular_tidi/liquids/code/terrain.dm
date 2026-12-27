@@ -33,12 +33,12 @@
 	var/obj/effect/liquid/old_overlay = liquid_overlay
 	var/was_dense = density
 	var/was_aquifer = istype(src, /turf/closed/mineral/rogue/aquifer)
-	var/heat = radiant_heat
+	var/heat = radiance
 	. = ..()
 	var/turf/changed = .
 	if(!changed)
 		return
-	changed.radiant_heat = heat
+	changed.radiance = heat
 	if(old_overlay && changed.liquid_overlay != old_overlay)
 		qdel(old_overlay)
 	if(carried && changed.liquid_cell != carried)

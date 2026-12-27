@@ -1,6 +1,7 @@
 /obj/effect/hotspot
 	light_outer_range = 2
 	alpha = 160
+	appearance_flags = TILE_BOUND|PIXEL_SCALE|RESET_COLOR
 
 /obj/effect/hotspot/Initialize(mapload, starting_volume, starting_temperature, life, mob/living/culprit)
 	if(lit_by_neighbor())

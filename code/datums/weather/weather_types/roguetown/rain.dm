@@ -36,7 +36,7 @@
 		var/mob/living/M = A
 		if(!HAS_TRAIT(M, TRAIT_WEATHER_PROTECTED))
 			M.adjust_fire_stacks(-100)
-			M.SoakMob(FULL_BODY)
+			M.SoakMob(FULL_BODY, 8)
 		return TRUE
 	var/datum/reagent/water/W = new()
 	if(isobj(A))

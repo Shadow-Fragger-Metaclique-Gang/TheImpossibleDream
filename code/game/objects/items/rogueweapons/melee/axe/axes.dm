@@ -799,11 +799,11 @@
 	wdefense = 3						//Slightly better than norm, has 6 defense 2 handing it.
 	minstr_req = TRUE
 
-/datum/intent/axe/cut/frost
-	intent_effect = /datum/status_effect/buff/frostbite
+/datum/intent/axe/cut/frost/spec_on_apply_effect(mob/living/H, mob/living/user, params)
+	H.chill(2)
 
-/datum/intent/axe/chop/frost
-	intent_effect = /datum/status_effect/buff/frostbite
+/datum/intent/axe/chop/frost/spec_on_apply_effect(mob/living/H, mob/living/user, params)
+	H.chill(2)
 
 /obj/item/rogueweapon/stoneaxe/battle/ice
 	name = "deathfrost axe"

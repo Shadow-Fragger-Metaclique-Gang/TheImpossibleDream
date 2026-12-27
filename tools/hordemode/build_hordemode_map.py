@@ -17,8 +17,8 @@ ROCK = "/turf/closed/mineral/rogue"
 GRASS = "/turf/open/floor/rogue/grass"
 ROAD = "/turf/open/floor/rogue/dirt/road"
 AIR = "/turf/open/transparent/openspace"
-WOOD = "/turf/open/floor/rogue/wood/worn"
-WALL = "/turf/closed/wall/mineral/rogue/wooddark"
+FLOOR = "/turf/open/floor/rogue/stone/tile/brick"
+WALL = "/turf/closed/wall/mineral/rogue/stonebrick"
 STONE_WALL = "/turf/closed/wall/mineral/rogue/stone"
 ROOF = "/turf/open/floor/rogue/rooftop/green"
 CELLAR = "/turf/open/floor/rogue/blocks"
@@ -156,7 +156,7 @@ def stair_railings(plan, row, col):
 
 def lodge_tile(plan, row, col, level):
     ch = plan[row][col]
-    floor = WOOD
+    floor = FLOOR
     area = AREA_LODGE
     if level == ROCK_LEVELS:
         floor = CELLAR

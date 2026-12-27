@@ -14,7 +14,6 @@
 	unarmed_bonus = 1
 	color = "#66584c"
 	salvage_result = /obj/item/natural/hide/cured // this arbitrary nonsense was removed, only 1 glove is made per craft now
-	cold_protection = 3
 
 /obj/item/clothing/gloves/roguetown/leather/ComponentInitialize()
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)
@@ -190,7 +189,6 @@
 	sewrepair = TRUE
 	unarmed_bonus = 1
 	salvage_result = /obj/item/natural/cloth
-	cold_protection = 6
 
 /obj/item/clothing/gloves/roguetown/cloth/ComponentInitialize()
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)

@@ -1,7 +1,7 @@
 // Spell is disabled because of snap freeze + frost bolt existing at the same time
 /obj/effect/proc_holder/spell/invoked/frostbite
 	name = "Frostbite"
-	desc = "Freeze your enemy with an icy blast that does low damage, but reduces the target's Speed for a considerable length of time."
+	desc = "Freeze your enemy with an icy blast that does low damage, but drains the target's body heat, slowing them."
 	overlay_state = "null"
 	releasedrain = SPELLCOST_SINGLE_CC
 	chargetime = 8
@@ -30,7 +30,7 @@
 		var/mob/living/carbon/target = targets[1]
 		if(spell_guard_check(target, TRUE, user))
 			return TRUE
-		target.apply_status_effect(/datum/status_effect/buff/frostbite/) //apply debuff
+		target.chill(3)
 		target.adjustFireLoss(12) //damage
 		target.adjustBruteLoss(12)
 		new /obj/effect/temp_visual/spell_impact(get_turf(target), glow_color, spell_impact_intensity)

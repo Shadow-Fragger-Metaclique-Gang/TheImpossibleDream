@@ -935,7 +935,7 @@ SUBSYSTEM_DEF(horde)
 	. = list()
 	var/list/seen = seen_turfs(center, radius)
 	for(var/turf/open/floor/spot in range(radius, center))
-		if(!seen[spot] && (!within || !isnull(within[spot])) && !off_limits(spot) && !spot.is_flooded() && !spot.radiant_heat && !spot.is_blocked_turf(TRUE))
+		if(!seen[spot] && (!within || !isnull(within[spot])) && !off_limits(spot) && !spot.is_flooded() && !IS_SCORCHING(spot) && !spot.is_blocked_turf(TRUE))
 			.[spot] = TRUE
 
 /datum/controller/subsystem/horde/proc/walkable_from(turf/center, reach)
@@ -950,7 +950,7 @@ SUBSYSTEM_DEF(horde)
 			continue
 		for(var/direction in GLOB.cardinals)
 			var/turf/open/floor/next = get_step(here, direction)
-			if(!istype(next) || !isnull(.[next]) || next.is_flooded() || next.radiant_heat || next.is_blocked_turf(TRUE))
+			if(!istype(next) || !isnull(.[next]) || next.is_flooded() || IS_SCORCHING(next) || next.is_blocked_turf(TRUE))
 				continue
 			.[next] = taken + 1
 			frontier += next
@@ -1006,7 +1006,7 @@ SUBSYSTEM_DEF(horde)
 	var/furthest = 2
 	for(var/turf/open/floor/spot in range(ambush_reach, center))
 		var/distance = get_dist(spot, center)
-		if(distance < furthest || isnull(within[spot]) || off_limits(spot) || spot.is_flooded() || spot.radiant_heat || spot.is_blocked_turf(TRUE))
+		if(distance < furthest || isnull(within[spot]) || off_limits(spot) || spot.is_flooded() || IS_SCORCHING(spot) || spot.is_blocked_turf(TRUE))
 			continue
 		if(distance > furthest)
 			furthest = distance

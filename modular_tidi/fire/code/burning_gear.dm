@@ -10,8 +10,7 @@ GLOBAL_LIST_INIT(gear_flame_damage, list(1, 3, 6))
 GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG))
 
 /mob/living/carbon/human
-	var/last_soaked = -INFINITY
-	var/soak_hissed
+	var/next_hiss = 0
 
 /obj/effect/temp_visual/fire_flash
 	icon = 'icons/mob/OnFire.dmi'
@@ -258,11 +257,6 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	return TRUE
 
 /mob/living/carbon/human/catch_fire(strength, zone)
-	if(world.time < last_soaked + SOAKED_GEAR_TIME)
-		if(soak_hissed != last_soaked)
-			soak_hissed = last_soaked
-			visible_message(span_notice("The flames hiss out against [src]'s soaked clothes."))
-		return FALSE
 	. = FALSE
 	var/zones_lit = clamp(CEILING(strength / 3, 1), 1, length(GLOB.gear_fire_zones))
 	if(zone)
@@ -300,6 +294,15 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	if(!get_bodypart(zone))
 		return FALSE
 	var/obj/item/clothing/layer = next_layer(zone)
+	if((layer ? layer.wetness : skin_wetness) >= WET_FIREPROOF)
+		if(layer)
+			layer.wetness -= strength * WET_LOSS_PER_FLAME
+		else
+			skin_wetness -= strength * WET_LOSS_PER_FLAME
+		if(world.time >= next_hiss)
+			next_hiss = world.time + 10 SECONDS
+			visible_message(span_notice("The flames hiss out against [src]'s [layer ? "wet clothes" : "wet skin"]."))
+		return FALSE
 	var/datum/status_effect/fire_handler/fire_stacks/gear/fire
 	if(!layer)
 		fire = gear_fire()

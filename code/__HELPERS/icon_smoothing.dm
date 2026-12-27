@@ -287,6 +287,7 @@ DEFINE_BITFIELD(smoothing_junction, list(
 		pixel_y = offset ? y : 0
 	)
 	overlay.plane = FLOAT_PLANE
+	overlay.color = scorch_color
 	LAZYADD(neighborlay_list, overlay)
 	add_overlay(overlay)
 

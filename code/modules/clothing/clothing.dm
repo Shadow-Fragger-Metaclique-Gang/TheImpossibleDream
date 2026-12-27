@@ -105,10 +105,12 @@
 		else
 			. += span_notice("Both its sleeves have been torn!")
 
-	if(cold_protection)
-		. += span_info("It looks like it will protect me from the <b>cold</b>.")
-	if(heat_protection)
-		. += span_info("It looks like it will protect me from the <b>heat</b>.")
+	var/feel = describe_warmth()
+	if(feel)
+		. += feel
+	var/dampness = describe_wetness()
+	if(dampness)
+		. += dampness
 
 /obj/item/clothing/proc/persist_inv_flags(flag)
 	adjusted_inv_mask |= flag

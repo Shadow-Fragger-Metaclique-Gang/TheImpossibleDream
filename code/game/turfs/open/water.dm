@@ -164,9 +164,12 @@
 /turf/open/water/proc/freeze_over()
 	if(!freeze_type)
 		return null
+	return lay_seasonal_ice(freeze_type)
+
+/turf/proc/lay_seasonal_ice(ice_type)
 	var/list/water_stack = length(baseturfs) ? baseturfs.Copy() : list(baseturfs)
 	water_stack += type
-	var/turf/open/floor/rogue/frozen_water/F = PlaceOnTop(null, freeze_type, CHANGETURF_INHERIT_AIR)
+	var/turf/open/floor/rogue/frozen_water/F = PlaceOnTop(null, ice_type, CHANGETURF_INHERIT_AIR)
 	if(!istype(F))
 		return null
 	F.baseturfs = water_stack

@@ -239,13 +239,13 @@
 
 /datum/action/cooldown/spell/rhythm/frigid
 	name = "Frigid"
-	desc = "Applies a frost stack to the target, slowing and eventually freezing them."
+	desc = "Drains the target's body heat, slowing and eventually freezing them."
 	button_icon_state = "rhythm_frigid"
 	rhythm_type = RHYTHM_FRIGID
 	prime_alert = "Rhythm: Chill!"
 
 /datum/action/cooldown/spell/rhythm/frigid/apply_rhythm(mob/living/target, mob/living/user)
-	apply_frost_stack(target)
+	target.chill()
 	new /obj/effect/temp_visual/snap_freeze(get_turf(target))
 	..()
 

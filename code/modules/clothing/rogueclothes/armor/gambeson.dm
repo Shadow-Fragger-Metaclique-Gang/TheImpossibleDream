@@ -20,7 +20,6 @@
 	armor_class = ARMOR_CLASS_LIGHT
 	chunkcolor = "#978151"
 	material_category = ARMOR_MAT_LEATHER
-	cold_protection = 10
 	var/shiftable = TRUE
 	var/shifted = FALSE
 
@@ -212,7 +211,6 @@
 	break_sound = 'sound/foley/cloth_rip.ogg'
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	sewrepair = TRUE
-	cold_protection = 10
 
 /obj/item/clothing/suit/roguetown/shirt/freifechter/ComponentInitialize()
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)

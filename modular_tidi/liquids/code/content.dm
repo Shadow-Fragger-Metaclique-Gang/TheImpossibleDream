@@ -51,6 +51,7 @@
 	var/flows = FALSE
 	var/bed_liquid = WATER
 	var/bed_rate = LIQUID_BED_SOURCE_RATE
+	var/freeze_type = /turf/open/floor/rogue/frozen_water/deep
 
 /turf/open/floor/rogue/water_bed/Initialize(mapload)
 	. = ..()
@@ -60,9 +61,38 @@
 		SSliquid.reactive_turfs -= src
 	if(flows)
 		set_liquid_flow(dir)
+	if(freeze_type)
+		GLOB.seasonal_water_turfs[src] = TRUE
 
 /turf/open/floor/rogue/water_bed/is_liquid_bed()
 	return TRUE
+
+/turf/open/floor/rogue/water_bed/proc/apply_season_to_surface(freezing)
+	var/turf/surface = GET_TURF_ABOVE(src)
+	if(!surface?.is_seasonally_exposed())
+		return
+	if(freezing)
+		if(surface.liquid_bed_below() == src && surface.lay_seasonal_ice(freeze_type))
+			surface_frozen(surface, TRUE)
+		return
+	var/turf/open/floor/rogue/frozen_water/ice = surface
+	if(istype(ice))
+		ice.thaw()
+
+/turf/open/floor/rogue/water_bed/proc/surface_frozen(turf/surface, frozen)
+	return
+
+/turf/open/transparent/openspace/proc/lose_ice()
+	var/turf/open/floor/rogue/water_bed/bed = GET_TURF_BELOW(src)
+	if(istype(bed))
+		bed.surface_frozen(src, FALSE)
+	drop_contents()
+	for(var/mob/living/L in src)
+		enter_water(L)
+
+/turf/proc/water_meets_winter()
+	var/turf/surface = is_liquid_bed() ? GET_TURF_ABOVE(src) : src
+	return surface?.is_seasonally_exposed()
 
 /turf/open/floor/rogue/water_bed/setDir(newdir)
 	. = ..()
@@ -74,6 +104,7 @@
 	desc = "Scorched rock under molten stone."
 	bed_liquid = /datum/liquid/lava
 	bed_rate = LIQUID_HAZARD_SOURCE_RATE
+	freeze_type = null
 
 /turf/open/floor/rogue/water_bed/lava/Initialize(mapload)
 	. = ..()
@@ -88,6 +119,7 @@
 	desc = "Pitted rock under a pool of acid."
 	bed_liquid = /datum/liquid/acid
 	bed_rate = LIQUID_HAZARD_SOURCE_RATE
+	freeze_type = null
 
 /turf/open/floor/rogue/water_bed/river
 	name = "river bottom"
@@ -96,9 +128,15 @@
 
 /turf/open/floor/rogue/water_bed/river/Initialize(mapload)
 	. = ..()
-	var/turf/surface = GET_TURF_ABOVE(src)
+	surface_frozen(GET_TURF_ABOVE(src), FALSE)
+
+/turf/open/floor/rogue/water_bed/river/surface_frozen(turf/surface, frozen)
 	var/area/surface_area = surface?.loc
-	if(surface_area?.river_ambience)
+	if(!surface_area?.river_ambience)
+		return
+	if(frozen)
+		SSpoint_ambience.river_fill.tile_removed(surface)
+	else
 		SSpoint_ambience.river_fill.tile_added(surface)
 
 /turf/open/floor/rogue/water_bed/river/Destroy()

@@ -27,6 +27,7 @@
 /// Registers lit, categorized lights directly on a turf. Unregisters all others. Safe to call
 /// repeatedly
 /obj/machinery/light/rogue/proc/update_point_ambience()
+	update_warmth()
 	if(point_ambience_category)
 		update_point_ambience_source(point_ambience_category, on, point_ambience_volume_scale)
 
@@ -126,6 +127,7 @@
 		SSpoint_ambience.unregister_source(src, point_ambience_category)
 	GLOB.fires_list -= src
 	. = ..()
+	update_warmth()
 
 /obj/machinery/light/rogue/proc/on_ignited()
 	return

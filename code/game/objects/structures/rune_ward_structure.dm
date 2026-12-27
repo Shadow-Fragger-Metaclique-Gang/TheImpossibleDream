@@ -115,7 +115,7 @@
 	L.Slowdown(4)
 	L.start_harm(owner_ref?.resolve(), src)
 	L.adjustFireLoss(SPELL_DMG_VS(L, SPELL_DMG(10)))
-	apply_frost_stack(L, 4)
+	L.chill(4)
 
 /obj/structure/rune_ward/damage
 	name = "force rune"

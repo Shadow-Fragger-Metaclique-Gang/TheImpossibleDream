@@ -217,18 +217,72 @@
 /turf/open/floor/carpet/burn_tile()
 	scorch()
 
+/turf
+	var/scorch_color
+
+/turf/open/floor
+	var/scorch_level = 0
+
 /turf/open/floor/proc/scorch()
-	if(burnt)
-		return
 	burnt = TRUE
 	burn_power = 0
-	add_atom_colour(FIRE_SCORCH_COLOR, FIXED_COLOUR_PRIORITY)
+	set_scorch(FIRE_SCORCH_STEPS)
+	if(scorch_fades())
+		SSfire.scorched_turfs[src] = TRUE
 
 /turf/open/floor/proc/unscorch()
 	if(!burnt)
 		return
 	burnt = FALSE
-	remove_atom_colour(FIXED_COLOUR_PRIORITY, FIRE_SCORCH_COLOR)
+	set_scorch(0)
+
+/turf/open/floor/proc/set_scorch(level)
+	if(scorch_level == level)
+		return
+	var/static/list/marks
+	if(!marks)
+		marks = list()
+		for(var/i in 1 to FIRE_SCORCH_STEPS)
+			var/mutable_appearance/mark = mutable_appearance('icons/effects/alphacolors.dmi', "white", TURF_PLATING_DECAL_LAYER)
+			mark.color = BlendRGB("#ffffff", FIRE_SCORCH_COLOR, i / FIRE_SCORCH_STEPS)
+			mark.blend_mode = BLEND_MULTIPLY
+			mark.appearance_flags = RESET_COLOR
+			marks += mark
+	if(scorch_level)
+		cut_overlay(marks[scorch_level])
+	scorch_level = level
+	scorch_color = null
+	if(level)
+		var/mutable_appearance/mark = marks[level]
+		scorch_color = mark.color
+		add_overlay(mark)
+	if(!length(neighborlay_list))
+		return
+	cut_overlay(neighborlay_list)
+	for(var/image/edge as anything in neighborlay_list)
+		edge.color = scorch_color
+	add_overlay(neighborlay_list)
+
+/turf/open/floor/proc/scorch_fades()
+	return FALSE
+
+/turf/open/floor/rogue/soil/scorch_fades()
+	return TRUE
+
+/turf/open/floor/rogue/stone/naturalstone/scorch_fades()
+	return TRUE
+
+/turf/open/floor/rogue/volcanic/scorch_fades()
+	return TRUE
+
+/turf/open/floor/proc/fade_scorch()
+	if(scorch_level > 1)
+		set_scorch(scorch_level - 1)
+		return
+	unscorch()
+	var/turf/open/floor/look = SURFACE_OF(src)
+	burn_power = initial(look.burn_power)
+	queue_fuel()
 
 /turf/proc/die_to_embers()
 	return

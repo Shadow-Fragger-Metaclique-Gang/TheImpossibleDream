@@ -325,6 +325,10 @@ SUBSYSTEM_DEF(season)
 /// Both freezing and thawing replace the turf, so - as with apply_season_to_turf() - the
 /// result has to be re-added to the tracking list to survive into the next season.
 /datum/controller/subsystem/season/proc/apply_season_to_water(turf/T)
+	if(istype(T, /turf/open/floor/rogue/water_bed))
+		var/turf/open/floor/rogue/water_bed/bed = T
+		bed.apply_season_to_surface(waters_should_freeze())
+		return
 	if(!T.is_seasonally_exposed())
 		return
 	var/should_freeze = waters_should_freeze()

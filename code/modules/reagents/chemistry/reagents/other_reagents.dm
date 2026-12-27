@@ -343,7 +343,7 @@
 			M.adjust_fire_stacks(-(reac_volume / 10))
 			var/datum/status_effect/fire_handler/fire_stacks/gear/gear_flames = M.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/gear)
 			gear_flames?.splash(reac_volume)
-			M.SoakMob(FULL_BODY & ~CHEST)
+			M.SoakMob(FULL_BODY & ~CHEST, reac_volume * 5)
 //		for(var/obj/effect/decal/cleanable/blood/target in M)
 //			qdel(target)
 	..()

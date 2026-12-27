@@ -59,7 +59,7 @@
 	if(world.time < src.last_used + FREEZING_COOLDOWN)
 		return
 	if(isliving(attacker) && attacker != owner)
-		attacker.apply_status_effect(/datum/status_effect/debuff/cold/greater)
+		attacker.chill(3)
 		attacker.visible_message(span_danger("[I] chills [attacker] to the bone!"))
 		src.last_used = world.time
 
@@ -72,7 +72,7 @@
 	if(isliving(firer) && isliving(target))
 		var/mob/living/damaging = target
 		if(damaging.stat != DEAD)
-			damaging.apply_status_effect(/datum/status_effect/debuff/cold/greater)
+			damaging.chill(3)
 			damaging.visible_message(span_danger("[fired_from] chills [damaging] to the bone!"))
 			src.last_used = world.time
 
@@ -83,7 +83,7 @@
 		return
 	if(isliving(target))
 		var/mob/living/targeted = target
-		targeted.apply_status_effect(/datum/status_effect/debuff/cold/greater)
+		targeted.chill(3)
 		targeted.visible_message(span_danger("[source] chills [targeted] to the bone!"))
 		src.last_used = world.time
 

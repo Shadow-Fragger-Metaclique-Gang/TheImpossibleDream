@@ -39,7 +39,7 @@
 	if(HAS_TRAIT(L, TRAIT_HORDE))
 		L.add_stress(/datum/stressevent/graggarite_blood_rain)
 	L.adjust_fire_stacks(-100)
-	L.SoakMob(FULL_BODY)
+	L.SoakMob(FULL_BODY, soaking)
 
 /datum/particle_weather/blood_rain_storm
 	name = "Rain"
@@ -62,4 +62,4 @@
 	if(HAS_TRAIT(L, TRAIT_HORDE))
 		L.add_stress(/datum/stressevent/graggarite_blood_rain)
 	L.adjust_fire_stacks(-100)
-	L.SoakMob(FULL_BODY)
+	L.SoakMob(FULL_BODY, soaking)

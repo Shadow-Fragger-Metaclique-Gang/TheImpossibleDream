@@ -44,7 +44,7 @@
 		L.add_stress(/datum/stressevent/abyssor_rain)
 
 	L.adjust_fire_stacks(-100)
-	L.SoakMob(FULL_BODY)
+	L.SoakMob(FULL_BODY, soaking)
 	wash_atom(L, CLEAN_WEAK)
 
 /datum/particle_weather/rain_storm
@@ -70,5 +70,5 @@
 	if(HAS_TRAIT(L, TRAIT_ABYSSOR_SWIM))
 		L.add_stress(/datum/stressevent/abyssor_storm)
 	L.adjust_fire_stacks(-100)
-	L.SoakMob(FULL_BODY)
+	L.SoakMob(FULL_BODY, soaking)
 	wash_atom(L,CLEAN_STRONG)

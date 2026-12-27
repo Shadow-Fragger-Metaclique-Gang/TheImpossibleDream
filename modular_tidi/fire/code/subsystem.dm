@@ -27,6 +27,9 @@ SUBSYSTEM_DEF(fire)
 	var/list/arsonists = list()
 	var/list/exposing
 	var/list/smoke_looks
+	var/list/scorched_turfs = list()
+	var/list/fading_turfs
+	var/next_fade = 0
 
 /datum/controller/subsystem/fire/Initialize()
 	if(impossible_rust_load())
@@ -56,6 +59,8 @@ SUBSYSTEM_DEF(fire)
 	tick_rows = null
 	for(var/turf/T as anything in active_fire_turfs + ember_turfs)
 		qdel(engine_hotspot(T))
+	for(var/turf/T as anything in active_fire_turfs)
+		T.radiate(GLOB.fire_radiance, -1)
 	active_fire_turfs.Cut()
 	ember_turfs.Cut()
 	arsonists.Cut()
@@ -79,6 +84,8 @@ SUBSYSTEM_DEF(fire)
 	engine_zn = world.maxz
 
 /datum/controller/subsystem/fire/fire(resumed = FALSE)
+	if(!fade_scorches())
+		return
 	if(!live)
 		return
 	if(in_flight && !collect_tick())
@@ -89,6 +96,25 @@ SUBSYSTEM_DEF(fire)
 		return
 	if(world.time >= next_tick)
 		begin_tick()
+
+/datum/controller/subsystem/fire/proc/fade_scorches()
+	if(!length(fading_turfs))
+		if(world.time < next_fade)
+			return TRUE
+		next_fade = world.time + FIRE_SCORCH_FADE_INTERVAL
+		fading_turfs = scorched_turfs
+		scorched_turfs = list()
+	while(length(fading_turfs))
+		var/turf/open/floor/T = fading_turfs[length(fading_turfs)]
+		fading_turfs.len--
+		if(istype(T) && T.scorch_level && T.scorch_fades())
+			if(!active_fire_turfs[T] && !ember_turfs[T])
+				T.fade_scorch()
+			if(T.scorch_level)
+				scorched_turfs[T] = TRUE
+		if(MC_TICK_CHECK)
+			return FALSE
+	return TRUE
 
 /datum/controller/subsystem/fire/proc/collect_tick()
 	var/list/res = call_ext(IMPOSSIBLE_RUST, "byond:fire_tick_collect")()
@@ -200,6 +226,8 @@ SUBSYSTEM_DEF(fire)
 		arsonists -= T
 	else if(length(arsonists) && !arsonists[T] && !active_fire_turfs[T] && !ember_turfs[T])
 		inherit_blame(T)
+	if((level > 0) != !!active_fire_turfs[T])
+		T.radiate(GLOB.fire_radiance, level > 0 ? 1 : -1)
 	if(level > 0)
 		active_fire_turfs[T] = level
 	else if(active_fire_turfs[T])

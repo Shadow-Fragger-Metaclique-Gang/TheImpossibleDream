@@ -107,7 +107,13 @@
 /turf/open/floor/rogue/frozen_water/proc/thaw()
 	if(!seasonal_freeze)
 		return null
-	return ScrapeAway(flags = CHANGETURF_INHERIT_AIR)
+	return open_up()
+
+/turf/open/floor/rogue/frozen_water/proc/open_up()
+	var/turf/open/transparent/openspace/water = ScrapeAway(flags = CHANGETURF_INHERIT_AIR)
+	if(istype(water))
+		water.lose_ice()
+	return water
 
 /turf/open/floor/rogue/frozen_water/turf_destruction(damage_flag)
 	. = ..()
@@ -117,7 +123,7 @@
 		return
 	visible_message(span_danger("[src] splinters and gives way!"))
 	playsound(src, 'sound/foley/waterenter.ogg', 100, FALSE)
-	ScrapeAway(flags = CHANGETURF_INHERIT_AIR)
+	open_up()
 
 // Chopping or picking a hole in the ice puts the water back for the rest of the round -
 // SSseason only re-freezes on a season change, so a hole you cut stays a hole. This is what

@@ -75,7 +75,7 @@
 		return
 	next_frost = world.time + frost_cooldown
 	var/mob/living/chilled = target
-	apply_frost_stack(chilled)
+	chilled.chill()
 	chilled.visible_message(span_danger("[src]'s frozen touch bites deep into [chilled]!"))
 
 /mob/living/simple_animal/hostile/retaliate/rogue/fae/sylph/death(gibbed)
