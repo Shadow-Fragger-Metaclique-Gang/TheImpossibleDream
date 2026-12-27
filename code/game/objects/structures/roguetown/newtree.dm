@@ -15,6 +15,16 @@
 		return
 	base_state = "leaf-[season]-[leaf_variant]"
 	update_icon()
+	grow_leaves()
+
+/obj/structure/flora/proc/grow_leaves()
+	if(!has_leaf_overlay || !isturf(loc))
+		return
+	if(SSseason.get_target_flora_season() == FLORA_SEASON_WINTER)
+		return
+	if(locate(/obj/structure/flora/newleaf) in loc)
+		return
+	new /obj/structure/flora/newleaf(loc)
 
 /// Registers into SSseason's tracking list, and - for anything spawned mid-round rather than at map load - immediately catches it up to the current season instead of leaving it looking like whatever season it happened to default to.
 /obj/structure/flora/proc/register_seasonal_flora(mapload)
@@ -169,13 +179,15 @@
 	. = ..()
 	if(burnt)
 		return
-	if(has_leaf_overlay)
-		if(SSseason.get_target_flora_season() != FLORA_SEASON_WINTER)
-			new /obj/structure/flora/newleaf(loc)
 
 	var/mutable_appearance/M = mutable_appearance(icon, "tree[tree_type]")
 	M.dir = dir
 	. += M
+
+/obj/structure/flora/newtree/grow_leaves()
+	if(burnt)
+		return
+	..()
 
 /obj/structure/flora/newtree/Initialize(mapload, canopy_levels = -1)
 	. = ..()
@@ -199,7 +211,7 @@
 		T.has_leaf_overlay = TRUE
 		T.leaf_variant = 1
 		T.base_state = "leaf-[FLORA_SEASON_SPRING]-[T.leaf_variant]"
-		T.update_icon()
+		T.grow_leaves()
 		T.register_seasonal_flora(mapload)
 
 /obj/structure/flora/newtree/proc/build_branches()
@@ -344,17 +356,13 @@
 	max_integrity = 30
 	var/obj/effect/branch_overhead/overhead
 
-/obj/structure/flora/newbranch/update_overlays()
-	. = ..()
-	if(has_leaf_overlay)
-		if(SSseason.get_target_flora_season() != FLORA_SEASON_WINTER)
-			new /obj/structure/flora/newleaf(loc)
 /obj/structure/flora/newbranch/Initialize(mapload)
 	. = ..()
 	if(has_leaf_overlay)
 		AddComponent(/datum/component/squeak, list('sound/foley/plantcross1.ogg','sound/foley/plantcross2.ogg','sound/foley/plantcross3.ogg','sound/foley/plantcross4.ogg'), 100)
 		leaf_variant = 1
 		base_state = "leaf-[FLORA_SEASON_SPRING]-[leaf_variant]"
+		grow_leaves()
 		register_seasonal_flora(mapload)
 	update_icon()
 	if(isopenturf(loc) && !istype(loc, /turf/open/transparent/openspace))

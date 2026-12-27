@@ -94,12 +94,13 @@
 	SSfire.set_level(src, 0)
 
 /turf/proc/get_landing()
-	. = GET_TURF_BELOW(src)
-	while(isopenspace(.))
-		var/turf/deeper = GET_TURF_BELOW(.)
+	var/turf/landing = GET_TURF_BELOW(src)
+	while(isopenspace(landing))
+		var/turf/deeper = GET_TURF_BELOW(landing)
 		if(!deeper)
-			return
-		. = deeper
+			break
+		landing = deeper
+	return landing
 
 /turf/proc/get_occupants()
 	. = list()
