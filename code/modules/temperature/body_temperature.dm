@@ -158,10 +158,11 @@
 		if(bodytemperature < BODYTEMP_SHIVERING && stat == CONSCIOUS && prob(3))
 			emote("shiver")
 	else if(bodytemperature > BODYTEMP_SWEATING)
-		throw_alert("temperature", /atom/movable/screen/alert/hot)
 		if(bodytemperature > BODYTEMP_SWELTERING)
+			throw_alert("temperature", /atom/movable/screen/alert/hot/sweltering)
 			add_stress(/datum/stressevent/sweltering)
 		else
+			throw_alert("temperature", /atom/movable/screen/alert/hot)
 			add_stress(/datum/stressevent/sweaty)
 	else
 		clear_alert("temperature")

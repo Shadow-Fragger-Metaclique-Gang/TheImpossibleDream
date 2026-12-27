@@ -1026,7 +1026,7 @@ GLOBAL_LIST_INIT(hallucination_list, list(
 		target.clear_alert("temp", clear_override = TRUE)
 	else
 		target.clear_alert("temp", clear_override = TRUE)
-		target.throw_alert("temp", /atom/movable/screen/alert/hot, stage, override = TRUE)
+		target.throw_alert("temp", stage > 1 ? /atom/movable/screen/alert/hot/sweltering : /atom/movable/screen/alert/hot, override = TRUE)
 
 /datum/hallucination/fire/proc/clear_fire()
 	if(!active)
