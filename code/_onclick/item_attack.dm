@@ -10,6 +10,8 @@
 	*afterattack. The return value does not matter.
 	*/
 /obj/item/proc/melee_attack_chain(mob/user, atom/target, params)
+	if(QDELETED(target))
+		return
 	var/hand = user.get_held_index_of_item(src) || user.active_hand_index
 	user.used_hand = hand
 	if(user.check_arm_grabbed(hand))

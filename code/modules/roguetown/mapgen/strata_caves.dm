@@ -71,6 +71,7 @@
 	var/cave_mouth_margin = 16
 	var/list/cave_apart = list()
 	var/list/cave_spaced
+	var/list/cave_hot
 	var/cave_keep_top = 26
 	var/cave_keep_deep = 22
 	var/cave_budget_top = 16
@@ -436,6 +437,12 @@
 	var/list/solid = list()
 	var/list/crowded = list()
 	cave_spaced = list()
+	cave_hot = list()
+	for(var/turf/spot as anything in wet)
+		if(wet[spot] != "l")
+			continue
+		for(var/turf/near as anything in RANGE_TURFS(1, spot))
+			cave_hot[near] = TRUE
 	stage_caves(rooms, roomy, narrow, grown, solid, crowded)
 	for(var/turf/spot as anything in roomy)
 		if(grown[spot])
@@ -453,7 +460,7 @@
 			continue
 		if(prob(biome.shore_chance) && cave_poolside(spot, wet))
 			var/growth = pickweight(biome.shore)
-			if(!cave_piece_crowds(growth, spot))
+			if(!cave_piece_crowds(growth, spot) && !cave_piece_burns(growth, spot))
 				new growth(spot)
 				note_cave_piece(growth, spot)
 				grown[spot] = TRUE
@@ -461,6 +468,10 @@
 		if(prob(biome.scatter_chance))
 			grow_cave_bunch(spot, biome, pickweight(biome.scatter), FALSE, roomy, narrow, grown, solid, crowded)
 	cave_spaced = null
+	cave_hot = null
+
+/area/rogue/under/strata/proc/cave_piece_burns(kind, turf/place)
+	return cave_hot[place] && (ispath(kind, /mob/living) || ispath(kind, /obj/random))
 
 /area/rogue/under/strata/proc/cave_piece_crowds(kind, turf/place)
 	var/gap = cave_apart[kind]
@@ -538,7 +549,7 @@
 	var/atom/sample = kind
 	for(var/attempt in 1 to min(length(spots), 6))
 		var/turf/place = pick(spots)
-		if(grown[place])
+		if(grown[place] || cave_piece_burns(kind, place))
 			continue
 		if((ispath(kind, /obj) && initial(sample.density)) || ispath(kind, /obj/structure/flora/rogueshroom))
 			if(cave_growth_splits(place, roomy, narrow, solid))
@@ -595,7 +606,7 @@
 		var/turf/place = attempt == 1 ? spot : locate(spot.x + round((rand() + rand() - 1) * reach, 1), spot.y + round((rand() + rand() - 1) * reach, 1), spot.z)
 		if(!place || grown[place] || (roomy[place] != biome && (bulky || narrow[place] != biome)))
 			continue
-		if((locate(/obj/structure/stairs) in place) || cave_piece_crowds(growth, place))
+		if((locate(/obj/structure/stairs) in place) || cave_piece_crowds(growth, place) || cave_piece_burns(growth, place))
 			continue
 		if(bulky)
 			if(cave_growth_splits(place, roomy, narrow, solid))

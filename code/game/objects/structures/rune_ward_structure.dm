@@ -142,6 +142,7 @@
 			damage_type = BRUTE, skip_animation = TRUE, SPELL_STRIKE_SCALING)
 		// [/SURREALIS-EDIT]
 	else
+		L.start_harm(owner, src)
 		L.adjustBruteLoss(SPELL_DMG_VS(L, rune_damage))
 
 /obj/structure/rune_ward/alarm

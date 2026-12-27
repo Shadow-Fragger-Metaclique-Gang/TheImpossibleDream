@@ -533,7 +533,7 @@
 		var/mob/living/carbon/human/H = src
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// H.stamina_add(used_intent.misscost) // SURREALIS-EDIT - ORIGINAL
-		H.stamina_add(used_intent.misscost, skill_used = H.fatigue_skill_for(H.get_active_held_item()))
+		H.stamina_add(used_intent.misscost, skill_used = H.fatigue_skill_for(H.get_used_held_item()))
 		// [/SURREALIS-EDIT]
 
 //Is the atom obscured by a PREVENT_CLICK_UNDER_1 object above it

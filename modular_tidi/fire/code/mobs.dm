@@ -28,6 +28,10 @@
 	apply_damage(amount, BURN, lying ? BODY_ZONE_CHEST : pick(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG))
 
 /mob/living/carbon/human/scorch_skin(amount)
+	if(stat == DEAD && lying)
+		var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
+		if(chest?.is_spent_bone())
+			return
 	if(get_thermal_protection() < FIRE_IMMUNITY_MAX_TEMP_PROTECT)
 		return ..()
 

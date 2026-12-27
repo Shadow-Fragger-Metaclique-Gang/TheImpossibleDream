@@ -192,6 +192,7 @@ GLOBAL_VAR_CONST(observer_move_delay_multiplier, 0.5)
 				// [/SURREALIS-ADD]
 				var/mutable_appearance/MA = new()
 				MA.appearance = body
+				MA.verbs = verbs
 				MA.transform = null //so we are standing
 				appearance = MA
 				layer = GHOST_LAYER
@@ -410,6 +411,11 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		else
 			GLOB.respawntimes[key] = world.time
 
+	if(mind?.assigned_role)
+		var/datum/job/my_job = SSjob.GetJob(mind.assigned_role)
+		if(my_job)
+			my_job.on_round_removal(src)
+
 	log_game("[key_name(src)] used abandon mob.")
 
 	to_chat(src, span_info("Returned to lobby successfully."))
@@ -437,7 +443,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	remove_verb(client, GLOB.ghost_verbs)
 	client.init_verbs()
 	M.key = key
-	return
+	qdel(src)
 
 
 /mob/dead/observer/verb/stay_dead()

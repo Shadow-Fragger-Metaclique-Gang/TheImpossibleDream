@@ -75,8 +75,14 @@
 	root.path_request_dest = null
 	root.path_request_turf = null
 	var/list/found = islist(raw) ? nav_native_steps(raw, src, dest_turf, stop_short, stop_short, 0, null) : null
-	if(!length(found) || QDELETED(destination))
+	if(QDELETED(destination) || isnull(found))
 		root.path_request_refused = dest_turf
+		return FALSE
+	if(!length(found))
+		mark_ai_path_failed(destination, dest_turf)
+		if(root.move_destination == destination)
+			root.path = null
+			root.move_destination = null
 		return FALSE
 	SSnav.paths_served++
 	SSnav.paths_async++
@@ -88,6 +94,12 @@
 		root.blackboard -= AIBLK_FAILED_PATH_DEST
 		root.blackboard -= AIBLK_FAILED_PATH_TIME
 	return TRUE
+
+/mob/living/proc/mark_ai_path_failed(atom/destination, turf/dest_turf)
+	if(ai_root.blackboard)
+		ai_root.blackboard[AIBLK_FAILED_PATH_DEST] = destination
+		ai_root.blackboard[AIBLK_FAILED_PATH_TIME] = world.time
+	ai_root.failed_path_turf = dest_turf
 
 /mob/living/proc/set_ai_path_to(atom/destination)
 	if(!destination)
@@ -190,10 +202,7 @@
 		ai_root.path = null
 		return FALSE
 	else
-		if(ai_root.blackboard)
-			ai_root.blackboard[AIBLK_FAILED_PATH_DEST] = destination
-			ai_root.blackboard[AIBLK_FAILED_PATH_TIME] = world.time
-		ai_root.failed_path_turf = dest_turf
+		mark_ai_path_failed(destination, dest_turf)
 		ai_root.move_destination = null
 		ai_root.path = null
 		return FALSE

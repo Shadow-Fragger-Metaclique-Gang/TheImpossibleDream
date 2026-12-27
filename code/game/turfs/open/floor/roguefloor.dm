@@ -142,6 +142,7 @@
 		if(obstacle)
 			to_chat(user, span_warning(obstacle))
 	else if(. && turf_integrity <= 0)
+		visible_message(span_danger("[src] gives way!"))
 		break_through()
 
 /turf/open/floor/rogue/proc/get_break_obstacle()
@@ -158,13 +159,25 @@
 	return footstep == FOOTSTEP_WOOD || istype(src, /turf/open/floor/rogue/twig)
 
 /turf/open/floor/rogue/proc/break_through()
-	visible_message(span_danger("[src] gives way!"))
 	playsound(src, is_timber() ? 'sound/combat/hits/onwood/destroywalldoor.ogg' : 'sound/combat/hits/onstone/stonedeath.ogg', 100, TRUE)
 	var/underlay = length(baseturfs) ? baseturfs[length(baseturfs)] : baseturfs
-	if(underlay != /turf/open/transparent/openspace)
+	if(underlay != /turf/open/transparent/openspace && underlay != type)
 		return ScrapeAway(flags = CHANGETURF_INHERIT_AIR | CHANGETURF_FORCEOP)
-	var/turf/below = get_step_multiz(src, DOWN)
-	return ChangeTurf(isopenturf(below) ? /turf/open/transparent/openspace : /turf/open/floor/rogue/dirt/road, flags = CHANGETURF_INHERIT_AIR)
+	if(!isopenturf(get_step_multiz(src, DOWN)))
+		return ChangeTurf(/turf/open/floor/rogue/dirt/road, /turf/open/transparent/openspace, CHANGETURF_INHERIT_AIR)
+	var/turf/opened = ChangeTurf(/turf/open/transparent/openspace, /turf/open/transparent/openspace, CHANGETURF_INHERIT_AIR)
+	opened.drop_contents()
+	return opened
+
+/turf/proc/drop_contents()
+	for(var/atom/movable/thing in src)
+		if(zFall(thing) || !isobj(thing) || !thing.anchored || iseffect(thing))
+			continue
+		var/turf/spot = src
+		while(isopenspace(spot) && spot.zFall(thing, force = TRUE))
+			if(QDELETED(thing) || thing.loc == spot || !isturf(thing.loc))
+				break
+			spot = thing.loc
 
 /turf/open/floor/rogue/attack_right(mob/user)
 	if(snowy)

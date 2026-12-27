@@ -138,7 +138,7 @@
 			return TRUE
 
 		if(INTENT_GRAB)
-			if(!M.has_hand_for_held_index(M.active_hand_index, TRUE)) //we obviously have a hadn, but we need to check for fingers/prosthetics
+			if(!M.has_hand_for_held_index(M.used_hand, TRUE)) //we obviously have a hadn, but we need to check for fingers/prosthetics
 				to_chat(M, span_warning("I can't move the fingers."))
 				return
 			grabbedby(M)

@@ -28,7 +28,8 @@
 	// obj_integrity = max(obj_integrity - damage_amount, 0) // SURREALIS-EDIT - ORIGINAL
 	apply_integrity_damage(damage_amount)
 	// [/SURREALIS-EDIT]
-	if(animate_dmg)
+	var/mob/holder = loc
+	if(animate_dmg && (!ismob(holder) || holder.client))
 		var/oldx = pixel_x
 		animate(src, pixel_x = oldx+1, time = 0.5)
 		animate(pixel_x = oldx-1, time = 0.5)

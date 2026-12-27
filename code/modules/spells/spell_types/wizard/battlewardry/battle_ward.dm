@@ -4,7 +4,7 @@
 	button_icon = 'icons/mob/actions/mage_allowardry.dmi'
 	name = "Battle Ward"
 	desc = "Channel arcyne energy to inscribe a single rune ward on a targeted tile. The rune visibly takes shape before it arms, and lasts for one minute before fading. \
-	Battle Wards are indiscriminate unlike permanent Rune Wards, and will hit the caster and their allies. They can be circumvented by jumping or flying over them, or destroyed with a few solid hits. The type of rune placed depends on your current ward mode.\n\
+	Battle Wards are indiscriminate unlike permanent Rune Wards, and will hit the caster's allies. They can be circumvented by jumping or flying over them, or destroyed with a few solid hits. The type of rune placed depends on your current ward mode.\n\
 	Use the Alt Mode keybind to cycle between Stun, Fire, Chill, and Damage."
 	button_icon_state = "battle_ward"
 	sound = 'sound/magic/charging.ogg'
@@ -65,13 +65,14 @@
 	playsound(target, 'sound/magic/whiteflame.ogg', 60, TRUE)
 	H.visible_message(span_warning("[H] completes an inscription - a [initial(rune_path.name)] begins to materialize!"), span_notice("I finish inscribing the [ward_mode] ward."))
 
-	addtimer(CALLBACK(src, PROC_REF(spawn_rune), target, rune_path, H.real_name, H.ckey || "no ckey"), telegraph_time)
+	addtimer(CALLBACK(src, PROC_REF(spawn_rune), target, rune_path, WEAKREF(H), H.real_name, H.ckey || "no ckey"), telegraph_time)
 	return TRUE
 
-/datum/action/cooldown/spell/battle_ward/proc/spawn_rune(turf/T, rune_path, caster_name, caster_ckey)
+/datum/action/cooldown/spell/battle_ward/proc/spawn_rune(turf/T, rune_path, datum/weakref/caster_ref, caster_name, caster_ckey)
 	if(T.density)
 		return
 	var/obj/structure/rune_ward/rune = new rune_path(T)
+	rune.owner_ref = caster_ref
 	rune.owner_name = caster_name
 	rune.owner_ckey = caster_ckey
 	rune.max_integrity = 50

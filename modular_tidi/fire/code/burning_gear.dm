@@ -161,9 +161,36 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	if(!has_zone_integrity(zone))
 		take_damage(max(1, max_integrity * (1 - integrity_failure) * fraction), BURN, "fire", FALSE, null, 100)
 		return
-	damage_zone(zone, max(1, get_zone_max_integrity(zone) * fraction), BURN, "fire", FALSE, 100)
+	smoulder(zone, fraction)
 	if(zone == BODY_ZONE_CHEST && !QDELETED(src) && !obj_broken && has_zone_integrity(BODY_ZONE_PRECISE_GROIN) && get_zone_integrity(BODY_ZONE_PRECISE_GROIN) > 0)
-		damage_zone(BODY_ZONE_PRECISE_GROIN, max(1, get_zone_max_integrity(BODY_ZONE_PRECISE_GROIN) * fraction), BURN, "fire", FALSE, 100)
+		smoulder(BODY_ZONE_PRECISE_GROIN, fraction)
+
+/obj/item/clothing
+	var/reacts_to_damage = FALSE
+
+/obj/item/clothing/suit/roguetown/armor/regenerating
+	reacts_to_damage = TRUE
+
+/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward
+	reacts_to_damage = TRUE
+
+/obj/item/clothing/mask/rogue/goblin_mask
+	reacts_to_damage = TRUE
+
+/obj/item/clothing/barding/drider
+	reacts_to_damage = TRUE
+
+/obj/item/clothing/proc/smoulder(zone, fraction)
+	var/zone_max = get_zone_max_integrity(zone)
+	var/amount = max(1, zone_max * fraction)
+	var/integrity = get_zone_integrity(zone)
+	var/remaining = integrity - amount
+	var/mob/wearer = loc
+	if(reacts_to_damage || obj_broken || polished || remaining <= 0 || !ismob(wearer) || wearer.client || comp_lookup?[COMSIG_OBJ_TAKE_DAMAGE] || CEILING(integrity / zone_max * 4, 1) != CEILING(remaining / zone_max * 4, 1))
+		damage_zone(zone, amount, BURN, "fire", FALSE, 100)
+		return
+	zone_integrity[CANONICAL_INTEGRITY_ZONE(zone)] = remaining
+	update_overall_integrity()
 
 /obj/item/clothing/proc/keep_burning()
 	if(QDELETED(src))
@@ -189,8 +216,9 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	if(strength <= 0 || QDELETED(src) || HAS_TRAIT(src, TRAIT_NOFIRE) || ("lava" in weather_immunities) || has_status_effect(/datum/status_effect/buff/emberward))
 		return FALSE
 	var/blamed = !live_harm_source() && face_hazard("fire")
+	var/was_burning = on_fire
 	. = catch_fire(strength, zone)
-	if(.)
+	if(. && !was_burning)
 		new /obj/effect/temp_visual/fire_flash(get_turf(src))
 	if(blamed)
 		pause_harm()
@@ -320,6 +348,9 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	if(!burn_was_maxed || skeletonized || !is_organic_limb())
 		return
 	addtimer(CALLBACK(src, PROC_REF(burn_to_bone), owner.live_harm_source(), owner.damage_record?.means, charred), 0)
+
+/obj/item/bodypart/proc/is_spent_bone()
+	return skeletonized && burn_dam >= max_damage && owner?.stat == DEAD
 
 /obj/item/bodypart/proc/char_in_flames(damage)
 	queue_charred_bone()
@@ -504,18 +535,22 @@ GLOBAL_LIST_INIT(gear_fire_zones, list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZON
 	if(multiplier <= 0)
 		return
 	var/redraw = FALSE
+	var/injured = !!victim.client
 	for(var/zone in heat)
 		var/damage = heat[zone] * multiplier
 		var/obj/item/bodypart/part = damage > 0 && victim.get_bodypart(zone)
-		if(!part)
+		if(!part || part.is_spent_bone())
 			continue
+		var/burn_was = part.burn_dam
 		redraw |= part.receive_damage(0, damage, updating_health = FALSE, wounds_handled = TRUE)
+		injured ||= part.burn_dam != burn_was
 		part.sear(damage)
 		if(prob(GEAR_CHAR_PER_DAMAGE * damage + GEAR_CHAR_FULL_BURN * part.burn_dam / part.max_damage))
 			part.char_in_flames(damage)
 		if(QDELETED(src) || QDELETED(victim))
 			return
-	victim.updatehealth()
+	if(injured)
+		victim.updatehealth()
 	if(redraw)
 		victim.update_damage_overlays()
 	if(victim.stat < UNCONSCIOUS && prob(GEAR_FIRE_SCREAM_CHANCE))

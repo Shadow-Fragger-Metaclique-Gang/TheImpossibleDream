@@ -617,10 +617,11 @@
 
 
 	user.setGrabState(GRAB_AGGRESSIVE)
-	if(user.active_hand_index == 1)
+	var/grab_hand = user.get_acting_hand_index()
+	if(grab_hand == 1)
 		if(user.r_grab)
 			user.r_grab.grab_state = GRAB_AGGRESSIVE
-	if(user.active_hand_index == 2)
+	if(grab_hand == 2)
 		if(user.l_grab)
 			user.l_grab.grab_state = GRAB_AGGRESSIVE
 
@@ -642,7 +643,7 @@
 	return
 
 /mob/living/carbon/update_grab_intents()
-	var/obj/item/grabbing/G = get_active_held_item()
+	var/obj/item/grabbing/G = get_item_for_held_index(get_acting_hand_index())
 	if(!istype(G))
 		return
 	if(ismob(G.grabbed))

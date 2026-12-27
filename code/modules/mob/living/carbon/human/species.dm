@@ -1361,10 +1361,13 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 ///			else
 //				user.do_attack_animation(target, ATTACK_EFFECT_PUNCH)
 
-		var/cached_intent = user.used_intent
-		sleep(user.used_intent.swingdelay)
-		if(user.a_intent != cached_intent)
+		var/datum/intent/cached_intent = user.used_intent
+		var/cached_hand = user.used_hand
+		sleep(cached_intent.swingdelay)
+		if(user.a_intent != cached_intent && user.o_intent != cached_intent)
 			return FALSE
+		user.used_intent = cached_intent
+		user.used_hand = cached_hand
 		if(!target.Adjacent(user))
 			return
 		if(user.incapacitated())
@@ -1601,7 +1604,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 			else
 				target.Move(target_shove_turf, shove_dir)
 				if(get_turf(target) == target_oldturf)
-					target_table = has_table_surface(target_shove_turf.contents)
+					target_table = get_table_surface(target_shove_turf.contents)
 	//				target_disposal_bin = locate(/obj/machinery/disposal/bin) in target_shove_turf.contents
 					if(target_table)
 						shove_blocked = TRUE
@@ -1838,7 +1841,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 
 		if(get_turf(target) == target_oldturf)
 			if(stander)
-				target_table = has_table_surface(target_shove_turf.contents)
+				target_table = get_table_surface(target_shove_turf.contents)
 				shove_blocked = TRUE
 		else
 			if(HAS_TRAIT(user, TRAIT_STRONGKICK))
@@ -1969,7 +1972,7 @@ GLOBAL_LIST_INIT(body_builds, init_body_builds())
 			return
 
 		if(INTENT_GRAB)
-			if(!M.has_hand_for_held_index(M.active_hand_index, TRUE)) //we obviously have a hadn, but we need to check for fingers/prosthetics
+			if(!M.has_hand_for_held_index(M.used_hand, TRUE)) //we obviously have a hadn, but we need to check for fingers/prosthetics
 				to_chat(M, span_warning("I can't move the fingers."))
 				return
 			grab(M, H, attacker_style)

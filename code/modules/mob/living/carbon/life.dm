@@ -80,11 +80,14 @@
 	. = ..()
 	if (QDELETED(src))
 		return
-	handle_wounds()
-	handle_embedded_objects()
+	if(life_work & LIFEWORK_WOUNDS)
+		handle_embedded_objects()
+		if(life_wounds_settled())
+			life_work &= ~LIFEWORK_WOUNDS
 	handle_blood()
 
-	check_cremation()
+	if(on_fire)
+		check_cremation()
 
 /mob/living/carbon/handle_random_events()//BP/WOUND BASED PAIN
 	//Being sundered will shut off no_pain trait, until the sunder flames wear off.

@@ -184,7 +184,7 @@ GLOBAL_LIST_INIT(canonical_integrity_zones, list(
 	sync_zone_basis()
 	for(var/zone in zone_integrity)
 		total += zone_integrity[zone]
-		total_max += get_zone_max_integrity(zone)
+		total_max += zone_max_integrity[zone]
 	return total_max ? (total / total_max) : 0
 
 /obj/item/clothing/proc/all_zones_destroyed()

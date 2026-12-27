@@ -214,6 +214,9 @@
 	QDEL_NULL(udder)
 	return ..()
 
+/mob/living/simple_animal/hostile/retaliate/rogue/has_idle_upkeep()
+	return ..() || adult_growth || childtype || udder || length(enemies)
+
 /mob/living/simple_animal/hostile/retaliate/rogue/Life()
 	. = ..()
 	if(.)

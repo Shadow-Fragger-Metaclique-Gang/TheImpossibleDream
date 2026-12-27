@@ -69,7 +69,7 @@ SUBSYSTEM_DEF(horde)
 	var/mammon_per_tier = 0.5
 	var/assist_share = 0.5
 	var/training_waves = 2
-	var/growth_rate = 0.135
+	var/growth_rate = 0.06
 	var/list/datum/horde_purse/purses = list()
 	var/tier_bias_growth = 0.25
 	var/tier_bias_max = 1.5
@@ -292,6 +292,9 @@ SUBSYSTEM_DEF(horde)
 
 /datum/horde_march/proc/fights()
 	return !QDELETED(marcher) && marcher.stat == CONSCIOUS && !marcher.resting
+
+/datum/horde_march/proc/raids(datum/horde_building/building, margin = 0)
+	return !exit && fights() && (marcher.z in building.floors) && building.reach_of(marcher) <= margin
 
 /datum/horde_night
 	var/number
@@ -932,7 +935,7 @@ SUBSYSTEM_DEF(horde)
 	. = list()
 	var/list/seen = seen_turfs(center, radius)
 	for(var/turf/open/floor/spot in range(radius, center))
-		if(!seen[spot] && (!within || !isnull(within[spot])) && !off_limits(spot) && !spot.is_flooded() && !spot.is_blocked_turf(TRUE))
+		if(!seen[spot] && (!within || !isnull(within[spot])) && !off_limits(spot) && !spot.is_flooded() && !spot.radiant_heat && !spot.is_blocked_turf(TRUE))
 			.[spot] = TRUE
 
 /datum/controller/subsystem/horde/proc/walkable_from(turf/center, reach)
@@ -947,7 +950,7 @@ SUBSYSTEM_DEF(horde)
 			continue
 		for(var/direction in GLOB.cardinals)
 			var/turf/open/floor/next = get_step(here, direction)
-			if(!istype(next) || !isnull(.[next]) || next.is_flooded() || next.is_blocked_turf(TRUE))
+			if(!istype(next) || !isnull(.[next]) || next.is_flooded() || next.radiant_heat || next.is_blocked_turf(TRUE))
 				continue
 			.[next] = taken + 1
 			frontier += next
@@ -1003,7 +1006,7 @@ SUBSYSTEM_DEF(horde)
 	var/furthest = 2
 	for(var/turf/open/floor/spot in range(ambush_reach, center))
 		var/distance = get_dist(spot, center)
-		if(distance < furthest || isnull(within[spot]) || off_limits(spot) || spot.is_flooded() || spot.is_blocked_turf(TRUE))
+		if(distance < furthest || isnull(within[spot]) || off_limits(spot) || spot.is_flooded() || spot.radiant_heat || spot.is_blocked_turf(TRUE))
 			continue
 		if(distance > furthest)
 			furthest = distance

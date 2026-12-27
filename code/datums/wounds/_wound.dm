@@ -394,14 +394,6 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 
 	return TRUE
 
-/// Called on handle_wounds(), on the life() proc
-/datum/wound/proc/on_death()
-	// for optimization's sake, only do dead wound healing if the mob has a client.
-	if(!owner.client)
-		return
-
-	return TRUE
-
 /// Setter for any adjustments we make to our bleed_rate, propagating them to the host bodypart.
 /datum/wound/proc/set_bleed_rate(amount)
 	if(!owner)
@@ -568,8 +560,11 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 	return TRUE
 
 // [/SURREALIS-ADD]
+/datum/wound
+	var/named_stage
+
 /datum/wound/proc/update_stage()
-	var/newname
+	var/newname = ""
 	var/oldname = name
 	if(length(severity_stages))
 		var/checkval
@@ -582,16 +577,19 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 			if(SEVERITY_TYPE_BURN)
 				if(bodypart_owner && bodypart_owner.max_damage > 0)
 					checkval = round((bodypart_owner.burn_dam / bodypart_owner.max_damage) * 100)
+		var/index = 0
 		for(var/sevname in severity_stages)
+			index++
 			if(severity_stages[sevname] <= checkval)
 				newname = sevname
-		for(var/i in 1 to length(severity_stages))
-			if(severity_stages[i] == newname)
-				severityval = i
+				severityval = index
 		severityval = clamp(severityval, 0, 5)
 		if(severityval)
 			severity = severityval
 
+	if(newname == named_stage)
+		return
+	named_stage = newname
 	name = "[newname	? "[newname] " : ""][initial(name)]"	//[adjective] [name], aka, "gnarly slash" or "slash"
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// if(name != oldname) // SURREALIS-EDIT - ORIGINAL

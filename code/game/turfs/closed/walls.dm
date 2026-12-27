@@ -42,6 +42,9 @@
 	playsound(src, 'sound/blank.ogg', 100, TRUE)
 	ScrapeAway()
 	QUEUE_SMOOTH_NEIGHBORS(src)
+	var/turf/open/floor/rogue/above = GET_TURF_ABOVE(src)
+	if(istype(above) && above.burnt)
+		above.burn_away()
 
 /turf/closed/wall/proc/break_wall()
 //	new sheet_type(src, sheet_amount)

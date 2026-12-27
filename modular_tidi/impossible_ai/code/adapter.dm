@@ -88,7 +88,7 @@
 
 /proc/nav_native_steps(list/raw, mob/living/caller, turf/goal, mintargetdist, stop_rule, budget, id)
 	if(!length(raw))
-		return null
+		return list()
 	var/list/path = list()
 	for(var/i = 1, i + 2 <= length(raw), i += 3)
 		var/turf/step_turf = locate(raw[i], raw[i + 1], raw[i + 2])
@@ -98,7 +98,7 @@
 		if(!stop_rule && mintargetdist && length(path) > 1 && step_turf.z == goal.z && step_turf.Distance_cardinal_3d(goal, caller) <= mintargetdist)
 			break
 	if(budget && length(path) > budget)
-		return null
+		return list()
 	if(!nav_path_valid(path, caller, id))
 		return null
 	return path

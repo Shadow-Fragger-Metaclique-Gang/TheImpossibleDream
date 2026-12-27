@@ -133,7 +133,19 @@
 	thermal_protection = round(thermal_protection)
 	return thermal_protection
 
-/mob/living/carbon/human/ignite_mob()
+/mob/living/carbon/human/proc/burns_without_fuel()
+	if(has_status_effect(/datum/status_effect/fire_handler/fire_stacks) || has_status_effect(/datum/status_effect/fire_handler/wet_stacks) || has_status_effect(/datum/status_effect/buff/emberward))
+		return FALSE
+	if(HAS_TRAIT(src, TRAIT_NOFIREDECAY) || HAS_TRAIT(src, TRAIT_NO_EXTINGUISH))
+		return FALSE
+	return !dna || dna.species.Canignite_mob(src)
+
+/mob/living/carbon/human/fire_act(added, maxstacks)
+	if(added < 0 || !burns_without_fuel())
+		return ..()
+	ignite_mob(FALSE, min(added || 1, 20))
+
+/mob/living/carbon/human/ignite_mob(silent, flash_fuel = 0)
 	//If have no DNA or can be Ignited, call parent handling to light user
 	//If firestacks are high enough
 	if(!dna || dna.species.Canignite_mob(src))
@@ -144,12 +156,14 @@
 			var/datum/status_effect/fire_handler/fire_stacks/vheslyn_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/vheslyn)
 			var/datum/status_effect/fire_handler/fire_stacks/sunder/blessed/blessed_sunder = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 			if(!HAS_TRAIT(src, TRAIT_UNFORGIVABLE)) //VHESLYNITES DO NOT CARE, THEY UNIQUELY CAN PUSH THROUGH LETHAL FIRESTACKS WITHOUT A STUN. FUCKING RUN.
-				if(fire_status?.stacks + sunder_status?.stacks + divine_status?.stacks + vheslyn_status?.stacks + blessed_sunder?.stacks > 10)
+				if(flash_fuel + fire_status?.stacks + sunder_status?.stacks + divine_status?.stacks + vheslyn_status?.stacks + blessed_sunder?.stacks > 10)
 					Immobilize(30)
 					emote("firescream", TRUE)
 				else
 					emote("pain", TRUE)
-		if(fire_status && !fire_status.on_fire && !HAS_TRAIT(src, TRAIT_NOFIREDECAY) && !HAS_TRAIT(src, TRAIT_NO_EXTINGUISH))
+		if(flash_fuel)
+			set_alight(max(1, CEILING(flash_fuel / 2, 1)))
+		else if(fire_status && !fire_status.on_fire && !HAS_TRAIT(src, TRAIT_NOFIREDECAY) && !HAS_TRAIT(src, TRAIT_NO_EXTINGUISH))
 			var/fuel = fire_status.stacks
 			remove_status_effect(/datum/status_effect/fire_handler/fire_stacks)
 			set_alight(max(1, CEILING(fuel / 2, 1)))

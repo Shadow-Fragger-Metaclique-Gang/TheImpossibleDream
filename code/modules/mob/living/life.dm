@@ -197,10 +197,10 @@
 	if(!loc)
 		return
 	if(HAS_TRAIT(src, TRAIT_SIMPLE_WOUNDS))
-		handle_wounds()
 		handle_embedded_objects()
 		handle_blood()
-	update_sneak_invis()
+	if(rogue_sneaking || length(sneak_spotters) || world.time < mob_timers[MT_INVISIBILITY])
+		update_sneak_invis()
 	var/turf/open/water/here = loc
 	if(istype(here) && !PLATFORM_OVER_LIQUID(here))
 		handle_inwater(here)
@@ -209,22 +209,21 @@
 	return
 
 /mob/living/proc/handle_wounds()
+	if(stat == DEAD)
+		return
 	for(var/datum/wound/wound as anything in get_wounds())
 		if(!wound)
 			continue
 
-		if(stat != DEAD)
-			if(!wound.harm_source)
-				wound.on_life()
-				continue
-			if(wound.bleed_rate > 0 && !wound.bandaged_over)
-				wound.blood_spilled += wound.bleed_rate
-			var/blamed = resume_wound_harm(wound, wound.name, FALSE)
+		if(!wound.harm_source)
 			wound.on_life()
-			if(blamed)
-				pause_harm()
-		else
-			wound.on_death()
+			continue
+		if(wound.bleed_rate > 0 && !wound.bandaged_over)
+			wound.blood_spilled += wound.bleed_rate
+		var/blamed = resume_wound_harm(wound, wound.name, FALSE)
+		wound.on_life()
+		if(blamed)
+			pause_harm()
 
 /obj/item/proc/on_embed_life(mob/living/user, obj/item/bodypart/bodypart)
 	return

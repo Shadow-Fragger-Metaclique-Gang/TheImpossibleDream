@@ -1164,7 +1164,7 @@
 	return ..()
 
 /obj/structure/beehive/wild/process()
-	if(bee_count < max_bees && prob(5))
+	if(bee_count + length(bee_objects) < max_bees && prob(5))
 		bee_count++
 
 /obj/structure/beehive/wild/proc/send_out_bees()
@@ -1184,7 +1184,7 @@
 	bee_count--
 
 	if(prob(70))
-		B.find_pollination_target()
+		B.forage()
 	else
 		B.wander_behavior = TRUE
 
@@ -1228,9 +1228,19 @@
 	var/mob/living/target_mob = null
 	var/wander_behavior = FALSE
 	var/return_home_timer = 0
+	var/homebound = FALSE
+	var/blocked_steps = 0
+
+/obj/effect/bees/wild/Destroy()
+	home_hive?.bee_objects -= src
+	home_hive = null
+	target_mob = null
+	return ..()
 
 /obj/effect/bees/wild/process()
 	. = ..()
+	if(QDELETED(src))
+		return
 	if(agitated && target_mob)
 		if(get_dist(src, target_mob) > 1)
 			var/turf/T = get_step_towards(src, target_mob)
@@ -1243,35 +1253,48 @@
 			var/turf/T = get_step(src, pick(GLOB.alldirs))
 			Move(T)
 
-		return_home_timer++
+		if(++return_home_timer > 50)
+			wander_behavior = FALSE
+			homebound = TRUE
 
-		if(return_home_timer > 50)
-			return_to_hive()
-
-	if(home_hive && ((agitation_countdown <= 0 && agitated) || stored_pollen > 5))
+	else if(homebound)
 		return_to_hive()
+
+	else if(!target && !pollinating)
+		forage()
+
+/obj/effect/bees/wild/proc/forage()
+	if(stored_pollen <= 5)
+		find_pollination_target()
+	if(!target)
+		homebound = TRUE
 
 /obj/effect/bees/wild/proc/find_pollination_target()
 	var/list/targets = list()
-	for(var/obj/structure/soil/soil in view(10, src))
-		if(!soil.plant)
+	for(var/obj/structure/plant in view(10, src))
+		if(plant.loc == last_pollinated || bad_targets[plant] > world.time)
 			continue
-		targets |= soil
-	for(var/obj/structure/flora/roguegrass/herb/herb in view(10, src))
-		targets |= herb
+		if(istype(plant, /obj/structure/flora/roguegrass/herb))
+			targets += plant
+			continue
+		var/obj/structure/soil/soil = plant
+		if(istype(soil) && soil.plant)
+			targets += soil
 
 	if(targets.len)
 		target = pick(targets)
 
 /obj/effect/bees/wild/return_to_hive()
-	if(!home_hive)
+	if(QDELETED(home_hive))
+		qdel(src)
 		return
 
-	if(get_dist(src, home_hive) > 0)
-		var/turf/T = get_step_towards(src, home_hive)
-		Move(T)
-	else
+	if(get_dist(src, home_hive) <= 1 || blocked_steps >= 30)
 		enter_wild_hive()
+		return
+	if(!Move(get_step_towards(src, home_hive)))
+		blocked_steps++
+		Move(get_step(src, pick(GLOB.alldirs)))
 
 /obj/effect/bees/wild/proc/enter_wild_hive()
 	if(!home_hive)
@@ -1279,7 +1302,6 @@
 
 	// Return bee to hive
 	home_hive.bee_count += bee_count
-	home_hive.bee_objects -= src
 	qdel(src)
 
 /obj/item/reagent_containers/food/snacks/rogue/honey/wild

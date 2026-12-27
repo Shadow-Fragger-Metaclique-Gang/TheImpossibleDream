@@ -227,6 +227,21 @@
 	var/list/cached_damage_standing
 
 GLOBAL_LIST_EMPTY(damage_overlay_cache)
+GLOBAL_LIST_EMPTY(damage_overlay_set_cache)
+
+/proc/add_damage_overlays(list/body, list/legs, list/arms, icon, icon_state, overlay_color, pixel_x, pixel_y)
+	var/key = "[icon]|[icon_state]|[overlay_color]|[pixel_x]|[pixel_y]"
+	var/list/cached = GLOB.damage_overlay_set_cache[key]
+	if(!cached)
+		cached = list(
+			get_cached_damage_overlay(icon, icon_state, DAMAGE_LAYER, overlay_color, pixel_x, pixel_y),
+			get_cached_damage_overlay(icon, "legdam_[icon_state]", LEG_DAMAGE_LAYER, overlay_color, pixel_x, pixel_y),
+			get_cached_damage_overlay(icon, "armdam_[icon_state]", ARM_DAMAGE_LAYER, overlay_color, pixel_x, pixel_y),
+		)
+		GLOB.damage_overlay_set_cache[key] = cached
+	body += cached[1]
+	legs += cached[2]
+	arms += cached[3]
 
 /proc/get_cached_damage_overlay(icon, icon_state, layer, overlay_color, pixel_x = 0, pixel_y = 0)
 	var/key = "[icon]|[icon_state]|[layer]|[overlay_color]|[pixel_x]|[pixel_y]"

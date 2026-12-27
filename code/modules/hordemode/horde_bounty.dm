@@ -46,6 +46,7 @@
 	log_game("Horde pay: [hunter.ckey] [reason], [amount]m due, [paid]m paid, [purse.owed]m carried[purse.account ? "" : ", no account"][body ? "" : ", no body"]")
 	if(paid && body)
 		to_chat(body, span_smallnotice("[paid]m earned ([reason])"))
+		body.playsound_local(null, 'sound/misc/diablo_gold.ogg', 60, FALSE)
 
 /datum/controller/subsystem/horde/proc/settle_purse(datum/horde_purse/purse, reason)
 	var/due = floor(purse.owed)

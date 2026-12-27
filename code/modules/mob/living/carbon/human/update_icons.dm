@@ -92,7 +92,7 @@ There are several things that need to be remembered:
 		overlays_standing[SUNDER_LAYER] = new_fire_overlay
 		apply_overlay(SUNDER_LAYER)
 		return
-	else
+	else if(sunder_light_obj)
 		remove_filter(VHESLYNFIRE_FILTER)
 		remove_overlay(SUNDER_LAYER)
 		QDEL_NULL(sunder_light_obj)
@@ -124,7 +124,7 @@ There are several things that need to be remembered:
 		overlays_standing[SUNDER_LAYER] = new_fire_overlay
 		apply_overlay(SUNDER_LAYER)
 		return
-	else
+	else if(sunder_light_obj)
 		remove_filter(SUNDER_FILTER)
 		remove_overlay(SUNDER_LAYER)
 		QDEL_NULL(sunder_light_obj)
@@ -145,6 +145,9 @@ There are several things that need to be remembered:
 	QUEUE_ICON_UPDATE(PENDING_UPDATE_DAMAGE)
 	update_damage_overlays_real()
 	// [/SURREALIS-EDIT]
+
+/mob/living/carbon/human
+	var/overlaid_skull
 
 /mob/living/carbon/human/proc/update_damage_overlays_real()
 	if(dna.species)
@@ -203,7 +206,8 @@ There are several things that need to be remembered:
 		var/offset_x = offset ? offset[1] : 0
 		var/offset_y = offset ? offset[2] : 0
 		// [/SURREALIS-ADD]
-		if(BP.body_zone == BODY_ZONE_HEAD)
+		if(BP.body_zone == BODY_ZONE_HEAD && BP.skeletonized != overlaid_skull)
+			overlaid_skull = BP.skeletonized
 			update_hair()
 		var/bleed_checker = FALSE
 		var/list/wound_overlays
@@ -229,13 +233,9 @@ There are several things that need to be remembered:
 				var/mutable_appearance/armdam_overlay = mutable_appearance(limb_icon, "armdam_[BP.body_zone]_0[BP.burnstate]", -ARM_DAMAGE_LAYER)
 				armdam_overlays += armdam_overlay
 				*/
-				damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.body_zone]_[BP.brutestate]0", DAMAGE_LAYER, dna.species.blood_color, offset_x, offset_y)
-				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.body_zone]_[BP.brutestate]0", LEG_DAMAGE_LAYER, dna.species.blood_color, offset_x, offset_y)
-				armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.body_zone]_[BP.brutestate]0", ARM_DAMAGE_LAYER, dna.species.blood_color, offset_x, offset_y)
+				add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.body_zone]_[BP.brutestate]0", dna.species.blood_color, offset_x, offset_y)
 			if(BP.burnstate)
-				damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.body_zone]_0[BP.burnstate]", DAMAGE_LAYER, null, offset_x, offset_y)
-				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.body_zone]_0[BP.burnstate]", LEG_DAMAGE_LAYER, null, offset_x, offset_y)
-				armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.body_zone]_0[BP.burnstate]", ARM_DAMAGE_LAYER, null, offset_x, offset_y)
+				add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.body_zone]_0[BP.burnstate]", null, offset_x, offset_y)
 				// [/SURREALIS-EDIT]
 			if(BP.get_bleed_rate())
 				bleed_checker = TRUE
@@ -253,9 +253,7 @@ There are several things that need to be remembered:
 					armdam_overlay.color = BP.bandage.color
 					armdam_overlays += armdam_overlay
 					*/
-					damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.body_zone]_b", DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.body_zone]_b", LEG_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-					armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.body_zone]_b", ARM_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
+					add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.body_zone]_b", BP.bandage.color, offset_x, offset_y)
 					// [/SURREALIS-EDIT]
 			wound_overlays = list()
 			for(var/datum/wound/wound as anything in BP.wounds)
@@ -283,13 +281,9 @@ There are several things that need to be remembered:
 			armdam_overlay.color = BP.bandage.color
 			armdam_overlays += armdam_overlay
 				*/
-				damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.body_zone]_[wound_overlay]", DAMAGE_LAYER, null, offset_x, offset_y)
-				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.body_zone]_[wound_overlay]", LEG_DAMAGE_LAYER, null, offset_x, offset_y)
-				armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.body_zone]_[wound_overlay]", ARM_DAMAGE_LAYER, null, offset_x, offset_y)
+				add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.body_zone]_[wound_overlay]", null, offset_x, offset_y)
 		if(!bleed_checker && BP.bandage)
-			damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.body_zone]_b", DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-			legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.body_zone]_b", LEG_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-			armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.body_zone]_b", ARM_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
+			add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.body_zone]_b", BP.bandage.color, offset_x, offset_y)
 				// [/SURREALIS-EDIT]
 		if(BP.aux_zone && !((BP.body_zone == BODY_ZONE_CHEST) && hidechest))
 			if(!BP.skeletonized)
@@ -359,27 +353,17 @@ There are several things that need to be remembered:
 			apply_offset(M, used_offset)
 			limb_overlaysc += M
 					*/
-					damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.aux_zone]_[BP.brutestate]0", DAMAGE_LAYER, null, offset_x, offset_y)
-					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.aux_zone]_[BP.brutestate]0", LEG_DAMAGE_LAYER, null, offset_x, offset_y)
-					armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.aux_zone]_[BP.brutestate]0", ARM_DAMAGE_LAYER, null, offset_x, offset_y)
+					add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.aux_zone]_[BP.brutestate]0", null, offset_x, offset_y)
 				if(BP.burnstate)
-					damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.aux_zone]_0[BP.burnstate]", DAMAGE_LAYER, null, offset_x, offset_y)
-					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.aux_zone]_0[BP.burnstate]", LEG_DAMAGE_LAYER, null, offset_x, offset_y)
-					armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.aux_zone]_0[BP.burnstate]", ARM_DAMAGE_LAYER, null, offset_x, offset_y)
+					add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.aux_zone]_0[BP.burnstate]", null, offset_x, offset_y)
 				if(bleed_checker)
 					if(BP.bandage)
-						damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.aux_zone]_b", DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-						legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.aux_zone]_b", LEG_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-						armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.aux_zone]_b", ARM_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
+						add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.aux_zone]_b", BP.bandage.color, offset_x, offset_y)
 				//We got the wound overlays before, it's all good
 				for(var/wound_overlay in wound_overlays)
-					damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.aux_zone]_[wound_overlay]", DAMAGE_LAYER, null, offset_x, offset_y)
-					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.aux_zone]_[wound_overlay]", LEG_DAMAGE_LAYER, null, offset_x, offset_y)
-					armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.aux_zone]_[wound_overlay]", ARM_DAMAGE_LAYER, null, offset_x, offset_y)
+					add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.aux_zone]_[wound_overlay]", null, offset_x, offset_y)
 			if(!bleed_checker && BP.bandage)
-				damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.aux_zone]_b", DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.aux_zone]_b", LEG_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-				armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.aux_zone]_b", ARM_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
+				add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.aux_zone]_b", BP.bandage.color, offset_x, offset_y)
 
 		if(BP.body_zone == BODY_ZONE_CHEST)
 			var/datum/wound/gutwound = BP.has_wound(/datum/wound/slash/disembowel)

@@ -802,10 +802,12 @@
 		used_damage = total_tox
 	if(used_damage < total_oxy)
 		used_damage = total_oxy
+	var/old_health = health
 	health = round(maxHealth - used_damage, DAMAGE_PRECISION)
 	staminaloss = round(total_stamina, DAMAGE_PRECISION)
 	update_stat()
-	update_mobility()
+	if(stat == DEAD ? health != old_health : health <= HEALTH_THRESHOLD_NEARDEATH)
+		update_mobility()
 
 	if(stat == SOFT_CRIT)
 		add_movespeed_modifier(MOVESPEED_ID_CARBON_SOFTCRIT, TRUE, multiplicative_slowdown = SOFTCRIT_ADD_SLOWDOWN)

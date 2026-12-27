@@ -1,13 +1,6 @@
-/particles/smoke/burning/plume
-	name = "plume"
-	count = 4
-	spawning = 0.0125
-	scale = list(0.8, 0.8)
-
 /obj/effect/hotspot
 	light_outer_range = 2
 	alpha = 160
-	var/static/particles/smoke/burning/plume/plume = new
 
 /obj/effect/hotspot/Initialize(mapload, starting_volume, starting_temperature, life, mob/living/culprit)
 	if(lit_by_neighbor())
@@ -21,7 +14,6 @@
 		change_firelevel(firelevel)
 
 /obj/effect/hotspot/Destroy()
-	particles = null
 	pass_on_light()
 	return ..()
 
@@ -44,7 +36,6 @@
 	if(firelevel < 0)
 		if(was_embers)
 			return
-		particles = null
 		icon_state = "1"
 		color = "#b03a12"
 		transform = matrix(1, 0, 0, 0, 0.45, -8)
@@ -60,8 +51,5 @@
 		animate(src, alpha = 160, time = 0)
 		if(!lit_by_neighbor())
 			set_light(initial(light_outer_range))
-	if(firelevel < 2)
-		particles = null
-		return
-	particles = plume
-	animate(src, alpha = 255, time = 0)
+	if(firelevel >= 2)
+		animate(src, alpha = 255, time = 0)

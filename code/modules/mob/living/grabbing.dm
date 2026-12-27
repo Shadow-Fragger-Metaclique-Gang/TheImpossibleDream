@@ -374,7 +374,8 @@
 						to_chat(U, "<span class='warning'>I take [H] hostage.</span>")
 						to_chat(H, "<span class='danger'>[U] takes us hostage!</span>")
 
-						U.swap_hand() // Swaps hand to weapon so you can attack instantly if hostage decides to resist
+						if(U.get_active_held_item() == src)
+							U.swap_hand() // Swaps hand to weapon so you can attack instantly if hostage decides to resist
 
 						U.hostage = H
 						H.hostagetaker = U

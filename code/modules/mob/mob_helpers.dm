@@ -513,6 +513,11 @@
 			if(numb > possible_offhand_intents.len)
 				return
 			else
+				if(!get_inactive_held_item())
+					if(active_hand_index == 1)
+						r_ua_index = numb
+					else
+						l_ua_index = numb
 				if(active_hand_index == 1)
 					r_index = numb
 				else

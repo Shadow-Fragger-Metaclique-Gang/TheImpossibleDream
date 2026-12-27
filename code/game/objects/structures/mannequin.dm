@@ -108,7 +108,7 @@
 			return
 
 /obj/structure/mannequin/attack_hand(mob/living/user)
-	if(istype(user.a_intent, /datum/intent/unarmed/punch))
+	if(istype(user.used_intent, /datum/intent/unarmed/punch))
 		if(!tipped_over)
 			TipOver()
 			return

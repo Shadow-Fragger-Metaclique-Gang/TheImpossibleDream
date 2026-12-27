@@ -95,7 +95,7 @@ GLOBAL_LIST_INIT(threat_spawner_budget_mults, alist(
 /obj/effect/landmark/threatspawner/proc/spawn_threats(area/AR, datum/threat_region/TR)
 	var/list/possible_targets = list()
 	for(var/turf/T in RANGE_TURFS(spawn_range, loc))
-		if(!istype(T, /turf/open/floor) || istype(AR, /area/rogue/indoors))
+		if(!istype(T, /turf/open/floor) || T.radiant_heat || istype(AR, /area/rogue/indoors))
 			continue
 		var/valid_turf = TRUE
 		for(var/atom/movable/AM in T.contents)

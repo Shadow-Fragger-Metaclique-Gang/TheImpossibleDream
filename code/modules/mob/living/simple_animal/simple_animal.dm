@@ -1311,6 +1311,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 /mob/living/simple_animal/Life()
 	if(!client && can_have_ai && (AIStatus == AI_Z_OFF || AIStatus == AI_OFF))
 		return
+	if(!client && stat == CONSCIOUS && ai_current_status() == AI_STATUS_IDLE && !has_idle_upkeep())
+		return
 	. = ..()
 	if(.)
 		if(food > 0)
@@ -1321,6 +1323,9 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 			if(pooprog >= 100)
 				pooprog = 0
 				poop()
+
+/mob/living/simple_animal/proc/has_idle_upkeep()
+	return food > 0 || health < maxHealth || blood_volume < BLOOD_VOLUME_NORMAL || length(simple_wounds) || length(simple_embedded_objects)
 
 /mob/living/simple_animal/proc/poop()
 	if(pooptype)

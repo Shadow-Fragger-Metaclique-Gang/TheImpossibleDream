@@ -6,7 +6,7 @@
 */
 /mob/living/carbon/UnarmedAttack(atom/A, proximity, params)
 
-	if(!has_active_hand()) //can't attack without a hand.
+	if(!has_active_hand() && !has_hand_for_held_index(used_hand)) //can't attack without a hand.
 		to_chat(src, span_warning("I lack working hands."))
 		return
 
