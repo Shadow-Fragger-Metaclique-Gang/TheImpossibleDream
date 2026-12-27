@@ -16,7 +16,6 @@
 	slot_flags = ITEM_SLOT_MOUTH
 	dropshrink = 0.2
 	drop_sound = 'sound/foley/coinphy (1).ogg'
-	pickup_sound = 'sound/foley/coin_pickup.ogg'
 	sellprice = 0
 	static_price = TRUE
 	simpleton_price = TRUE
@@ -81,7 +80,7 @@
 		user.update_inv_hands()
 	if(G.quantity <= 0)
 		qdel(G)
-	playsound(loc, 'sound/foley/coin_pickup.ogg', 100, TRUE, -2)
+	playsound(loc, 'sound/foley/coins1.ogg', 100, TRUE, -2)
 
 /obj/item/roguecoin/attack_right(mob/user)
 	if(user.get_active_held_item())

@@ -833,7 +833,7 @@
 
 /mob/living/do_attack_animation(atom/A, visual_effect_icon, obj/item/used_item, no_effect, item_animation_override = null, datum/intent/used_intent, simplified = TRUE)
 	if(!used_item)
-		used_item = get_active_held_item()
+		used_item = get_item_for_held_index(get_acting_hand_index())
 	if(!used_intent)
 		used_intent = src.used_intent
 	if(!istype(used_intent, /datum/intent))
