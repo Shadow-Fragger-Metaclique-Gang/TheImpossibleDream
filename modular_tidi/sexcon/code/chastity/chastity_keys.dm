@@ -41,7 +41,7 @@
 		return
 	user.visible_message(span_warning("[user] strains with fierce intent and shatters [src] in [user.p_their()] grasp!"), \
 		span_warning("I strain with fierce intent, forcing [src] to shatter in my grasp!"))
-	playsound(get_turf(user), 'sound/foley/doors/lockrattle.ogg', 100, TRUE)
+	playsound(user, 'sound/foley/doors/lockrattle.ogg', 100, TRUE)
 	qdel(src)
 
 /obj/item/roguekey/chastity/attack(mob/M, mob/user, def_zone)

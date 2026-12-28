@@ -37,7 +37,7 @@
 	user.visible_message(span_notice("[user] unfolds the letter and accepts its seal."), \
 		span_notice("I claim the rights of Citizenry and Burghership granted by this letter."))
 	ADD_TRAIT(user, TRAIT_RESIDENT, TRAIT_CITIZENRY_LETTER)
-	playsound(get_turf(user), 'sound/misc/gold_license.ogg', 60, FALSE, -1)
+	playsound(user, 'sound/misc/gold_license.ogg', 60, FALSE, -1)
 	qdel(src)
 
 #undef TRAIT_CITIZENRY_LETTER

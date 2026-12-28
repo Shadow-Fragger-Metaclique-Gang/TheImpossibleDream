@@ -53,8 +53,6 @@
 
 /obj/item/reagent_containers/food/snacks/fish/Initialize(mapload)
 	. = ..()
-	if(!dead)
-		START_PROCESSING(SSobj, src)
 	apply_traits()
 	update_size_and_weight()
 	RegisterSignal(src, COMSIG_AFTER_STORAGE_REMOVE, PROC_REF(dive))
@@ -149,31 +147,18 @@
 		var/mob/living/L = user
 		if(!(L.mobility_flags & MOBILITY_PICKUP))
 			return
+	if(!dead)
+		return try_grab(user)
 	user.changeNext_move(CLICK_CD_INTENTCAP)
-	if(dead)
-		..()
-	else
-		if(isturf(user.loc))
-			src.forceMove(user.loc)
-		to_chat(user, span_warning("Too slippery!"))
-		return
-
-/obj/item/reagent_containers/food/snacks/fish/process()
-	if(!isturf(loc)) //no floating out of bags
-		return
-	if(prob(50) && !dead)
-		dir = pick(NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST)
-		step(src, dir)
+	..()
 
 /obj/item/reagent_containers/food/snacks/fish/Destroy()
-	STOP_PROCESSING(SSobj, src)
+	stop_swimming()
 	. = ..()
 
 /obj/item/reagent_containers/food/snacks/fish/deconstruct()
 	if(!dead)
-		dead = TRUE
-//		icon_state = "[icon_state]"
-		STOP_PROCESSING(SSobj, src)
+		stop_swimming()
 		return 1
 
 /obj/item/reagent_containers/food/snacks/fish/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
@@ -186,11 +171,21 @@
 		SEND_GLOBAL_SIGNAL(COMSIG_GLOBAL_FISH_RELEASED, type, rarity_rank)
 		visible_message("<span class='warning'>[src] dives into \the [loc] and disappears!</span>")
 		qdel(src)
+		return
+	var/turf/open/transparent/openspace/surface = loc
+	var/turf/open/floor/rogue/water_bed/bed = istype(surface) ? surface.swim_bed() : loc
+	if(!istype(bed) || !bed.holds_fish())
+		return
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOBAL_FISH_RELEASED, type, rarity_rank)
+	visible_message(span_warning("[src] dives into the water!"))
+	forceMove(bed)
+	start_swimming()
 
 /obj/item/reagent_containers/food/snacks/fish/salmon
 	name = "salmon"
 	desc = "The king of freshwater fish. They swim up rivers, pass weirs and traps and all kinds of obstacles, so they may lay their spawn, which is said to occur in the month of Xylix, and then swim out to the sea before winter. Any who are left behind are barely fit for eating, but those who make it to the sea are delicious and in abundance. A popular delicacy in Daftsmarch and Hagenstead, where many of their rivers are home to them. Up north in Rockhill and Rosawood, trout which are similar to them are more common."
 	icon_state = "salmon"
+	sprite_faces = EAST
 	fish_id = "salmon"
 	average_size = 7
 	average_weight = 8
@@ -804,6 +799,7 @@
 /obj/item/reagent_containers/food/snacks/fish/sturgeon
 	name = "sturgeon"
 	icon_state = "sturgeon"
+	sprite_faces = EAST
 	desc = "The sturgeon is a massive freshwater fish, known for its many scales, which alone of all fishes are said to grow turned towards the head. In the older daes, a sturgeon was brought to the Grand Duke's table by servants crowned with Calendula or Azurosa, with a piper walking before it. Nowadays, sturgeon are very hard to find in the rivers of Azuria, for surely our ancestors have eaten all of them. It is the most noble of all fish, with abundant, delicious and clean flesh. In the yil 1414, the sturgeon was declared a royal fish, and it is said that all sturgeon that land in Azuria are the property of the Grand Duke. But enforcement is evidently quite spotty."
 	fish_id = "sturgeon"
 	average_size = 10

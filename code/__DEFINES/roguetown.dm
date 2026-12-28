@@ -496,7 +496,6 @@ GLOBAL_LIST_EMPTY(round_join_times)
 #define CTAG_DISABLED		"CAT_DISABLED"		// Disabled, aka don't make it fuckin APPEAR
 #define CTAG_PILGRIM		"CAT_PILGRIM"			// Pilgrim classes
 #define CTAG_ADVENTURER	"CAT_ADVENTURER"		// Adventurer classes
-#define CTAG_TOWNER		"CAT_TOWNER"			// Villager class - Villagers can use it
 #define CTAG_LAMPLIGHTER	"CAT_LAMPLIGHTER"	// Lamplighter classes
 #define CTAG_ANTAG			"CAT_ANTAG"			// Antag class - results in an antag
 #define CTAG_BANDIT			"CAT_BANDIT"		// Bandit class - Tied to the bandit antag really
@@ -618,20 +617,14 @@ GLOBAL_LIST_EMPTY(round_join_times)
 #define CLASS_CAT_WARRIOR "Warrior"
 #define CLASS_CAT_TRADER "Trader"
 #define CLASS_CAT_NOMAD "Nomad"
+#define CLASS_CAT_TRADESMAN "Skilled Tradesman"
+#define CLASS_CAT_PEASANT "Peasant"
 
 //Wretch categories
 #define CLASS_CAT_ACCURSED "Accursed"
 #define CLASS_CAT_BATTLEMAGE "Battlemage"
 
 //Mercenary categories
-#define CLASS_CAT_ETRUSCA "Etrusca"
-#define CLASS_CAT_GRENZELHOFT "Grenzelhoft"
-#define CLASS_CAT_NALEDI "Naledi"
-#define CLASS_CAT_RANESHENI "Ranesheni"
-#define CLASS_CAT_AAVNR "Aavnr"
-#define CLASS_CAT_GRONN "Gronn"
-#define CLASS_CAT_OTAVA "Otava"
-#define CLASS_CAT_KAZENGUN "Kazengun"
 #define CLASS_CAT_RACIAL "Race Exclusive" //Used for black oaks, grudgebearer dwarves, etc.
 
 //Migrant categories

@@ -59,6 +59,8 @@
  * * thing - a value to set the blackboard key to.
  */
 /datum/behavior_tree/node/parallel/root/proc/set_blackboard_key(key, thing)
+	if(order_locks(key) && thing != ordered_target)
+		return
 	// Assume it is an error when trying to set a value overtop a list
 	if(islist(blackboard[key]) && !islist(thing))
 		CRASH("set_blackboard_key attempting to set a blackboard value to key [key] when it's a list!")
@@ -197,6 +199,8 @@
  * * key - A blackboard key
  */
 /datum/behavior_tree/node/parallel/root/proc/clear_blackboard_key(key)
+	if(order_locks(key) && blackboard[key] == ordered_target)
+		return
 	CLEAR_AI_DATUM_TARGET(blackboard[key], key)
 	blackboard[key] = null
 	mirror_key(key)

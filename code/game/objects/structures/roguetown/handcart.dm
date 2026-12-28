@@ -86,7 +86,7 @@
 			if(!do_after(user, 2 SECONDS, target = src))
 				return FALSE
 			if(put_in(O))
-				playsound(loc, 'sound/foley/cartadd.ogg', 100, FALSE, -1)
+				playsound(src, 'sound/foley/cartadd.ogg', 100, FALSE, -1)
 			return TRUE
 		return ..()
 	if(user.used_intent.type == INTENT_HELP || user.used_intent.type == /datum/intent/grab/move)
@@ -114,7 +114,7 @@
 			if(scoop_from_turf(get_turf(O)))
 				play_sound = TRUE
 		if(play_sound)
-			playsound(loc, 'sound/foley/cartadd.ogg', 100, FALSE, -1)
+			playsound(src, 'sound/foley/cartadd.ogg', 100, FALSE, -1)
 
 /obj/structure/handcart/should_click_on_mouse_up(atom/original_object)
 	return original_object == src
@@ -122,7 +122,7 @@
 /obj/structure/handcart/MiddleClick(mob/user, params)
 	user.changeNext_move(CLICK_CD_MELEE)
 	if(scoop_from_turf(get_turf(src)))
-		playsound(loc, 'sound/foley/cartadd.ogg', 100, FALSE, -1)
+		playsound(src, 'sound/foley/cartadd.ogg', 100, FALSE, -1)
 
 /**
  * Scoops every cart-loadable thing (items + whitelisted structures like kegs)
@@ -180,13 +180,13 @@
 		upgrade_level = brace.ulevel
 		qdel(brace)
 		manage_upgrade()
-		playsound(loc, 'sound/foley/cartadd.ogg', 100, FALSE, -1)
+		playsound(src, 'sound/foley/cartadd.ogg', 100, FALSE, -1)
 		return
 	if(!user.cmode)
 		if(!insertion_allowed(I))
 			return
 		if(put_in(I, user))
-			playsound(loc, 'sound/foley/cartadd.ogg', 100, FALSE, -1)
+			playsound(src, 'sound/foley/cartadd.ogg', 100, FALSE, -1)
 		return
 	..()
 
@@ -279,7 +279,7 @@
 	if(length(contained_items))
 		dump_contents()
 		visible_message(span_info("[user] dumps out \the [src]!"))
-		playsound(loc, 'sound/foley/cartdump.ogg', 100, FALSE, -1)
+		playsound(src, 'sound/foley/cartdump.ogg', 100, FALSE, -1)
 	update_icon()
 
 /obj/structure/handcart/proc/insertion_allowed(atom/movable/AM)

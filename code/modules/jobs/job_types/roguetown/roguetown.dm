@@ -5,36 +5,11 @@
 /datum/job/roguetown/New()
 	. = ..()
 	if(give_bank_account)
-		for(var/X in GLOB.peasant_positions)
-			peopleiknow += X
-			peopleknowme += X
-		for(var/X in GLOB.burgher_positions)
-			peopleiknow += X
-			peopleknowme += X
-		for(var/X in GLOB.atc_positions)
-			peopleiknow += X
-			peopleknowme += X
-		for(var/X in GLOB.church_positions)
-			peopleiknow += X
-			peopleknowme += X
-		for(var/X in GLOB.retinue_positions)
-			peopleiknow += X
-			peopleknowme += X
-		for(var/X in GLOB.garrison_positions)
-			peopleiknow += X
-			peopleknowme += X
-		for(var/X in GLOB.noble_positions)
-			peopleiknow += X
-			peopleknowme += X
-		for(var/X in GLOB.courtier_positions)
-			peopleiknow += X
-			peopleknowme += X
-		for(var/X in GLOB.sidefolk_positions)
-			peopleiknow += X
-			peopleknowme += X
-		for(var/X in GLOB.inquisition_positions)
-			peopleiknow += X
-			peopleknowme += X
+		peopleiknow += get_town_positions()
+		peopleknowme += get_town_positions()
+
+/proc/get_town_positions()
+	return GLOB.peasant_positions + GLOB.burgher_positions + GLOB.atc_positions + GLOB.church_positions + GLOB.retinue_positions + GLOB.garrison_positions + GLOB.noble_positions + GLOB.courtier_positions + GLOB.sidefolk_positions + GLOB.inquisition_positions
 
 /datum/outfit/job/roguetown
 	uniform = null

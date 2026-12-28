@@ -17163,9 +17163,6 @@
 /obj/structure/chair/wood/rogue{
 	dir = 4
 	},
-/obj/effect/landmark/start/mercenary{
-	dir = 4
-	},
 /turf/open/floor/carpet/inn,
 /area/rogue/indoors/town/tavern)
 "hKv" = (
@@ -27406,9 +27403,6 @@
 /area/rogue/indoors/town/magician/marsh)
 "moB" = (
 /obj/structure/chair/wood/rogue{
-	dir = 8
-	},
-/obj/effect/landmark/start/mercenary{
 	dir = 8
 	},
 /turf/open/floor/carpet/inn,
@@ -43965,7 +43959,6 @@
 /turf/closed/wall/mineral/rogue/decowood,
 /area/rogue/indoors/town/dwarfin)
 "tTm" = (
-/obj/effect/landmark/start/mercenarylate,
 /obj/structure/bars/grille,
 /obj/effect/landmark/latejoin,
 /turf/open/transparent/openspace,

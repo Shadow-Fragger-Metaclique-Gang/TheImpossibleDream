@@ -2,6 +2,12 @@
 	. = ..()
 	nav_mark_dirty(.)
 
+/turf/open/floor/rogue/wear_surface(path)
+	. = ..()
+	var/turf/look = path
+	map_tint = initial(look.map_tint)
+	nav_mark_dirty(src)
+
 /atom/set_opacity(new_opacity)
 	. = ..()
 	nav_mark_dirty(get_turf(src))
@@ -38,6 +44,10 @@
 	var/turf/old_turf = get_turf(src)
 	. = ..()
 	nav_mark_dirty(old_turf)
+
+/obj/item/roguemachine/navigator/horde/Initialize(mapload)
+	. = ..()
+	nav_mark_dirty(loc)
 
 /obj/structure/set_climbable(new_climbable)
 	. = ..()

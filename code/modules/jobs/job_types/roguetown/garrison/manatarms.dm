@@ -518,7 +518,7 @@
 /datum/emote/living/standard_position/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
 	if(do_after(user, 6 SECONDS)) // SCORE SOME GOALS!!!
-		playsound(user.loc, 'sound/combat/shieldraise.ogg', 100, FALSE, -1)
+		playsound(user, 'sound/combat/shieldraise.ogg', 100, FALSE, -1)
 		if(.)
 			for(var/mob/living/carbon/human/L in viewers(7, user))
 				if(HAS_TRAIT(L, TRAIT_GUARDSMAN))
@@ -541,7 +541,7 @@
 /datum/emote/living/standard_rally/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
 	if(do_after(user, 8 SECONDS)) // COME ON!!!
-		playsound(user.loc, 'sound/combat/shieldraise.ogg', 100, FALSE, -1)
+		playsound(user, 'sound/combat/shieldraise.ogg', 100, FALSE, -1)
 		if(.)
 			// gives them a rallying message, but doesn't reveal a location. gives antags some leeway
 			// [SURREALIS-EDIT] - LORE

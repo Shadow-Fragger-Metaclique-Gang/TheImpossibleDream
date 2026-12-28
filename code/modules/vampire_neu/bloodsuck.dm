@@ -39,7 +39,7 @@
 	victim.blood_volume = max(victim.blood_volume - 5, 0)
 	victim.handle_blood()
 
-	playsound(loc, 'sound/misc/drink_blood.ogg', vol = 50, vary = FALSE, extrarange = -4, ignore_walls = FALSE, quiet = TRUE)
+	playsound(src, 'sound/misc/drink_blood.ogg', vol = 50, vary = FALSE, extrarange = -4, ignore_walls = FALSE, quiet = TRUE)
 
 	SEND_SIGNAL(src, COMSIG_LIVING_DRINKED_LIMB_BLOOD, victim)
 	victim.visible_message(span_danger("[src] drinks from [victim]'s [parse_zone(sublimb_grabbed)]!"), \
@@ -74,6 +74,7 @@
 	// some code witchcraft for blood ingest transfer, fuck sake
 	var/blood_amount = max(1, round(BLOOD_VOLUME_MAXIMUM * 0.01))
 	blood_amount = min(blood_amount, victim.blood_volume)
+	victim.start_harm(src, "bloodsucking")
 	victim.blood_volume = max(victim.blood_volume - blood_amount, 0)
 	victim.handle_blood()
 	var/datum/reagents/temp = new(blood_amount)
@@ -124,6 +125,7 @@
 			if(VVictim.generation > VDrinker.generation)
 				VDrinker.generation = VVictim.generation
 			VDrinker.research_points += VVictim.research_spent
+			victim.start_harm(src, "bloodsucking")
 			victim.death()
 			victim.adjustBruteLoss(-50, TRUE)
 			victim.adjustFireLoss(-50, TRUE)
@@ -133,6 +135,7 @@
 		else if(victim.blood_volume < BLOOD_VOLUME_SURVIVE && victim.stat != DEAD)
 			to_chat(src, span_warning("This sad sacrifice for your own pleasure affects something deep in your mind."))
 			AdjustMasquerade(-1)
+			victim.start_harm(src, "bloodsucking")
 			victim.death()
 			return
 

@@ -11,7 +11,7 @@
 	mechanics_explanations = list(
 		"Can take flight with the Harpy Flight ability, but only while wearing no armor. Taking off drops whatever is held and bares the talons, which act as a two-handed weapon.",
 		"Flight costs stamina every second (less with higher Athletics, and double while carrying someone). Flight ends when stamina runs out, when knocked over, buckled, grabbed by someone else, or when the talons are dropped.",
-		"While flying, the Fly Up and Fly Down keybinds (Page Up / Page Down by default) change elevation. Flying harpies ignore terrain slowdown, stay dry over water, and pass over tables, racks and railings.",
+		"While flying, the Fly or Swim Up and Fly or Swim Down keybinds (Page Up / Page Down by default) change elevation. Flying harpies ignore terrain slowdown, stay dry over water, and pass over tables, racks and railings.",
 		"Using the talon grab intent on someone while flying snatches them up to be carried. Using the talons in hand lets them go.",
 		"Can sing without an instrument through the Harpy's Song ability.",
 		"Cannot wear shoes. Their feet are covered by a tough hide that mends while they sleep.",
@@ -460,12 +460,12 @@
 /datum/status_effect/debuff/harpy_flight/on_apply()
 	. = ..()
 	harpy = owner
-	animate(harpy, pixel_y = harpy.pixel_y + 3, time = 6, loop = -1) // thank you shadowdeath6
+	animate(harpy, pixel_y = harpy.pixel_y + 3, time = 6, loop = -1, tag = "harpy_flight") // thank you shadowdeath6
 	animate(pixel_y = harpy.pixel_y - 3, time = 6) // thank you oog
 	harpy.drop_all_held_items()
 	if(istype(harpy_wings))
 		harpy.put_in_hands(harpy_wings.get_talons(), FALSE, FALSE, TRUE)
-	harpy.movement_type = (harpy.movement_type & ~GROUND) | FLYING
+	harpy.setMovetype((harpy.movement_type & ~GROUND) | FLYING)
 	passtable_on(harpy, id)
 	harpy.remove_movespeed_modifier(MOVESPEED_ID_LIVING_TURF_SPEEDMOD)
 	harpy.add_movespeed_modifier(MOVESPEED_ID_HARPY_FLIGHT, TRUE, 100, override = TRUE, multiplicative_slowdown = 0.3)
@@ -477,7 +477,7 @@
 		return
 	var/mob/buckled_rider = harpy.buckled_mobs[1]
 	buckled_mob = WEAKREF(buckled_rider)
-	buckled_rider.movement_type |= FLYING
+	buckled_rider.setMovetype(buckled_rider.movement_type | FLYING)
 
 /datum/status_effect/debuff/harpy_flight/tick()
 	. = ..()
@@ -516,18 +516,18 @@
 	if(harpy.pulling)
 		harpy.stop_pulling()
 	harpy.remove_status_effect(/datum/status_effect/debuff/flight_sound_loop)
-	harpy.movement_type = (harpy.movement_type & ~FLYING) | GROUND
+	harpy.setMovetype((harpy.movement_type & ~FLYING) | GROUND)
 	passtable_off(harpy, id)
 	harpy.remove_movespeed_modifier(MOVESPEED_ID_HARPY_FLIGHT)
 	harpy.flying = FALSE
 	remove_signals()
-	animate(harpy)
+	animate(harpy, tag = "harpy_flight")
 	REMOVE_TRAIT(harpy, TRAIT_SPELLCOCKBLOCK, TRAIT_STATUS_EFFECT)
 	for(var/obj/item/rogueweapon/huntingknife/idagger/harpy_talons/talons in harpy.held_items)
 		harpy.dropItemToGround(talons, TRUE)
 	var/mob/living/buckled_rider = buckled_mob?.resolve()
 	if(!isnull(buckled_rider))
-		buckled_rider.movement_type &= ~FLYING
+		buckled_rider.setMovetype(buckled_rider.movement_type & ~FLYING)
 	buckled_mob = null
 	var/turf/tile_under_harpy = get_turf(harpy)
 	tile_under_harpy?.zFall(harpy)
@@ -584,7 +584,7 @@
 	if(isnull(M))
 		return
 	buckled_mob = WEAKREF(M)
-	M.movement_type |= FLYING
+	M.setMovetype(M.movement_type | FLYING)
 
 /// Updates flight when a mob is unbuckled as a harpy is already in flight
 /datum/status_effect/debuff/harpy_flight/proc/harpy_mob_unbuckle(datum/source, mob/living/M, force = FALSE)
@@ -593,7 +593,7 @@
 	buckled_mob = null
 	if(isnull(unbuckling_mob))
 		return
-	unbuckling_mob.movement_type &= ~FLYING
+	unbuckling_mob.setMovetype(unbuckling_mob.movement_type & ~FLYING)
 	var/turf/tile_under_rider = get_turf(unbuckling_mob)
 	if(tile_under_rider)
 		INVOKE_ASYNC(tile_under_rider, TYPE_PROC_REF(/turf, zFall), unbuckling_mob) // landing can sleep, and this is a signal handler
@@ -616,9 +616,9 @@
 /datum/status_effect/debuff/harpy_passenger/on_apply()
 	. = ..()
 	passenger = owner
-	animate(passenger, pixel_y = passenger.pixel_y + 3, time = 6, loop = -1) // thank you shadowdeath6
+	animate(passenger, pixel_y = passenger.pixel_y + 3, time = 6, loop = -1, tag = "harpy_flight") // thank you shadowdeath6
 	animate(pixel_y = passenger.pixel_y - 3, time = 6) // thank you oog
-	passenger.movement_type |= FLYING
+	passenger.setMovetype(passenger.movement_type | FLYING)
 	passenger.drop_all_held_items() // think fast chucklenuts
 	passenger.put_in_hands(new /obj/item/harpy_leg, TRUE, FALSE, TRUE)
 
@@ -631,13 +631,13 @@
 /datum/status_effect/debuff/harpy_passenger/on_remove()
 	. = ..()
 	passenger = owner
-	animate(passenger)
+	animate(passenger, tag = "harpy_flight")
 	for(var/obj/item/harpy_leg/I in passenger.held_items)
 		qdel(I)
 	if(passenger.pulledby)
 		harpy = passenger.pulledby
 		harpy.stop_pulling()
-	passenger.movement_type &= ~FLYING
+	passenger.setMovetype(passenger.movement_type & ~FLYING)
 	var/turf/tile_under_passenger = get_turf(passenger)
 	tile_under_passenger?.zFall(passenger)
 
@@ -894,7 +894,7 @@
 	user.visible_message(span_notice("[user] sharpens [W]!"))
 	W.add_bintegrity(12, user)
 	if(prob(35))
-		var/datum/effect_system/spark_spread/S = new()
+		var/datum/effect_system/spark_spread/tinder/S = new()
 		var/turf/front = get_step(user, user.dir)
 		S.set_up(1, 1, front)
 		S.start()
@@ -1124,30 +1124,50 @@
 /datum/keybinding/mob/fly_up
 	hotkey_keys = list("Northeast")
 	name = "fly_up"
-	full_name = "Fly Up"
-	description = "While flying as a harpy, rise to the level above."
+	full_name = "Fly or Swim Up"
+	description = "Rise to the level above while flying, or swim up to the surface."
 	category = CATEGORY_HUMAN
 
 /datum/keybinding/mob/fly_up/down(client/user)
-	return harpy_fly_vertical(user.mob, UP)
+	var/mob/living/L = user.mob
+	return isliving(L) && L.move_vertically(UP)
 
 /datum/keybinding/mob/fly_down
 	hotkey_keys = list("Southeast")
 	name = "fly_down"
-	full_name = "Fly Down"
-	description = "While flying as a harpy, descend to the level below."
+	full_name = "Fly or Swim Down"
+	description = "Descend to the level below while flying, or dive under the water."
 	category = CATEGORY_HUMAN
 
 /datum/keybinding/mob/fly_down/down(client/user)
-	return harpy_fly_vertical(user.mob, DOWN)
+	var/mob/living/L = user.mob
+	return isliving(L) && L.move_vertically(DOWN)
+
+/mob/living/proc/move_vertically(direction)
+	if(world.time < next_move || stat != CONSCIOUS || buckled || incapacitated(ignore_restraints = TRUE))
+		return FALSE
+	if(flying && ishuman(src))
+		return harpy_fly_vertical(src, direction)
+	if(movement_type & FLYING)
+		return fly_vertically(direction)
+	if(swim_vertically(direction))
+		return TRUE
+	if(isharpy(src))
+		to_chat(src, span_red("I'm not flying!"))
+		return TRUE
+	return FALSE
+
+/mob/living/proc/fly_vertically(direction)
+	if(pulledby)
+		to_chat(src, span_notice("I can't fly away while being grabbed!"))
+		return TRUE
+	if(zMove(direction, TRUE))
+		changeNext_move(CLICK_CD_MELEE)
+		to_chat(src, span_notice("I fly [direction == UP ? "up" : "down"]."))
+	return TRUE
 
 /// Moves a flying harpy (and whoever it carries) one z-level up or down.
 /proc/harpy_fly_vertical(mob/living/carbon/human/C, direction)
-	if(!ishuman(C))
-		return FALSE
-	if(!C.flying)
-		to_chat(C, span_red("I'm not flying!"))
-		return TRUE
 	var/turf/destination = get_step_multiz(C, direction)
 	if(!C.canZMove(direction, destination))
 		to_chat(C, span_red("I can't fly [direction == UP ? "up" : "down"] there!!"))
@@ -1156,16 +1176,8 @@
 	var/mob/living/carried = isliving(C.pulling) ? C.pulling : null
 	var/athletics_skill = max(C.get_skill_level(/datum/skill/misc/athletics), SKILL_LEVEL_NOVICE)
 	var/stamina_cost = round(10 - athletics_skill, 1)
-	var/time_taken = 1.5 SECONDS
 	if(carried)
 		stamina_cost *= 2
-		time_taken *= 2
-
-	if(!do_after(C, time_taken, extra_checks = CALLBACK(C, TYPE_PROC_REF(/mob/living/carbon/human, can_keep_flying_vertical), carried)))
-		return TRUE
-	if(!C.canZMove(direction, destination))
-		to_chat(C, span_red("I can't fly [direction == UP ? "up" : "down"] there!!"))
-		return TRUE
 
 	if(carried)
 		carried.forceMove(destination)
@@ -1178,15 +1190,9 @@
 			if(istype(grab))
 				grab.icon_state = null
 	C.stamina_add(stamina_cost)
+	C.changeNext_move(CLICK_CD_MELEE)
 	to_chat(C, span_notice("I fly [direction == UP ? "upwards" : "downwards"]."))
 	return TRUE
-
-/mob/living/carbon/human/proc/can_keep_flying_vertical(mob/living/carried)
-	if(!flying)
-		return FALSE
-	if(!carried)
-		return TRUE
-	return !QDELETED(carried) && pulling == carried
 
 /obj/structure/fluff/railing/flown_over(atom/movable/mover)
 	if(isliving(mover))

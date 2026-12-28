@@ -30,6 +30,7 @@
 
 	addtimer(CALLBACK(src, PROC_REF(do_after_login)), 4 SECONDS)
 	new_player_panel()
+	SShorde.greet_lobby(src)
 
 	if(client)
 		client.playtitlemusic()

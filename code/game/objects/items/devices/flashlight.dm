@@ -149,8 +149,8 @@
 	flags_1 = null
 	possible_item_intents = list(/datum/intent/use, /datum/intent/hit)
 	slot_flags = ITEM_SLOT_HIP
-	//remove the = null to re-add the torch crackle sounds. (???? what the fuck)
-	var/datum/looping_sound/torchloop/soundloop = null
+	/// Mob receiving this torch's carried ambience
+	var/mob/last_carrier
 	//added for torch burnout
 	var/should_self_destruct = TRUE
 	max_integrity = 50
@@ -178,15 +178,39 @@
 /obj/item/flashlight/flare/torch/Initialize(mapload)
 	GLOB.weather_act_upon_list += src
 	. = ..()
-	if(soundloop)
-		soundloop = new(src, FALSE)
 	if(istype(loc, /obj/machinery/light/rogue/torchholder))
 		light_system = STATIC_LIGHT
 
 
 /obj/item/flashlight/flare/torch/Destroy()
 	GLOB.weather_act_upon_list -= src
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/torch)
+	if(last_carrier)
+		SSpoint_ambience.clear_self_source(last_carrier, src)
+		last_carrier = null
 	. = ..()
+
+/**
+ * Updates the torch's private ambience source for its carrier.
+ *
+ * Loose torches are never indexed. A torch placed in a sconce is heard through the sconce's source
+ * instead.
+ */
+/obj/item/flashlight/flare/torch/proc/update_point_ambience()
+	var/lit = on && !QDELETED(src)
+	var/mob/carrier = (lit && ismob(loc)) ? loc : null
+	if(last_carrier && last_carrier != carrier)
+		SSpoint_ambience.clear_self_source(last_carrier, src, lit)
+	last_carrier = carrier
+	if(carrier)
+		SSpoint_ambience.set_self_source(carrier, src)
+	// The carrier or sconce supplies the sound. The torch itself must not remain in the source
+	// index
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/torch)
+
+/obj/item/flashlight/flare/torch/Moved(atom/OldLoc, Dir, Forced = FALSE)
+	. = ..()
+	update_point_ambience()
 
 /obj/item/flashlight/flare/torch/process()
 	open_flame(heat)
@@ -233,10 +257,9 @@
 
 /obj/item/flashlight/flare/torch/turn_off()
 	playsound(src.loc, 'sound/items/firesnuff.ogg', 100)
-	if(soundloop)
-		soundloop.stop()
 	STOP_PROCESSING(SSobj, src)
 	..()
+	update_point_ambience()
 	if(ismob(loc))
 		var/mob/M = loc
 		M.update_inv_hands()
@@ -251,8 +274,7 @@
 			damtype = BURN
 			update_brightness()
 			force = on_damage
-			if(soundloop)
-				soundloop.start()
+			update_point_ambience()
 			if(ismob(loc))
 				var/mob/M = loc
 				M.update_inv_hands()
@@ -333,6 +355,12 @@
 	extinguishable = FALSE
 	weather_resistant = TRUE
 	experimental_onhip = FALSE //Looks a little wonky due to how belts overlay with hip items. Reenable if you wish, but be mindful of that fact.
+
+/// Lampterns do not use the torch crackle when lit or carried
+/obj/item/flashlight/flare/torch/lantern/update_point_ambience()
+	if(last_carrier)
+		SSpoint_ambience.clear_self_source(last_carrier, src)
+		last_carrier = null
 
 /obj/item/flashlight/flare/torch/lantern/afterattack(atom/movable/A, mob/user, proximity)
 	. = ..()
@@ -419,7 +447,7 @@
 		user.adjust_fire_stacks(5)
 		user.ignite_mob()
 		user.Stun(40)
-		playsound(get_turf(user), 'sound/magic/ahh2.ogg', 100)
+		playsound(user, 'sound/magic/ahh2.ogg', 100)
 	..()
 
 /obj/item/flashlight/flare/torch/lantern/copper
@@ -478,7 +506,7 @@
 		user.visible_message(span_notice("[user] inserts a candle into [src]."), \
 							span_notice("I insert a candle into [src]."))
 		if(do_after(user, 2 SECONDS))
-			playsound(get_turf(user), 'sound/foley/dropsound/food_drop.ogg', 60, TRUE, -1)
+			playsound(user, 'sound/foley/dropsound/food_drop.ogg', 60, TRUE, -1)
 			fuel += 120 MINUTES
 			var/obj/item/candle/yellow/C = I
 			if(C.lit == TRUE)

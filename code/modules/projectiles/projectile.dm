@@ -19,6 +19,7 @@
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 	var/def_zone = ""	//Aiming at
 	var/atom/movable/firer = null//Who shot it
+	var/mob/living/culprit
 	var/atom/fired_from = null // the atom that the projectile was fired from (gun, turret)
 	var/suppressed = FALSE	//Attack message
 	var/yo = null
@@ -205,10 +206,11 @@
 /* Ranged AIM Formula, greatly simplified.
 - If you are outside the min/max range, you hit chest (0 accuracy)
 - Outside of visual reach (7 tiles), -10 penalty per tile
-- Crossing a Z = 2 tiles of penalty (20).
+- Each level the target stands above the shooter counts as 2 more tiles and costs 5. Each level below gives 5.
 */
-/obj/projectile/proc/get_aim_at(distance, crossed_z = FALSE)
-	if(min_range && distance < min_range)
+/obj/projectile/proc/get_aim_at(distance, climb = 0)
+	distance += max(climb, 0) * RANGED_CLIMB_TILES
+	if(min_range && climb >= 0 && distance < min_range)
 		return ACC_RANGED_FLOOR
 	if(max_range && distance > max_range)
 		return ACC_RANGED_FLOOR
@@ -221,8 +223,7 @@
 	*/
 	aim -= accuracy_falloff(distance) + farsight_penalty(distance)
 	// [/SURREALIS-EDIT]
-	if(crossed_z)
-		aim -= ACC_RANGED_ZCROSS_PENALTY
+	aim -= climb * (climb > 0 ? ACC_RANGED_HIGH_GROUND_DEFENSE : ACC_RANGED_HIGH_GROUND_ATTACK)
 	return max(ACC_RANGED_FLOOR, aim)
 
 //
@@ -232,7 +233,7 @@
 	var/turf/T = get_turf(target)
 	if(!istype(T))
 		return aim_peak + aim_mod
-	return get_aim_at(max(abs(T.x - starting.x), abs(T.y - starting.y)), T.z != starting.z)
+	return get_aim_at(max(abs(T.x - starting.x), abs(T.y - starting.y)), climb_to(T))
 
 /obj/projectile/proc/check_range(turf/T)
 	if(!starting)
@@ -241,9 +242,10 @@
 		T = get_turf(src)
 	if(!istype(T))
 		return FALSE
-	if(T.z != starting.z)
+	var/climb = climb_to(T)
+	if(climb < 0)
 		return FALSE
-	var/distance = get_dist(T, starting)
+	var/distance = max(abs(T.x - starting.x), abs(T.y - starting.y)) + climb * RANGED_CLIMB_TILES
 	if((min_range && distance < min_range) || (max_range && distance > max_range))
 		return TRUE
 
@@ -404,16 +406,16 @@
 		if(isarcyne(defender))
 			defender.visible_message(span_danger("[defender] [verb_text] [src] with a reactive ward!"))
 			to_chat(defender, span_notice("My ward [verb_text] the incoming spell!"))
-			playsound(get_turf(defender), pick('sound/combat/parry/shield/magicshield (1).ogg', 'sound/combat/parry/shield/magicshield (2).ogg', 'sound/combat/parry/shield/magicshield (3).ogg'), 100)
+			playsound(defender, pick('sound/combat/parry/shield/magicshield (1).ogg', 'sound/combat/parry/shield/magicshield (2).ogg', 'sound/combat/parry/shield/magicshield (3).ogg'), 100)
 		else
 			var/martial_msg = hitscan ? "[defender] [verb_text] [src]!" : "[defender] [verb_text] [src] back at its caster!"
 			defender.visible_message(span_danger("[martial_msg]"))
 			to_chat(defender, span_notice("My guard [verb_text] the incoming spell!"))
 			var/obj/item/held = defender.get_active_held_item()
 			if(held?.parrysound)
-				playsound(get_turf(defender), pick(held.parrysound), 100)
+				playsound(defender, pick(held.parrysound), 100)
 			else
-				playsound(get_turf(defender), pick(defender.parry_sound), 100)
+				playsound(defender, pick(defender.parry_sound), 100)
 	if(hitscan || !reflect_back(defender))
 		qdel(src) // Hitscan can't visually reflect; also fallback if reflect_back fails
 	else
@@ -599,6 +601,7 @@
 	//If no angle needs to resolve it from xo/yo!
 	if(!log_override && firer && original)
 		log_combat(firer, original, "fired at", src, "from [get_area_name(src, TRUE)]")
+	alert_mark()
 	if(direct_target)
 		if(prehit(direct_target))
 			direct_target.bullet_act(src, def_zone)
@@ -632,6 +635,15 @@
 	if(!(datum_flags & PROCESSING_PROJECTILE))
 		START_PROCESSING(SSprojectiles, src)
 	pixel_move(1, FALSE)	//move it now!
+
+/obj/projectile/proc/alert_mark()
+	if(nodamage || !isliving(firer))
+		return
+	var/turf/mark = get_turf(original)
+	while(isopenspace(mark))
+		mark = GET_TURF_BELOW(mark)
+	for(var/mob/living/carbon/human/shot_at in mark)
+		shot_at.npc_shot_at(firer)
 
 /obj/projectile/proc/setAngle(new_angle)	//wrapper for overrides.
 	Angle = new_angle
@@ -816,10 +828,12 @@
 
 	if(targloc && curloc)
 		if(arcshot && targloc.z > curloc.z)
-			var/turf/above = get_step_multiz(curloc, UP)
-			if(above)
+			while(curloc.z < targloc.z)
+				var/turf/above = get_step_multiz(curloc, UP)
+				if(!istransparentturf(above))
+					break
 				curloc = above
-				start_loc = above
+			start_loc = curloc
 		else if(arcshot && targloc.z < curloc.z)
 			var/turf/hole = locate(targloc.x, targloc.y, curloc.z)
 			if(istype(hole, /turf/open/transparent/openspace))
@@ -911,6 +925,7 @@
 		finalize_hitscan_and_generate_tracers()
 	permutated = null
 	firer = null
+	culprit = null
 	fired_from = null
 	original = null
 	starting = null

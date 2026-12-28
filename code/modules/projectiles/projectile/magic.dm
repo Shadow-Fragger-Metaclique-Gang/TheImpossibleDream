@@ -1,5 +1,6 @@
 /obj/projectile/magic
 	name = "bolt of nothing"
+	light_outer_range = 1
 	icon_state = "energy"
 	damage = 0
 	damage_type = OXY
@@ -29,6 +30,7 @@
 
 /// Energy projectiles (divine and arcane bolts) are a separate base from /magic but share the same off-screen falloff.
 /obj/projectile/energy
+	light_outer_range = 1
 	// [SURREALIS-REMOVE] - VRCOMBAT
 	/*
 	dam_falloff_factor = 0.5
@@ -413,7 +415,7 @@
 		T = target
 	else
 		T = get_turf(target)
-	explosion(T, -1, exp_heavy, exp_light, exp_flash, 0, flame_range = exp_fire, soundin = explode_sound)
+	explosion(T, -1, exp_heavy, exp_light, exp_flash, 0, flame_range = exp_fire, soundin = explode_sound, culprit = firer)
 	if(ismob(target))
 		var/mob/living/M = target
 		var/atom/throw_target = get_edge_target_turf(M, angle2dir(Angle))

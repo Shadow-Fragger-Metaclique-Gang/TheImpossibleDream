@@ -8,8 +8,6 @@
 	var/transformation_time
 	var/message_cooldown_time
 	var/message_cooldown_amount = 40 SECONDS //Total of 8 messages if we somehow go the entire length infected
-	/// Whether this infection came from a living host (Aka, did we die and get infected that way?)
-	var/infected_wake = FALSE
 	// Doesn't hurt making this a static list.
 	var/static/list/infection_messages = list(
 		"I can feel rot creeping up in the back of my throat. An oily, coppery taste flooding my mouth.",
@@ -27,11 +25,10 @@
 		"I can smell my own flesh, it smells foul."
 	)
 
-/datum/status_effect/zombie_infection/on_creation(mob/living/new_owner, time_to_transform = 5 MINUTES, infected_wake_flag = FALSE)
+/datum/status_effect/zombie_infection/on_creation(mob/living/new_owner, time_to_transform = 5 MINUTES)
 	. = ..()
 	transformation_time = world.time + time_to_transform
 	message_cooldown_time = world.time + message_cooldown_amount
-	infected_wake = infected_wake_flag
 	ADD_TRAIT(owner, TRAIT_PSYCHOSIS, "zombie_infection_traits") //Creepy ambience during Infection.
 
 /datum/status_effect/zombie_infection/tick()
@@ -54,17 +51,14 @@
 		owner.remove_status_effect(/datum/status_effect/zombie_infection)
 		return
 
-	if(H.stat == DEAD || infected_wake)
-		H.zombie_check_can_convert()
-		var/datum/antagonist/zombie/zombie_antag = H.mind?.has_antag_datum(/datum/antagonist/zombie)
-		if(!zombie_antag)
-			H.infected = FALSE
-			owner.remove_status_effect(/datum/status_effect/zombie_infection)
-			return
-		if(!zombie_antag.has_turned)
-			H.visible_message(span_warning("[H] suddenly collapses as a blackened oily-like substance drips out of their eyes and mouth."))
-			zombie_antag.wake_zombie(infected_wake)
-			owner.remove_status_effect(/datum/status_effect/zombie_infection)
+	H.zombie_check_can_convert()
+	var/datum/antagonist/zombie/zombie_antag = H.mind?.has_antag_datum(/datum/antagonist/zombie)
+	if(!zombie_antag)
+		H.infected = FALSE
+	else if(!zombie_antag.has_turned)
+		H.visible_message(span_warning("[H] suddenly collapses as a blackened oily-like substance drips out of their eyes and mouth."))
+		INVOKE_ASYNC(zombie_antag, TYPE_PROC_REF(/datum/antagonist/zombie, wake_zombie), H.stat != DEAD)
+	H.remove_status_effect(/datum/status_effect/zombie_infection)
 
 /datum/status_effect/zombie_infection/on_apply()
 	. = ..()
@@ -107,11 +101,7 @@
 		return FALSE
 
 	// Apply status effect with timer
-	apply_status_effect(
-		/datum/status_effect/zombie_infection, 
-		wake_delay, 
-		infection_type == "wound"
-	)
+	apply_status_effect(/datum/status_effect/zombie_infection, wake_delay)
 
 	switch(infection_type)
 		if("bite")

@@ -115,7 +115,7 @@
 	if(!spawn_location || !attacker_turf)
 		return
 
-	playsound(spawn_location, 'sound/combat/sharpness_loss1.ogg', 75, TRUE)
+	playsound(target, 'sound/combat/sharpness_loss1.ogg', 75, TRUE)
 	target.visible_message(span_danger("Fragments of [target]'s armor are ripped away by the blow!"))
 
 	var/turf/landing_turf

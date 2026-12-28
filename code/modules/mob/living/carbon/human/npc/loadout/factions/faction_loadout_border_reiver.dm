@@ -46,6 +46,45 @@
 		/datum/npc_loadout/weapon/reiver_highgear,
 	)
 
+/datum/npc_archetype/border_reiver/crossbowman
+	name = "Border Reiver (Crossbowman)"
+	statpack = /datum/npc_statpack/marksman/t2
+	melee = SKILL_LEVEL_JOURNEYMAN
+	brawl = SKILL_LEVEL_JOURNEYMAN
+	athletics = SKILL_LEVEL_APPRENTICE
+	skills = list(/datum/skill/combat/crossbows = SKILL_LEVEL_EXPERT)
+	bt_tree = /datum/behavior_tree/node/selector/human_npc_tree/archer
+	loadouts = list(
+		/datum/npc_loadout/kit/reiver_flavor/lowgear,
+		/datum/npc_loadout/weapon/reiver_crossbow,
+	)
+
+/datum/npc_archetype/border_reiver/rider
+	abstract_type = /datum/npc_archetype/border_reiver/rider
+	statpack = /datum/npc_statpack/light/t3
+	armor_training = ARMOR_CLASS_HEAVY
+	melee = SKILL_LEVEL_EXPERT
+	brawl = SKILL_LEVEL_EXPERT
+	athletics = SKILL_LEVEL_JOURNEYMAN
+	skills = list(/datum/skill/misc/riding = SKILL_LEVEL_MASTER)
+	steed = /mob/living/simple_animal/hostile/retaliate/rogue/saiga/saigabuck/tame/saddled
+
+/datum/npc_archetype/border_reiver/rider/lancer
+	name = "Border Reiver (Lancer)"
+	loadouts = list(
+		/datum/npc_loadout/kit/reiver_flavor/mounted,
+		/datum/npc_loadout/armor/heavy/steel_chain,
+		/datum/npc_loadout/weapon/reiver_lance,
+	)
+
+/datum/npc_archetype/border_reiver/rider/sabre
+	name = "Border Reiver (Sabre Rider)"
+	loadouts = list(
+		/datum/npc_loadout/kit/reiver_flavor/mounted,
+		/datum/npc_loadout/armor/medium/steel_mixed,
+		/datum/npc_loadout/weapon/reiver_sabre,
+	)
+
 //** BODY **//
 
 /datum/npc_body/border_reiver
@@ -110,6 +149,18 @@
 	shoes = /obj/item/clothing/shoes/roguetown/ridingboots
 
 //** WEAPONS **//
+
+/datum/npc_loadout/weapon/reiver_crossbow
+	r_hand = /obj/item/rogueweapon/sword/short
+	backr = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
+	backl = /obj/item/quiver/bolt/npc
+
+/datum/npc_loadout/weapon/reiver_lance
+	r_hand = /obj/item/rogueweapon/spear/lance
+
+/datum/npc_loadout/weapon/reiver_sabre
+	r_hand = /obj/item/rogueweapon/sword/sabre
+	l_hand = /obj/item/rogueweapon/shield/buckler
 
 /datum/npc_loadout/weapon/reiver_lowgear
 	weapons = list(

@@ -72,7 +72,7 @@
 					if(!embedded)
 						continue
 					BP.remove_embedded_object(embedded)
-					playsound(C.loc, 'sound/surgery/organ1.ogg', 100)
+					playsound(C, 'sound/surgery/organ1.ogg', 100)
 					step_check = TRUE
 
 	if(length(C.simple_embedded_objects))
@@ -80,7 +80,7 @@
 			if(!embedded)
 				continue
 			C.simple_remove_embedded_object(embedded)
-			playsound(C.loc, 'sound/surgery/organ1.ogg', 100)
+			playsound(C, 'sound/surgery/organ1.ogg', 100)
 			step_check = TRUE
 
 	if(step_check)

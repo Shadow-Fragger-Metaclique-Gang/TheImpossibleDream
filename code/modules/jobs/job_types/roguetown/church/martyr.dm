@@ -138,7 +138,7 @@
 
 /datum/component/martyrweapon/proc/trigger_pulse(range = 2, isfinal = FALSE)
 	for(var/mob/M in oviewers(range, current_holder))
-		mob_ignite(M)
+		mob_ignite(M, current_holder)
 		if(isfinal)
 			if(ishuman(M))
 				var/mob/living/carbon/human/H
@@ -177,15 +177,16 @@
 					return
 				if(STATE_MARTYR, STATE_MARTYRULT)
 					if(prob(ignite_chance))
-						mob_ignite(M)
+						mob_ignite(M, user)
 		else
 			return
 	else
 		return
 
-/datum/component/martyrweapon/proc/mob_ignite(mob/target)
+/datum/component/martyrweapon/proc/mob_ignite(mob/target, mob/living/igniter)
 	if(isliving(target))
 		var/mob/living/M = target
+		M.start_harm(igniter, parent)
 		M.adjust_fire_stacks(5)
 		M.ignite_mob()
 
@@ -383,7 +384,7 @@
 			M.visible_message(span_warning("[M] gets struck down by the Gods!"), span_warning("The Gods curse you! You stood too close to one of their devout!"))
 			// [/SURREALIS-EDIT]
 			M.electrocution_animation(20)
-			mob_ignite(M)
+			mob_ignite(M, current_holder)
 			playsound(M, 'sound/magic/lightning.ogg', 100, FALSE)
 
 /datum/component/martyrweapon/proc/adjust_icons(tonormal = FALSE)
@@ -504,12 +505,14 @@
 			switch(status_flag)
 				if(STATE_MARTYR)
 					SEND_SOUND(H, sound(null))
+					H.client?.restart_positional_sounds()
 					H.cmode_music = 'sound/music/combat_martyr.ogg'
 					to_chat(H, span_warning("I can feel my muscles nearly burst from power! I can jump great heights!"))
 					ADD_TRAIT(H, TRAIT_ZJUMP, TRAIT_GENERIC)
 					ADD_TRAIT(H, TRAIT_NOFALLDAMAGE2, TRAIT_GENERIC)
 				if(STATE_MARTYRULT)
 					SEND_SOUND(H, sound(null))
+					H.client?.restart_positional_sounds()
 					H.cmode_music = 'sound/music/combat_martyrult.ogg'
 					to_chat(H, span_warning("I can jump great heights!"))
 					ADD_TRAIT(H, TRAIT_ZJUMP, TRAIT_GENERIC)
@@ -526,6 +529,7 @@
 	else
 		is_activating = FALSE
 		SEND_SOUND(current_holder, sound(null))
+		current_holder.client?.restart_positional_sounds()
 
 /datum/job/roguetown/martyr
 	title = "Martyr"

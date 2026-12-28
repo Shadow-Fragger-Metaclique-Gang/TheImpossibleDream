@@ -11,4 +11,3 @@
 #include "code\sidefolk.dm"
 #include "code\inspector.dm"
 #include "code\veteran.dm"
-#include "code\villager.dm"

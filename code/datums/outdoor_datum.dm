@@ -181,10 +181,14 @@ Sunlight System
 
 /* check ourselves and neighbours to see what outdoor effects we need */
 /* turf won't initialize an outdoor_effect if sky_blocked*/
-/turf/proc/update_sky_and_weather_states()
+/turf/proc/update_sky_and_weather_states(alist/sky_memo)
 	var/TempState
 
-	var/sky_visible = is_sky_visible()
+	var/sky_visible = sky_memo?[src]
+	if(isnull(sky_visible))
+		sky_visible = is_sky_visible()
+		if(sky_memo)
+			sky_memo[src] = sky_visible
 	var/turf_weatherproof = is_weatherproof()
 	if(!sky_visible)/* roofed, so turn off the lights */
 		TempState = SKY_BLOCKED
@@ -195,7 +199,12 @@ Sunlight System
 			break
 		if(TempState != SKY_VISIBLE_BORDER)
 			for(var/turf/open/open_neighbor in orange(1, src)) // once again, use orange instead of RANGE_TURFS for the built-in type filtering
-				if(!open_neighbor.is_sky_visible()) /* if we have a single roofed/indoor neighbour, we are a border */
+				var/neighbor_visible = sky_memo?[open_neighbor]
+				if(isnull(neighbor_visible))
+					neighbor_visible = open_neighbor.is_sky_visible()
+					if(sky_memo)
+						sky_memo[open_neighbor] = neighbor_visible
+				if(!neighbor_visible) /* if we have a single roofed/indoor neighbour, we are a border */
 					TempState = SKY_VISIBLE_BORDER
 					break
 
@@ -215,25 +224,21 @@ Sunlight System
 
 /// Do this turf and all the turfs above it in the z-stack allow sunlight through?
 /turf/proc/is_sky_visible()
-	// rare for this to be true but it overrides everything else
-	if (pseudo_roof)
-		return FALSE
-	var/turf/ceiling = _GET_TURF_ABOVE_UNSAFE(src)
-	if(ceiling)
-		return ceiling.is_sky_visible_through()
-	else
-		var/area/turf_area = loc
-		if(!turf_area.outdoors)
+	var/turf/current = src
+	while(TRUE)
+		// rare for this to be true but it overrides everything else
+		if (current.pseudo_roof)
 			return FALSE
-	return TRUE
-
-/turf/proc/is_sky_visible_through()
-	if(!istransparentturf(src))
-		return FALSE
-	for(var/obj/structure/thing in src)
-		if(thing.weatherproof)
+		var/turf/ceiling = _GET_TURF_ABOVE_UNSAFE(current)
+		if(!ceiling)
+			var/area/turf_area = current.loc
+			return turf_area.outdoors ? TRUE : FALSE
+		if(!istransparentturf(ceiling))
 			return FALSE
-	return is_sky_visible()
+		for(var/obj/structure/thing in ceiling)
+			if(thing.weatherproof)
+				return FALSE
+		current = ceiling
 
 /// Does this turf, or ANY turf in the Z-stack above it, block weather effects?
 /turf/proc/is_weatherproof()

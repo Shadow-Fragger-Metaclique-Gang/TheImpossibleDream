@@ -188,7 +188,7 @@
 	for(var/turf/open/T in flood_turfs)
 		if(istype(T, /turf/open/water) || T.density)
 			continue
-		turf_data[T] = T.type
+		turf_data[T] = SURFACE_OF(T)
 		T.ChangeTurf(flood_turf, flags = CHANGETURF_IGNORE_AIR)
 	if(!length(turf_data))
 		return INITIALIZE_HINT_QDEL

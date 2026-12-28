@@ -118,7 +118,7 @@
 	return flat
 
 /datum/action/cooldown/spell/lamplighter/firestrike/on_hit_target(mob/living/carbon/human/H, mob/living/L, facing)
-	apply_scorch_stack(L, 1)
+	L.set_alight(1)
 	var/datum/status_effect/debuff/oil_stack/o = L.has_status_effect(/datum/status_effect/debuff/oil_stack)
 	if(ignite && L.has_status_effect(/datum/status_effect/debuff/oil_stack))
 		o.activate()
@@ -198,7 +198,7 @@
 	return flat
 
 /datum/action/cooldown/spell/lamplighter/firespin/on_hit_target(mob/living/carbon/human/H, mob/living/L, facing)
-	apply_scorch_stack(L, 1)
+	L.set_alight(1)
 	var/datum/status_effect/debuff/oil_stack/o = L.has_status_effect(/datum/status_effect/debuff/oil_stack)
 	if(L.has_status_effect(/datum/status_effect/debuff/oil_stack))
 		o.add_stacks(1)
@@ -214,7 +214,7 @@
 
 /datum/action/cooldown/spell/lamplighter/oil_spill
 	name = "To Bring Light"
-	desc = "Open up your lamptern staff, spilling oil on the next person you strike with it and applying an Oil Stack. Any amount of stacks will apply a stack of scorched, but at five stacks you will apply two stacks of scorched and vulnerable, and at twenty you will apply three stacks and expose the target."
+	desc = "Open up your lamptern staff, spilling oil on the next person you strike with it and applying an Oil Stack. Any amount of stacks will set the target alight, but at five stacks the flames are stronger and leave the target vulnerable, and at twenty they are strongest and expose the target."
 	button_icon = 'icons/mob/actions/classuniquespells/lamplighter.dmi'
 	button_icon_state = "bringlight"
 	sound = 'sound/misc/smelter_sound2.ogg'
@@ -283,7 +283,7 @@
 	return
 
 /datum/status_effect/buff/oil_spill/proc/consume_empower(mob/living/hit_target)
-	playsound(get_turf(owner), 'sound/misc/fire_place.ogg', 40, TRUE)
+	playsound(owner, 'sound/misc/fire_place.ogg', 40, TRUE)
 	owner.visible_message(
 		span_danger("[owner]'s splashes oil forward with their strike!"),
 		span_notice("I coat [hit_target] in oil!"))
@@ -300,7 +300,7 @@
 
 /atom/movable/screen/alert/status_effect/debuff/oil_stack
 	name = "Oil Stack (0)"
-	desc = "I'm covered in oil! If ignited by a Lamplighter I will be afflicted with the first tier of SCORCH. At five stacks I will become vulnerable and afflicted with the second tier, and at twenty stacks I will become EXPOSED and inflicted with the third tier. I can clean the stacks off by washing myself."
+	desc = "I'm covered in oil! If ignited by a Lamplighter I will be set alight. At five stacks the flames will be stronger and I will become vulnerable, and at twenty stacks they will be strongest and I will become EXPOSED. I can clean the stacks off by washing myself."
 	icon_state = "debuff"
 
 /datum/status_effect/debuff/oil_stack
@@ -338,16 +338,16 @@
 	owner.balloon_alert_to_viewers("<font color='#FF4500'>stacks ignited!!</font>")
 	if(stacks >= 20)
 		owner.apply_status_effect(/datum/status_effect/debuff/exposed)
-		apply_scorch_stack(owner, 4)
+		owner.set_alight(4)
 		owner.remove_status_effect(/datum/status_effect/debuff/oil_stack)
 		return
 	if(stacks >= 5)
 		owner.apply_status_effect(/datum/status_effect/debuff/vulnerable)
-		apply_scorch_stack(owner, 3)
+		owner.set_alight(3)
 		owner.remove_status_effect(/datum/status_effect/debuff/oil_stack)
 		return
 	else
-		apply_scorch_stack(owner, 2)
+		owner.set_alight(2)
 		owner.remove_status_effect(/datum/status_effect/debuff/oil_stack)
 		return
 

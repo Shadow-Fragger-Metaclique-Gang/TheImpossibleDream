@@ -644,7 +644,7 @@
 				target.apply_status_effect(/datum/status_effect/debuff/zizo_temp_undeath)
 				to_chat(target, span_userdanger("You feel your rekindled Lux torn from within, leaving you hollowed as undeath threatens to gnaw at your fading soul."))
 			else
-				playsound(user.loc, 'sound/misc/smelter_sound.ogg', 50, FALSE)
+				playsound(user, 'sound/misc/smelter_sound.ogg', 50, FALSE)
 				to_chat(target, span_userdanger("Your fading Lux collapses inward far too soon. Flesh sloughs from bone as undeath tightens its grip upon you."))
 				target.apply_status_effect(/datum/status_effect/debuff/devitalised)
 

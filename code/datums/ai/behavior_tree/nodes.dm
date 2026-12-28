@@ -28,10 +28,7 @@
 
 	var/alist/blackboard
 
-	// STATEFUL EXECUTION: The Pointer
-	// Instead of re-traversing the entire tree every tick, we cache the currently running node
-	// When a node returns RUNNING, we store it here and call it directly on the next tick
-	// When it returns SUCCESS or FAILURE, we clear this and traverse from root again
+	// The node that last returned NODE_RUNNING. Between think ticks, or if it is not interruptible, it is evaluated directly instead of the whole tree.
 	var/datum/behavior_tree/node/running_node
 	var/think_pass = 0
 
@@ -70,6 +67,7 @@
 			return
 		SSai.Unregister(src)
 
+	update_move_intent_slowdown()
 	ai_root = new /datum/behavior_tree/node/parallel/root(typepath, src)
 	if(!ai_root.blackboard)
 		ai_root.blackboard = new
@@ -287,13 +285,13 @@
 	my_nodes.len = 0
 	. = ..()
 
-/// Special override for the root node. Handles running the movement tree in parallel
-/// with the thinking tree. Skips over nodes to jump back to the last running node and
-/// clears the running node if the node returns anything other than NODE_RUNNING.
+/// Evaluates the movement tree, then either running_node or the main tree.
 /datum/behavior_tree/node/parallel/root/evaluate(mob/living/npc, atom/target, list/blackboard)
 	if(path_request_id)
 		npc.collect_ai_path()
 	move_node.evaluate(npc, target, blackboard)
+	if(order?.steer())
+		return NODE_SUCCESS
 
 	if(running_node && (world.time < next_think_tick || !running_node.interruptible()))
 		if(world.time >= next_think_tick && !npc.doing)
@@ -453,7 +451,7 @@
 	. = ..(QDEL_HINT_IWILLGC)
 
 // TIMEOUT DECORATOR
-// Interrupts the child node if it runs longer than the specified limit.
+// Returns NODE_FAILURE if the child has been running for longer than the limit.
 /datum/behavior_tree/node/decorator/timeout
 	var/start_time = 0
 	var/limit = 10 SECONDS
@@ -464,11 +462,9 @@
 		limit = new_limit
 
 /datum/behavior_tree/node/decorator/timeout/evaluate(mob/living/npc, atom/target, list/blackboard)
-	// If we weren't running before, start the timer
 	if(node_state != NODE_RUNNING)
 		start_time = world.time
 
-	// Check timeout
 	if((world.time - start_time) > limit)
 		node_state = NODE_FAILURE
 		return node_state
@@ -478,8 +474,7 @@
 	return result
 
 // PROGRESS VALIDATOR DECORATOR
-// Validates progress between ticks using a custom check.
-// Override check_progress to implement specific logic.
+// Returns NODE_FAILURE if check_progress() returns FALSE while the child is running.
 /datum/behavior_tree/node/decorator/progress_validator
 
 /datum/behavior_tree/node/decorator/progress_validator/evaluate(mob/living/npc, atom/target, list/blackboard)
@@ -494,12 +489,11 @@
 	return result
 
 /datum/behavior_tree/node/decorator/progress_validator/proc/check_progress(mob/living/npc, list/blackboard)
-	// Override me
+	// Override this in subtypes
 	return TRUE
 
 // STUCK SENSOR DECORATOR
-// Checks if the mob has been stuck in the same location for too long.
-// If so, clears the path (forcing a repath) and returns FAILURE.
+// Clears the path and returns NODE_FAILURE if the mob stays on the same turf for longer than stuck_limit.
 /datum/behavior_tree/node/decorator/progress_validator/stuck_sensor
 	var/turf/last_loc
 	var/stuck_since = 0
@@ -521,19 +515,17 @@
 		stuck_since = world.time
 	
 	if((world.time - stuck_since) > stuck_limit)
-		// Stuck! Force repath.
-		if(npc.ai_root) // Just in case, but should never happen
+		if(npc.ai_root)
 			npc.clear_ai_path()
 		
-		// Reset timer to give the new path a chance
 		stuck_since = 0 
 		last_loc = null
-		return FALSE // Forces failure
+		return FALSE
 	
 	return TRUE
 
 // PARALLEL (FAIL EARLY)
-// Like parallel, but returns NODE_FAILURE immediately if ANY child fails.
+// Runs its children in order and returns NODE_FAILURE as soon as one fails. Returns NODE_RUNNING if any child is running.
 /datum/behavior_tree/node/parallel/fail_early
 
 /datum/behavior_tree/node/parallel/fail_early/evaluate(mob/living/npc, atom/target, list/blackboard)
@@ -557,9 +549,7 @@
 	return node_state
 
 // RETRY DECORATOR (COOLDOWN ON FAILURE)
-// If the child returns FAILURE, it tracks the failure.
-// After 'max_failures' consecutive failures, it enforces a cooldown ('wait')
-// during which it forces the parent selector to proceed (by returning FAILURE immediately).
+// After max_failures consecutive failures, returns NODE_FAILURE without running the child until the cooldown ends.
 /datum/behavior_tree/node/decorator/retry
 	var/cooldown = 5 SECONDS
 	var/max_failures = 1
@@ -574,7 +564,6 @@
 		max_failures = new_max_failures
 
 /datum/behavior_tree/node/decorator/retry/evaluate(mob/living/npc, atom/target, list/blackboard)
-	// Check if we are on cooldown
 	if(last_fail_time > 0 && (world.time - last_fail_time) < cooldown)
 		node_state = NODE_FAILURE
 		return node_state
@@ -585,20 +574,15 @@
 		failure_count++
 		if(failure_count >= max_failures)
 			last_fail_time = world.time
-			failure_count = 0 // Reset count so we can try again after cooldown
-			// We return FAILURE, effectively "forcing parent selector to proceed" for the duration of the cooldown
+			failure_count = 0
 	else
-		// If success or running, reset failure count?
-		// Usually yes, a success breaks the streak of failures.
 		failure_count = 0
-		// last_fail_time = 0 // Do not reset cooldown on success, it's a cooldown *on failure*.
 
 	node_state = result
 	return result
 
 // COOLDOWN DECORATOR
-// Only allows child to run if cooldown period has elapsed since last run
-// Always returns SUCCESS (non-blocking) so it doesn't interfere with tree flow
+// Runs the child at most once per cooldown_time. Always returns NODE_SUCCESS.
 /datum/behavior_tree/node/decorator/cooldown
 	var/cooldown_time = 2 SECONDS
 	var/last_run_time = 0
@@ -609,23 +593,20 @@
 		cooldown_time = new_cooldown
 
 /datum/behavior_tree/node/decorator/cooldown/evaluate(mob/living/npc, atom/target, list/blackboard)
-	// Check if we are on cooldown
 	if(last_run_time > 0 && (world.time - last_run_time) < cooldown_time)
-		node_state = NODE_SUCCESS // Non-blocking, just skip
+		node_state = NODE_SUCCESS
 		return node_state
 
-	// Run child node
 	child.evaluate(npc, target, blackboard)
 	last_run_time = world.time
 
-	node_state = NODE_SUCCESS // Always return success so we don't block tree flow
+	node_state = NODE_SUCCESS
 	return node_state
 
 // TARGET PERSISTENCE DECORATOR
-// Allows the NPC to "remember" a target for a short time after losing sight.
-// This prevents rapid target switching and allows the NPC to commit to chasing.
+// Clears ai_root.target and returns NODE_FAILURE when the target has been out of sight for longer than persistence_time.
 /datum/behavior_tree/node/decorator/progress_validator/target_persistence
-	var/persistence_time = 4 SECONDS // How long to remember target after losing sight
+	var/persistence_time = 4 SECONDS
 	var/lost_sight_at = 0
 	var/last_target = null
 
@@ -636,46 +617,37 @@
 
 /datum/behavior_tree/node/decorator/progress_validator/target_persistence/check_progress(mob/living/npc, list/blackboard)
 	if(!npc.ai_root || !npc.ai_root.target)
-		// No target, reset state
 		lost_sight_at = 0
 		last_target = null
 		return TRUE
 
 	var/mob/living/current_target = npc.ai_root.target
 
-	// Target changed, reset timer
 	if(current_target != last_target)
 		last_target = current_target
 		lost_sight_at = 0
 		return TRUE
 
-	// Check if we can see the target
 	var/can_see_target = (get_dist(npc, current_target) <= 15 && can_see(npc, current_target, 15))
 
 	if(can_see_target)
-		// We can see them, reset timer
 		lost_sight_at = 0
 		return TRUE
 
-	// Can't see them - start or check timer
 	if(lost_sight_at == 0)
 		lost_sight_at = world.time
-		return TRUE // First tick of not seeing them
+		return TRUE
 
-	// Check if persistence time expired
 	if((world.time - lost_sight_at) > persistence_time)
-		// Lost them for too long, clear target and fail
 		npc.ai_root.target = null
 		last_target = null
 		lost_sight_at = 0
 		return FALSE
 
-	// Still within persistence time
 	return TRUE
 
 // PURSUE TO LAST KNOWN LOCATION DECORATOR
-// When a target is lost, the NPC will pursue to their last known location for a limited time.
-// After arriving, transitions to searching behavior.
+// Saves the target's turf in last_known_loc. When there is no target, runs the child until the time limit.
 /datum/behavior_tree/node/decorator/timeout/pursue_timeout
 	var/last_known_loc = null
 	var/pursue_started = FALSE
@@ -691,32 +663,29 @@
 
 	var/turf/T = get_turf(npc.ai_root.target)
 
-	// If we have a target in sight, store location and reset
 	if(npc.ai_root.target && T)
 		last_known_loc = T
 		pursue_started = FALSE
 		start_time = 0
 		return child.evaluate(npc, target, blackboard)
 
-	// No target, but have last known location
 	if(last_known_loc && !pursue_started)
 		pursue_started = TRUE
 		start_time = world.time
 
-	// Call parent timeout logic
 	return ..(npc, target, blackboard)
 
 // ==============================================================================
 // OBSERVERS
 // ==============================================================================
-// Decorators that listen for a signal and abort their child (return FAILURE) if triggered.
-// They also clear the running_node cache to force a tree re-evaluation.
+// Decorators that return NODE_FAILURE and clear running_node after observed_signal is received.
+// If reaction is TRUE, the child only runs after the signal is received.
 
 /datum/behavior_tree/node/decorator/observer
 	var/observed_signal
 	var/triggered = FALSE
 	var/reaction = FALSE
-	var/datum/weakref/registered_to // weakref of what we registered to
+	var/datum/weakref/registered_to // The datum observed_signal is registered on
 
 /datum/behavior_tree/node/decorator/observer/New(signal_id)
 	..()
@@ -735,13 +704,12 @@
 /datum/behavior_tree/node/decorator/observer/proc/on_signal(datum/source)
 	SIGNAL_HANDLER
 	triggered = TRUE
-	// Force the tree to re-evaluate from root to catch this interruption
 	if(!QDELETED(source) && isliving(source)) // Defensive programming I guess
 		var/mob/living/L = source
 		L.ai_root?.abort_running()
 
 /datum/behavior_tree/node/decorator/observer/evaluate(mob/living/npc, atom/target, list/blackboard)
-	register_signal_ref(npc) // Ensure registered
+	register_signal_ref(npc)
 
 	if(reaction)
 		if(!triggered)
@@ -765,8 +733,7 @@
 // ==============================================================================
 // SERVICES
 // ==============================================================================
-// Decorators that run a maintenance task periodically while their branch is active.
-// Used to update blackboard variables or send signals without interrupting the flow.
+// Decorators that call service_tick() once per interval, then run their child.
 
 /datum/behavior_tree/node/decorator/service
 	var/interval = 1 SECONDS
@@ -785,7 +752,7 @@
 	return child.evaluate(npc, target, blackboard)
 
 /datum/behavior_tree/node/decorator/service/proc/service_tick(mob/living/npc, list/blackboard)
-	// Override this to do work
+	// Override this in subtypes
 	return
 
 // ==============================================================================
@@ -793,7 +760,7 @@
 // ==============================================================================
 
 // TARGET LOST OBSERVER
-// Triggered when target changes to null or is lost
+// Triggered when the mob no longer has a target
 /datum/behavior_tree/node/decorator/observer/target_lost
 	observed_signal = COMSIG_AI_TARGET_CHANGED
 
@@ -815,12 +782,17 @@
 	observed_signal = COMSIG_AI_SQUAD_CHANGED
 
 // PAIN CRITICAL OBSERVER
-// Triggered when pain levels are critical
+// Triggered when pain reaches AI_PAIN_CRIT_PERCENT
 /datum/behavior_tree/node/decorator/observer/pain_crit
 	observed_signal = COMSIG_AI_PAIN_CRIT
+	reaction = TRUE
+	child = /datum/behavior_tree/node/action/recoil_from_pain
+
+/datum/behavior_tree/node/decorator/observer/pain_crit/on_signal(datum/source)
+	triggered = TRUE
 
 // HUNGRY OBSERVER
-// Triggered when hunger is high
+// Triggered when the mob is hungry
 /datum/behavior_tree/node/decorator/observer/hungry
 	observed_signal = COMSIG_AI_HUNGRY
 
@@ -828,17 +800,15 @@
 	observed_signal = COMSIG_AI_PATH_BLOCKED
 
 // TARGET DEATH OBSERVER
-// Monitors ai_root.target - aborts if target dies
+// Clears ai_root.target and returns NODE_FAILURE when the target dies
 /datum/behavior_tree/node/decorator/observer/target_death
 	observed_signal = COMSIG_LIVING_DEATH
 	var/datum/weakref/target_ref
 
 /datum/behavior_tree/node/decorator/observer/target_death/evaluate(mob/living/npc, atom/target, list/blackboard)
-	// Register to the current target's death signal
 	var/mob/living/current_target = target_ref?.resolve()
 	if(target && isliving(target))
 		if(current_target != target)
-			// New target, re-register
 			if(current_target)
 				UnregisterSignal(current_target, observed_signal)
 			RegisterSignal(target, observed_signal, PROC_REF(on_signal))
@@ -870,13 +840,12 @@
 
 /datum/behavior_tree/node/decorator/service/health_monitor
 	interval = 1 SECOND
-	var/threshold = 0.3 // 30% health default
+	var/threshold = 0.3 // Fraction of maxHealth
 
 /datum/behavior_tree/node/decorator/service/health_monitor/service_tick(mob/living/npc, list/blackboard)
 	if(npc.health < npc.maxHealth * threshold)
 		SEND_SIGNAL(npc, COMSIG_AI_LOW_HEALTH, npc.health)
 
-// SQUAD MONITOR SERVICE
 // PAIN MONITOR SERVICE
 /datum/behavior_tree/node/decorator/service/pain_monitor
 	interval = 1 SECOND
@@ -884,7 +853,7 @@
 /datum/behavior_tree/node/decorator/service/pain_monitor/service_tick(mob/living/npc, list/blackboard)
 	if(!iscarbon(npc)) return
 	var/mob/living/carbon/C = npc
-	if(C.get_complex_pain() >= ((C.STAWIL * 10) * 0.9))
+	if(C.impairing_pain_percent() >= AI_PAIN_CRIT_PERCENT)
 		SEND_SIGNAL(C, COMSIG_AI_PAIN_CRIT)
 
 // HUNGER MONITOR SERVICE
@@ -892,11 +861,9 @@
 	interval = 10 SECONDS
 
 /datum/behavior_tree/node/decorator/service/hunger_monitor/service_tick(mob/living/npc, list/blackboard)
-	// Assuming simple_animal hunger logic or carbon hunger
-	// For simple_animals:
 	if(istype(npc, /mob/living/simple_animal))
 		var/mob/living/simple_animal/S = npc
-		if(S.food < 20) // Arbitrary threshold
+		if(S.food < 20)
 			SEND_SIGNAL(S, COMSIG_AI_HUNGRY)
 
 /datum/behavior_tree/node/decorator/progress_validator/stuck_sensor/evaluate(mob/living/npc, atom/target, list/blackboard)
@@ -917,8 +884,14 @@
 	var/list/initial_blackboard
 	var/interesting_dist = AI_DEFAULT_INTERESTING_DIST
 	var/max_target_distance = 14
+	var/passive = FALSE
+	var/watches_below = FALSE
 
 /datum/behavior_tree/node/parallel/root
+	var/scavenge_barred = FALSE
+	var/short_sighted = FALSE
+	var/combat_until = 0
+	var/enemy_check_at = 0
 	var/path_failures = 0
 	var/turf/pending_path_goal
 	var/turf/pending_path_start
@@ -959,6 +932,7 @@
 /datum/behavior_tree/node/parallel/root/proc/on_attacked(mob/living/source, atom/attacker, damage)
 	SIGNAL_HANDLER
 	blackboard[AIBLK_LAST_HIT_TIME] = world.time
+	enter_combat()
 	wake_for_combat()
 
 /datum/behavior_tree/node/parallel/root/proc/cancel_actions()
@@ -970,8 +944,13 @@
 	bt_combat_cancel(src)
 
 /datum/behavior_tree/node/parallel/root/proc/mirror_key(key)
-	if(key == AIBLK_BASIC_MOB_CURRENT_TARGET)
-		target = blackboard[key]
+	if(key != AIBLK_BASIC_MOB_CURRENT_TARGET)
+		return
+	if(isliving(target))
+		enter_combat()
+	target = blackboard[key]
+	if(is_live_foe(target))
+		enter_combat()
 
 /datum/behavior_tree/node/parallel/root/proc/advance_next_move_tick()
 	if(next_move_tick < world.time)
@@ -985,7 +964,7 @@
 		blackboard[AIBLK_TARGET_SCAN_READY_AT] = world.time
 
 /datum/behavior_tree/node/parallel/root/proc/target_in_leash(atom/movement_target)
-	if(!movement_target || get_dist_3d(pawn, movement_target) <= max_target_distance)
+	if(!movement_target || movement_target == ordered_target || get_dist_3d(pawn, movement_target) <= max_target_distance)
 		return TRUE
 	var/last_hit = blackboard[AIBLK_LAST_RANGED_HIT_TIME] || 0
 	var/mob/last_shooter = blackboard[AIBLK_LAST_RANGED_ATTACKER]
@@ -1003,6 +982,9 @@
 	if(path_request_id)
 		nav_native_cancel(path_request_id)
 		path_request_id = 0
+	if(short_sighted && isliving(pawn))
+		nav_forget(pawn)
+	QDEL_NULL(order)
 	STOP_PROCESSING(SSai_idle, src)
 	if(possessed_tree && pawn)
 		possessed_tree.unpossess_pawn(pawn)
@@ -1041,9 +1023,9 @@
 	return TRUE
 
 /datum/behavior_tree/node/parallel/root/proc/movement_upkeep(atom/movement_target)
-	if(isliving(movement_target))
+	if(isliving(movement_target) && movement_target != ordered_target)
 		var/mob/living/living_target = movement_target
-		if(!living_target.rogue_sneaking)
+		if(!living_target.hidden_from(pawn))
 			blackboard -= AIBLK_SNEAK_FAILS
 		else if(!pawn.npc_detect_sneak(living_target, 0))
 			blackboard[AIBLK_SNEAK_FAILS] = (blackboard[AIBLK_SNEAK_FAILS] || 0) + 1

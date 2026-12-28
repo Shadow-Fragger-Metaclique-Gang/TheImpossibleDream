@@ -8,7 +8,7 @@
 
 /atom/movable/screen/alert/status_effect/buff/dragonhide
 	name = "Dragonhide"
-	desc = "Draconic scales shield me from the worst of the flames."
+	desc = "Draconic scales halve the harm fire does to me. While the ward is whole, my clothes and I cannot catch fire."
 
 /datum/status_effect/buff/dragonhide/on_apply()
 	. = ..()

@@ -715,7 +715,9 @@ SUBSYSTEM_DEF(vote)
 		else
 			vp = CONFIG_GET(number/vote_period)
 		if(vote_alert.file)
+			GLOB.admin_sound_volume = 100
 			for(var/mob/M in GLOB.player_list)
+				vote_alert.volume = M.client?.prefs ? M.client.prefs.at_overall(M.client.prefs.adminmusicvol) : 100
 				SEND_SOUND(M, vote_alert)
 		if(mode == "storyteller")
 			save_storyteller_vote_log(null, "active")

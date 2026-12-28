@@ -17,7 +17,7 @@
 					user.say("From your wounds, the fester pours!!")
 					to_chat(user,span_cultsmall("<i>My devotion to the Plague Queen allowing, her servants crawl up from my throat. Come now, father fly...</i>"))
 					circle.loc.visible_message(span_warning("[user] opens their mouth, disgorging a great swarm of flies!"))
-					playsound(circle.loc, 'sound/misc/fliesloop.ogg', 100, FALSE, -1)
+					playsound(circle, 'sound/misc/fliesloop.ogg', 100, FALSE, -1)
 					circle.flylordstriage(circle)
 					. = TRUE
 					addtimer(VARSET_CALLBACK(circle, icon_state, "pestra_chalky"), 12 SECONDS)

@@ -17,7 +17,7 @@
 
 	var/max_skillbook_level = 6
 
-	// Name for the expert level of this skill on Homesteader
+	// Name for the expert level of this skill
 	var/expert_name
 	var/color = null
 
@@ -45,7 +45,7 @@
 	else if(HAS_TRAIT(user, TRAIT_TRAINED_SMITH) && (istype(src, /datum/skill/craft/armorsmithing) || istype(src, /datum/skill/craft/engineering) || istype(src, /datum/skill/craft/weaponsmithing) || istype(src, /datum/skill/craft/blacksmithing)))
 		cost = max(1, FLOOR(cost * 0.5, 1)) // ditto for metalworkers, specifically for metalworking skills
 	else if(user && HAS_TRAIT(user, TRAIT_JACKOFALLTRADES))
-		cost = max(1, FLOOR(cost * 0.5, 1)) // Ditto for Homesteader towners
+		cost = max(1, FLOOR(cost * 0.5, 1))
 	return cost
 
 /datum/skill/proc/skill_level_effect(level, datum/mind/mind)

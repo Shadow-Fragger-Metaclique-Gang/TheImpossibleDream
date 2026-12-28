@@ -12,7 +12,7 @@
 
 /obj/item/reagent_containers/powder/flour/cornmeal/attack_hand(mob/living/user)
 	if(water_added)
-		playsound(get_turf(user), 'modular/Neu_Food/sound/kneading_alt.ogg', 90, TRUE, -1)
+		playsound(user, 'modular/Neu_Food/sound/kneading_alt.ogg', 90, TRUE, -1)
 		if(do_after(user, short_cooktime, target = src))
 			add_sleep_experience(user, /datum/skill/craft/cooking, user.STAINT)
 			new /obj/item/reagent_containers/food/snacks/rogue/corndough_base(loc)

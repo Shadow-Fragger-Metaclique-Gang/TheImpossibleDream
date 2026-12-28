@@ -409,8 +409,9 @@
 	var/sl = user.get_skill_level(/datum/skill/labor/fishing)
 	var/ft = 150
 	var/fpp =	90 - (sl * 15)
-	if(istype(target, /turf/open/water))
-		var/turf/water = target
+	target = water_surface_over(target, user.z)
+	var/turf/water = target
+	if(istype(water) && water.is_open_water())
 		if(user.used_intent.type == SPEAR_CAST && !user.doing)
 			if(target in range(user,3))
 				user.visible_message("<span class='warning'>[user] searches for a fish!</span>", \
@@ -705,8 +706,9 @@
 	var/sl = user.get_skill_level(/datum/skill/labor/fishing) // User's skill level
 	var/ft = 160 //Time to get a catch, in ticks
 	var/fpp =	90 - (sl * 15) // Fishing power penalty based on fishing skill level
-	if(istype(target, /turf/open/water))
-		var/turf/water = target
+	target = water_surface_over(target, user.z)
+	var/turf/water = target
+	if(istype(water) && water.is_open_water())
 		if(user.used_intent.type == SPEAR_CAST && !user.doing)
 			if(target in range(user,3))
 				user.visible_message("<span class='warning'>[user] searches for a fish!</span>", \
@@ -891,7 +893,7 @@
 	if(istype(edge_target_turf))
 		H.safe_throw_at(edge_target_turf, 1, 1, user, spin = TRUE)
 	user.visible_message(span_danger("[user] digs the hook of their weapon into [H] and brings them crashing down!"))
-	playsound(H.loc, 'sound/foley/zfall.ogg', 100, FALSE)
+	playsound(H, 'sound/foley/zfall.ogg', 100, FALSE)
 	H.visible_message(span_danger("[H] falls off their mount!"))
 
 /obj/item/rogueweapon/halberd/ji
@@ -1274,8 +1276,6 @@
 	by the legendary armourers of Vyšvou and given to distinguished lancers upon their graduation."
 	icon_state = "cityspear"
 	icon = 'icons/roguetown/weapons/special/freifechter.dmi'
-	max_blade_int = 300	//You're gonna parry a lot. You need it.
-	max_integrity = 235
 
 /obj/item/rogueweapon/spear/boar/frei/pike
 	name = "banner of Szöréndnížina"
@@ -1347,7 +1347,6 @@
 	desc = "An elven weapon that combines the elegant sweeping blade typical of Elven design with a lengthy handle. The true \
 	guardian of the forest realm."
 	icon_state = "elfglaive"
-	max_blade_int = 230 //Elven design makes it sharper
 	sellprice = 60
 
 /obj/item/rogueweapon/halberd/glaive/elvish/getonmobprop(tag)

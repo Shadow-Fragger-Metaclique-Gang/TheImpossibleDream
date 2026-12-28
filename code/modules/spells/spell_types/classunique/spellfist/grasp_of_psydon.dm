@@ -92,7 +92,7 @@
 			continue
 		if(victim.anti_magic_check())
 			victim.visible_message(span_warning("The tendrils of force can't seem to latch onto [victim]!"))
-			playsound(get_turf(victim), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(victim, 'sound/magic/magic_nulled.ogg', 100)
 			continue
 		if(spell_guard_check(victim, TRUE))
 			victim.visible_message(span_warning("[victim] breaks free of the tendrils!"))

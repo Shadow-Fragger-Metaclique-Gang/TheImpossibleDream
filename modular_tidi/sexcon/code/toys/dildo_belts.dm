@@ -52,7 +52,7 @@
 	held_dildo.is_attached_to_belt = TRUE
 	user.visible_message(span_warning("[user] equips \the [held_dildo] onto \the [initial(name)]."))
 	attached_toy = held_dildo
-	playsound(get_turf(user), 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
+	playsound(user, 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
 	vis_contents += attached_toy
 	update_icon()
 	refresh_toy_overlay()

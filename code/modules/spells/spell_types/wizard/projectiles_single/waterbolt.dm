@@ -30,6 +30,7 @@
 
 // Harmless water bolt
 /obj/projectile/energy/waterbolt
+	light_outer_range = 0
 	name = "water bolt"
 	icon = 'icons/obj/magic_projectiles.dmi'
 	icon_state = "arcyne_bolt"

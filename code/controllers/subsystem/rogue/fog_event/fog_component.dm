@@ -178,7 +178,7 @@
 			continue
 
 		for(var/turf/AT in get_adjacent_turfs(T))
-			if(AT.density || T.LinkBlockedWithAccess(AT, null))
+			if(AT.density || IS_SCORCHING(AT) || T.LinkBlockedWithAccess(AT, null))
 				continue
 
 			// Check the area of the adjacent turf too, just in case of area borders

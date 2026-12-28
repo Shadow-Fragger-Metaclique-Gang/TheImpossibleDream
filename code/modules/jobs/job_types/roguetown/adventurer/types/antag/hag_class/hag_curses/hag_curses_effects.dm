@@ -27,7 +27,7 @@
 			return
 
 	var/turf/T = get_turf(owner)
-	if(!is_type_in_list(T, natural_turfs))
+	if(!is_natural_floor(T))
 		return
 	total_healed += (2 + (2 * moss_layer))
 

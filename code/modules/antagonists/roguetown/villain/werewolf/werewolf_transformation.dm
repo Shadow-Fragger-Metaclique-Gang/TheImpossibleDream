@@ -105,7 +105,7 @@
 	W.skin_armor = new /obj/item/clothing/suit/roguetown/armor/regenerating/skin/werewolf_skin(W)
 	// Equip without checking if we can equip, since it is forced.
 	W.wear_armor = new /obj/item/clothing/suit/roguetown/armor/regenerating/skin/werewolf_skin/extremities(W)
-	playsound(W.loc, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
+	playsound(W, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
 	W.spawn_gibs(FALSE)
 	src.forceMove(W)
 
@@ -180,6 +180,7 @@
 	var/mob/living/carbon/human/W = stored_mob
 	stored_mob = null
 	if(dead)
+		W.adopt_damage_record(src, TRUE)
 		W.death(gibbed)
 
 	W.forceMove(get_turf(src))
@@ -207,7 +208,7 @@
 	W.regenerate_icons()
 
 	to_chat(W, span_userdanger("I return to my facade."))
-	playsound(W.loc, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
+	playsound(W, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
 	W.spawn_gibs(FALSE)
 	W.Knockdown(30)
 	W.drop_all_held_items()

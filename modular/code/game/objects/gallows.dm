@@ -27,7 +27,11 @@
 	pixel_y = 0
 	max_integrity = 9999
 
+/obj/structure/noose
+	var/datum/harm_source/hangman
+
 /obj/structure/noose/Destroy()
+	hangman = null
 	STOP_PROCESSING(SSobj, src)
 	if(has_buckled_mobs())
 		for(var/m in buckled_mobs)
@@ -49,12 +53,15 @@
 	M.visible_message("<span class='danger'>[user] attempts to tie \the [src] over [M]'s neck!</span>")
 	if(do_after(user, user == M ? 0:5 SECONDS, M))
 		if(buckle_mob(M))
+			if(isliving(user))
+				var/mob/living/tier = user
+				hangman = tier.get_harm_source()
 			user.visible_message("<span class='warning'>[user] ties \the [src] over [M]'s neck!</span>")
 			if(user == M)
 				to_chat(M, "<span class='userdanger'>You tie \the [src] over your neck!</span>")
 			else
 				to_chat(M, "<span class='userdanger'>[user] ties \the [src] over your neck!</span>")
-			playsound(user.loc, 'sound/foley/noosed.ogg', 50, 1, -1)
+			playsound(user, 'sound/foley/noosed.ogg', 50, 1, -1)
 			return TRUE
 	user.visible_message("<span class='warning'>[user] fails to tie \the [src] over [M]'s neck!</span>")
 	to_chat(user, "<span class='warning'>You fail to tie \the [src] over [M]'s neck!</span>")
@@ -82,11 +89,14 @@
 				if(!HAS_TRAIT(buckled_mob, TRAIT_NOBREATH))
 					// [SURREALIS-EDIT] - VRCOMBAT
 					// buckled_mob.adjustOxyLoss(10) // SURREALIS-EDIT - ORIGINAL
+					var/blamed = buckled_mob.resume_harm(hangman, "hanging")
 					buckled_mob.adjustChokeOxyLoss(10)
+					if(blamed)
+						buckled_mob.pause_harm()
 					// [/SURREALIS-EDIT]
 					if(prob(20))
 						buckled_mob.emote("gasp")
-				playsound(buckled_mob.loc, 'sound/foley/noose_idle.ogg', 30, 1, -3)
+				playsound(buckled_mob, 'sound/foley/noose_idle.ogg', 30, 1, -3)
 			else
 				if(prob(1))
 					var/obj/item/bodypart/head/head = buckled_mob.get_bodypart("head")

@@ -212,6 +212,7 @@
 			continue
 
 		listener.Stun(duration_length)
+		listener.start_harm(owner, name)
 		listener.apply_damage(50, BRUTE, BODY_ZONE_HEAD)
 
 		listener.remove_overlay(MUTATIONS_LAYER)

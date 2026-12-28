@@ -288,8 +288,8 @@
 				span_notice("[user] presses [I] on [M]. It fuses seamlessly, spreading throughout their shell."),
 				span_notice("[user] presses [I] against my shell. It fuses seamlessly, spreading throughout it.")
 			)
-		playsound(user.loc, 'sound/magic/swap.ogg', 40)
-		playsound(user.loc, 'sound/misc/lava_death.ogg', 40)
+		playsound(user, 'sound/magic/swap.ogg', 40)
+		playsound(user, 'sound/misc/lava_death.ogg', 40)
 		qdel(I)
 		return TRUE
 
@@ -311,8 +311,8 @@
 				span_notice("[user] embeds [I] onto my shell. It cracks and fuses, rapidly spreading throughout it.")
 			)
 		qdel(I)
-		playsound(user.loc, 'sound/magic/swap.ogg', 40)
-		playsound(user.loc, 'sound/misc/lava_death.ogg', 40)
+		playsound(user, 'sound/magic/swap.ogg', 40)
+		playsound(user, 'sound/misc/lava_death.ogg', 40)
 		return TRUE
 
 	if(M.stat != CONSCIOUS)
@@ -349,9 +349,9 @@
 				span_notice("[user] offers [I] to [M]'s mouth, and they crunch it down instinctively."),
 				span_notice("I crunch [I] down and swallow it effortlessly.")
 			)
-		playsound(M.loc, 'sound/misc/eat.ogg', rand(60,100), TRUE)
+		playsound(M, 'sound/misc/eat.ogg', rand(60,100), TRUE)
 		sleep(4)
-		playsound(user.loc, 'sound/foley/smash_rock.ogg', 30)
+		playsound(user, 'sound/foley/smash_rock.ogg', 30)
 		new /obj/effect/decal/cleanable/debris/stony(get_turf(user))
 		qdel(I)
 		return TRUE
@@ -370,9 +370,9 @@
 				span_notice("I puff arcyne steam at [L], combusting it into usable slag!")
 			)
 		new /obj/effect/particle_effect/thick_steam(get_turf(user))
-		playsound(user.loc, 'sound/items/steamrelease.ogg', 50, FALSE, -1)
+		playsound(user, 'sound/items/steamrelease.ogg', 50, FALSE, -1)
 		sleep(4)
-		playsound(user.loc, 'sound/magic/fireball.ogg', 30)
+		playsound(user, 'sound/magic/fireball.ogg', 30)
 		qdel(I)
 		new /obj/item/rogueore/iron(get_turf(user))
 		return TRUE
@@ -391,9 +391,9 @@
 				span_notice("I puff arcyne steam at [L], combusting it into charcoal!")
 			)
 		new /obj/effect/particle_effect/thick_steam(get_turf(user))
-		playsound(user.loc, 'sound/items/steamrelease.ogg', 50, FALSE, -1)
+		playsound(user, 'sound/items/steamrelease.ogg', 50, FALSE, -1)
 		sleep(4)
-		playsound(user.loc, 'sound/magic/fireball.ogg', 30)
+		playsound(user, 'sound/magic/fireball.ogg', 30)
 		qdel(I)
 		new /obj/item/rogueore/coal/charcoal(get_turf(user))
 		if(prob(50))
@@ -415,7 +415,7 @@
 				span_notice("[user] presses [L] to [M]'s arms, and they crush it in two!"),
 				span_notice("I crush [L] down, splitting it in two!")
 			)
-		playsound(user.loc, 'sound/misc/woodhit.ogg', 30)
+		playsound(user, 'sound/misc/woodhit.ogg', 30)
 		sleep(4)
 		playsound(user, 'sound/combat/hits/blunt/woodblunt (2).ogg', 100, TRUE)
 		qdel(I)
@@ -437,9 +437,9 @@
 				span_notice("[user] presses [I] to [M]'s arms, and they crush it in two!"),
 				span_notice("I crush [I] down, breaking it to fine smithereens!")
 			)
-		playsound(user.loc, 'sound/misc/woodhit.ogg', 30)
+		playsound(user, 'sound/misc/woodhit.ogg', 30)
 		sleep(4)
-		playsound(user.loc, 'sound/foley/smash_rock.ogg', 30)
+		playsound(user, 'sound/foley/smash_rock.ogg', 30)
 		user.drop_all_held_items()
 		S.deconstruct(FALSE)
 		new /obj/effect/decal/cleanable/debris/stony(get_turf(user))
@@ -459,9 +459,9 @@
 				span_notice("[user] offers [I] to [M]'s mouth, and they bite it down, munching!"),
 				span_notice("I crunch [I] down and swallow it effortlessly.<br>This is good stuff!")
 			)
-		playsound(M.loc,'sound/misc/eat.ogg', rand(60,100), TRUE)
+		playsound(M,'sound/misc/eat.ogg', rand(60,100), TRUE)
 		sleep(4)
-		playsound(user.loc, 'sound/foley/smash_rock.ogg', 30)
+		playsound(user, 'sound/foley/smash_rock.ogg', 30)
 		qdel(I)
 		return TRUE
 
@@ -634,7 +634,7 @@
 				S.set_up(3, TRUE, T)
 				S.start()
 
-			playsound(user.loc, 'sound/foley/breaksound.ogg', 100, FALSE, -1)
+			playsound(user, 'sound/foley/breaksound.ogg', 100, FALSE, -1)
 			shake_camera(user, 2, 1)
 			break
 
@@ -642,7 +642,7 @@
 			break
 
 		if(QDELETED(src) || !density)
-			playsound(user.loc, 'sound/foley/smash_rock.ogg', rand(60,100), TRUE)
+			playsound(user, 'sound/foley/smash_rock.ogg', rand(60,100), TRUE)
 			break
 
 		var/list/usable_arms = list()
@@ -725,8 +725,8 @@
 		var/bongo = pick('sound/combat/hits/armor/plate_blunt (1).ogg','sound/combat/hits/armor/plate_blunt (2).ogg','sound/combat/hits/armor/plate_blunt (3).ogg')
 
 		shake_camera(user, 1, 1)
-		playsound(user.loc, 'sound/combat/wooshes/punch/punchwoosh (1).ogg', rand(60,100), TRUE)
-		playsound(user.loc, bongo, rand(60,100), TRUE)
+		playsound(user, 'sound/combat/wooshes/punch/punchwoosh (1).ogg', rand(60,100), TRUE)
+		playsound(user, bongo, rand(60,100), TRUE)
 
 		if(swings % 3 == 0)
 			user.visible_message(span_danger("[user] slams [user.p_their()] metal fist into [src]!"),span_danger("I slam my fist into [src], again and again!"))

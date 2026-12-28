@@ -10,7 +10,7 @@
 	smoothing_list = SMOOTH_GROUP_MINERAL_WALLS
 	flags_1 = CHECK_RICOCHET_1
 
-	baseturfs = /turf/open/floor/rogue/stone/naturalstone
+	baseturfs = /turf/open/floor/rogue/dirt/road
 	opacity = 1
 	density = TRUE
 //	layer = EDGED_TURF_LAYER
@@ -67,22 +67,16 @@
 	if(!ishuman(AM))
 		return
 	var/mob/living/carbon/human/user = AM
-	var/obj/item = user.get_active_held_item()
+	var/obj/item/tool = user.get_active_held_item()
+	if(!tool?.mining_power || user.doing || user.next_move > world.time)
+		return
 
 	if(istype(user.used_intent, /datum/intent/pick) && (user.get_skill_level(/datum/skill/labor/mining) >= SKILL_LEVEL_APPRENTICE))
-		if(!do_after(user, 1 SECONDS, TRUE, src, TRUE, null, TRUE))
-			return
-		if(!ismineralturf(src))
-			return
-		attackby(item, user, multiplier = 2)
-	if(user.used_intent.type == /datum/intent/drill && (user.get_skill_level(/datum/skill/labor/mining) >= SKILL_LEVEL_APPRENTICE) && (istype(item, /obj/item/rogueweapon/contraption/pick/drill)))
-		var/obj/item/rogueweapon/contraption/pick/drill/drillitem = item
+		attackby(tool, user, multiplier = 2)
+	if(user.used_intent.type == /datum/intent/drill && (user.get_skill_level(/datum/skill/labor/mining) >= SKILL_LEVEL_APPRENTICE) && (istype(tool, /obj/item/rogueweapon/contraption/pick/drill)))
+		var/obj/item/rogueweapon/contraption/pick/drill/drillitem = tool
 		if(drillitem.current_charge < 10)
 			to_chat(user, span_notice("Not enough fuel!"))
-			return
-		if(!do_after(user, 1 SECONDS, TRUE, src, TRUE, null, TRUE))
-			return
-		if(!ismineralturf(src))
 			return
 		attackby(drillitem, user, multiplier = 2) //higherimpact
 		drillitem.current_charge -= 10
@@ -94,7 +88,17 @@
 		to_chat(usr, span_warning("I don't have the dexterity to do this!"))
 		return
 	lastminer = user
-	..()
+	var/cooldown = I.mining_cooldown
+	if(!cooldown)
+		cooldown = user.used_intent.clickcd
+		if(istype(user.rmb_intent, /datum/rmb_intent/aimed))
+			cooldown = round(cooldown * CLICK_CD_MOD_AIMED)
+		else if(istype(user.rmb_intent, /datum/rmb_intent/swift))
+			cooldown = max(round(cooldown * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
+	if(multiplier)
+		cooldown += 0.5 SECONDS
+	if(..() || multiplier)
+		user.changeNext_move(cooldown)
 	if(istype(I, /obj/item/rogueweapon/pick)||istype(I, /obj/item/rogueweapon/contraption/pick/drill))
 		if(!isliving(user))
 			return
@@ -109,7 +113,7 @@
 				drillitem.ungrip(user)
 				return
 			while(density && user.Adjacent(src))
-				if((L.energy > 0) && (do_after(user, CLICK_CD_RANGE, TRUE, src))&&(drillitem.current_charge > 2))
+				if((L.energy > 0) && (do_after(user, CLICK_CD_RANGE, TRUE, src, FALSE))&&(drillitem.current_charge > 2))
 					..()
 					drillitem.current_charge -= 1
 					user.stamina_add(-10)//not using up as much stamina for a drill, instead using up charges
@@ -126,49 +130,26 @@
 							break
 				else
 					break
-		else
-			// Makes more sense for the check since they always
-			// become an open tile afterwards
-			while(density && user.Adjacent(src))
-				if((L.energy > 0) && (do_after(user, CLICK_CD_MELEE, TRUE, src)))
-					..()
-					var/olddam = turf_integrity
-					if(turf_integrity && turf_integrity > 10)
-						if(turf_integrity < olddam)
-							if(prob(50))
-								if(user.Adjacent(src))
-									var/obj/item/natural/stone/S = new(src)
-									S.forceMove(get_turf(user))
-						if(!density)
-							break
-				else
-					break
 
 /turf/closed/mineral/attack_right(mob/user)
-	var/obj/item = user.get_active_held_item()
-	if(istype(user.used_intent, /datum/intent/pick) && (user.get_skill_level(/datum/skill/labor/mining) >= SKILL_LEVEL_APPRENTICE))
-		if(do_after(user, 2 SECONDS, TRUE, src))
-			if(!ismineralturf(src))
-				return
-			src.attackby(item, user, multiplier = 4)
-			// [SURREALIS-EDIT] - VRCOMBAT
-			// user.stamina_add(25) // SURREALIS-EDIT - ORIGINAL
-			user.stamina_add(25, skill_used = /datum/skill/labor/mining)
-			// [/SURREALIS-EDIT]
-	if(user.used_intent.type == /datum/intent/drill && (user.get_skill_level(/datum/skill/craft/engineering) >= SKILL_LEVEL_APPRENTICE) && (istype(item, /obj/item/rogueweapon/contraption/pick/drill)))
-		var/obj/item/rogueweapon/contraption/pick/drill/drillitem = item
+	var/obj/item/tool = user.get_active_held_item()
+	if(tool?.mining_power && istype(user.used_intent, /datum/intent/pick) && (user.get_skill_level(/datum/skill/labor/mining) >= SKILL_LEVEL_APPRENTICE))
+		src.attackby(tool, user, multiplier = 4)
+		// [SURREALIS-EDIT] - VRCOMBAT
+		// user.stamina_add(25) // SURREALIS-EDIT - ORIGINAL
+		user.stamina_add(25, skill_used = /datum/skill/labor/mining)
+		// [/SURREALIS-EDIT]
+	if(user.used_intent.type == /datum/intent/drill && (user.get_skill_level(/datum/skill/craft/engineering) >= SKILL_LEVEL_APPRENTICE) && (istype(tool, /obj/item/rogueweapon/contraption/pick/drill)))
+		var/obj/item/rogueweapon/contraption/pick/drill/drillitem = tool
 		if(drillitem.current_charge < 10)
 			to_chat(user, span_notice("Not enough fuel!"))
 			return
-		if(do_after(user, 1.5 SECONDS, TRUE, src))
-			if(!ismineralturf(src))
-				return
-			src.attackby(drillitem, user, multiplier = 5) //higherimpact
-			// [SURREALIS-EDIT] - VRCOMBAT
-			// user.stamina_add(5) //less stamina // SURREALIS-EDIT - ORIGINAL
-			user.stamina_add(5, skill_used = /datum/skill/labor/mining) //less stamina
-			// [/SURREALIS-EDIT]
-			drillitem.current_charge -= 10
+		src.attackby(drillitem, user, multiplier = 5) //higherimpact
+		// [SURREALIS-EDIT] - VRCOMBAT
+		// user.stamina_add(5) //less stamina // SURREALIS-EDIT - ORIGINAL
+		user.stamina_add(5, skill_used = /datum/skill/labor/mining) //less stamina
+		// [/SURREALIS-EDIT]
+		drillitem.current_charge -= 10
 	..()
 
 /turf/closed/mineral/turf_destruction(damage_flag)
@@ -196,12 +177,18 @@
 		else
 			return
 	else
-		if(lastminer.goodluck(2) && mineralType)
-	//		to_chat(lastminer, span_notice("Bonus ducks!"))
-			new mineralType(src)
-		gets_drilled(lastminer)
+		mined_by(lastminer)
 		QUEUE_SMOOTH_NEIGHBORS(src)
 	..()
+
+/turf/closed/mineral/proc/mined_by(mob/living/user)
+	lastminer = user
+	if(mineralType)
+		user?.earn_stat(STATKEY_PER, GROWTH_CRAFT)
+	if(user?.goodluck(2) && mineralType)
+//		to_chat(lastminer, span_notice("Bonus ducks!"))
+		new mineralType(src)
+	gets_drilled(user)
 
 /turf/closed/mineral/proc/gets_drilled(mob/living/user, triggered_by_explosion = FALSE, give_exp = TRUE)
 	new /obj/item/natural/stone(src)
@@ -295,7 +282,7 @@
 	wallclimb = TRUE
 	turf_type = /turf/open/floor/rogue/stone/naturalstone
 	above_floor = /turf/open/floor/rogue/stone/naturalstone
-	baseturfs = /turf/open/floor/rogue/stone/naturalstone
+	baseturfs = /turf/open/floor/rogue/dirt/road
 	mineralSpawnChanceList = list(
 		/turf/closed/mineral/rogue/salt = 5,
 		/turf/closed/mineral/rogue/iron = 15,
@@ -348,13 +335,36 @@
 	smoothing_list = SMOOTH_GROUP_MINERAL_WALLS
 	wallclimb = TRUE
 	turf_type = /turf/open/floor/rogue/stone/naturalstone
-	baseturfs = /turf/open/floor/rogue/stone/naturalstone
+	baseturfs = /turf/open/floor/rogue/dirt/road
 	mineralAmt = 1
 	above_floor = /turf/open/floor/rogue/stone/naturalstone
 	mineralType = null
 	rockType = null
 	spreadChance = 0
 	spread = 0
+
+/datum/rock_look
+	var/icon
+	var/overhang = 0
+	var/plane = WALL_PLANE
+
+/datum/rock_look/earth
+	icon = 'icons/turf/smooth/walls/mineral_earth.dmi'
+	overhang = 6
+	plane = FLOOR_PLANE
+
+/turf/closed/mineral/rogue/Initialize(mapload)
+	var/area/place = loc
+	if(place.rock_look)
+		wear_rock(place.rock_look)
+	return ..()
+
+/turf/closed/mineral/rogue/proc/wear_rock(datum/rock_look/look)
+	var/static/list/shifts = list()
+	icon = initial(look.icon)
+	plane = initial(look.plane)
+	if(initial(look.overhang))
+		transform = (shifts[look] ||= matrix(1, 0, -initial(look.overhang), 0, 1, -initial(look.overhang)))
 
 /turf/closed/mineral/rogue/gold
 	icon_state = MAP_SWITCH("mineral", "gold")
@@ -442,6 +452,9 @@
 	return FALSE
 
 /turf/closed/mineral/rogue/bedrock/TerraformTurf(path, new_baseturf, flags, defer_change = FALSE, ignore_air = FALSE)
+	return
+
+/turf/closed/mineral/rogue/bedrock/gets_drilled(mob/living/user, triggered_by_explosion = FALSE, give_exp = TRUE)
 	return
 
 /turf/closed/mineral/rogue/bedrock/acid_act(acidpwr, acid_volume, acid_id)

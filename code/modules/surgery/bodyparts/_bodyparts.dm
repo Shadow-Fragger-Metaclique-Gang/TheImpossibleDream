@@ -66,7 +66,7 @@
 	var/light_brute_msg = "bruised"
 	var/no_brute_msg = "unbruised"
 
-	var/heavy_burn_msg = "CHARRED"
+	var/heavy_burn_msg = "BLACKENED"
 	var/medium_burn_msg = "peeling"
 	var/light_burn_msg = "blistered"
 	var/no_burn_msg = "unburned"
@@ -184,6 +184,7 @@
 		owner = null
 	if(bandage)
 		QDEL_NULL(bandage)
+	QDEL_NULL(splint)
 	for(var/datum/wound/wound as anything in wounds)
 		qdel(wound)
 	if(embedded_objects && length(embedded_objects))
@@ -204,7 +205,7 @@
 		if(do_after(user, 50, target = src))
 			user.visible_message(span_warning("[user] consumes [src]!"),\
 							span_notice("I consume [src]!"))
-			playsound(get_turf(user), pick(dismemsound), 100, FALSE, -1)
+			playsound(user, pick(dismemsound), 100, FALSE, -1)
 			new /obj/effect/gibspawner/generic(get_turf(src), user)
 			user.fully_heal()
 			qdel(src)
@@ -267,7 +268,7 @@
 /obj/item/bodypart/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
 	. = ..()
 	if(status != BODYPART_ROBOTIC)
-		playsound(get_turf(src), 'sound/blank.ogg', 50, TRUE, -1)
+		playsound(src, 'sound/blank.ogg', 50, TRUE, -1)
 	pixel_x = rand(-3, 3)
 	pixel_y = rand(-3, 3)
 	if(!skeletonized && owner && !(NOBLOOD in owner.dna?.species?.species_traits))
@@ -277,18 +278,20 @@
 /obj/item/bodypart/proc/drop_organs(mob/user, violent_removal)
 	var/turf/T = get_turf(src)
 	if(status != BODYPART_ROBOTIC)
-		playsound(T, 'sound/blank.ogg', 50, TRUE, -1)
+		playsound(src, 'sound/blank.ogg', 50, TRUE, -1)
 	for(var/obj/item/I in src)
 		I.forceMove(T)
 
 /obj/item/bodypart/proc/skeletonize(lethal = TRUE)
 	if(bandage)
 		remove_bandage()
+	remove_splint()
 	for(var/obj/item/I in embedded_objects)
 		remove_embedded_object(I)
 	for(var/obj/item/I in src) //dust organs
 		qdel(I)
 	skeletonized = TRUE
+	charred_bone = FALSE
 	for(var/datum/wound/bloody_wound as anything in wounds)
 		if(isnull(bloody_wound.bleed_rate))
 			continue
@@ -338,6 +341,7 @@
 /obj/item/bodypart/proc/receive_damage(brute = 0, burn = 0, stamina = 0, blocked = 0, updating_health = TRUE, required_status = null, bclass, wounds_handled = FALSE)
 // [/SURREALIS-EDIT]
 	update_HP()
+	capped_damage = 0
 	var/hit_percent = (100-blocked)/100
 	if((!brute && !burn && !stamina) || hit_percent <= 0)
 		return FALSE
@@ -358,7 +362,7 @@
 	if(!brute && !burn && !stamina)
 		return FALSE
 	// [SURREALIS-ADD] - VRCOMBAT
-	var/was_max_burn = (burn_dam >= max_damage)
+	burn_was_maxed = (burn_dam >= max_damage)
 	// [/SURREALIS-ADD]
 	// [SURREALIS-ADD] - PLASMA_OPTS
 	var/brute_was = brute_dam
@@ -375,14 +379,21 @@
 	else
 		burn_dam += burn
 
+	capped_damage = max(brute + burn - (brute_dam - brute_was) - (burn_dam - burn_was), 0)
+
 	//We've dealt the physical damages, if there's room lets apply the stamina damage.
 	stamina_dam += round(CLAMP(stamina, 0, max_stamina_damage - stamina_dam), DAMAGE_PRECISION)
 
 	// [SURREALIS-ADD] - VRCOMBAT
+	if(brute > 0 && owner && !wounds_handled)
+		if(bclass && bclass != BCLASS_BLUNT)
+			manage_dynamic_wound(bclass, brute)
+		else
+			bruise(brute)
 	if(burn > 0 && owner && !wounds_handled)
 		bclass = bclass || BCLASS_BURN
 		apply_burn_wound(burn, bclass)
-		if(!was_max_burn && owner && should_dismember(bclass, burn, null, body_zone, 0, burn, null))
+		if(!burn_was_maxed && owner && should_dismember(bclass, burn, null, body_zone, 0, burn, null))
 			dismember(BURN, bclass)
 
 	// [/SURREALIS-ADD]
@@ -447,6 +458,8 @@
 	brute_dam	= round(max(brute_dam - brute, 0), DAMAGE_PRECISION)
 	burn_dam	= round(max(burn_dam - burn, 0), DAMAGE_PRECISION)
 	stamina_dam = round(max(stamina_dam - stamina, 0), DAMAGE_PRECISION)
+	if(brute_dam != brute_was || burn_dam != burn_was)
+		settle_damage_wounds()
 	if(owner && updating_health)
 		// [SURREALIS-EDIT] - PLASMA_OPTS
 		// owner.updatehealth() // SURREALIS-EDIT - ORIGINAL
@@ -483,6 +496,8 @@
 	//yes this does mean vampires can use rotten limbs
 	if((rotted || skeletonized) && !(owner.mob_biotypes & MOB_UNDEAD))
 		return BODYPART_DISABLED_ROT
+	if(splint)
+		return BODYPART_DISABLED_WOUND
 	for(var/datum/wound/ouchie as anything in wounds)
 		if(isnull(ouchie) || !istype(ouchie, /datum/wound))
 			continue
@@ -714,6 +729,10 @@
 			limb.color = "#[draw_color]"
 			if(aux_zone && !hideaux)
 				aux.color = "#[draw_color]"
+	else if(skeletonized && charred_bone)
+		limb.color = CHARRED_BONE_COLOR
+		if(aux)
+			aux.color = CHARRED_BONE_COLOR
 
 	var/draw_organ_features = TRUE
 	var/draw_bodypart_features = TRUE

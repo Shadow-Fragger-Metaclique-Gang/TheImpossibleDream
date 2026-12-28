@@ -19,6 +19,7 @@
 #define ROCKSHOT_DR_DURATION 1 SECONDS
 
 /obj/projectile/magic/gravel_blast
+	light_outer_range = 0
 	name = "gravel shot"
 	icon = 'icons/obj/magic_projectiles.dmi'
 	icon_state = "stone"
@@ -65,7 +66,7 @@
 		var/mob/living/M = target
 		if(M.anti_magic_check())
 			visible_message(span_warning("[src] shatters harmlessly against [target]!"))
-			playsound(get_turf(target), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(target, 'sound/magic/magic_nulled.ogg', 100)
 			qdel(src)
 			return BULLET_ACT_BLOCK
 	. = ..()

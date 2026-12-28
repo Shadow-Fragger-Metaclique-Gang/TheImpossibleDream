@@ -1,0 +1,2 @@
+/obj/effect/landmark/start/mercenary/@SUBTYPES : @DELETE
+/obj/effect/landmark/start/mercenarylate/@SUBTYPES : @DELETE

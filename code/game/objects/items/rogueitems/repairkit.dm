@@ -68,11 +68,7 @@
 			if(do_after(user, (150 / repairskill), target = O)) // making this generic carpentry, even though it could be masonry
 				qdel(I)
 				playsound(user, 'sound/misc/wood_saw.ogg', 100, TRUE)
-				windowrepair.icon_state = "[windowrepair.base_state]"
-				windowrepair.density = TRUE
-				//windowrepair.opacity = TRUE //we're boarding up the window on this, but leaving this out for now.
-				windowrepair.brokenstate = FALSE
-				windowrepair.obj_broken = FALSE
+				windowrepair.mend()
 				if(HAS_TRAIT(user,TRAIT_MASTER_CARPENTER)) //carpenter roles can buff the integrity of windows another 500 over max
 					windowrepair.obj_integrity = windowrepair.max_integrity
 					windowrepair.obj_integrity += 500

@@ -36,3 +36,6 @@ map lyndvhar_port
 	default
 	votable
 endmap
+
+map hordemode
+endmap

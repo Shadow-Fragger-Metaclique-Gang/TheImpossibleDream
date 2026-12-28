@@ -100,7 +100,7 @@
 	if(brokenstate)
 		to_chat(user, span_warning("There isn't much left of this door."))
 		return
-	if(get_dir(src,user) == lockdir)
+	if(get_dir(src, user) & lockdir)
 		lock_toggle(user)
 	else
 		to_chat(user, span_warning("The door doesn't lock from this side."))

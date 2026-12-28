@@ -59,7 +59,7 @@
 	var/datum/sex_session/sex_session = get_sex_session(user, target)
 	var/do_subtle = sex_session.doing_subtly
 	var/is_knotting = sex_session.do_knot_action
-	playsound(target, sex_session.get_force_sound(), 50, TRUE, (do_subtle ? -6 : -2), ignore_walls = FALSE)
+	playsound_erp(target, sex_session.get_force_sound(), 50, TRUE, (do_subtle ? -6 : -2), travel = SOUND_TRAVEL_LEAKING)
 	if(!do_subtle)
 		do_thrust_animate(user, target)
 		do_onomatopoeia(user)

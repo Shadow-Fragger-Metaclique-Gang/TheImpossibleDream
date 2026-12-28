@@ -2,14 +2,14 @@
 	name = "bog troll"
 	desc = "Elven legends say these monsters were servants of Dendor tasked to guard his realm; nowadays they are sometimes found in the company of orcs. It's said that fire curbs their almost magical regeneration."
 	pixel_x = -16
-	threat_point = THREAT_DANGEROUS
+	threat_point = THREAT_ELITE
 
 	wander = FALSE		// bog trolls are ambush predators
 	turns_per_move = 4
 	see_in_dark = 10
 
-	melee_damage_lower = 30
-	melee_damage_upper = 50
+	melee_damage_lower = 55
+	melee_damage_upper = 85
 	environment_smash = ENVIRONMENT_SMASH_STRUCTURES
 
 	STACON = 16

@@ -115,7 +115,7 @@
 
 /obj/item/rogueweapon/spear/trident/dreamscape_trident/proc/knockup_effect(mob/living/L)
 	// Animation
-	animate(L, pixel_y = L.pixel_y + 16, time = 3, easing = SINE_EASING)
+	animate(L, pixel_y = L.pixel_y + 16, time = 3, easing = SINE_EASING, tag = "lifted")
 	spawn(3)
-		animate(L, pixel_y = L.pixel_y - 16, time = 3, easing = SINE_EASING)
+		animate(L, pixel_y = L.pixel_y - 16, time = 3, easing = SINE_EASING, tag = "lifted")
 		L.visible_message(span_warning("[L] is thrown off their feet by the shockwave!"))

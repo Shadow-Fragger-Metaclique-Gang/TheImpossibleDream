@@ -42,37 +42,35 @@
 /obj/effect/particle_effect/sparks/LateInitialize()
 	flick(icon_state, src) // replay the animation
 //	playsound(src, "sparks", 100, TRUE)
-	var/turf/T = loc
-	if(isturf(T))
-		T.hotspot_expose(1000,100)
-		for(var/A in T)
-			var/atom/AT = A
-			if(!QDELETED(AT) && AT != src)
-				AT.spark_act()
+	touch_tile()
 	QDEL_IN(src, 20)
 
 /obj/effect/particle_effect/sparks/Destroy()
-	var/turf/T = loc
-	if(isturf(T))
-		T.hotspot_expose(1000,100)
-		for(var/A in T)
-			var/atom/AT = A
-			if(!QDELETED(AT) && AT != src)
-				AT.spark_act()
+	touch_tile()
 	return ..()
 
 /obj/effect/particle_effect/sparks/Move()
 	..()
+	touch_tile()
+
+/obj/effect/particle_effect/sparks/proc/touch_tile()
 	var/turf/T = loc
 	if(isturf(T))
-		T.hotspot_expose(1000,100)
-		for(var/A in T)
-			var/atom/AT = A
-			if(!QDELETED(AT) && AT != src)
-				AT.spark_act()
+		T.catch_spark()
+
+/obj/effect/particle_effect/sparks/tinder/touch_tile()
+	..()
+	if(!isturf(loc))
+		return
+	for(var/atom/movable/kindling in loc)
+		if(!QDELETED(kindling) && kindling != src)
+			kindling.spark_act()
 
 /datum/effect_system/spark_spread
 	effect_type = /obj/effect/particle_effect/sparks
+
+/datum/effect_system/spark_spread/tinder
+	effect_type = /obj/effect/particle_effect/sparks/tinder
 
 /datum/effect_system/spark_spread/quantum
 	effect_type = /obj/effect/particle_effect/sparks/quantum

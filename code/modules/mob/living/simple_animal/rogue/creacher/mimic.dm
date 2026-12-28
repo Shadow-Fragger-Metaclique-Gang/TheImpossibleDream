@@ -107,7 +107,7 @@
 	if(!T)
 		return
 	visible_message(span_warning("[src] suddenly bursts open, revealing gnashing fangs!"))
-	playsound(loc, pick('sound/misc/jumpscare (1).ogg','sound/misc/jumpscare (2).ogg','sound/misc/jumpscare (3).ogg','sound/misc/jumpscare (4).ogg'), 100)
+	playsound(src, pick('sound/misc/jumpscare (1).ogg','sound/misc/jumpscare (2).ogg','sound/misc/jumpscare (3).ogg','sound/misc/jumpscare (4).ogg'), 100)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/mimic/Aggro()
 	..()

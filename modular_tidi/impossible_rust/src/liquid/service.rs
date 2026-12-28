@@ -1,10 +1,12 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Sender};
 use std::sync::{LazyLock, Mutex, MutexGuard, TryLockError};
 
 use super::engine::{self, key, Engine, MAX, OP_PUT, OP_TAKE};
 use super::grid::Grid;
+use crate::minimap::{self, tint};
+use crate::workers;
 
 pub const BUSY: &str = "busy:liquid tick running";
 const POISONED: &str = "state:engine failed during a tick, call liquid_init again";
@@ -23,6 +25,8 @@ struct Snapshot {
     cells: HashMap<u32, CellTypes>,
     size: (i32, i32, i32),
     mats: usize,
+    non_dousing: HashSet<u16>,
+    tints: HashMap<u16, u8>,
 }
 
 impl Snapshot {
@@ -37,6 +41,15 @@ impl Snapshot {
 
     fn has_mat(&self, mat: i32) -> bool {
         mat >= 1 && mat as usize <= self.mats
+    }
+
+    fn tint_of(&self, types: &[(u16, i16)]) -> u8 {
+        types
+            .iter()
+            .max_by_key(|(_, amount)| *amount)
+            .and_then(|(mat, _)| self.tints.get(mat))
+            .copied()
+            .unwrap_or(tint::WATER)
     }
 
     fn accepts(&self, chunk: &[f32; 6]) -> bool {
@@ -75,6 +88,7 @@ fn publish(engine: &mut Engine) {
         .collect();
     let mut snapshot = relock(&SHARED.snapshot);
     snapshot.shape(engine);
+    let soaked: Vec<(u32, i32, u8)> = updates.iter().map(|(k, entry)| (*k, entry.0, snapshot.tint_of(&entry.1))).collect();
     for (k, entry) in updates {
         if entry.0 == 0 && entry.1.is_empty() {
             snapshot.cells.remove(&k);
@@ -82,6 +96,15 @@ fn publish(engine: &mut Engine) {
             snapshot.cells.insert(k, entry);
         }
     }
+    drop(snapshot);
+    if !soaked.is_empty() {
+        minimap::soak(&soaked);
+    }
+}
+
+pub fn wet_cells() -> Vec<(u32, i32, u8)> {
+    let snapshot = relock(&SHARED.snapshot);
+    snapshot.cells.iter().map(|(k, entry)| (*k, entry.0, snapshot.tint_of(&entry.1))).collect()
 }
 
 fn drain_staged(engine: &mut Engine) {
@@ -251,6 +274,45 @@ pub fn total(x: i32, y: i32, z: i32) -> i32 {
     adjusted_amount(&staged, &snapshot, k, 0).1
 }
 
+pub fn set_mat_douses(mat: i32, douses: bool) -> bool {
+    let mut snapshot = relock(&SHARED.snapshot);
+    if !snapshot.has_mat(mat) {
+        return false;
+    }
+    if douses {
+        snapshot.non_dousing.remove(&(mat as u16));
+    } else {
+        snapshot.non_dousing.insert(mat as u16);
+    }
+    true
+}
+
+pub fn set_mat_tint(mat: i32, tint: u8) -> bool {
+    let mut snapshot = relock(&SHARED.snapshot);
+    if !snapshot.has_mat(mat) {
+        return false;
+    }
+    snapshot.tints.insert(mat as u16, tint);
+    true
+}
+
+pub fn dousing(x: i32, y: i32, z: i32) -> i32 {
+    let k = key(x, y, z);
+    let staged = relock(&SHARED.staged);
+    let snapshot = relock(&SHARED.snapshot);
+    let douses = |mat: &u16| !snapshot.non_dousing.contains(mat);
+    let settled: i32 = snapshot.cells.get(&k).map_or(0, |(_, types)| {
+        types.iter().filter(|(m, _)| douses(m)).map(|(_, a)| *a as i32).sum()
+    });
+    let pending: i32 = staged
+        .escrow
+        .iter()
+        .filter(|((ek, m), _)| *ek == k && douses(m))
+        .map(|(_, d)| *d)
+        .sum();
+    settled + pending
+}
+
 fn run_tick() {
     let outcome = std::panic::catch_unwind(|| -> Result<Vec<f32>, String> {
         let mut guard = SHARED.engine.lock().map_err(|_| POISONED.to_string())?;
@@ -273,16 +335,17 @@ fn worker() -> Result<Sender<()>, String> {
         return Ok(sender.clone());
     }
     let (sender, receiver) = channel::<()>();
-    std::thread::Builder::new()
-        .name("liquid-sim".into())
-        .spawn(move || {
-            while receiver.recv().is_ok() {
-                run_tick();
-            }
-        })
-        .map_err(|e| format!("thread:{e}"))?;
+    workers::spawn("liquid-sim", move || {
+        while receiver.recv().is_ok() {
+            run_tick();
+        }
+    })?;
     *slot = Some(sender.clone());
     Ok(sender)
+}
+
+pub fn stop() {
+    relock(&SHARED.worker).take();
 }
 
 pub fn tick_begin() -> Result<&'static str, String> {

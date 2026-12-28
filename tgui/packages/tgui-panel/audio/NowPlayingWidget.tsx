@@ -5,14 +5,11 @@
  */
 
 import { useAtomValue } from 'jotai';
-import { Button, Collapsible, Flex, Knob, Section } from 'tgui-core/components';
-import { toFixed } from 'tgui-core/math';
-import { useSettings } from '../settings/use-settings';
+import { Button, Collapsible, Flex, Section } from 'tgui-core/components';
 import { metaAtom, playingAtom } from './atoms';
 import { player } from './handlers';
 
 export function NowPlayingWidget() {
-  const { settings, updateSettings } = useSettings();
   const meta = useAtomValue(metaAtom);
   const {
     album = 'Unknown Album',
@@ -88,19 +85,11 @@ export function NowPlayingWidget() {
         </Flex.Item>
       )}
       <Flex.Item mx={0.5} fontSize="0.9em">
-        <Knob
-          minValue={0}
-          maxValue={1}
-          value={settings.adminMusicVolume}
-          step={0.0025}
-          stepPixelSize={1}
-          format={(value) => `${toFixed(value * 100)}%`}
-          onChange={(e, value) => {
-            updateSettings({
-              adminMusicVolume: value,
-            });
-            player.setVolume(value);
-          }}
+        <Button
+          color="transparent"
+          tooltip="Volume"
+          icon="sliders-h"
+          onClick={() => Byond.sendMessage('audio/openSettings')}
         />
       </Flex.Item>
     </Flex>

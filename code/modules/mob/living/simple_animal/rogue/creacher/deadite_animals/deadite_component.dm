@@ -21,6 +21,7 @@
 
 	L.mob_biotypes |= MOB_UNDEAD
 	L.faction |= list(FACTION_ZOMBIE)
+	L.start_reeking()
 
 	// We only need to listen to damage!
 	RegisterSignal(L, COMSIG_MOB_APPLY_DAMGE, PROC_REF(on_apply_damage))
@@ -31,6 +32,7 @@
 		reanim_timer_id = null
 	var/mob/living/L = parent
 	L.faction -= list(FACTION_ZOMBIE)
+	L.stop_reeking()
 	return ..()
 
 /datum/component/deadite/proc/on_apply_damage(mob/living/simple_animal/L, damage, damagetype, def_zone, blocked, forced)

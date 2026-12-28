@@ -2,8 +2,8 @@
 	source_aspect = /datum/magic_aspect/pseudo/spellblade
 	name = "Azurean Pilum"
 	desc = "A borrowed art - spellblades of the Azurean tradition learned to imbue their throw with ice essence, \
-		flash-chilling the target on impact. Applies 2 frost stacks on hit. \
-		At 3+ momentum: consumes 3 for a heavier throw that applies 3 stacks, guaranteeing a freeze on any frosted target. \
+		flash-chilling the target on impact. Lowers their body heat, slowing them. \
+		At 3+ momentum: consumes 3 for a heavier throw that chills half again as deeply. \
 		Toggle arc mode (Shift+G) to arc over allies."
 	button_icon = 'icons/mob/actions/classuniquespells/spellblade.dmi'
 	button_icon_state = "azurean_javelin"
@@ -91,8 +91,7 @@
 	nodamage = FALSE
 	speed = 1.5
 	hitsound = 'sound/combat/hits/bladed/genthrust (1).ogg'
-	/// How many frost stacks to apply on hit
-	var/frost_stacks = 1
+	var/chill_power = 2
 
 /obj/projectile/magic/azurean_pilum/on_hit(target, blocked = FALSE)
 	. = ..()
@@ -100,7 +99,7 @@
 		var/mob/M = target
 		if(M.anti_magic_check())
 			visible_message(span_warning("[src] fizzles on contact with \the [target]!"))
-			playsound(get_turf(target), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(target, 'sound/magic/magic_nulled.ogg', 100)
 			qdel(src)
 			return BULLET_ACT_BLOCK
 		if(isliving(target) && !out_of_effective_range())
@@ -108,8 +107,8 @@
 			if(L.on_fire)
 				L.adjust_fire_stacks(-1)
 				L.visible_message(span_warning("The frost dampens the flames on [L]!"))
-			apply_frost_stack(L, frost_stacks)
-			playsound(get_turf(L), pick('sound/combat/fracture/fracturedry (1).ogg', 'sound/combat/fracture/fracturedry (2).ogg', 'sound/combat/fracture/fracturedry (3).ogg'), 80, TRUE)
+			L.chill(chill_power)
+			playsound(L, pick('sound/combat/fracture/fracturedry (1).ogg', 'sound/combat/fracture/fracturedry (2).ogg', 'sound/combat/fracture/fracturedry (3).ogg'), 80, TRUE)
 			new /obj/effect/temp_visual/snap_freeze(get_turf(L))
 			to_chat(L, span_danger("An icy pilum strikes true - the cold seeps into my bones!"))
 			if(firer)
@@ -128,7 +127,7 @@
 	name = "Empowered Azurean Pilum"
 	icon_state = "youreyesonly"
 	color = "#4CADEE"
-	frost_stacks = 3
+	chill_power = 3
 
 /obj/projectile/magic/azurean_pilum/arc
 	name = "Arced Azurean Pilum"

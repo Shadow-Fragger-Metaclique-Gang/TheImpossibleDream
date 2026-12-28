@@ -8,7 +8,7 @@
 	return FALSE
 
 /mob/living/proc/npc_detect_sneak(mob/living/target, extra_prob = 0)
-	if(target.alpha > 0 || !target.rogue_sneaking)
+	if(!target.hidden_from(src))
 		return TRUE
 	var/probby = 4 * STAPER
 	probby += extra_prob
@@ -29,9 +29,7 @@
 	if(target.goodluck(5))
 		probby -= (10 - target.STALUC) * 5
 	if(prob(probby))
-		target.mob_timers[MT_FOUNDSNEAK] = world.time
-		to_chat(target, span_danger("[src] sees me! I'm found!"))
-		target.update_sneak_invis(TRUE)
+		target.add_sneak_spotter(src)
 		return TRUE
 	else
 		return FALSE

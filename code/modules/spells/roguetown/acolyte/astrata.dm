@@ -195,7 +195,7 @@
 		var/mob/M = target
 		if(M.anti_magic_check())
 			visible_message(span_warning("[src] fizzles on contact with [target]!"))
-			playsound(get_turf(target), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(target, 'sound/magic/magic_nulled.ogg', 100)
 			qdel(src)
 			return BULLET_ACT_BLOCK
 		if(isliving(target))
@@ -214,6 +214,8 @@
 	else if(isatom(target))
 		var/atom/A = target
 		A.fire_act()
+	var/turf/struck = get_turf(target)
+	struck?.light_fire(1, firer)
 	qdel(src)
 
 ///////////////////////////
@@ -511,6 +513,7 @@
 
 	// Apply damage to targets
 	for(var/mob/living/target in targets)
+		target.start_harm(caster, "immolation")
 		// Apply to random limb for carbons
 		if(iscarbon(target))
 			var/mob/living/carbon/C = target
@@ -645,6 +648,7 @@
 	alert_type = /atom/movable/screen/alert/status_effect/immolation
 	var/outline_colour = "#FF4500"
 	var/flaming_hot = FALSE
+	var/obj/effect/dummy/lighting_obj/moblight/fire/flame_light
 
 /atom/movable/screen/alert/status_effect/immolation
 	name = "Immolated"
@@ -666,7 +670,7 @@
 			"size" = 2,
 		))
 	if(flaming_hot)
-		new/obj/effect/dummy/lighting_obj/moblight/fire(owner)
+		flame_light = new(owner)
 		var/fire_icon = "Generic_mob_burning"
 		var/mutable_appearance/new_fire_overlay = mutable_appearance('icons/mob/OnFire.dmi', fire_icon, -FIRE_LAYER)
 		new_fire_overlay.color = list(0,0,0, 0,0,0, 0,0,0, 1,1,1)
@@ -678,8 +682,8 @@
 /datum/status_effect/immolation/on_remove()
 	owner.remove_filter(IMMOLATION_FILTER)
 	if(flaming_hot)
-		for(var/obj/effect/dummy/lighting_obj/moblight/fire/F in owner)
-			qdel(F)
-			owner.remove_overlay(FIRE_LAYER)
+		QDEL_NULL(flame_light)
+		owner.remove_overlay(FIRE_LAYER)
+		owner.update_fire()
 
 #undef IMMOLATION_FILTER

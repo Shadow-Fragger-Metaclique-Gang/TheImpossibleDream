@@ -75,6 +75,7 @@ you violently rend it asunder and heal you instead, intended as a finisher to ma
 		if(chest)
 			if(!HAS_TRAIT(target, TRAIT_NOPAIN))
 				target.emote("agony")
+			target.start_harm(user, src)
 			chest.add_wound(/datum/wound/fracture/chest)
 			target.adjust_fire_stacks(10, /datum/status_effect/fire_handler/fire_stacks/vheslyn) //Unique violet firestacks. we do a LOT of them, this ritual keeps people /down/.
 			target.ignite_mob()

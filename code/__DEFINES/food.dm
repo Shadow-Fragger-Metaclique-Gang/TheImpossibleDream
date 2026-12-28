@@ -14,6 +14,9 @@
 #define FARE_FINE 4
 #define FARE_LAVISH 5
 
+#define JACKBERRY_BITE_NAUSEA 5
+#define JACKBERRY_SICK_NAUSEA 60
+
 // Fare type boost for applying some garnishes to fish filets or the ducal treatment
 #define FARE_BONUS_GARNISH 1
 #define FARE_BONUS_DUCAL 2

@@ -37,6 +37,3 @@ GLOBAL_LIST_INIT(heretic_high_nobility, list("Grand Duke", "Consort", "Prince", 
 	. = ..()
 	if(user && owner && bleeding > old_bleeding)
 		SEND_SIGNAL(user, COMSIG_HERETIC_WOUND_DEALT, owner, .)
-
-/mob/living/proc/last_hit_by(mob/living/killer)
-	return killer && lastattacker_weakref?.resolve() == killer

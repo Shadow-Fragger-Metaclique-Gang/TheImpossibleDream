@@ -115,7 +115,6 @@
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	sewrepair = TRUE
 	body_parts_covered = GROIN | LEGS
-	cold_protection = 10
 	color = "#ad977d"
 	chunkcolor = "#978151"
 

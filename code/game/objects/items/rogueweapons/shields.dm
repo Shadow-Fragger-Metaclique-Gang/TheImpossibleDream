@@ -44,7 +44,7 @@
 			if(!COOLDOWN_FINISHED(src, shield_bang))
 				return
 			user.visible_message(span_danger("[user] bangs [src] with [attackby_item]!"))
-			playsound(user.loc, 'sound/combat/shieldbang.ogg', 50, TRUE)
+			playsound(user, 'sound/combat/shieldbang.ogg', 50, TRUE)
 			COOLDOWN_START(src, shield_bang, SHIELD_BANG_COOLDOWN)
 			return
 
@@ -68,7 +68,7 @@
 			return FALSE
 		if(obj_broken) // No blocking with a broken shield you fool
 			return FALSE
-		if((owner.client?.chargedprog == 100 && owner.used_intent?.tranged) || prob(coverage))
+		if(owner.holding_ranged_charge() || prob(coverage))
 			owner.visible_message(span_danger("[owner] expertly blocks [hitby] with [src]!"))
 			src.take_damage(floor(damage / 4))
 			return TRUE
@@ -100,7 +100,7 @@
 	item_d_type = "blunt"
 
 /datum/intent/shield/block/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return
@@ -530,14 +530,12 @@
 	smeltresult = /obj/item/ingot/aaslag
 
 /obj/item/rogueweapon/shield/tower/raneshen
+	force = 20
+	wdefense = 12
+	possible_item_intents = list(SHIELD_BASH_METAL, SHIELD_BLOCK, SHIELD_SMASH_METAL)
 	name = "rider shield"
 	desc = "A shield of Raneshen design. Clever usage of wood, iron, and leather make an impressive match for any weapon."
 	icon_state = "desert_rider"
-	possible_item_intents = list(SHIELD_BASH_METAL, SHIELD_BLOCK)
-	force = 25
-	throwforce = 25 //for cosplaying captain raneshen
-	wdefense = 11
-	max_integrity = 220 //not fully metal but not fully wood either
 	anvilrepair = /datum/skill/craft/carpentry
 
 /obj/item/rogueweapon/shield/tower/raneshen/getonmobprop(tag)
@@ -750,7 +748,6 @@
 	name = "steppesman shield"
 	desc = "A banded iron shield decorated with traditional Aavnic colours, often seen in the hands of the Steppesmen."
 	icon_state = "ironsh_steppeman"
-	max_integrity = 250 //+30
 
 /*/obj/item/rogueweapon/shield/buckler/freelancer
 	name = "fencer's wrap"
@@ -835,9 +832,7 @@
 	name = "dwarven shield"
 	desc = "A intricately forged kite-shield of dwarven make and use. To protect the hardiest of dwarves."
 	icon_state = "dwshield"
-	force = 22 //10% More damage, why not?
 	throw_range = 2 //Heavy
-	max_integrity = 360 //20% more integrity. It's unique and race-locked.
 	sellprice = 60
 	smeltresult = /obj/item/ingot/steel
 

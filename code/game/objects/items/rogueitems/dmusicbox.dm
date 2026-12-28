@@ -1,20 +1,16 @@
 
-/datum/looping_sound/dmusloop
+/datum/looping_sound/music/dmusloop
 	mid_sounds = list()
 	mid_length = 2400
 	volume = 100
 	falloff = 2
 	extra_range = 5
-	var/stress2give = /datum/stressevent/musicbox
-	persistent_loop = TRUE
-	channel = CHANNEL_CMUSIC
+	stress2give = /datum/stressevent/musicbox
+	use_sound_tokens = TRUE
 
-/datum/looping_sound/dmusloop/on_hear_sound(mob/M)
-	. = ..()
-	if(stress2give)
-		if(isliving(M))
-			var/mob/living/carbon/L = M
-			L.add_stress(stress2give)
+/datum/looping_sound/music/dmusloop/configure_token(datum/sound_token/token)
+	..()
+	token.stand_in_songs = GLOB.oldschool_songs
 
 /obj/item/dmusicbox
 	name = "dwarven music box"
@@ -28,7 +24,7 @@
 	force = 20
 	throwforce = 20
 	throw_range = 2
-	var/datum/looping_sound/dmusloop/soundloop
+	var/datum/looping_sound/music/dmusloop/soundloop
 	var/curfile
 	var/playing = FALSE
 	var/loaded = TRUE
@@ -97,7 +93,6 @@
 
 	lastfilechange = world.time
 	curfile = newfile
-	soundloop.mid_length = rustg_sound_length("[curfile]")
 
 	loaded = FALSE
 	update_icon()

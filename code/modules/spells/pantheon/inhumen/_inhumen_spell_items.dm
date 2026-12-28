@@ -523,7 +523,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 	stored_value += value
 	to_chat(user, span_warning("The contents compress into entropic dust... <br>(Current Value: [stored_value])"))
 
-	playsound(user.loc, 'sound/misc/smelter_sound.ogg', 50, FALSE)
+	playsound(user, 'sound/misc/smelter_sound.ogg', 50, FALSE)
 	qdel(I)
 	return TRUE
 
@@ -566,7 +566,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 			qdel(I)
 			processed++
 
-		playsound(user.loc, 'sound/misc/smelter_sound.ogg', 25, FALSE)
+		playsound(user, 'sound/misc/smelter_sound.ogg', 25, FALSE)
 
 	// Final feedback
 	if(processed > 0)
@@ -599,7 +599,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		qdel(I)
 
 		to_chat(user, span_warning("The contents compress into entropic dust... <br>(Current Value: [stored_value])"))
-		playsound(user.loc, 'sound/misc/smelter_sound.ogg', 25, FALSE)
+		playsound(user, 'sound/misc/smelter_sound.ogg', 25, FALSE)
 		return
 
 	if(isturf(target))
@@ -652,7 +652,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 			new /obj/item/natural/stone(T)
 
 		stored_value -= count
-		playsound(user.loc, 'sound/misc/smelter_sound.ogg', 20, FALSE)
+		playsound(user, 'sound/misc/smelter_sound.ogg', 20, FALSE)
 
 	to_chat(user, span_notice("The First Law loosens its grip... <br>(Remaining Value: [stored_value])"))
 	update_icon()
@@ -969,15 +969,16 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		to_chat(T, span_notice("For a fleeting moment, the principles of transmutation become clear... But you soon realize those are just the basics!"))
 
 	qdel(src)
-	playsound(T.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+	playsound(T,'sound/misc/smelter_sound.ogg', 50, FALSE)
 	sleep(30)
 	to_chat(T, span_artery("<i>...Huh?</i>"))
 	sleep(30)
 	to_chat(T, span_danger("--The Law's purest essence reveals itself. In nature, nothing is given, nothing is lost. Everything is transformed."))
 	T.Knockdown(30)
+	T.start_harm(user, src)
 	T.adjustBruteLoss(125)
 	T.adjustFireLoss(150)
-	explosion(get_turf(T), light_impact_range = 1, flame_range = 2, smoke = FALSE, adminlog = FALSE)
+	explosion(get_turf(T), light_impact_range = 1, flame_range = 2, smoke = FALSE, adminlog = FALSE, culprit = user)
 
 /obj/item/alchserum/matthios_goodnite
 	name = "vial of goodnite"
@@ -1028,7 +1029,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 			sleep(50)
 
 	to_chat(user, span_notice("The vial dulls and crumbles away."))
-	playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+	playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 	qdel(src)
 
 /obj/item/matthios_canister/warsmith
@@ -1077,7 +1078,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 				return TRUE
 
 			current_scrap = min(current_scrap + 1, needed_scrap)
-			playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+			playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 			qdel(I)
 
 			var/color_to_use = ingredient_colors[/obj/item/scrap]
@@ -1099,7 +1100,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 				return TRUE
 
 			has_needle = TRUE
-			playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+			playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 			qdel(I)
 
 			var/color_to_use = ingredient_colors[/obj/item/needle]
@@ -1143,7 +1144,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 				current_color = color_to_use
 
 			to_chat(user, span_notice("You feed [to_transfer] measure\s of fiber into the mixture. ([current_fibers]/[needed_fibers])"))
-			playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+			playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 			update_icon()
 			check_completion(user)
 
@@ -1166,7 +1167,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 				current_color = color_to_use
 
 			to_chat(user, span_notice("The fiber is reduced and drawn into the mixture. ([current_fibers]/[needed_fibers])"))
-			playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+			playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 			update_icon()
 			check_completion(user)
 
@@ -1229,7 +1230,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		to_chat(user, span_notice("The mixture settles, awkwardly. You estimate [uses] uses remain."))
 	else
 		to_chat(user, span_warning("The vial burns out, its contents fully spent."))
-		playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+		playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 		qdel(src)
 
 /obj/item/matthios_canister/kingswine
@@ -1291,7 +1292,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 
 			qdel(I)
 			current_color = "#5c0a0a"
-			playsound(user.loc,'sound/misc/lava_death.ogg', 50, FALSE)
+			playsound(user,'sound/misc/lava_death.ogg', 50, FALSE)
 			to_chat(user, span_warning("The meaty component dissolves into a thick slurry. ([current_liquid]/[needed_liquid])"))
 			update_icon()
 			check_completion(user)
@@ -1554,7 +1555,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		to_chat(user, span_notice("The tincture settles uneasily. You estimate [uses] uses remain."))
 	else
 		to_chat(user, span_warning("The vial empties, its contents spent."))
-		playsound(user.loc,'sound/misc/smelter_sound.ogg', 50, FALSE)
+		playsound(user,'sound/misc/smelter_sound.ogg', 50, FALSE)
 		qdel(src)
 
 	return TRUE
@@ -1596,7 +1597,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		return
 	if(!do_after(user, 1 SECONDS))
 		return
-	playsound(user.loc, 'sound/magic/swap.ogg', 25, TRUE, -2)
+	playsound(user, 'sound/magic/swap.ogg', 25, TRUE, -2)
 	if(findtext(LOWER_TEXT(name), "ruined"))
 		to_chat(user, span_warning("[src] crumbles into ash in your hands."))
 		new /obj/item/natural/ash(get_turf(src))
@@ -1829,12 +1830,13 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 
 			target.Stun(8 SECONDS)
 			target.emote("agony")
+			target.start_harm(thrower, src)
 			target.adjustFireLoss(50)
 			target.adjust_fire_stacks(9, /datum/status_effect/fire_handler/fire_stacks/divine)
 			target.ignite_mob()
 
 			playsound(target, 'sound/magic/churn.ogg', 100, TRUE)
-			explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+			explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE, culprit = thrower)
 
 			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(truthsnuke_transmute), target), 8 SECONDS)
 			continue
@@ -1851,6 +1853,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 			target.emote("agony")
 			target.Stun(2 SECONDS)
 			target.Knockdown(2 SECONDS)
+			target.start_harm(thrower, src)
 			target.adjustFireLoss(40)
 			to_chat(target, span_artery("IT BURNS! THE TRUTH! IT BURNS!!!"))
 
@@ -1879,7 +1882,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 			C.ChangeTurf(/turf/open/floor/rogue/dirt)
 			continue
 
-		if(istype(affected, /turf/open) && !istype(affected, /turf/open/floor/rogue/dirt))
+		if(istype(affected, /turf/open) && !is_dirt_floor(affected))
 			var/turf/open/O = affected
 			O.ChangeTurf(/turf/open/floor/rogue/dirt)
 
@@ -1890,7 +1893,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 		var/dir = get_dir(T, M)
 		M.throw_at(get_edge_target_turf(M, dir), 6, 3)
 
-	explosion(T, light_impact_range = lightrange, flame_range = flamerange, flash_range = flamerange, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'))
+	explosion(T, light_impact_range = lightrange, flame_range = flamerange, flash_range = flamerange, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'), culprit = thrower)
 
 /proc/truthsnuke_transmute(mob/living/target)
 	if(!target || QDELETED(target))
@@ -1939,6 +1942,7 @@ GLOBAL_LIST_INIT(da_bubbles, list('sound/foley/bubb (1).ogg','sound/foley/bubb (
 /obj/item/explosive/impact/pocketsand/blast(turf/T, forced)
 	for(var/mob/living/target in T)
 		if(!target.mind || istype(target, /mob/living/simple_animal))
+			target.start_harm(thrower, src)
 			target.adjustBruteLoss(5)
 		if(iscarbon(target))
 			target.blur_eyes(5)

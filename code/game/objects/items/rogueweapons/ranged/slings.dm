@@ -23,7 +23,7 @@
 	return TRUE
 
 /datum/intent/swing/sling/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return
@@ -56,7 +56,7 @@
 	return TRUE
 
 /datum/intent/arc/sling/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return
@@ -246,7 +246,7 @@
 // RESKINS GO BELOW. THIS IS MOSTLY FOR FLAVOR/SOVL. P L E A S E DON'T MAKE THIS ANY DIFFERENT FROM YOUR NORMAL SLING, THANK YOU.
 
 /datum/intent/swing/sling/wood/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return
@@ -255,7 +255,7 @@
 	playsound(mastermob, 'sound/combat/Ranged/bow-draw-01.ogg', 100, FALSE)
 
 /datum/intent/arc/sling/wood/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return

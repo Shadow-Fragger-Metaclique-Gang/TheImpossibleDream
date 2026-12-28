@@ -189,8 +189,8 @@
 		dur = max((5 * (owner.get_skill_level(associated_skill))), 15)
 		if(dur >= cooldown_time)
 			cooldown_time = dur + 5 SECONDS
-		animate(cast_on, alpha = 0, time = 1 SECONDS, easing = EASE_IN)
 		spelltarget.mob_timers[MT_INVISIBILITY] = world.time + dur SECONDS
+		spelltarget.start_hiding(1 SECONDS)
 		addtimer(CALLBACK(cast_on, TYPE_PROC_REF(/mob/living, update_sneak_invis), TRUE), dur SECONDS)
 		addtimer(CALLBACK(cast_on, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[cast_on] fades back into view."), span_notice("You become visible again.")), dur SECONDS)
 		return TRUE
@@ -265,7 +265,7 @@
 		var/mob/living/M = target
 		if(M.anti_magic_check(TRUE, TRUE))
 			visible_message(span_warning("[src] fizzles on contact with [target]!"))
-			playsound(get_turf(target), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(target, 'sound/magic/magic_nulled.ogg', 100)
 			qdel(src)
 			return BULLET_ACT_BLOCK
 		if(!M.mind)
@@ -278,7 +278,7 @@
 			return BULLET_ACT_BLOCK
 		M.apply_status_effect(STATUS_EFFECT_BLINDED)
 		M.flash_act()
-		playsound(get_turf(target), hitsound, 60, TRUE)
+		playsound(target, hitsound, 60, TRUE)
 	return ..()
 
 /atom/movable/screen/alert/status_effect/debuff/blindness

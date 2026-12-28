@@ -19,8 +19,6 @@ with light edits to work with roguecode */
 	var/sound_vary = TRUE
 	///extra-range for this component's sound.
 	var/sound_extra_range = -1
-	///sound exponent for the rustle.
-	var/sound_falloff_exponent = 5
 	///when sounds start falling off for the rustle rustle.
 	var/sound_falloff_distance = 1
 
@@ -34,7 +32,7 @@ with light edits to work with roguecode */
 		/datum/component/storage/concrete/roguetown/hat
 	)
 
-/datum/component/item_equipped_movement_rustle/Initialize(custom_sounds, move_delay_override, volume_override, extrarange, falloff_exponent, falloff_distance)
+/datum/component/item_equipped_movement_rustle/Initialize(custom_sounds, move_delay_override, volume_override, extrarange, falloff_distance)
 	if(!isitem(parent))
 		return COMPONENT_INCOMPATIBLE
 
@@ -51,8 +49,6 @@ with light edits to work with roguecode */
 		move_delay = move_delay_override
 	if(isnum(extrarange))
 		sound_extra_range = extrarange
-	if(isnum(falloff_exponent))
-		sound_falloff_exponent = falloff_exponent
 	if(isnum(falloff_distance))
 		sound_falloff_distance = falloff_distance
 
@@ -120,7 +116,7 @@ with light edits to work with roguecode */
 
 /datum/component/item_equipped_movement_rustle/proc/play_rustle_sound(obj/item/clothing/source)//(mob/source)
 	if(!has_light_steps)
-		playsound(source, rustle_sounds, volume, sound_vary, sound_extra_range, sound_falloff_exponent, falloff = sound_falloff_distance)
+		playsound(get_turf(source), rustle_sounds, volume, sound_vary, sound_extra_range, falloff = sound_falloff_distance)
 
 /datum/component/item_equipped_movement_rustle/proc/set_override(state)
 	is_overridden = state

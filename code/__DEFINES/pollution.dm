@@ -26,6 +26,13 @@
 
 #define SMELL_COOLDOWN 1 MINUTES
 
+#define STENCH_NONE 0
+#define STENCH_ROTTING 1
+#define STENCH_PUTRID 2
+#define STENCH_REACH 12
+#define ROT_STENCH_FOUL 25
+#define ROT_PUKE_INTERVAL (5 MINUTES)
+
 //Bitflags for pollutants
 #define POLLUTANT_APPEARANCE (1<<0) //Pollutant has an appearance
 #define POLLUTANT_SMELL (1<<1) //Pollutant has a smell

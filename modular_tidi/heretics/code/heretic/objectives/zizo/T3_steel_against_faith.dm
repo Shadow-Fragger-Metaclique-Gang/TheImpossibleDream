@@ -22,7 +22,7 @@
 	if(completed)
 		return
 	var/mob/living/carbon/human/victim = dead
-	if(!istype(victim) || !is_quarry(victim) || !victim.last_hit_by(owner.current))
+	if(!istype(victim) || !is_quarry(victim) || !victim.was_killed_by(owner.current))
 		return
 	var/mob/living/carbon/human/heretic = owner.current
 	if(!istype(heretic) || !istype(heretic.wear_armor, /obj/item/clothing/suit/roguetown/armor/plate/full/zizo) && !istype(heretic.wear_armor, /obj/item/clothing/suit/roguetown/armor/plate/fluted/zizo))

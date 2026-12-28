@@ -45,7 +45,7 @@
 	user.sate_addiction(/datum/charflaw/addiction/thrillseeker)
 	user.add_stress(/datum/stressevent/thrill)
 	if(prob(10))
-		user.emote("groan", forced = TRUE)
+		user.emote_erp("groan")
 
 
 

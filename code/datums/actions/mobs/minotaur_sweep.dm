@@ -49,7 +49,7 @@
 
 /datum/action/cooldown/spell/telegraphed_strike/mob_ability/minotaur_sweep/on_band_start(mob/living/H, band)
 	if(length(band_sound))
-		playsound(get_turf(H), band_sound, 100, TRUE)
+		playsound(H, band_sound, 100, TRUE)
 
 /datum/action/cooldown/spell/telegraphed_strike/mob_ability/minotaur_sweep/on_pattern_turf(turf/T, mob/living/H, facing)
 	var/obj/effect/temp_visual/special_intent/fx = new (T, 0.5 SECONDS)

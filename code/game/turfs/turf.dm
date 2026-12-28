@@ -54,6 +54,7 @@
 	var/neighborlay
 	var/list/neighborlay_list
 	var/neighborlay_override
+	var/surface
 	var/teleport_restricted = FALSE //whether turf teleport spells are forbidden from teleporting to this turf
 
 	// Pathfinding variables.
@@ -62,6 +63,12 @@
 	var/climbable_atom_count = 0
 	/// How many atoms on this turf act as platforms (have BLOCK_Z_OUT_DOWN)?
 	var/platform_atom_count = 0
+	/// Count of sound_door objects here. Zero lets occlusion skip the contents scan. Maintained by
+	/// recount_sound_doors()
+	var/sound_door_count = 0
+	/// Count of sound_opening objects here, maintained by recount_sound_openings() for ERP barrier
+	/// checks
+	var/sound_opening_count = 0
 	/// Cached sum of ai_path_weight from objs on this turf
 	var/ai_path_weight = 0
 
@@ -152,7 +159,8 @@
 		T.multiz_turf_del(src, UP)
 	if(neighborlay_list)
 		remove_neighborlays()
-	STOP_PROCESSING(SSweather,src)
+	if(datum_flags & PROCESSING_WEATHER)
+		STOP_PROCESSING(SSweather,src)
 	if(force)
 		..()
 		//this will completely wipe turf state
@@ -441,6 +449,12 @@
 		var/obj/entered_obj = entered_movable
 		if(entered_obj.ai_path_weight)
 			ai_path_weight += entered_obj.ai_path_weight
+		if(entered_obj.sound_door)
+			recount_sound_doors()
+			if(entered_obj.opacity || SSpoint_ambience.door_mode == SOUND_DOORS_ALWAYS)
+				SSpoint_ambience.door_changed(src)
+		if(entered_obj.sound_opening)
+			recount_sound_openings()
 
 	if(LAZYLEN(panel_listeners))
 		notify_listed_turf_viewers()
@@ -464,9 +478,40 @@
 			var/obj/exited_obj = gone
 			if(exited_obj.ai_path_weight)
 				ai_path_weight -= exited_obj.ai_path_weight
+			if(exited_obj.sound_door)
+				recount_sound_doors(exited_obj)
+				if(exited_obj.opacity || SSpoint_ambience.door_mode == SOUND_DOORS_ALWAYS)
+					SSpoint_ambience.door_changed(src)
+			if(exited_obj.sound_opening)
+				recount_sound_openings(exited_obj)
 
 	if(LAZYLEN(panel_listeners))
 		notify_listed_turf_viewers()
+
+/**
+ * Recounts sound doors on this turf, excluding an optional departing object.
+ *
+ * Incremental counts would double-count contents entered again during turf initialization. Exited()
+ * can also run while an object moving to nullspace is still present, so leaving must be excluded
+ * explicitly.
+ *
+ * Arguments:
+ * * leaving - Object being removed from the turf, if any.
+ */
+/turf/proc/recount_sound_doors(atom/movable/leaving)
+	sound_door_count = 0
+	for(var/obj/door in src)
+		if(door.sound_door && door != leaving)
+			sound_door_count++
+	SSpoint_ambience?.river_fill?.turf_changed(src)
+
+/// Counts the windows and doors here from scratch, for the same reasons as recount_sound_doors()
+/turf/proc/recount_sound_openings(atom/movable/leaving)
+	sound_opening_count = 0
+	for(var/obj/opening in src)
+		if(opening.sound_opening && opening != leaving)
+			sound_opening_count++
+	SSpoint_ambience?.river_fill?.turf_changed(src)
 
 /turf/proc/notify_listed_turf_viewers()
 	for(var/client/C as anything in panel_listeners)

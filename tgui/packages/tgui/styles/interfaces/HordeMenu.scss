@@ -1,0 +1,638 @@
+$ink: var(--p-ink);
+$ink-soft: var(--p-ink-soft);
+$ink-faint: var(--p-ink-faint);
+$crease: var(--p-bg-shadow);
+$title: var(--p-title);
+$red: var(--p-seal-red);
+$red-soft: var(--p-seal-red-soft);
+$amber: var(--p-seal-amber);
+$blue: var(--p-seal-blue);
+$chalk: #fff6dc;
+$soot: #1d1712;
+
+@function wash($color, $share) {
+  @return color-mix(in srgb, #{$color} #{$share}, transparent);
+}
+
+$picked: wash($ink, 14%);
+
+.HordeMenu {
+  > .Window__contentPadding {
+    box-sizing: border-box;
+    padding: 0.5rem 0.75rem 0.75rem;
+  }
+
+  .Button.Button--color--bad {
+    color: $red;
+    background: var(--p-button-bg);
+    border-color: wash($red, 65%);
+
+    &:hover {
+      background: var(--p-banner-bg);
+      border-color: $red;
+    }
+  }
+
+  .Button.HordeMenu__wrap {
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .Button.HordeMenu__orderButton {
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+    font-weight: bold;
+  }
+
+  .Button.HordeMenu__armed,
+  .Button.HordeMenu__armed.Button--selected {
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+    font-weight: bold;
+    color: $red;
+    background: var(--p-banner-bg);
+    border-color: $red;
+  }
+}
+
+.HordeMenu__header {
+  padding: 0.5rem 0.75rem;
+  background: var(--p-card-bg);
+  border: 1px solid $ink-faint;
+  border-radius: 2px;
+  box-shadow: 1px 1px 4px var(--p-card-shadow);
+}
+
+.HordeMenu__headerButtons {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.HordeMenu__rule {
+  width: 1px;
+  margin: 0 0.75rem;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    $ink-faint 20%,
+    $ink-faint 80%,
+    transparent 100%
+  );
+}
+
+.HordeMenu__time {
+  font-family: var(--p-title-font);
+  font-size: 2rem;
+  line-height: 1;
+  color: $title;
+}
+
+.HordeMenu__timeNote {
+  color: $ink-soft;
+  font-style: italic;
+}
+
+.HordeMenu__muted {
+  font-weight: normal;
+  color: $ink-soft;
+}
+
+.HordeMenu__rowName .HordeMenu__muted,
+.HordeMenu__table .HordeMenu__muted {
+  font-size: 0.85em;
+}
+
+.HordeMenu__sky {
+  position: relative;
+  display: flex;
+  height: 1.75rem;
+  border: 1px solid $ink-faint;
+  border-radius: 2px;
+}
+
+.HordeMenu__phase {
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.9em;
+  color: $ink-soft;
+  border: 0;
+  border-left: 1px solid $ink-faint;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+
+  &:first-child {
+    border-left: 0;
+  }
+
+  &:hover:not(:disabled) {
+    color: $ink;
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.HordeMenu__phase--now {
+  font-weight: bold;
+  color: $ink;
+}
+
+.HordeMenu__phase--dawn {
+  background: wash($red-soft, 28%);
+}
+
+.HordeMenu__phase--day {
+  background: var(--p-button-bg);
+}
+
+.HordeMenu__phase--dusk {
+  background: wash($amber, 34%);
+}
+
+.HordeMenu__phase--night {
+  background: wash($blue, 38%);
+}
+
+.HordeMenu__skyMarker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: $red;
+  pointer-events: none;
+  transition: left 900ms linear;
+}
+
+.HordeMenu__nightTitle {
+  font-family: var(--p-title-font);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: $title;
+}
+
+.HordeMenu__statValue {
+  font-weight: bold;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.HordeMenu__statLabel {
+  font-size: 0.85em;
+  line-height: 1.1;
+  color: $ink-soft;
+}
+
+.HordeMenu__meter {
+  position: relative;
+  box-sizing: border-box;
+  height: 1.5em;
+  margin-bottom: 2px;
+  background: wash($ink, 8%);
+  border: 1px solid wash($ink-faint, 70%);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.HordeMenu__meter--slim {
+  height: 1.35em;
+  margin-bottom: 0;
+  font-size: 0.9em;
+}
+
+.HordeMenu__meterFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0.7;
+  transition:
+    width 400ms,
+    background-color 400ms;
+}
+
+.HordeMenu__meterLabel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  color: $ink;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.HordeMenu__banner {
+  padding: 0.3rem 0.75rem;
+  text-align: center;
+  font-weight: bold;
+  color: $red;
+  background: var(--p-banner-bg);
+  border: 1px solid $red;
+}
+
+.HordeMenu__chip {
+  margin: 0 4px 4px 0;
+  padding: 1px 10px;
+  font-family: inherit;
+  font-size: inherit;
+  color: $ink-soft;
+  background: transparent;
+  border: 1px solid $ink-faint;
+  border-radius: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.HordeMenu__chip--on {
+  font-weight: bold;
+  color: $ink;
+  background: var(--p-tab-active-bg);
+  border-color: $ink-soft;
+}
+
+.HordeMenu__list {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.HordeMenu__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.4rem;
+  line-height: 1.3;
+  border-left: 3px solid transparent;
+  border-bottom: 1px dashed $crease;
+  cursor: pointer;
+
+  &:hover {
+    background: wash($ink, 7%);
+  }
+}
+
+.HordeMenu__row--on {
+  background: $picked;
+  border-left-color: $red;
+}
+
+.HordeMenu__rowIcon {
+  width: 1.25rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.HordeMenu__rowName {
+  flex: 1.1 1 0;
+  min-width: 0;
+}
+
+.HordeMenu__rowName > div,
+.HordeMenu__rowTask,
+.HordeMenu__unitName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.HordeMenu__rowTask {
+  flex: 1.2 1 0;
+  min-width: 0;
+}
+
+.HordeMenu__rowHealth {
+  width: 6.5rem;
+  flex-shrink: 0;
+}
+
+.HordeMenu__rowPlace {
+  width: 5.75rem;
+  flex-shrink: 0;
+  text-align: right;
+  color: $ink-soft;
+  font-variant-numeric: tabular-nums;
+}
+
+.HordeMenu__empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  font-style: italic;
+  color: $ink-soft;
+}
+
+.HordeMenu__task {
+  margin-top: 0.25rem;
+  font-weight: bold;
+}
+
+.HordeMenu__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+
+  .Button {
+    margin: 0;
+  }
+}
+
+.HordeMenu__subtitle {
+  margin: 0.6rem 0 0.35rem;
+  padding-bottom: 2px;
+  font-weight: bold;
+  color: $title;
+  border-bottom: 1px solid $ink-faint;
+}
+
+.HordeMenu__path {
+  font-size: 0.8em;
+  color: $ink-soft;
+  word-break: break-all;
+}
+
+.HordeMenu__body {
+  width: 8.5rem;
+  height: 14.25rem;
+}
+
+.HordeMenu__limb {
+  fill-opacity: 0.75;
+  stroke: $ink;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: fill 400ms;
+
+  &:hover {
+    stroke-width: 2.2;
+  }
+}
+
+.HordeMenu__limb--critical {
+  stroke: $red;
+  stroke-width: 2.5;
+}
+
+.HordeMenu__limb--picked {
+  stroke-width: 3.2;
+}
+
+.HordeMenu__limbGone {
+  fill: none;
+  stroke: $ink-faint;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.HordeMenu__limbs {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-weight: 500;
+    color: $amber;
+    border-bottom: 1px solid $ink-faint;
+  }
+
+  td {
+    padding: 0.1rem 0.25rem 0.1rem 0;
+    border-bottom: 1px dashed $crease;
+    cursor: pointer;
+  }
+
+  td:last-child {
+    width: 6rem;
+  }
+}
+
+.HordeMenu__limbRow--on {
+  background: $picked;
+}
+
+.HordeMenu__limbRow--gone {
+  font-style: italic;
+  color: $red-soft;
+}
+
+.HordeMenu__wound {
+  padding: 0.1rem 0;
+
+  .Icon {
+    width: 1.2rem;
+    color: $red-soft;
+  }
+}
+
+.HordeMenu__wound--critical {
+  font-weight: bold;
+  color: $red;
+
+  .Icon {
+    color: $red;
+  }
+}
+
+.HordeMenu__woundBleed {
+  float: right;
+  font-weight: normal;
+  color: $ink-soft;
+}
+
+.HordeMenu__omen {
+  margin-top: 0.75rem;
+  padding: 8px 10px;
+  line-height: 1.4;
+  font-style: italic;
+  color: $ink-soft;
+  border: 1px dashed $ink-faint;
+
+  &:empty {
+    display: none;
+  }
+
+  div + div {
+    margin-top: 0.35rem;
+  }
+}
+
+.HordeMenu__knob {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.25rem;
+  border-bottom: 1px dashed $crease;
+}
+
+.HordeMenu__knob--on {
+  background: $picked;
+}
+
+.HordeMenu__knobName {
+  flex: 1;
+  min-width: 0;
+}
+
+.HordeMenu__unit {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+  border-bottom: 1px dashed $crease;
+}
+
+.HordeMenu__unit--barred {
+  opacity: 0.5;
+}
+
+.HordeMenu__unitName {
+  flex: 1;
+  min-width: 0;
+}
+
+.HordeMenu__unitCost {
+  width: 3.5rem;
+  text-align: right;
+  color: $ink-soft;
+}
+
+.HordeMenu__unitShare {
+  width: 6rem;
+}
+
+.HordeMenu__unitGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.15rem 0.35rem;
+
+  .Button {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.HordeMenu__tuning {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+
+  .Section {
+    margin: 0 !important;
+  }
+}
+
+.HordeMenu__table {
+  .Table__row > .Table__cell {
+    padding: 0.35rem 0.4rem;
+    vertical-align: middle;
+    border-bottom: 1px dashed $crease;
+  }
+
+  .Table__row.Table__row--header > .Table__cell {
+    font-weight: 500;
+    color: $amber;
+    border-bottom: 1px solid $ink-faint;
+  }
+}
+
+.HordeMenu__mapFrame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid $ink-faint;
+  border-radius: 2px;
+  background: var(--p-card-bg);
+}
+
+.HordeMenu__map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+}
+
+.HordeMenu__map--armed {
+  cursor: crosshair;
+}
+
+.HordeMenu__mapGround {
+  fill: wash($ink, 8%);
+}
+
+.HordeMenu__mapTerrain {
+  image-rendering: pixelated;
+}
+
+.HordeMenu__mapLodge {
+  fill: none;
+  stroke: $chalk;
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.HordeMenu__mapMob {
+  stroke: $soot;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition:
+    cx 900ms linear,
+    cy 900ms linear;
+}
+
+.HordeMenu__mapMob--picked {
+  stroke: $chalk;
+  stroke-width: 2.5px;
+}
+
+.HordeMenu__mapPlayer {
+  fill: $blue;
+  stroke: $chalk;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.HordeMenu__mapPlayer--away {
+  fill: none;
+  stroke: $blue;
+}
+
+.HordeMenu__mapLevel {
+  display: inline-block;
+  min-width: 6.5rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.HordeMenu__mapSwatch {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.75rem;
+  font-style: normal;
+  white-space: nowrap;
+
+  i {
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.3rem;
+    border: 1px solid $ink-faint;
+  }
+}
+
+.HordeMenu__mapKey {
+  font-style: italic;
+  color: $ink-soft;
+}

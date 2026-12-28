@@ -162,6 +162,7 @@
 	parrysound = "bladedmedium"
 	swingsound = list('sound/vo/mobs/vw/attack (1).ogg','sound/vo/mobs/vw/attack (2).ogg','sound/vo/mobs/vw/attack (3).ogg','sound/vo/mobs/vw/attack (4).ogg')
 	possible_item_intents = list(/datum/intent/simple/mole, /datum/intent/simple/mole/dig, /datum/intent/pick)
+	mining_cooldown = CLICK_CD_INTENTCAP
 	parrysound = list('sound/combat/parry/parrygen.ogg')
 	embedding = list("embedded_pain_multiplier" = 0, "embed_chance" = 0, "embedded_fall_chance" = 0)
 	item_flags = DROPDEL

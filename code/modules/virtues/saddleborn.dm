@@ -201,6 +201,7 @@ GLOBAL_LIST_INIT(virtue_mount_choices_anthrax, (list(
 		return TRUE
 
 /datum/status_effect/buff/healing/saddleborn
+	mends_organs = FALSE
 	healing_on_tick = 0.25
 	duration = 5 MINUTES
 	examine_text = "SUBJECTPRONOUN looks well-rested!"

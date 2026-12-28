@@ -43,7 +43,7 @@
 	if(user.job == "Bandit" || HAS_TRAIT(user, TRAIT_OUTLAW))
 		return TRUE
 	// Peasants and sidefolk can invoke
-	if(user.job in GLOB.peasant_positions)
+	if((user.job in GLOB.peasant_positions) || user.mind?.is_townsfolk())
 		return TRUE
 	if(user.job in GLOB.sidefolk_positions)
 		return TRUE

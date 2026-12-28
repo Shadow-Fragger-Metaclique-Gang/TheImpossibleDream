@@ -42,6 +42,7 @@
 	simple_detect_bonus = 20
 	deaggroprob = 0
 	candodge = TRUE
+	canparry = TRUE
 	// del_on_deaggro = 44 SECONDS
 	retreat_health = 0
 	food = 0
@@ -74,7 +75,7 @@
 		return
 	next_frost = world.time + frost_cooldown
 	var/mob/living/chilled = target
-	apply_frost_stack(chilled)
+	chilled.chill()
 	chilled.visible_message(span_danger("[src]'s frozen touch bites deep into [chilled]!"))
 
 /mob/living/simple_animal/hostile/retaliate/rogue/fae/sylph/death(gibbed)

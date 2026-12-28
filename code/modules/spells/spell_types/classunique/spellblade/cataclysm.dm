@@ -108,7 +108,7 @@
 		return
 
 	user.visible_message(span_boldwarning("[user] hurls the hammer, aimed at the [span_combatsecondarybp(parse_zone(def_zone))]!"))
-	playsound(get_turf(user), 'sound/combat/shieldraise.ogg', 100)
+	playsound(user, 'sound/combat/shieldraise.ogg', 100)
 	var/obj/effect/temp_visual/cataclysm_boulder/boulder = new(get_turf(user))
 	var/dx = (dest.x - user.x) * 32
 	var/dy = (dest.y - user.y) * 32
@@ -139,7 +139,7 @@
 				continue
 			if(L.anti_magic_check())
 				L.visible_message(span_warning("The hammer shatters around [L]!"))
-				playsound(get_turf(L), 'sound/magic/magic_nulled.ogg', 100)
+				playsound(L, 'sound/magic/magic_nulled.ogg', 100)
 				continue
 			if(spell_guard_check(L, TRUE))
 				L.visible_message(span_warning("[L] endures the impact!"))

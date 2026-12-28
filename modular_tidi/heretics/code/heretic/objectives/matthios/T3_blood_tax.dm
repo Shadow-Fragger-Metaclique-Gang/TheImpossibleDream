@@ -20,7 +20,7 @@
 	if(completed)
 		return
 	var/mob/living/carbon/human/victim = dead
-	if(!istype(victim) || !victim.is_noble() || !victim.last_hit_by(owner.current))
+	if(!istype(victim) || !victim.is_noble() || !victim.was_killed_by(owner.current))
 		return
 	record_victim(victim)
 	complete()

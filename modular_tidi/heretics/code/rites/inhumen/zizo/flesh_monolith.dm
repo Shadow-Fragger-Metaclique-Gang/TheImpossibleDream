@@ -51,7 +51,7 @@
 		return
 	gazers += key
 	to_chat(victim, span_narsie("IT'S LOOKING AT ME!"))
-	SEND_SOUND(victim, pick('modular_tidi/heretics/sound/heretic_scary_one.ogg', 'modular_tidi/heretics/sound/heretic_scary_two.ogg', 'modular_tidi/heretics/sound/heretic_scary_three.ogg', 'modular_tidi/heretics/sound/heretic_scary_four.ogg'))
+	SEND_SOUND(victim, sound(pick('modular_tidi/heretics/sound/heretic_scary_one.ogg', 'modular_tidi/heretics/sound/heretic_scary_two.ogg', 'modular_tidi/heretics/sound/heretic_scary_three.ogg', 'modular_tidi/heretics/sound/heretic_scary_four.ogg'), volume = overall_volume(victim)))
 	var/obj/item/organ/heart/heart = victim.getorganslot(ORGAN_SLOT_HEART)
 	if(heart && maker_ref?.resolve())
 		heart.monolith_maker = maker_ref
@@ -135,7 +135,7 @@
 		return FALSE
 	user.say(",w --et pars Magni Operis Eius eris!")
 	user.playsound_local(user, 'sound/magic/swap.ogg', 50, FALSE)
-	playsound(get_turf(target), 'sound/combat/brutal_impalement.ogg', 100, TRUE)
+	playsound(target, 'sound/combat/brutal_impalement.ogg', 100, TRUE)
 
 	if(target.stat != DEAD)
 		target.emote("superagony")

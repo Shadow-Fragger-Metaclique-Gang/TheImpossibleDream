@@ -14,8 +14,8 @@
 		for(var/turf/open/F in A)
 			if(F.Enter(SV))
 				if(\
-				istype(F, /turf/open/floor/rogue/grass) || \
-				istype(F, /turf/open/floor/rogue/dirt) \
+				is_surface(F, /turf/open/floor/rogue/grass) || \
+				is_dirt_floor(F) \
 				)
 					turfs += F
 

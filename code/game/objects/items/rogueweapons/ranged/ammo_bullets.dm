@@ -162,7 +162,7 @@
 /obj/projectile/bullet/sling_bullet/on_hit(atom/target)
 	. = ..()
 	var/mob/living/L = firer
-	if(!L || !L.mind) return
+	if(!L || !L.mind || SShorde.enabled) return
 	var/skill_multiplier = 0
 	if(isliving(target)) // If the target theyre shooting at is a mob/living
 		var/mob/living/T = target
@@ -208,7 +208,7 @@
 /obj/projectile/bullet/reusable/sling_bullet/on_hit(atom/target)
 	. = ..()
 	var/mob/living/L = firer
-	if(!L || !L.mind) return
+	if(!L || !L.mind || SShorde.enabled) return
 	var/skill_multiplier = 0
 	if(isliving(target)) // If the target theyre shooting at is a mob/living
 		var/mob/living/T = target
@@ -356,6 +356,8 @@
 	charge_time_mult = HEAVY_AMMO_CHARGE
 
 /obj/projectile/bullet/sling_bullet/fire_pot
+	light_outer_range = 2
+	light_color = LIGHT_COLOR_FIRE
 	name = "fire pot"
 	damage = 20
 	damage_type = BURN
@@ -380,7 +382,7 @@
 	. = ..()
 	if(ismob(target))
 		var/mob/living/M = target
-		apply_scorch_stack(M, 2, def_zone)
+		M.set_alight(2, def_zone)
 
 // GUNPOWDER AMMO
 /obj/projectile/bullet/reusable/bullet

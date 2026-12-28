@@ -7,7 +7,7 @@
 
 /datum/sex_action/manticore_tail_suck_breast/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user]'s tail rises and blooms open over [target]'s breast, the maw sealing around the soft flesh as feelers spill out to map every curve, latching onto the nipple with a wet, suckling pop."))
-	playsound(target, 'sound/misc/mat/insert (1).ogg', 20, TRUE, ignore_walls = FALSE)
+	playsound_erp(target, 'sound/misc/mat/insert (1).ogg', 20, TRUE, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_action/manticore_tail_suck_breast/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	..()

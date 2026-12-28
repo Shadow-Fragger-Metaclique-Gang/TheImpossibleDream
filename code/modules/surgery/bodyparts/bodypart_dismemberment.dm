@@ -177,7 +177,7 @@
 		C.visible_message(span_danger("<B>The [src.name] is [pick("torn off", "sundered", "severed", "separated", "unsewn")]!</B>"))
 
 	if(!HAS_TRAIT(C, TRAIT_NOPAIN))
-		C.emote("painscream")
+		INVOKE_ASYNC(C, TYPE_PROC_REF(/mob, emote), "painscream")
 
 	if(!skeletonized && !(NOBLOOD in C.dna?.species?.species_traits))
 		add_mob_blood(C)
@@ -267,9 +267,12 @@
 	if(!owner)
 		return FALSE
 
+	if(!special)
+		owner.damage_record?.note_wound("severed [parse_zone(body_zone)]")
 	var/atom/drop_location = owner.drop_location()
 	var/mob/living/carbon/was_owner = owner
 	update_limb(dropping_limb = TRUE)
+	remove_splint()
 
 	if(length(wounds))
 		var/list/stored_wounds = list()
@@ -284,7 +287,7 @@
 				else
 					stored_wounds += wound //store for later when the limb is reattached
 					// [SURREALIS-ADD] - VRCOMBAT
-					// Keeps the bleed for reattachment.
+					// Restores the wound's bleed rate so it still bleeds if the limb is reattached.
 					wound.bleed_rate = stored_bleed
 					// [/SURREALIS-ADD]
 		wounds = stored_wounds

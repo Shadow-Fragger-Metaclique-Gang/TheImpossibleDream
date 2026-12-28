@@ -239,7 +239,7 @@
 		mimic_pawn.undisguise()
 
 /datum/behavior_tree/node/decorator/service/target_scan/proc/find_target(mob/living/npc, datum/behavior_tree/node/parallel/root/root, list/blackboard)
-	if(npc.pet_passive)
+	if(npc.pet_passive || root.ordered_target)
 		return FALSE
 	var/datum/targetting_datum/targetting_datum = blackboard[AIBLK_TARGETTING_DATUM]
 	if(!targetting_datum)
@@ -274,7 +274,7 @@
 		if(!npc.npc_notices(living_target))
 			filtered_targets -= living_target
 			continue
-		if(!living_target.rogue_sneaking)
+		if(!living_target.hidden_from(npc))
 			continue
 		if(targets_from_above && (living_target in targets_from_above))
 			filtered_targets -= living_target
@@ -380,7 +380,7 @@
 	root.advance_next_move_tick()
 	if(get_dist(user, current_target) < minimum_distance)
 		var/turf/give_ground = get_step_away(user, current_target)
-		if(give_ground && !give_ground.is_blocked_turf(exclude_mobs = TRUE))
+		if(give_ground && !give_ground.is_blocked_turf(exclude_mobs = TRUE) && give_ground.can_traverse_safely(user))
 			user.Move(give_ground, get_dir(user, give_ground))
 			user.face_atom(current_target)
 			return
@@ -388,9 +388,6 @@
 
 /datum/behavior_tree/node/action/spacing
 	my_action = /bt_action/queued/spacing
-
-/datum/behavior_tree/node/action/spacing/melee
-	my_action = /bt_action/queued/spacing/melee
 
 /datum/behavior_tree/node/action/spacing/ranged
 	my_action = /bt_action/queued/spacing/ranged
@@ -409,10 +406,6 @@
 	var/pursue_range = 0
 	var/circle_distance = 0
 
-/bt_action/queued/spacing/melee
-	minimum_distance = 2
-	maximum_distance = 2
-
 /bt_action/queued/spacing/ranged
 	minimum_distance = 3
 	maximum_distance = 6
@@ -427,7 +420,11 @@
 	if(blackboard[AIBLK_TARGET_UNTHOUGHT])
 		return NODE_FAILURE
 	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
-	if(!isliving(current_target) || (need_los && !can_see(user, current_target, view_distance)))
+	if(!isliving(current_target))
+		return NODE_FAILURE
+	if(need_los && !can_see(user, current_target, view_distance))
+		if(current_target == user.ai_root.ordered_target)
+			plan(user, BT_SPACING_PURSUE, current_target, minimum_distance)
 		return NODE_FAILURE
 	var/range = get_dist(user, current_target)
 	var/attack_ready = ready_to_attack(user)
@@ -466,7 +463,7 @@
 		if(BT_SPACING_STEP)
 			user.face_atom(current_target)
 			var/turf/next_step = get_step_away(user, current_target)
-			if(isnull(next_step) || next_step.is_blocked_turf(exclude_mobs = TRUE))
+			if(isnull(next_step) || next_step.is_blocked_turf(exclude_mobs = TRUE) || !next_step.can_traverse_safely(user))
 				var/list/all_dirs = GLOB.alldirs.Copy()
 				all_dirs -= get_dir(user, next_step)
 				all_dirs -= get_dir(user, current_target)
@@ -474,7 +471,7 @@
 				next_step = null
 				for(var/dir in all_dirs)
 					var/turf/candidate = get_step(user, dir)
-					if(!isnull(candidate) && !candidate.is_blocked_turf(exclude_mobs = TRUE))
+					if(!isnull(candidate) && !candidate.is_blocked_turf(exclude_mobs = TRUE) && candidate.can_traverse_safely(user))
 						next_step = candidate
 						break
 				if(!next_step)
@@ -614,17 +611,10 @@
 /datum/behavior_tree/node/action/melee/opportunistic
 	my_action = /bt_action/queued/opportunistic_melee
 
-/datum/behavior_tree/node/action/melee/opportunistic/event_loc
-	my_action = /bt_action/queued/opportunistic_melee/event_loc
-
 /bt_action/queued/opportunistic_melee
-	var/travel_key
 	var/ready_at = 0
 	var/swinging = FALSE
 	var/turf/swing_turf
-
-/bt_action/queued/opportunistic_melee/event_loc
-	travel_key = AIBLK_TRAVEL_DESTINATION
 
 /bt_action/queued/opportunistic_melee/evaluate(mob/living/user, atom/target, list/blackboard)
 	if(blackboard[AIBLK_TARGET_UNTHOUGHT])
@@ -632,8 +622,6 @@
 	var/atom/current_target = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
 	if(QDELETED(current_target) || !user.Adjacent(current_target) || LAZYLEN(user.do_afters))
 		return NODE_FAILURE
-	if(travel_key && blackboard[travel_key])
-		user.ai_root.clear_blackboard_key(travel_key)
 	if(!blackboard[AIBLK_TARGETTING_DATUM])
 		CRASH("No target datum was supplied in the blackboard for [user]")
 	enqueue(user)

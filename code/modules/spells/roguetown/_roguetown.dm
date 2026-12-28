@@ -61,9 +61,8 @@
 		return TRUE
 	if(!can_cast(caller) || !cast_check(FALSE, ranged_ability_user))
 		return FALSE
-	var/client/client = caller.client
-	var/percentage_progress = client?.chargedprog
-	var/charge_progress = client?.progress // This is in seconds, same unit as chargetime
+	var/percentage_progress = caller.mmb_intent?.chargedprog
+	var/charge_progress = caller.mmb_intent?.charge_progress // This is in seconds, same unit as chargetime
 	var/goal = get_chargetime() //if we have no chargetime then we can freely cast (and no early release flag was not set)
 	if(no_early_release) //This is to stop half-channeled spells from casting as the repeated-casts somehow bypass into this function.
 		if(percentage_progress < 100 && charge_progress < goal)//Conditions for failure: a) not 100% progress, b) charge progress less than goal

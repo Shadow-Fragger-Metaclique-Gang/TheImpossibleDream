@@ -198,6 +198,8 @@
 					owner.psydo_nyte()
 					owner.playsound_local(owner, 'sound/misc/psydong.ogg', 100, FALSE)
 					sleep(10)
+					var/mob/living/zealot = owner
+					zealot.face_hazard("overzeal")
 					owner.gib()
 					return FALSE
 
@@ -783,7 +785,7 @@
 	// VISUALS
 	user.visible_message(span_danger("[user] purifies [H]'s wounds!"))
 
-	playsound(get_turf(user), 'sound/magic/psydonbleeds.ogg', 50, TRUE)
+	playsound(user, 'sound/magic/psydonbleeds.ogg', 50, TRUE)
 
 	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#487e97")
 	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#487e97")
@@ -895,6 +897,7 @@
 		H.apply_status_effect(/datum/status_effect/buff/psyvived)
 		C.say("MY LYFE FOR YOURS! LYVE, AS DOES HE!", forced=TRUE, language=/datum/language/common)
 		C.visible_message(span_danger("[C] suddenly collapses, as the last of their lux is siphoned into [H]'s chest!")) //Originally "[C] suddenly falls down on the ground... DEAD and PSY-DONE!".
+		C.face_hazard("self-sacrifice")
 		C.death()
 		H.revive(full_heal=TRUE, admin_revive=FALSE)
 		H.adjustOxyLoss(-H.getOxyLoss())

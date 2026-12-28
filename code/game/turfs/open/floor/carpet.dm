@@ -59,10 +59,6 @@
 	broken = TRUE
 	update_icon()
 
-/turf/open/floor/carpet/burn_tile()
-	burnt = TRUE
-	update_icon()
-
 /turf/open/floor/carpet/get_smooth_underlay_icon(mutable_appearance/underlay_appearance, turf/asking_turf, adjacency_dir)
 	return FALSE
 

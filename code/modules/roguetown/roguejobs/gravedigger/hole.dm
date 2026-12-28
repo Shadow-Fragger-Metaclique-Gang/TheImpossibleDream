@@ -1,3 +1,5 @@
+#define PIT_FILTER_ID "pit_mask"
+#define PIT_RIM_HEIGHT 13
 
 /obj/structure/closet/dirthole
 	name = "hole"
@@ -5,8 +7,7 @@
 	icon_state = "hole1"
 	icon = 'icons/turf/roguefloor.dmi'
 	var/stage = 1
-	var/mutable_appearance/abovemob
-	var/turf/open/floor/rogue/dirt/mastert
+	var/turf/open/floor/rogue/soil/mastert
 	var/faildirt = 0
 	mob_storage_capacity = 3
 	allow_dense = TRUE
@@ -16,7 +17,10 @@
 	can_buckle = FALSE
 	max_integrity = 0
 	buckle_lying = 90
+	plane = FLOOR_PLANE
 	layer = 2.8
+	smoothing_flags = SMOOTH_EDGE
+	var/list/rim
 
 /obj/structure/closet/dirthole/grave
 	desc = "A hole big enough for a coffin."
@@ -209,6 +213,11 @@
 	record_round_statistic(STATS_GRAVES_CONSECRATED)
 
 /obj/structure/closet/dirthole/attackby(obj/item/attacking_item, mob/user, params)
+	if(istype(attacking_item, /obj/item/rogueweapon/pick) || istype(attacking_item, /obj/item/rogueweapon/contraption/pick/drill))
+		if(stage == 3 && (istype(user.used_intent, /datum/intent/pick) || istype(user.used_intent, /datum/intent/drill)))
+			carve_stairs(attacking_item, user)
+			return TRUE
+		return ..()
 	if(!istype(attacking_item, /obj/item/rogueweapon/shovel))
 		return ..()
 	var/obj/item/rogueweapon/shovel/attacking_shovel = attacking_item
@@ -247,16 +256,7 @@
 		return
 	else
 		if(stage == 3)
-			var/turf/underT = get_step_multiz(src, DOWN)
-			if(underT && isopenturf(underT) && mastert)
-				var/area/rogue/underA = underT.loc
-				if((underA && !underA.ceiling_protected) || !underA)
-					attacking_shovel.heldclod = new(attacking_shovel)
-					attacking_shovel.update_icon()
-					playsound(mastert,'sound/items/dig_shovel.ogg', 100, TRUE)
-					mastert.ChangeTurf(/turf/open/transparent/openspace)
-					return
-			to_chat(user, span_warning("I can't dig myself any deeper."))
+			dig_through(attacking_shovel, user)
 			return
 		var/used_str = 10
 		if(iscarbon(user))
@@ -290,9 +290,113 @@
 						L.apply_status_effect(/datum/status_effect/debuff/cursed)
 		update_icon()
 		attacking_shovel.heldclod = new(attacking_shovel)
+		user.earn_stat(STATKEY_STR, GROWTH_LABOR)
 		attacking_shovel.update_icon()
 		playsound(loc,'sound/items/dig_shovel.ogg', 100, TRUE)
 		return
+
+/obj/structure/closet/dirthole/proc/can_dig_into(turf/below)
+	if(!mastert)
+		return FALSE
+	var/area/rogue/hollow = below.loc
+	return !istype(hollow) || !hollow.ceiling_protected
+
+/obj/structure/closet/dirthole/proc/can_dig_through(mob/living/user)
+	var/turf/below = get_step_multiz(src, DOWN)
+	var/complaint
+	if(!below || istype(below, /turf/closed/mineral/rogue/bedrock))
+		complaint = "I've hit bedrock, it's TOO HARD!"
+	else if(!can_dig_into(below))
+		complaint = "I can't dig myself any deeper."
+	else if(!isopenturf(below) && !ismineralturf(below))
+		complaint = "Artificial material lies below, I can't dig through that."
+	if(!complaint)
+		return TRUE
+	to_chat(user, span_warning(complaint))
+	return FALSE
+
+/obj/structure/closet/dirthole/proc/dig_through(obj/item/rogueweapon/shovel/shovel, mob/living/user)
+	if(user.doing || !can_dig_through(user))
+		return
+	var/turf/pit = mastert
+	var/turf/closed/mineral/rock = get_step_multiz(pit, DOWN)
+	if(istype(rock))
+		user.visible_message(span_notice("[user] starts digging through the rock at the bottom of [src]."), span_notice("I start digging through the rock at the bottom of [src]."))
+		playsound(pit, 'sound/items/dig_shovel.ogg', 100, TRUE)
+		if(!do_after(user, clamp(20 - user.STASTR, 4, 15) SECONDS, TRUE, src))
+			return
+		if(QDELETED(src) || stage != 3 || shovel.heldclod || !can_dig_through(user))
+			return
+		user.stamina_add(max(60 - (user.STASTR * 5), 1), skill_used = /datum/skill/misc/athletics)
+		playsound(pit, 'sound/combat/hits/onstone/stonedeath.ogg', 100, TRUE)
+	shovel.heldclod = new(shovel)
+	user.earn_stat(STATKEY_STR, GROWTH_LABOR)
+	shovel.update_icon()
+	playsound(pit, 'sound/items/dig_shovel.ogg', 100, TRUE)
+	pit.open_pit(user)
+
+/obj/structure/closet/dirthole/proc/can_carve_stairs(mob/living/user)
+	var/turf/below = get_step_multiz(src, DOWN)
+	var/facing = get_dir(user, src)
+	var/turf/way_out = below && get_step(below, facing)
+	var/complaint
+	if(!below || istype(below, /turf/closed/mineral/rogue/bedrock))
+		complaint = "I've hit bedrock, it's TOO HARD!"
+	else if(!can_dig_into(below))
+		complaint = "I can't dig myself any deeper."
+	else if(isopenturf(below))
+		complaint = "I need something solid below to carve out a staircase."
+	else if(!ismineralturf(below))
+		complaint = "Artificial material lies below, I can't carve a staircase out of that."
+	else if(!(facing in GLOB.cardinals) || !isfloorturf(user.loc))
+		complaint = "I need to stand on solid ground adjacent to the pit to do that."
+	else if(!way_out || !can_dig_into(way_out))
+		complaint = "I can't carve a staircase in that direction."
+	else if(istype(way_out, /turf/closed/mineral/rogue/bedrock))
+		complaint = "I've hit bedrock, it's TOO HARD!"
+	else if(!ismineralturf(way_out) && (!isfloorturf(way_out) || way_out.is_blocked_turf(TRUE) || (locate(/obj/structure/stairs) in way_out)))
+		complaint = "Something is in the way."
+	else if(locate(/mob/living) in mastert)
+		complaint = "I need to empty the pit first!"
+	if(!complaint)
+		return TRUE
+	to_chat(user, span_warning(complaint))
+	return FALSE
+
+/obj/structure/closet/dirthole/proc/carve_stairs(obj/item/rogueweapon/tool, mob/living/user)
+	if(!can_carve_stairs(user))
+		return
+	var/obj/item/rogueweapon/contraption/pick/drill/drill = tool
+	if(istype(drill) && drill.current_charge < 10)
+		to_chat(user, span_warning("Not enough fuel."))
+		return
+	user.visible_message(span_notice("[user] starts carving a staircase down into the rock."), span_notice("I start carving a staircase down into the rock."))
+	playsound(src, pick(user.used_intent.hitsound), 100, TRUE)
+	if(!do_after(user, (10 - user.get_skill_level(/datum/skill/labor/mining)) SECONDS, TRUE, src))
+		return
+	if(QDELETED(src) || stage != 3 || !can_carve_stairs(user))
+		return
+	if(istype(drill))
+		drill.current_charge -= 10
+	else
+		user.stamina_add(25, skill_used = /datum/skill/labor/mining)
+	var/turf/open/floor/rogue/pit = mastert
+	var/climb_dir = get_dir(pit, user)
+	var/turf/way_out = get_step(get_step_multiz(pit, DOWN), REVERSE_DIR(climb_dir))
+	if(ismineralturf(way_out))
+		var/turf/closed/mineral/rock = way_out
+		playsound(pit, rock.break_sound, 100, TRUE)
+		rock.mined_by(user)
+	qdel(src)
+	for(var/turf/step_turf as anything in list(pit, way_out))
+		var/obj/structure/stairs/stone/flight = new(step_turf)
+		flight.setDir(climb_dir)
+		flight.carved_pit = step_turf == pit
+		var/turf/open/floor/rogue/footing = step_turf
+		if(istype(footing))
+			footing.mineshaft_floor = FALSE
+	user.visible_message(span_notice("[user] carves a staircase down into the rock."), span_notice("I carve a staircase down into the rock."))
+	log_craft("[user.real_name], ([user.ckey]) has carved stairs at [AREACOORD(pit)]")
 
 /datum/status_effect/debuff/cursed
 	id = "cursed"
@@ -400,14 +504,32 @@
 			name = "grave"
 			icon_state = "gravecovered"
 			can_buckle = FALSE
-	update_abovemob()
+	QUEUE_SMOOTH(src)
+
+/obj/structure/closet/dirthole/smooth()
+	if(rim)
+		cut_overlay(rim)
+		rim = null
+	var/turf/here = loc
+	if(stage > 3 || !isturf(here))
+		return
+	var/tile = world.icon_size
+	for(var/turf/near in orange(1, here))
+		if((near.smoothing_flags & SMOOTH_QUEUED) && (near.flags_1 & INITIALIZED_1))
+			near.smooth_icon()
+		for(var/image/edge as anything in near.neighborlay_list)
+			if(edge.pixel_x != (here.x - near.x) * tile || edge.pixel_y != (here.y - near.y) * tile)
+				continue
+			var/image/cover = image(edge.icon, null, edge.icon_state, layer + 0.001 + edge.layer - TURF_DECAL_LAYER)
+			cover.color = near.color
+			LAZYADD(rim, cover)
+	if(rim)
+		add_overlay(rim)
 
 /obj/structure/closet/dirthole/Initialize(mapload)
-	abovemob = mutable_appearance('icons/turf/roguefloor.dmi', "grave_above")
-	abovemob.layer = ABOVE_MOB_LAYER
 	update_icon()
-	var/turf/open/floor/rogue/dirt/T = loc
-	if(istype(T))
+	var/turf/open/floor/rogue/soil/T = loc
+	if(is_dirt_floor(T))
 		mastert = T
 		T.holie = src
 		if(T.muddy)
@@ -430,22 +552,75 @@
 	return ..()
 
 /obj/structure/closet/dirthole/Destroy()
-	QDEL_NULL(abovemob)
 	if(mastert && mastert.holie == src)
 		mastert.holie = null
 	return ..()
 
 /obj/structure/closet/dirthole/post_buckle_mob(mob/living/M)
 	. = ..()
-	update_abovemob()
+	RegisterSignal(M, COMSIG_MOVABLE_MOVED, PROC_REF(on_occupant_moved))
+	on_occupant_moved(M)
 
-/obj/structure/closet/dirthole/proc/update_abovemob()
-	if(has_buckled_mobs() && stage == 3)
-		add_overlay(abovemob)
-	else
-		cut_overlay(abovemob)
-
-/obj/structure/closet/dirthole/post_unbuckle_mob()
+/obj/structure/closet/dirthole/post_unbuckle_mob(mob/living/M)
 	. = ..()
-	update_abovemob()
+	UnregisterSignal(M, COMSIG_MOVABLE_MOVED)
+	M.set_in_pit(FALSE)
 
+/obj/structure/closet/dirthole/proc/on_occupant_moved(mob/living/M)
+	SIGNAL_HANDLER
+	M.set_in_pit(M.loc == loc)
+
+/mob/living
+	var/obj/effect/submersion_mask/pit/pit_mask
+
+/obj/effect/submersion_mask/pit
+	icon_state = ""
+
+/obj/effect/submersion_mask/pit/Initialize(mapload)
+	. = ..()
+	icon = get_mask_icon()
+
+/obj/effect/submersion_mask/pit/proc/get_mask_icon()
+	var/static/icon/cutter
+	if(cutter)
+		return cutter
+	var/tile = world.icon_size
+	cutter = icon('icons/turf/roguefloor.dmi', "grave_above")
+	cutter.Crop(1 - tile, 1 - tile, tile * 2, tile * 2)
+	cutter.DrawBox(SUBMERSION_MASK_SOLID, 1, 1, tile * 3, tile)
+	cutter.DrawBox(SUBMERSION_MASK_SOLID, 1, tile + 1, tile, tile + PIT_RIM_HEIGHT)
+	cutter.DrawBox(SUBMERSION_MASK_SOLID, tile * 2 + 1, tile + 1, tile * 3, tile + PIT_RIM_HEIGHT)
+	return cutter
+
+/mob/living/proc/set_in_pit(sunken)
+	if(!sunken == !pit_mask)
+		return
+	if(sunken)
+		pit_mask = new
+		pit_mask.render_target = "*[REF(pit_mask)]"
+		vis_contents += pit_mask
+		plane = GAME_PLANE_SUNKEN
+		add_filter(PIT_FILTER_ID, 1, alpha_mask_filter(0, 0, null, pit_mask.render_target, MASK_INVERSE))
+		update_pit_mask()
+	else
+		remove_filter(PIT_FILTER_ID)
+		vis_contents -= pit_mask
+		QDEL_NULL(pit_mask)
+		plane = initial(plane)
+	if(!QDELETED(src))
+		update_vision_cone()
+	if(ismob(pulledby))
+		var/mob/puller = pulledby
+		puller.update_vision_cone()
+
+/mob/living/proc/update_pit_mask()
+	if(!pit_mask)
+		return
+	var/list/size = SUBMERSION_ICON_SIZE(src)
+	var/matrix/turned = transform
+	var/list/frame = SUBMERSION_FRAME(turned)
+	var/middle = world.icon_size / 2
+	pit_mask.transform = submersion_mask_matrix(middle - size[2] / 2 - pixel_y - pixel_z, 0, frame, middle - size[1] / 2 - pixel_x - pixel_w)
+
+#undef PIT_FILTER_ID
+#undef PIT_RIM_HEIGHT

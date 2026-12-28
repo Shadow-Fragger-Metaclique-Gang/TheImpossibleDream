@@ -192,7 +192,7 @@ GLOBAL_VAR(moneymaster)
 		if(user && zenars_to_put == stack_size && putinhands) // Only put first stack in hands
 			user.put_in_hands(G)
 		zenars_to_put -= stack_size
-	playsound(T, 'sound/misc/coindispense.ogg', 100, FALSE, -1)
+	playsound(user, 'sound/misc/coindispense.ogg', 100, FALSE, -1)
 /*
 /obj/structure/roguemachine/money/attack_right(mob/user)
 	. = ..()

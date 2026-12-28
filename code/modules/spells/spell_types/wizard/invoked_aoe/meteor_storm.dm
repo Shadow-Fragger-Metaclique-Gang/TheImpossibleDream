@@ -40,7 +40,10 @@
 	if(ismineralturf(T))
 		var/turf/closed/mineral/M = T
 		M.gets_drilled()
-	new /obj/effect/hotspot(T)
+	// [SURREALIS-EDIT] - FIRE
+	// new /obj/effect/hotspot(T) // SURREALIS-EDIT - ORIGINAL
+	new /obj/effect/hotspot/magic/meteor_storm(T)
+	// [/SURREALIS-EDIT]
 	for(var/turf/nearby in RANGE_TURFS(3, T))
 		var/dist = get_dist(T, nearby)
 		if(dist > 3)

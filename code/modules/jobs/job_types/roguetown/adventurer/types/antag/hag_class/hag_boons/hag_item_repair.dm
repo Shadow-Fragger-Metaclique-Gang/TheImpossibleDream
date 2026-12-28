@@ -6,12 +6,6 @@
 	/// How often we tick (5 seconds is a good balance)
 	var/process_interval = 5 SECONDS
 	var/last_process = 0
-	/// Valid soil types for the Mossmother's touch
-	var/static/list/natural_turfs = list(
-		/turf/open/floor/rogue/dirt, /turf/open/floor/rogue/snow,
-		/turf/open/floor/rogue/grass,
-		/turf/open/water/swamp
-	)
 
 /datum/component/hag_artifact_repair/Initialize(mapload)
 	if(!isliving(parent))
@@ -36,7 +30,7 @@
 
 	var/mob/living/L = parent
 	// Must be on natural soil
-	if(!is_type_in_list(get_turf(L), natural_turfs))
+	if(!is_natural_floor(get_turf(L)))
 		return
 
 	for(var/obj/item/I in tended_items)
@@ -99,7 +93,7 @@
 		return
 
 	// Fail-safe: if they aren't on grass when the timer ends, delay it by 10s
-	if(!is_type_in_list(get_turf(L), natural_turfs))
+	if(!is_natural_floor(get_turf(L)))
 		reconstruction_timers[I] = addtimer(CALLBACK(src, PROC_REF(finish_reconstruction), I), 10 SECONDS, TIMER_STOPPABLE)
 		return
 

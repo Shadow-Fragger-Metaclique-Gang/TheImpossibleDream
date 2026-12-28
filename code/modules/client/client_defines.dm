@@ -41,6 +41,8 @@
 	var/datum/preferences/prefs = null
 	///last turn of the controlled mob, I think this is only used by mechs?
 	var/last_turn = 0
+	/// Everything point ambience keeps for this player, see /datum/point_ambience_listener
+	var/datum/point_ambience_listener/point_ambience
 	///Move delay of controlled mob, related to input handling
 	var/move_delay = 0
 	///Current area of the controlled mob

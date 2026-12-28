@@ -7,11 +7,11 @@
 	allowed_sexes = list(MALE, FEMALE)
 	forbidden_races = list(RACES_DESPISED)
 	outfit = /datum/outfit/job/roguetown/adventurer/thug/goon
-	category_tags = list(CTAG_TOWNER)
 	traits_applied = list(TRAIT_SEEPRICES_SHITTY)
 	cmode_music = 'sound/music/combat_bum.ogg'
 	maximum_possible_slots = 2 // i dont want an army of towner thugs
-	category_tags = list(CTAG_PILGRIM, CTAG_TOWNER)
+	category_tags = list(CTAG_PILGRIM, CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_PEASANT
 	subclass_stats = list(
 		STATKEY_STR = 2,
 		STATKEY_WIL = 1,
@@ -74,7 +74,10 @@
 			H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_APPRENTICE, TRUE)
 			H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_APPRENTICE, TRUE)
 			H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_APPRENTICE, TRUE)
-			r_hand = /obj/effect/spawner/lootdrop/roguetown/dungeon/weapons
+			var/list/already_carried = H.contents.Copy()
+			new /obj/effect/spawner/lootdrop/roguetown/dungeon/weapons(H)
+			for(var/obj/item/found in H.contents - already_carried)
+				H.put_in_hands(found)
 	if(H.mind)
 		SStreasury.grant_savings(ECONOMIC_LOWER_CLASS, H)
 
@@ -84,11 +87,11 @@
 	allowed_sexes = list(MALE, FEMALE)
 	forbidden_races = list(RACES_CONSTRUCT RACES_DESPISED)
 	outfit = /datum/outfit/job/roguetown/adventurer/thug/wiseguy
-	category_tags = list(CTAG_TOWNER)
 	traits_applied = list(TRAIT_SEEPRICES_SHITTY, TRAIT_CICERONE, TRAIT_NUTCRACKER, TRAIT_ALCHEMY_EXPERT)
 	cmode_music = 'sound/music/combat_bum.ogg'
 	maximum_possible_slots = 2 // i dont want an army of towner thugs
-	category_tags = list(CTAG_PILGRIM, CTAG_TOWNER)
+	category_tags = list(CTAG_PILGRIM, CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_PEASANT
 	subclass_stats = list(
 		STATKEY_WIL = -2,
 		STATKEY_CON = -2,
@@ -153,11 +156,11 @@
 	allowed_sexes = list(MALE, FEMALE)
 	forbidden_races = list(RACES_CONSTRUCT RACES_DESPISED)
 	outfit = /datum/outfit/job/roguetown/adventurer/thug/bigman
-	category_tags = list(CTAG_TOWNER)
 	traits_applied = list(TRAIT_SEEPRICES_SHITTY, TRAIT_STEELHEARTED, TRAIT_HARDDISMEMBER)
 	cmode_music = 'sound/music/combat_bum.ogg'
 	maximum_possible_slots = 1 // i dont want an army of towner thugs
-	category_tags = list(CTAG_PILGRIM, CTAG_TOWNER)
+	category_tags = list(CTAG_PILGRIM, CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_PEASANT
 	subclass_stats = list(
 		STATKEY_STR = 2,
 		STATKEY_WIL = 2,

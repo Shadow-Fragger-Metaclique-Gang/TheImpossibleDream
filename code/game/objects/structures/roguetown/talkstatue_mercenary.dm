@@ -101,7 +101,7 @@
 
 	to_chat(target_merc, span_boldnotice("The mercenary statue whispers in my mind: <i>[message]</i> - [sender_name]<br><a href='?src=[REF(src)];direct_response=yae;response_id=[response_id]'>\[YAE\]</a> | <a href='?src=[REF(src)];direct_response=nae;response_id=[response_id]'>\[NAE\]</a>"))
 	to_chat(sender, span_notice("My message has been sent to [target_merc.real_name]."))
-	playsound(target_merc.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
+	playsound(target_merc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
 
 	sender.log_talk(message, LOG_SAY, tag="mercenary statue (to [key_name(target_merc)])")
 	target_merc.log_talk(message, LOG_SAY, tag="mercenary statue (from [key_name(sender)])", log_globally=FALSE)
@@ -163,7 +163,7 @@
 			addtimer(CALLBACK(src, PROC_REF(expire_broadcast_response), response_id), response_timeout)
 
 		to_chat(merc, span_boldannounce("The mercenary statue calls out: <i>[message]</i> - [sender_name]<br><a href='?src=[REF(src)];broadcast_interest=[response_id]'>\[Signal Interest\]</a>"))
-		playsound(merc.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
+		playsound(merc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
 
 	var/merc_count = valid_recipients.len
 	to_chat(sender, span_notice("My message has been broadcast to [merc_count] mercenary[merc_count == 1 ? "" : "s"]."))
@@ -197,7 +197,7 @@
 
 		to_chat(H, span_boldnotice("I have registered with the Mercenary Guild! I am now listed as <b>Available</b>."))
 		to_chat(H, span_notice("I can visit the statue in person to change my status, or <a href='?src=[REF(src)];set_message_remote=[REF(H)]'>recall my mercenary message</a> from afar. (This link expires in 2 minutes)"))
-		playsound(H.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
+		playsound(H, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
 
 		if(!QDELETED(H))
 			pending_message_links[H.key] = H
@@ -230,7 +230,7 @@
 		if(new_msg != null)
 			merc_data["message"] = new_msg
 			to_chat(H, span_notice("My message has been recalled by the statue. I must visit it to make further changes."))
-			playsound(H.loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
+			playsound(H, 'sound/misc/beep.ogg', 100, FALSE, -1)
 
 		pending_message_links -= H.key
 		return
@@ -274,10 +274,10 @@
 		pending_broadcast_responses -= response_id
 
 		to_chat(sender, span_notice("[responder_name] signaled [responder.p_their()] interest in my missive."))
-		playsound(sender.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
+		playsound(sender, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
 
 		to_chat(responder, span_notice("I signaled my interest to [sender_name]."))
-		playsound(responder.loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
+		playsound(responder, 'sound/misc/beep.ogg', 100, FALSE, -1)
 
 		responder.log_talk("signaled interest", LOG_SAY, tag="mercenary statue broadcast response (to [key_name(sender)])")
 		return
@@ -324,8 +324,8 @@
 			to_chat(sender, span_notice("[responder_name] responded negatively to my message."))
 			to_chat(responder, span_notice("I responded negatively to [sender_name]."))
 
-		playsound(sender.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
-		playsound(responder.loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
+		playsound(sender, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
+		playsound(responder, 'sound/misc/beep.ogg', 100, FALSE, -1)
 
 		responder.log_talk("direct response: [response_type]", LOG_SAY, tag="mercenary statue direct response (to [key_name(sender)])")
 		return

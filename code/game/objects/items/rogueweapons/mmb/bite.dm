@@ -176,6 +176,7 @@
 			user.apply_damage(recoil, BRUTE, BODY_ZONE_PRECISE_MOUTH)// cleaner, basically! this will recoil 25% damage to your mouth if you bite flesh, and 50% if you bite armor
 		if(!apply_damage(dam2do, BRUTE, def_zone, armor_block, user))
 		*/
+		start_harm(user, "bite")
 		var/armor_block = run_armor_check(def_zone, "stab", armor_penetration = HAS_TRAIT(user, TRAIT_STRONGBITE) ? user.STASTR : AP_NONE, blade_dulling=BCLASS_BITE, damage = dam2do)
 
 		if(!apply_damage(armor_reduced_damage(dam2do, armor_block, null), BRUTE, def_zone, 0, user))
@@ -258,9 +259,6 @@
 		B.limb_grabbed = affecting
 		B.sublimb_grabbed = def_zone
 
-		lastattacker = user.real_name
-		lastattackerckey = user.ckey
-		lastattacker_weakref = WEAKREF(user)
 		if(mind)
 			mind.attackedme[user.real_name] = world.time
 		log_combat(user, src, "bit")
@@ -393,13 +391,14 @@
 
 	// [/SURREALIS-EDIT]
 
+	C.start_harm(user, "bite")
 	C.next_attack_msg.Cut()
 	user.do_attack_animation_simple(C, ATTACK_EFFECT_BITE)
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// if(C.apply_damage(damage, BRUTE, limb_grabbed, armor_block)) // SURREALIS-EDIT - ORIGINAL
 	if(C.apply_damage(C.armor_reduced_damage(damage, armor_block, null), BRUTE, limb_grabbed, 0))
 	// [/SURREALIS-EDIT]
-		playsound(C.loc, "smallslash", vol = 50, vary = FALSE, extrarange = -1, ignore_walls = FALSE, quiet = TRUE)
+		playsound(C, "smallslash", vol = 50, vary = FALSE, extrarange = -1, ignore_walls = FALSE, quiet = TRUE)
 		var/datum/wound/caused_wound = limb_grabbed.bodypart_attacked_by(BCLASS_BITE, damage, user, sublimb_grabbed, crit_message = TRUE)
 		if(user.mind && caused_wound)
 			/*

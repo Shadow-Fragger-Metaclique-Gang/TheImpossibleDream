@@ -86,8 +86,8 @@
 	H.visible_message(
 		span_boldwarning("[H] tears open a leyline rift - three phantom spears materialize around [H.p_them()]!"),
 		span_notice("Three phantom spears answer my call!"))
-	playsound(get_turf(H), 'sound/misc/portalactivate.ogg', 70, TRUE)
-	playsound(get_turf(H), 'sound/magic/antimagic.ogg', 60, TRUE)
+	playsound(H, 'sound/misc/portalactivate.ogg', 70, TRUE)
+	playsound(H, 'sound/magic/antimagic.ogg', 60, TRUE)
 
 	log_combat(H, H, "activated Gate of Reckoning ([charges] charges)")
 	return TRUE

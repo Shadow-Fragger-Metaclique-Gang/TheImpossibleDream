@@ -91,67 +91,67 @@
 	if (!user || QDELETED(user) || !istype(user))
 		return
 	if(user.gender == FEMALE)
-		playsound(user, pick('sound/misc/mat/girlmouth (1).ogg','sound/misc/mat/girlmouth (2).ogg'), 25, TRUE, ignore_walls = FALSE)
+		playsound_erp(user, pick('sound/misc/mat/girlmouth (1).ogg','sound/misc/mat/girlmouth (2).ogg'), 25, TRUE)
 	else
-		playsound(user, pick('sound/misc/mat/guymouth (1).ogg','sound/misc/mat/guymouth (2).ogg','sound/misc/mat/guymouth (3).ogg','sound/misc/mat/guymouth (4).ogg','sound/misc/mat/guymouth (5).ogg'), 35, TRUE, ignore_walls = FALSE)
+		playsound_erp(user, pick('sound/misc/mat/guymouth (1).ogg','sound/misc/mat/guymouth (2).ogg','sound/misc/mat/guymouth (3).ogg','sound/misc/mat/guymouth (4).ogg','sound/misc/mat/guymouth (5).ogg'), 35, TRUE)
 
 /datum/sex_controller/proc/generic_sex_noise()
 	if (!user || QDELETED(user) || !istype(user))
 		return
-	playsound(user, 'sound/misc/mat/fingering.ogg', 30, TRUE, -2, ignore_walls = FALSE)
+	playsound_erp(user, 'sound/misc/mat/fingering.ogg', 30, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_controller/proc/intercourse_noise(atom/movable/target)
 	if(!user || QDELETED(user) || !istype(user))
 		return
 	switch(force)
 		if(SEX_FORCE_LOW)
-			playsound(target, pick('modular_tidi/sexcon/sounds/intercourse/gentle (1).ogg','modular_tidi/sexcon/sounds/intercourse/gentle (2).ogg','modular_tidi/sexcon/sounds/intercourse/gentle (3).ogg'), 50, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, pick('modular_tidi/sexcon/sounds/intercourse/gentle (1).ogg','modular_tidi/sexcon/sounds/intercourse/gentle (2).ogg','modular_tidi/sexcon/sounds/intercourse/gentle (3).ogg'), 50, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_MID)
-			playsound(target, pick('modular_tidi/sexcon/sounds/intercourse/plap layer (1).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (2).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (3).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (4).ogg'), 10, TRUE, -2, ignore_walls = FALSE)
-			playsound(target, pick('modular_tidi/sexcon/sounds/intercourse/firm (1).ogg','modular_tidi/sexcon/sounds/intercourse/firm (2).ogg','modular_tidi/sexcon/sounds/intercourse/firm (3).ogg'), 50, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, pick('modular_tidi/sexcon/sounds/intercourse/plap layer (1).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (2).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (3).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (4).ogg'), 10, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
+			playsound_erp(target, pick('modular_tidi/sexcon/sounds/intercourse/firm (1).ogg','modular_tidi/sexcon/sounds/intercourse/firm (2).ogg','modular_tidi/sexcon/sounds/intercourse/firm (3).ogg'), 50, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_HIGH)
-			playsound(target, pick('modular_tidi/sexcon/sounds/intercourse/plap layer (1).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (2).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (3).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (4).ogg'), 30, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, pick('modular_tidi/sexcon/sounds/intercourse/plap layer (1).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (2).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (3).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (4).ogg'), 30, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 			var/datum/sex_action/action = SEX_ACTION(current_action)
 			if(do_knot_action && action?.knot_on_finish)
-				playsound(target, pick('modular_tidi/sexcon/sounds/intercourse/knotfuck (1).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (2).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (3).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (4).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('modular_tidi/sexcon/sounds/intercourse/knotfuck (1).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (2).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (3).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (4).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 			else
-				playsound(target, pick('modular_tidi/sexcon/sounds/intercourse/rough (1).ogg','modular_tidi/sexcon/sounds/intercourse/rough (2).ogg','modular_tidi/sexcon/sounds/intercourse/rough (3).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('modular_tidi/sexcon/sounds/intercourse/rough (1).ogg','modular_tidi/sexcon/sounds/intercourse/rough (2).ogg','modular_tidi/sexcon/sounds/intercourse/rough (3).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
-			playsound(target, pick('modular_tidi/sexcon/sounds/intercourse/plap layer (1).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (2).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (3).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (4).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, pick('modular_tidi/sexcon/sounds/intercourse/plap layer (1).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (2).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (3).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (4).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 			var/datum/sex_action/action = SEX_ACTION(current_action)
 			if(do_knot_action && action?.knot_on_finish)
-				playsound(target, pick('modular_tidi/sexcon/sounds/intercourse/knotfuck (1).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (2).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (3).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (4).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('modular_tidi/sexcon/sounds/intercourse/knotfuck (1).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (2).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (3).ogg','modular_tidi/sexcon/sounds/intercourse/knotfuck (4).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 			else
-				playsound(target, pick('modular_tidi/sexcon/sounds/intercourse/brutal (1).ogg','modular_tidi/sexcon/sounds/intercourse/brutal (2).ogg','modular_tidi/sexcon/sounds/intercourse/brutal (3).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('modular_tidi/sexcon/sounds/intercourse/brutal (1).ogg','modular_tidi/sexcon/sounds/intercourse/brutal (2).ogg','modular_tidi/sexcon/sounds/intercourse/brutal (3).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		else
-			playsound(target, 'sound/misc/mat/segso.ogg', 50, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, 'sound/misc/mat/segso.ogg', 50, TRUE, -2)
 
 /datum/sex_controller/proc/outercourse_noise(atom/movable/target, wetness_layer = FALSE)
 	if(!user || QDELETED(user) || !istype(user))
 		return
 	switch(force)
 		if(SEX_FORCE_LOW)
-			playsound(target, pick('modular_tidi/sexcon/sounds/outercourse/gentle (1).ogg','modular_tidi/sexcon/sounds/outercourse/gentle (2).ogg','modular_tidi/sexcon/sounds/outercourse/gentle (3).ogg'), 10, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, pick('modular_tidi/sexcon/sounds/outercourse/gentle (1).ogg','modular_tidi/sexcon/sounds/outercourse/gentle (2).ogg','modular_tidi/sexcon/sounds/outercourse/gentle (3).ogg'), 10, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_MID)
 			if(wetness_layer)
-				playsound(target, pick('modular_tidi/sexcon/sounds/outercourse/wetness (1).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (2).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (3).ogg'), 10, TRUE, -2, ignore_walls = FALSE)
-			playsound(target, pick('modular_tidi/sexcon/sounds/outercourse/firm (1).ogg','modular_tidi/sexcon/sounds/outercourse/firm (2).ogg','modular_tidi/sexcon/sounds/outercourse/firm (3).ogg'), 30, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('modular_tidi/sexcon/sounds/outercourse/wetness (1).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (2).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (3).ogg'), 10, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
+			playsound_erp(target, pick('modular_tidi/sexcon/sounds/outercourse/firm (1).ogg','modular_tidi/sexcon/sounds/outercourse/firm (2).ogg','modular_tidi/sexcon/sounds/outercourse/firm (3).ogg'), 30, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_HIGH)
 			if(wetness_layer)
-				playsound(target, pick('modular_tidi/sexcon/sounds/outercourse/wetness (1).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (2).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (3).ogg'), 20, TRUE, -2, ignore_walls = FALSE)
-			playsound(target, pick('modular_tidi/sexcon/sounds/outercourse/rough (1).ogg','modular_tidi/sexcon/sounds/outercourse/rough (2).ogg','modular_tidi/sexcon/sounds/outercourse/rough (3).ogg'), 50, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('modular_tidi/sexcon/sounds/outercourse/wetness (1).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (2).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (3).ogg'), 20, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
+			playsound_erp(target, pick('modular_tidi/sexcon/sounds/outercourse/rough (1).ogg','modular_tidi/sexcon/sounds/outercourse/rough (2).ogg','modular_tidi/sexcon/sounds/outercourse/rough (3).ogg'), 50, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
 			if(wetness_layer)
-				playsound(target, pick('modular_tidi/sexcon/sounds/outercourse/wetness (1).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (2).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (3).ogg'), 30, TRUE, -2, ignore_walls = FALSE)
-			playsound(target, pick('modular_tidi/sexcon/sounds/intercourse/plap layer (1).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (2).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (3).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (4).ogg'), 30, TRUE, -2, ignore_walls = FALSE)
-			playsound(target, pick('modular_tidi/sexcon/sounds/outercourse/brutal (1).ogg','modular_tidi/sexcon/sounds/outercourse/brutal (2).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('modular_tidi/sexcon/sounds/outercourse/wetness (1).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (2).ogg','modular_tidi/sexcon/sounds/outercourse/wetness (3).ogg'), 30, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
+			playsound_erp(target, pick('modular_tidi/sexcon/sounds/intercourse/plap layer (1).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (2).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (3).ogg','modular_tidi/sexcon/sounds/intercourse/plap layer (4).ogg'), 30, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
+			playsound_erp(target, pick('modular_tidi/sexcon/sounds/outercourse/brutal (1).ogg','modular_tidi/sexcon/sounds/outercourse/brutal (2).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		else
-			playsound(target, 'sound/misc/mat/segso.ogg', 50, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, 'sound/misc/mat/segso.ogg', 50, TRUE, -2)
 
 /datum/sex_controller/proc/oralcourse_noise(atom/movable/target)
 	if(!user || QDELETED(user) || !istype(user))
 		return
-	playsound(target, pick('modular_tidi/sexcon/sounds/oral/oral (1).ogg','modular_tidi/sexcon/sounds/oral/oral (2).ogg','modular_tidi/sexcon/sounds/oral/oral (3).ogg','modular_tidi/sexcon/sounds/oral/oral (4).ogg','modular_tidi/sexcon/sounds/oral/oral (5).ogg','modular_tidi/sexcon/sounds/oral/oral (6).ogg','modular_tidi/sexcon/sounds/oral/oral (7).ogg'), 40, TRUE, -2, ignore_walls = FALSE)
+	playsound_erp(target, pick('modular_tidi/sexcon/sounds/oral/oral (1).ogg','modular_tidi/sexcon/sounds/oral/oral (2).ogg','modular_tidi/sexcon/sounds/oral/oral (3).ogg','modular_tidi/sexcon/sounds/oral/oral (4).ogg','modular_tidi/sexcon/sounds/oral/oral (5).ogg','modular_tidi/sexcon/sounds/oral/oral (6).ogg','modular_tidi/sexcon/sounds/oral/oral (7).ogg'), 40, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 	var/volume_layer = 1
 	switch(force)
 		if(SEX_FORCE_LOW)
@@ -161,7 +161,7 @@
 		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
 			volume_layer = 3
 	volume_layer *= speed // speed is always between 1-5 (SEX_SPEED_MIN-SEX_SPEED_MAX)
-	playsound(target, pick('modular_tidi/sexcon/sounds/oral/saliva (1).ogg','modular_tidi/sexcon/sounds/oral/saliva (2).ogg','modular_tidi/sexcon/sounds/oral/saliva (3).ogg'), volume_layer, TRUE, -2, ignore_walls = FALSE)
+	playsound_erp(target, pick('modular_tidi/sexcon/sounds/oral/saliva (1).ogg','modular_tidi/sexcon/sounds/oral/saliva (2).ogg','modular_tidi/sexcon/sounds/oral/saliva (3).ogg'), volume_layer, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_controller/proc/try_do_pain_scream(mob/living/carbon/human/action_target, pain_amt) // for spiked chastity and other high-pain actions, try to make the target scream in pain. Chance increases with pain amount and action force.
 	if(!action_target || QDELETED(action_target))
@@ -181,9 +181,9 @@
 	// Male masochists moan in pleasure rather than screaming in pure agony.
 	// Masochism is a charflaw addiction, not a trait — use has_flaw() instead of HAS_TRAIT().
 	if(action_target.has_flaw(/datum/charflaw/addiction/masochist) && action_target.gender == MALE)
-		playsound(get_turf(action_target), pick('modular_tidi/sexcon/sounds/masomoans/masomoan1.ogg', 'modular_tidi/sexcon/sounds/masomoans/masomoan2.ogg', 'modular_tidi/sexcon/sounds/masomoans/masomoan3.ogg', 'modular_tidi/sexcon/sounds/masomoans/masomoan4.ogg', 'modular_tidi/sexcon/sounds/masomoans/masomoan5.ogg', 'modular_tidi/sexcon/sounds/masomoans/masomoan6.ogg'), 70, TRUE, 1)
+		playsound_erp(action_target, pick('modular_tidi/sexcon/sounds/masomoans/masomoan1.ogg', 'modular_tidi/sexcon/sounds/masomoans/masomoan2.ogg', 'modular_tidi/sexcon/sounds/masomoans/masomoan3.ogg', 'modular_tidi/sexcon/sounds/masomoans/masomoan4.ogg', 'modular_tidi/sexcon/sounds/masomoans/masomoan5.ogg', 'modular_tidi/sexcon/sounds/masomoans/masomoan6.ogg'), 70, TRUE, 0, travel = SOUND_TRAVEL_LEAKING) // extrarange 0 is SOUND_RANGE. It stands in for a scream, so it carries like one
 		return
-	action_target.emote("scream", forced = TRUE)
+	action_target.emote_erp("scream", travel = SOUND_TRAVEL_LEAKING)
 	
 /mob/living/carbon/human/proc/try_impregnate(mob/living/carbon/human/wife, orifice = SEX_PART_CUNT)
 	var/obj/item/organ/testicles/testes = getorganslot(ORGAN_SLOT_TESTICLES)

@@ -8,7 +8,7 @@
 
 /datum/sex_action/manticore_tailjob/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user]'s tail blooms open, the bonelike plates fanning apart as the maw descends over [target]'s cock, feelers latching on with a wet, suckling desperation."))
-	playsound(target, 'sound/misc/mat/insert (1).ogg', 25, TRUE, ignore_walls = FALSE)
+	playsound_erp(target, 'sound/misc/mat/insert (1).ogg', 25, TRUE, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_action/manticore_tailjob/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	..()
@@ -31,7 +31,7 @@
 
 /datum/sex_action/manticore_tailjob/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user]'s tail releases [target]'s cock with a wet pop, the feelers reluctantly peeling free one by one."))
-	playsound(target, 'sound/misc/mat/insert (2).ogg', 20, TRUE, ignore_walls = FALSE)
+	playsound_erp(target, 'sound/misc/mat/insert (2).ogg', 20, TRUE, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_action/manticore_tailjob/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(target.sexcon.finished_check())

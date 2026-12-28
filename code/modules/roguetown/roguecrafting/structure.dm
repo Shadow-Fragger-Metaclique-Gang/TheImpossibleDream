@@ -1636,7 +1636,7 @@
 /datum/crafting_recipe/roguetown/structure/spike_pit
 	name = "spike pit (Dirt Floor needed)"
 	category = "Misc"
-	result = list(/obj/structure/spike_pit)
+	result = /obj/structure/spike_pit
 	tools = list(/obj/item/rogueweapon/shovel = 1)
 	reqs = list(/obj/item/grown/log/tree/stake = 3)
 	skillcraft = /datum/skill/craft/crafting
@@ -1644,7 +1644,7 @@
 
 /datum/crafting_recipe/roguetown/structure/spike_pit/TurfCheck(mob/user, turf/T)
 	var/turf/to_check = get_step(user.loc, user.dir)
-	if(!istype(to_check, /turf/open/floor/rogue/dirt))
+	if(!is_dirt_floor(to_check))
 		to_chat(user, span_info("I need a dirt floor to do this."))
 		return FALSE
 	for(var/obj/O in T.contents)

@@ -84,7 +84,7 @@
 
 	for(var/mob/living/L in hearers)
 		if(L.stat == CONSCIOUS && L != S)
-			if(!L.rogue_sneaking && L.name != "Unknown")
+			if(!L.hidden_from(S) && L.name != "Unknown")
 				recipient_choices += L
 
 	var/recipient_choice = input(src, "Pick a target?", "Subtle Emote") in recipient_choices

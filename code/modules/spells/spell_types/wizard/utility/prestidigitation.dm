@@ -220,7 +220,7 @@
 	flick("flintstrike", src)
 
 	if(isturf(thing) || !user.Adjacent(thing))
-		var/datum/effect_system/spark_spread/S = new()
+		var/datum/effect_system/spark_spread/tinder/S = new()
 		var/turf/front = get_step(user, user.dir)
 		S.set_up(1, 1, front)
 		S.start()

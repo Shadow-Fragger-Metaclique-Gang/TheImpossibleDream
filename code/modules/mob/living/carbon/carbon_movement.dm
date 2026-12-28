@@ -21,4 +21,6 @@
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// stamina_add(2) // SURREALIS-EDIT - ORIGINAL
 			stamina_add(2, skill_used = /datum/skill/misc/athletics)
+			if(ckey)
+				earn_stat(STATKEY_SPD, GROWTH_SPRINT)
 			// [/SURREALIS-EDIT]

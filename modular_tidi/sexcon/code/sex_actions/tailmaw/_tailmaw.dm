@@ -48,7 +48,7 @@
 	..()
 	// Attempt the scream before the normal pain reaction consumes the moan cooldown.
 	user.sexcon.try_do_pain_scream(target, 10)
-	playsound(target, 'sound/combat/wound_tear.ogg', 60, TRUE, ignore_walls = FALSE)
+	playsound_erp(target, 'sound/combat/wound_tear.ogg', 60, TRUE)
 	user.sexcon.perform_sex_action(target, 0, 10, TRUE)
 	user.sexcon.modular_emit_received_sex_action_signal(user, 0, 0, TRUE)
 	return TRUE

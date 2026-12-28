@@ -15,6 +15,6 @@
 		return FALSE
 	user.say("--ON WITH THE SHOW!!") // i miss skipper
 	to_chat(user,span_cultsmall("<i>Every play needs its stagehands. Xylix will quicken the slow, speed your sneaking, and quiet your footsteps... for a time.</i>"))
-	playsound(circle.loc, 'sound/magic/mockery.ogg', 60, FALSE, -1)
+	playsound(circle, 'sound/magic/mockery.ogg', 60, FALSE, -1)
 	circle.stagehands_silence(circle)
 	return TRUE

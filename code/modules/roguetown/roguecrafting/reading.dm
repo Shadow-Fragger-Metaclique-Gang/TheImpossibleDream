@@ -13,3 +13,17 @@
 	tools = list(/obj/item/natural/feather)
 	reqs = list(/obj/item/paper/scroll = 3, /obj/item/natural/hide = 1)
 	craftdiff = 2
+
+/datum/crafting_recipe/roguetown/reading/terrain_map
+	name = "empty map"
+	display_category = ITEM_CAT_BOOK_WRIT
+	result = /obj/item/terrain_map
+	tools = list(/obj/item/natural/feather)
+	reqs = list(/obj/item/paper = 1)
+	req_table = FALSE
+	subtype_reqs = FALSE
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/reading/terrain_map/thorn
+	name = "empty map (with a thorn)"
+	tools = list(/obj/item/natural/thorn)

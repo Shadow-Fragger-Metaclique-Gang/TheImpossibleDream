@@ -34,6 +34,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	var/no_effect = FALSE
 
+	var/mining_power = 1
+	var/mining_cooldown
+
 	max_integrity = 200
 
 	obj_flags = NONE
@@ -60,10 +63,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	pass_flags = PASSTABLE
 	var/obj/item/master = null
 
-	var/heat_protection = 0 //flags which determine which body parts are protected from heat. Use the HEAD, CHEST, GROIN, etc. flags. See setup.dm
-	var/cold_protection = 0 //flags which determine which body parts are protected from cold. Use the HEAD, CHEST, GROIN, etc. flags. See setup.dm
-	var/max_heat_protection_temperature //Set this variable to determine up to which temperature (IN KELVIN) the item protects against heat damage. Keep at null to disable protection. Only protects areas set by heat_protection flags
-	var/min_cold_protection_temperature //Set this variable to determine down to which temperature (IN KELVIN) the item protects against cold damage. 0 is NOT an acceptable number due to if(varname) tests!! Keep at null to disable protection. Only protects areas set by cold_protection flags
+	var/max_heat_protection_temperature
 
 	var/list/actions //list of /datum/action's that this item has.
 	var/list/actions_types //list of paths of action datums to give to the item on New().
@@ -849,6 +849,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if(anchored)
 		return
 
+	var/hand = twohands_required ? user.active_hand_index : user.get_acting_hand_index()
+
 	if(twohands_required)
 		if(user.get_num_arms() < 2)
 			to_chat(user, span_warning("[src] is too bulky to carry in one hand!"))
@@ -880,7 +882,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		else
 			user.visible_message(span_warning("[user] burns [user.p_their()] hand putting out the fire on [src]!"))
 			extinguish()
-			var/obj/item/bodypart/affecting = C.get_bodypart("[(user.active_hand_index % 2 == 0) ? "r" : "l" ]_arm")
+			var/obj/item/bodypart/affecting = C.get_bodypart("[(hand % 2 == 0) ? "r" : "l" ]_arm")
 			if(affecting && affecting.receive_damage( 0, 5 ))		// 5 burn damage
 				C.update_damage_overlays()
 			return
@@ -890,7 +892,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		if(istype(C))
 			if(!C.gloves || (!(C.gloves.resistance_flags & (UNACIDABLE|ACID_PROOF))))
 				to_chat(user, span_warning("The acid on [src] burns my hand!"))
-				var/obj/item/bodypart/affecting = C.get_bodypart("[(user.active_hand_index % 2 == 0) ? "r" : "l" ]_arm")
+				var/obj/item/bodypart/affecting = C.get_bodypart("[(hand % 2 == 0) ? "r" : "l" ]_arm")
 				if(affecting && affecting.receive_damage( 0, 5 ))		// 5 burn damage
 					C.update_damage_overlays()
 
@@ -914,7 +916,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	pickup(user)
 	add_fingerprint(user)
-	if(!user.put_in_active_hand(src, FALSE, FALSE))
+	if(!user.put_in_hand(src, hand, FALSE, FALSE))
 		user.dropItemToGround(src)
 	else
 		if(twohands_required)
@@ -1146,9 +1148,11 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		)
 	if(is_human_victim)
 		var/mob/living/carbon/human/U = M
+		U.start_harm(user, src)
 		U.apply_damage(7, BRUTE, affecting)
 
 	else
+		M.start_harm(user, src)
 		M.take_bodypart_damage(7)
 
 	log_combat(user, M, "attacked", "[name]", intent=user.used_intent?.name)
@@ -1181,6 +1185,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		SEND_SIGNAL(src, COMSIG_MOVABLE_IMPACT, hit_atom, throwingdatum)
 		if(get_temperature() && isliving(hit_atom))
 			var/mob/living/L = hit_atom
+			L.start_harm(throwingdatum?.thrower, src)
 			L.ignite_mob()
 		var/itempush = 0
 		if(w_class < 4)
@@ -1879,24 +1884,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 			skill_level = crafter.get_skill_level(skill_path)
 		tier = roll_skill_quality(skill_level)
 	item_quality = tier
-	var/prefix
-	switch(tier)
-		if(ITEM_QUALITY_LOOTED)
-			prefix = ITEM_QUALITY_PREFIX_LOOTED
-		if(ITEM_QUALITY_RUINED)
-			prefix = ITEM_QUALITY_PREFIX_RUINED
-		if(ITEM_QUALITY_AWFUL)
-			prefix = ITEM_QUALITY_PREFIX_AWFUL
-		if(ITEM_QUALITY_CRUDE)
-			prefix = ITEM_QUALITY_PREFIX_CRUDE
-		if(ITEM_QUALITY_ROUGH)
-			prefix = ITEM_QUALITY_PREFIX_ROUGH
-		if(ITEM_QUALITY_FINE)
-			prefix = ITEM_QUALITY_PREFIX_FINE
-		if(ITEM_QUALITY_FLAWLESS)
-			prefix = ITEM_QUALITY_PREFIX_FLAWLESS
-		if(ITEM_QUALITY_MASTERWORK)
-			prefix = ITEM_QUALITY_PREFIX_MASTERWORK
+	var/prefix = item_quality_prefix(tier)
 	if(prefix)
 		name = "[prefix] [name]"
 	if(!sellprice && !initial(sellprice) && !static_price)

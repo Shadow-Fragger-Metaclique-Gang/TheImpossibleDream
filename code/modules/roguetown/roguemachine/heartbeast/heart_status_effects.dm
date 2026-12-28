@@ -22,7 +22,7 @@
 	owner.update_icon()
 	to_chat(owner, span_userdanger("The heartbeast's tendrils grab you and start pulling you apart!"))
 
-	animate(owner, pixel_y = owner.pixel_y + 8, time = 0.5 SECONDS, easing = SINE_EASING)
+	animate(owner, pixel_y = owner.pixel_y + 8, time = 0.5 SECONDS, easing = SINE_EASING, tag = "lifted")
 
 	return TRUE
 
@@ -44,7 +44,7 @@
 		L.remove_filter(TERRITORIAL_FILTER)
 		
 		// Lower back down
-		animate(L, pixel_y = L.pixel_y - 8, time = 0.5 SECONDS, easing = SINE_EASING)
+		animate(L, pixel_y = L.pixel_y - 8, time = 0.5 SECONDS, easing = SINE_EASING, tag = "lifted")
 	
 	owner.visible_message(span_danger("The tendrils release [owner]!"))
 

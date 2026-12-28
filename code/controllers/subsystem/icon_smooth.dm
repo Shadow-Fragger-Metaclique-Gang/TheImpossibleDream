@@ -53,5 +53,7 @@ SUBSYSTEM_DEF(icon_smooth)
 
 /datum/controller/subsystem/icon_smooth/proc/remove_from_queues(atom/thing)
 	thing.smoothing_flags &= ~SMOOTH_QUEUED
+	if(isturf(thing))
+		return
 	smooth_queue -= thing
 	deferred -= thing

@@ -18,7 +18,7 @@
 	circle.icon_state = "astrata_active"
 	if(!HAS_TRAIT(user, TRAIT_CHOSEN)) //Priests don't burst into flames.
 		circle.loc.visible_message(span_warning("[user]'s bursts to flames! Embraced by Her Warmth wholly!"))
-		playsound(circle.loc, 'sound/combat/hits/burn (1).ogg', 100, FALSE, -1)
+		playsound(circle, 'sound/combat/hits/burn (1).ogg', 100, FALSE, -1)
 		user.adjust_fire_stacks(10)
 		user.ignite_mob()
 		user.flash_fullscreen("redflash3")

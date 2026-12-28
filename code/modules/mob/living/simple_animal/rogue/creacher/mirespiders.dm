@@ -304,6 +304,17 @@
 	name = "random spider spawner"
 	desc = "YOU SHOULD NOT BE SEEING THIS, GO YELL AT KETRAI."
 	icon_state = "crawler"
+	var/list/spiders = list(
+		/mob/living/simple_animal/hostile/rogue/mirespider_paralytic = 10,
+		/mob/living/simple_animal/hostile/retaliate/rogue/mirespider = 90,
+	)
+
+/obj/random/spider/strong
+	icon_state = "aragn"
+	spiders = list(
+		/mob/living/simple_animal/hostile/rogue/mirespider_paralytic = 3,
+		/mob/living/simple_animal/hostile/rogue/mirespider_lurker = 1,
+	)
 
 /obj/random/spider/Initialize(mapload)
 	. = ..()
@@ -311,8 +322,7 @@
 	qdel(src)
 
 /obj/random/spider/proc/spawn_random_spider_at(turf/T)
-	var/newspider = list(/mob/living/simple_animal/hostile/rogue/mirespider_paralytic = 10, /mob/living/simple_animal/hostile/retaliate/rogue/mirespider = 90)
-	var/spider_to_spawn = pickweight(newspider)
+	var/spider_to_spawn = pickweight(spiders)
 	new spider_to_spawn(get_turf(src))
 	qdel(src)
 

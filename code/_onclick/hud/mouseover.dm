@@ -204,7 +204,7 @@
 						break
 				if(!override)
 					return FALSE
-		if(alpha == 0)
+		if(alpha == 0 || hidden_from(p))
 			return FALSE
 		if(!p.x || !p.y)
 			return FALSE

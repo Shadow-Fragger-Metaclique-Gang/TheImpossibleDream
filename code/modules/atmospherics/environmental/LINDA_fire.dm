@@ -30,15 +30,18 @@
 	var/visual_update_tick = 0
 	var/life = 20
 	var/firelevel = 1 //RTD new firehotspot mechanics
+	var/datum/harm_source/harm_source
 
 //obj/effect/hotspot/extinguish() handled in other_reagents
 //	if(isturf(loc))
 //		new /obj/effect/temp_visual/small_smoke(src.loc)
 //	qdel(src)
 
-/obj/effect/hotspot/Initialize(mapload, starting_volume, starting_temperature, life)
+/obj/effect/hotspot/Initialize(mapload, starting_volume, starting_temperature, life, mob/living/culprit)
 	. = ..()
 	SShotspots.hotspots += src
+	if(isliving(culprit))
+		harm_source = culprit.get_harm_owner().get_harm_source()
 
 	if(!isnull(starting_volume))
 		volume = starting_volume
@@ -56,7 +59,11 @@
 
 /obj/effect/hotspot/proc/try_fire_act(atom/target, added, maxstacks)
 	SHOULD_CALL_PARENT(FALSE)
+	var/mob/living/victim = target
+	var/blamed = harm_source && isliving(victim) && victim.resume_harm(harm_source, "burning ground")
 	target.fire_act(added, maxstacks)
+	if(blamed)
+		victim.pause_harm()
 
 /obj/effect/hotspot/proc/perform_exposure()
 
@@ -140,8 +147,6 @@
 		qdel(src)
 		return
 
-	icon_state = "[rand(1,3)]"
-
 	life--
 
 	if(life <= 0)
@@ -170,6 +175,8 @@
 	light_color = LIGHT_COLOR_FIRE
 	light_outer_range =	LIGHT_RANGE_FIRE
 
+// [SURREALIS-REMOVE] - FIRE
+/*
 /obj/effect/hotspot/proc/handle_automatic_spread()
 	///maybe add sound probably not
 
@@ -205,7 +212,8 @@
 				var/obj/effect/hotspot/located_fire = locate() in ranged_floor
 				if(prob(ranged_floor.spread_chance * modifier) && !located_fire)
 					new /obj/effect/hotspot(ranged_floor, volume, temperature)
-
+*/
+// [/SURREALIS-REMOVE]
 /obj/effect/hotspot/proc/change_firelevel(level = 1)
 	firelevel = level
 	icon_state = "[firelevel]"
@@ -224,7 +232,7 @@
 	if(!istype(owner_clan))
 		return INITIALIZE_HINT_QDEL
 	src.owner_clan = owner_clan
-	. = ..()
+	. = ..(mapload, starting_volume, starting_temperature)
 
 /obj/effect/hotspot/vampiric/Destroy()
 	owner_clan = null

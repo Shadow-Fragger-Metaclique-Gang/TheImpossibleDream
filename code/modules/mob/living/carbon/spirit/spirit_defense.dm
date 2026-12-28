@@ -16,7 +16,7 @@
 			grabbedby(M)
 		if(INTENT_HARM)
 			if(HAS_TRAIT(M, TRAIT_PACIFISM))
-				playsound(loc, 'sound/combat/shove.ogg', 100, TRUE, -1)
+				playsound(src, 'sound/combat/shove.ogg', 100, TRUE, -1)
 				M.do_attack_animation(src, ATTACK_EFFECT_DISARM)
 				visible_message(span_warning("[M]'s punch goes through [name]!"), \
 								span_warning("[M]'s punch goes through you!"), span_hear("I hear the sound of scuffling of the damned!"), COMBAT_MESSAGE_RANGE, M)
@@ -28,7 +28,7 @@
 								span_danger("[M] punches you!"), span_hear("I hear a sickening sound of flesh hitting flesh!"), COMBAT_MESSAGE_RANGE, M)
 				to_chat(M, span_danger("I punch [name]!"))
 
-				playsound(loc, "punch", 25, TRUE, -1)
+				playsound(src, "punch", 25, TRUE, -1)
 				var/damage = rand(5, 10)
 				if(prob(40))
 					damage = rand(10, 15)
@@ -44,13 +44,13 @@
 				log_combat(M, src, "attacked")
 
 			else
-				playsound(loc, 'sound/blank.ogg', 25, TRUE, -1)
+				playsound(src, 'sound/blank.ogg', 25, TRUE, -1)
 				visible_message(span_danger("[M]'s punch misses [name]!"), \
 								span_danger("I avoid [M]'s punch!"), span_hear("I hear a swoosh!"), COMBAT_MESSAGE_RANGE, M)
 				to_chat(M, span_warning("My punch misses [name]!"))
 		if(INTENT_DISARM)
 			if(HAS_TRAIT(M, TRAIT_PACIFISM))
-				playsound(loc, 'sound/combat/shove.ogg', 100, TRUE, -1)
+				playsound(src, 'sound/combat/shove.ogg', 100, TRUE, -1)
 				M.do_attack_animation(src, ATTACK_EFFECT_DISARM)
 				visible_message(span_warning("[M]'s shove goes through [name]!"), \
 								span_warning("[M]'s shove goes through you!"), span_hear("I hear the sound scuffling of the damned!"), COMBAT_MESSAGE_RANGE, M)
@@ -59,7 +59,7 @@
 				M.do_attack_animation(src, ATTACK_EFFECT_DISARM)
 				if (prob(25))
 					Paralyze(40)
-					playsound(loc, 'sound/blank.ogg', 50, TRUE, -1)
+					playsound(src, 'sound/blank.ogg', 50, TRUE, -1)
 					log_combat(M, src, "pushed")
 					visible_message(span_danger("[M] pushes [src] down!"), \
 									span_danger("[M] pushes you down!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), null, M)

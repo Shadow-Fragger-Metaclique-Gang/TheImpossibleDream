@@ -74,10 +74,10 @@
 /datum/sex_action/sex/other/vagina/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	var/datum/sex_session/sex_session = get_sex_session(user, target)
 	var/do_subtle = sex_session.doing_subtly
-	playsound(target, sex_session.get_force_sound(), 50, TRUE, (do_subtle ? -6 : -2), ignore_walls = FALSE)
+	playsound_erp(target, sex_session.get_force_sound(), 50, TRUE, (do_subtle ? -6 : -2), travel = SOUND_TRAVEL_LEAKING)
 	// i became a man at arms to get access to the keep...
 	if(istype(user.head, /obj/item/clothing/head/roguetown/jester))
-		playsound(user, SFX_JINGLE_BELLS, 30, TRUE, -2, ignore_walls = FALSE)
+		playsound_erp(user, SFX_JINGLE_BELLS, 30, TRUE, -2)
 	if(!do_subtle)
 		do_thrust_animate(user, target)
 		do_onomatopoeia(user)

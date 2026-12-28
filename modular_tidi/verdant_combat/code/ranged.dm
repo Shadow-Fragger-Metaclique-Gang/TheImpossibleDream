@@ -34,7 +34,7 @@
 /obj/projectile/proc/falloff_distance_to(turf/target_turf)
 	if(!starting || !target_turf)
 		return 0
-	return max(abs(target_turf.x - starting.x), abs(target_turf.y - starting.y))
+	return max(abs(target_turf.x - starting.x), abs(target_turf.y - starting.y)) + max(climb_to(target_turf), 0) * RANGED_CLIMB_TILES
 
 /obj/projectile/proc/apply_damage_falloff(turf/target_turf)
 	if(falloff_applied || !falloff_start_distance)
@@ -93,16 +93,34 @@
 
 /obj/projectile
 	var/diagonal_step = 0
+	var/diagonal_length = 0
 	var/diagonal_target_z = 0
+	var/launch_z = 0
+	var/aim_z = 0
+
+/obj/projectile/proc/climb_to(turf/target_turf)
+	return target_turf.z - (launch_z || starting.z)
 
 /obj/projectile/preparePixelProjectile(atom/target, atom/source, params, spread = 0)
 	. = ..()
 	var/turf/source_turf = get_turf(source)
 	var/turf/target_turf = get_turf(target)
-	if(arcshot || !source_turf || !target_turf || target_turf.z == source_turf.z)
+	if(!source_turf || !target_turf)
 		return
-	diagonal_step = max(1, round(get_dist_euclidian(source_turf, target_turf) / 2))
-	diagonal_target_z = target_turf.z
+	launch_z = source_turf.z
+	aim_z = target_turf.z
+	var/length = round(get_dist_euclidian(source_turf, target_turf), 1)
+	if(arcshot || aim_z == launch_z || !length)
+		return
+	var/levels = abs(aim_z - launch_z)
+	diagonal_target_z = aim_z
+	diagonal_length = length
+	diagonal_step = max(0, min(round(length / 2), length - levels - 1))
+	if(aim_z < launch_z)
+		return
+	for(var/i in 1 to levels - length + 1)
+		if(!change_level(FALSE))
+			return
 
 /obj/projectile/Range()
 	try_diagonal_z_step()
@@ -111,29 +129,37 @@
 	return ..()
 
 /obj/projectile/proc/try_diagonal_z_step()
-	if(!diagonal_step || !diagonal_target_z || z == diagonal_target_z || QDELETED(src))
+	if(!diagonal_target_z || z == diagonal_target_z || QDELETED(src))
 		return
-	if((decayedRange - range) < diagonal_step)
+	var/flown = decayedRange - range
+	if(flown < diagonal_step)
 		return
+	var/pace = ceil(abs(diagonal_target_z - z) / max(diagonal_length - flown - 1, 1))
+	for(var/i in 1 to pace)
+		if(z == diagonal_target_z || !change_level(diagonal_target_z < z))
+			return
+
+/obj/projectile/proc/change_level(going_down)
 	var/turf/current = get_turf(src)
-	var/going_down = diagonal_target_z < z
-	var/turf/passage = going_down ? current : get_step_multiz(current, UP)
-	if(!istype(passage, /turf/open/transparent/openspace))
-		return
-	var/turf/destination = locate(x, y, going_down ? z - 1 : z + 1)
-	if(!destination)
-		return
-	if(destination.density || has_dense_content(destination))
+	var/turf/destination = get_step_multiz(current, going_down ? DOWN : UP)
+	if(!destination || !istype(going_down ? current : destination, /turf/open/transparent/openspace))
+		return FALSE
+	var/on_target = destination == get_turf(original)
+	if(!on_target && (destination.density || has_dense_content(destination)))
 		destination = get_nearest_open_turf(destination, 3)
 	if(!destination)
 		handle_drop()
 		qdel(src)
-		return
+		return FALSE
 	trajectory_ignore_forcemove = TRUE
 	forceMove(destination)
 	trajectory_ignore_forcemove = FALSE
 	if(trajectory)
 		trajectory.z = destination.z
+	if(!on_target)
+		return TRUE
+	process_hit(destination, select_target(destination, original))
+	return FALSE
 
 /obj/projectile/proc/get_nearest_open_turf(turf/center, max_range)
 	for(var/i in 0 to max_range)

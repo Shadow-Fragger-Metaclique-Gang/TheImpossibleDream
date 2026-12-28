@@ -1,5 +1,7 @@
 
 /turf/open/floor/rogue/blocks
+	worked = TRUE
+	max_integrity = 800
 	icon = 'icons/turf/roguefloor_new.dmi'
 	icon_state = "stone-grid3"
 	name = "stone flooring"
@@ -61,6 +63,8 @@
 /turf/open/floor/rogue/blocks/rows
 	icon_state = "stone-rows"
 /turf/open/floor/rogue/blocks/platform
+	demolition_only = TRUE
+	worked = FALSE
 	icon = 'icons/turf/roguefloor.dmi'
 	name = "platform"
 	desc = "A destructible platform."

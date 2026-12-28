@@ -337,6 +337,7 @@ GLOBAL_LIST_INIT(all_radial_directions, list(
 
 			for(var/mob/living/crushed in dest_turf.contents)
 				to_chat(crushed, span_userdanger("You are crushed by [src]!"))
+				crushed.face_hazard("crushed")
 				if(violent_landing)
 					// Violent landing = gibbed. But the nicest kind of gibbing, keeping everything intact.
 					crushed.gib(FALSE, FALSE, FALSE)
@@ -406,6 +407,7 @@ GLOBAL_LIST_INIT(all_radial_directions, list(
 						damage = 29 * collision_lethality * damage_multiplier
 					else
 						damage = rand(7, 21) * collision_lethality * damage_multiplier
+					collided.face_hazard("crushed")
 					collided.apply_damage(2 * damage, BRUTE, BODY_ZONE_HEAD)
 					collided.apply_damage(3 * damage, BRUTE, BODY_ZONE_CHEST)
 					collided.apply_damage(0.5 * damage, BRUTE, BODY_ZONE_L_LEG)

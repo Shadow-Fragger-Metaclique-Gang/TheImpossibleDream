@@ -21,6 +21,9 @@
 	can_damage = TRUE
 	flags_1 = NONE
 	damtype = BURN
+	point_ambience_category = /datum/point_ambience_category/fire
+	/// Slightly quieter than the category's full-sized fire
+	point_ambience_volume_scale = 0.9
 
 /obj/machinery/light/rogue/get_mechanics_examine(mob/user)
 	. = ..()
@@ -94,6 +97,8 @@
 	cookonme = FALSE
 	crossfire = FALSE
 	max_integrity = 80
+	/// Torch ambience for the smaller flame
+	point_ambience_category = /datum/point_ambience_category/torch
 
 
 /obj/machinery/light/rogue/firebowl/standing/blue
@@ -289,7 +294,7 @@
 	var/obj/item/flashlight/flare/torch/torchy
 	fueluse = FALSE //we use the torch's fuel
 	no_refuel = TRUE
-	soundloop = null
+	point_ambience_category = /datum/point_ambience_category/torch
 	crossfire = FALSE
 	plane = GAME_PLANE_UPPER
 	cookonme = FALSE
@@ -367,6 +372,8 @@
 		on = FALSE
 		set_light(0)
 		update_icon()
+		// Torch removal bypasses update(). Refresh index membership explicitly
+		update_point_ambience()
 		playsound(src.loc, 'sound/foley/torchfixturetake.ogg', 70)
 
 /obj/machinery/light/rogue/torchholder/update_icon()
@@ -465,7 +472,7 @@
 	max_integrity = 200
 	roundstart_forbid = TRUE
 	cookonme = TRUE
-	soundloop = /datum/looping_sound/fireloop
+	point_ambience_category = /datum/point_ambience_category/fire
 	var/obj/item/attachment = null
 	var/datum/looping_sound/boilloop/boilloop
 
@@ -702,7 +709,7 @@
 	no_refuel = TRUE
 	status = LIGHT_BURNED
 	crossfire = FALSE
-	soundloop = /datum/looping_sound/blank	//datum path is a blank.ogg
+	point_ambience_category = null // Silent, unlike the hearth it inherits from
 
 /obj/machinery/light/rogue/hearth/mobilestove/MiddleClick(mob/user, params)
 	. = ..()
@@ -778,7 +785,9 @@
 	bulb_colour = "#da5e21"
 	cookonme = TRUE
 	max_integrity = 30
-	soundloop = /datum/looping_sound/fireloop
+	point_ambience_category = /datum/point_ambience_category/fire
+	/// Slightly quieter than the category's full-sized fire
+	point_ambience_volume_scale = 0.9
 	var/healing_range = 1
 	var/static/list/acceptable_beds = list(/obj/structure/bed, /obj/structure/flora/roguetree/stump, /obj/item/bedsheet)
 	var/obj/item/attachment = null
@@ -837,7 +846,7 @@
 /obj/machinery/light/rogue/campfire/attackby(obj/item/W, mob/living/user, params)
 	if(!attachment)
 		if(istype(W, /obj/item/reagent_containers/glass/bucket/pot/kettle))
-			playsound(get_turf(user), 'sound/foley/dropsound/shovel_drop.ogg', 40, TRUE, -1)
+			playsound(user, 'sound/foley/dropsound/shovel_drop.ogg', 40, TRUE, -1)
 			attachment = W
 			user.doUnEquip(W)
 			W.forceMove(src)

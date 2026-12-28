@@ -112,7 +112,7 @@
 	for(var/mob/living/L in T.contents)
 		if(L.anti_magic_check())
 			L.visible_message(span_warning("The boulder fades away around [L]!"))
-			playsound(get_turf(L), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(L, 'sound/magic/magic_nulled.ogg', 100)
 			continue
 		if(spell_guard_check(L, TRUE))
 			L.visible_message(span_warning("[L] endures the boulder strike!"))
@@ -125,6 +125,7 @@
 				skip_animation = TRUE, SPELL_STRIKE_SCALING) == ARCYNE_STRIKE_WARDED)
 				continue
 		else
+			L.start_harm(owner, src)
 			L.adjustBruteLoss(SPELL_DMG_VS(L, actual_damage))
 		L.Knockdown(3)
 		new /obj/effect/temp_visual/spell_impact(get_turf(L), spell_color, spell_impact_intensity)
@@ -145,6 +146,7 @@
 					skip_animation = TRUE, SPELL_STRIKE_SCALING) == ARCYNE_STRIKE_WARDED)
 					continue
 			else
+				L.start_harm(owner, src)
 				L.adjustBruteLoss(SPELL_DMG_VS(L, actual_damage))
 	// Spawn gravel fragments
 	spawn_fragments(T)

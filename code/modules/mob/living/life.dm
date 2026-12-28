@@ -106,12 +106,17 @@
 	//Random events (vomiting etc)
 	handle_random_events()
 
+	if(stat != DEAD)
+		handle_temperature()
+		if(QDELETED(src))
+			return
+
 	handle_traits() // eye, ear, brain damages
 	handle_status_effects() //all special effects, stun, knockdown, jitteryness, hallucination, sleeping, etc
 
 	// [SURREALIS-EDIT] - PLASMA_OPTS
 	// update_sneak_invis() // SURREALIS-EDIT - ORIGINAL
-	if(rogue_sneaking || m_intent == MOVE_INTENT_SNEAK || world.time < mob_timers[MT_INVISIBILITY] || alpha != initial(alpha))
+	if(rogue_sneaking || length(sneak_spotters) || m_intent == MOVE_INTENT_SNEAK || world.time < mob_timers[MT_INVISIBILITY] || alpha != initial(alpha))
 		update_sneak_invis()
 	// [/SURREALIS-EDIT]
 
@@ -146,7 +151,11 @@
 	#undef MIN_PASSIVE_BLOOD_HEAL
 
 /mob/living/proc/check_drowning()
-	if(istype(loc, /turf/open/water))
+	// [SURREALIS-EDIT] - LIQUIDS
+	// if(istype(loc, /turf/open/water)) // SURREALIS-EDIT - ORIGINAL
+	var/turf/here = loc
+	if(isturf(here) && (here.liquid_cell || istype(here, /turf/open/water) || isopenspace(here)) && here.water_tier() && !PLATFORM_OVER_LIQUID(here))
+	// [/SURREALIS-EDIT]
 		handle_inwater(loc)
 
 /mob/living/carbon/human/check_drowning()
@@ -157,9 +166,15 @@
 			var/obj/item/bodypart/head/dullahan/drownrelay = dullahan.my_head
 			if(!drownrelay)
 				return
-			if(istype(drownrelay.loc, /turf/open/water))
+			// [SURREALIS-EDIT] - LIQUIDS
+			// if(istype(drownrelay.loc, /turf/open/water)) // SURREALIS-EDIT - ORIGINAL
+			var/turf/head_turf = drownrelay.loc
+			if(isturf(head_turf) && (head_turf.liquid_cell || istype(head_turf, /turf/open/water) || isopenspace(head_turf)) && head_turf.water_tier())
 				handle_inwater(drownrelay.loc, extinguish = FALSE, force_drown = TRUE)
-			if(istype(loc, /turf/open/water)) // Extinguish ourselves if our body is in water.
+			// if(istype(loc, /turf/open/water)) // SURREALIS-EDIT - ORIGINAL
+			var/turf/body_turf = loc
+			if(isturf(body_turf) && (body_turf.liquid_cell || istype(body_turf, /turf/open/water) || isopenspace(body_turf)) && body_turf.water_tier() && !PLATFORM_OVER_LIQUID(body_turf)) // Extinguish ourselves if our body is in water.
+			// [/SURREALIS-EDIT]
 				extinguish_mob()
 			return
 	. =..()
@@ -187,25 +202,33 @@
 	if(!loc)
 		return
 	if(HAS_TRAIT(src, TRAIT_SIMPLE_WOUNDS))
-		handle_wounds()
 		handle_embedded_objects()
 		handle_blood()
-	update_sneak_invis()
-	if(istype(loc, /turf/open/water))
-		handle_inwater(loc)
+	if(rogue_sneaking || length(sneak_spotters) || world.time < mob_timers[MT_INVISIBILITY])
+		update_sneak_invis()
+	var/turf/open/water/here = loc
+	if(istype(here) && !PLATFORM_OVER_LIQUID(here))
+		handle_inwater(here)
 
 /mob/living/proc/handle_random_events()
 	return
 
 /mob/living/proc/handle_wounds()
+	if(stat == DEAD)
+		return
 	for(var/datum/wound/wound as anything in get_wounds())
 		if(!wound)
 			continue
 
-		if(stat != DEAD)
+		if(!wound.harm_source)
 			wound.on_life()
-		else
-			wound.on_death()
+			continue
+		if(wound.bleed_rate > 0 && !wound.bandaged_over)
+			wound.blood_spilled += wound.bleed_rate
+		var/blamed = resume_wound_harm(wound, wound.name, FALSE)
+		wound.on_life()
+		if(blamed)
+			pause_harm()
 
 /obj/item/proc/on_embed_life(mob/living/user, obj/item/bodypart/bodypart)
 	return

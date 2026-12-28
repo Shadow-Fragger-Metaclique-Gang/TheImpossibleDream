@@ -229,6 +229,13 @@
 /datum/controller/subsystem/ticker/proc/get_end_reason()
 	var/end_reason
 
+	if(SShorde.overrun)
+		to_world(span_bigbold("The horde took the lodge on night [SShorde.nights]."))
+		return
+	if(SShorde.survived)
+		to_world(span_bigbold("The lodge stood for [SShorde.nights] nights."))
+		return
+
 	if(!check_for_lord(forced = TRUE))
 		end_reason = pick("So concluded another chapter of the story. Another begins shortly.",
 						"A blank page is filled; a new canvas presented.",

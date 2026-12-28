@@ -457,7 +457,7 @@
 		var/mob/living/M = target
 		if(M.anti_magic_check(TRUE, TRUE))
 			visible_message(span_warning("[src] fizzles on contact with [target]!"))
-			playsound(get_turf(target), 'sound/magic/magic_nulled.ogg', 100)
+			playsound(target, 'sound/magic/magic_nulled.ogg', 100)
 			qdel(src)
 			return BULLET_ACT_BLOCK
 		if(!M.mind)
@@ -471,7 +471,7 @@
 			return BULLET_ACT_BLOCK
 		M.apply_status_effect(/datum/status_effect/debuff/gallowshumor)
 		M.add_stress(/datum/stressevent/gallowshumor)
-		playsound(get_turf(target), hitsound, 60, TRUE)
+		playsound(target, hitsound, 60, TRUE)
 	return ..()
 
 /datum/status_effect/debuff/gallowshumor

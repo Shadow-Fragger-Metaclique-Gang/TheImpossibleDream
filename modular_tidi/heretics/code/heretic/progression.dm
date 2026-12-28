@@ -5,7 +5,7 @@
 	playsound(src, 'sound/magic/holyshield.ogg', 50, FALSE, -1)
 	var/oldcolor = color
 	color = rgb(255, 255, 255)
-	animate(src, color = oldcolor, time = 5)
+	animate(src, color = oldcolor, time = 5, tag = "color_flash")
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, update_atom_colour)), 0.5 SECONDS)
 
 /obj/item/rogueweapon/huntingknife/examine(mob/user)

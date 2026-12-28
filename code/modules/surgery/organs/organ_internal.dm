@@ -10,7 +10,10 @@
 	// DO NOT add slots with matching names to different zones - it will break internal_organs_slot list!
 	var/organ_flags = 0
 	var/maxHealth = STANDARD_ORGAN_THRESHOLD
+	var/fitted_con = 10
 	var/damage = 0		//total damage this organ has sustained
+	var/datum/harm_source/harm_source
+	var/harm_means
 	///Healing factor and decay factor function on % of maxhealth, and do not work by applying a static number per tick
 	var/healing_factor	= 0										//fraction of maxhealth healed per on_life(), set to 0 for generic organs
 	var/decay_factor	= 0										//same as above but when without a living owner, set to 0 for generic organs
@@ -246,19 +249,80 @@
 	return //so we don't grant the organ's action to mobs who pick up the organ.
 
 ///Adjusts an organ's damage by the amount "d", up to a maximum amount, which is by default max damage
-/obj/item/organ/proc/applyOrganDamage(d, maximum = maxHealth)	//use for damaging effects
+/obj/item/organ/proc/applyOrganDamage(d, maximum)	//use for damaging effects
 	if(!d) //Micro-optimization.
 		return
+	if(owner && owner.STACON != fitted_con)
+		fit_to_owner()
+	if(isnull(maximum))
+		maximum = maxHealth
 	if(maximum < damage)
 		return
+	if(d > 0 && owner?.live_harm_source())
+		harm_source = owner.damage_record.source
+		harm_means = owner.damage_record.means
 	damage = CLAMP(damage + d, 0, maximum)
+	update_failure()
+	if(!damage)
+		harm_source = null
 //	var/mess = check_damage_thresholds(owner)
 	prev_damage = damage
 //	if(mess && owner)
 //		to_chat(owner, mess)
 
+/obj/item/organ/proc/update_failure()
+	if(visible_organ)
+		return
+	if(damage >= maxHealth)
+		organ_flags |= ORGAN_FAILING
+	else if(organ_flags & ORGAN_FAILING)
+		organ_flags &= ~ORGAN_FAILING
+		recover_function()
+
+/obj/item/organ/proc/recover_function()
+	return
+
+/obj/item/organ/proc/fit_to_owner()
+	if(!owner)
+		return
+	fitted_con = owner.STACON
+	if(visible_organ || slot == ORGAN_SLOT_BRAIN)
+		return
+	var/was_destroyed = is_destroyed()
+	var/old_health = maxHealth
+	var/scale = get_organ_health_percent(fitted_con) / 100
+	maxHealth = initial(maxHealth) * scale
+	high_threshold = initial(high_threshold) * scale
+	low_threshold = initial(low_threshold) * scale
+	damage = was_destroyed ? maxHealth : damage * maxHealth / old_health
+
+/proc/get_organ_health_percent(con)
+	if(con >= 15)
+		return 150 + (con - 15) * 5
+	if(con >= 5)
+		return con * 10
+	return 25 + max(con, 1) * 5
+
+/obj/item/organ/proc/is_destroyed()
+	return damage >= maxHealth
+
+/mob/living/carbon/proc/mend_damaged_organs(amount)
+	heal_internal_organs(amount)
+	var/obj/item/organ/eyes = getorganslot(ORGAN_SLOT_EYES)
+	if(eyes?.damage && !eyes.is_destroyed())
+		eyes.applyOrganDamage(-amount)
+
+/mob/living/carbon/proc/heal_internal_organs(amount, ruined = FALSE)
+	var/static/list/slots = list(ORGAN_SLOT_HEART, ORGAN_SLOT_LUNGS, ORGAN_SLOT_LIVER, ORGAN_SLOT_STOMACH)
+	for(var/slot in slots)
+		var/obj/item/organ/organ = getorganslot(slot)
+		if(organ?.damage && (ruined || !(organ.organ_flags & ORGAN_FAILING)))
+			organ.applyOrganDamage(-amount)
+
 ///SETS an organ's damage to the amount "d", and in doing so clears or sets the failing flag, good for when you have an effect that should fix an organ if broken
 /obj/item/organ/proc/setOrganDamage(d)	//use mostly for admin heals
+	if(owner && owner.STACON != fitted_con)
+		fit_to_owner()
 	applyOrganDamage(d - damage)
 
 /** check_damage_thresholds

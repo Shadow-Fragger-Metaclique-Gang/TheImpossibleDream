@@ -159,6 +159,7 @@
 	intensity = potency
 	if (caster)
 		debuffer = WEAKREF(caster)
+		harm_source = caster.get_harm_source()
 	return ..()
 
 /datum/status_effect/churned/on_apply()
@@ -178,7 +179,9 @@
 	if (!owner)
 		return
 	if (prob(33))
+		owner.resume_harm(harm_source, "churning")
 		owner.adjustFireLoss(base_tick * intensity)
+		owner.pause_harm()
 	if (prob(10))
 		to_chat(owner, span_warning("A frenzy of ghostly motes assail my form!"))
 		owner.emote("scream")

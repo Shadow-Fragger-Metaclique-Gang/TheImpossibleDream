@@ -42,6 +42,14 @@
 		/datum/npc_loadout/weapon/skeleton_footsoldier,
 	)
 
+/datum/npc_archetype/skeleton/fallen
+	name = "Skeleton"
+	threat_point = THREAT_LOW
+	variants = list(
+		/datum/npc_archetype/skeleton/supereasy = 2,
+		/datum/npc_archetype/skeleton/easy = 1,
+	)
+
 /datum/npc_archetype/skeleton/pirate
 	abstract_type = /datum/npc_archetype/skeleton/pirate
 	threat_point = THREAT_MODERATE

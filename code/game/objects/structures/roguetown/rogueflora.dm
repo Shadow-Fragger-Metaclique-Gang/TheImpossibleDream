@@ -68,7 +68,7 @@
 										NA.ChangeTurf(/turf/open/floor/rogue/shroud)
 */
 
-	if(istype(loc, /turf/open/floor/rogue/grass))
+	if(is_surface(loc, /turf/open/floor/rogue/grass))
 		var/turf/T = loc
 		T.ChangeTurf(/turf/open/floor/rogue/dirt)
 
@@ -86,11 +86,10 @@
 /obj/structure/flora/roguetree/evil/Initialize(mapload)
 	. = ..()
 	icon_state = "wv[rand(1,2)]"
-	soundloop = new(src, FALSE)
-	soundloop.start()
+	SSpoint_ambience.register_source(src, /datum/point_ambience_category/misc)
 
 /obj/structure/flora/roguetree/evil/Destroy()
-	soundloop.stop()
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/misc)
 	if(controller)
 		controller.endvines()
 		controller.tree = null
@@ -98,7 +97,6 @@
 	. = ..()
 
 /obj/structure/flora/roguetree/evil
-	var/datum/looping_sound/boneloop/soundloop
 	var/datum/vine_controller/controller
 
 /obj/structure/flora/roguetree/wise
@@ -145,6 +143,7 @@
 	. = ..()
 	// clear any pre-exising sound
 	SEND_SOUND(usr, sound(null))
+	usr.client?.restart_positional_sounds()
 	user.playsound_local(src, 'sound/music/tree.ogg', 80, FALSE)
 
 /obj/structure/flora/roguetree/wise/druids/take_damage(damage_amount, damage_type = BRUTE || BURN, damage_flag, sound_effect = TRUE)
@@ -587,6 +586,7 @@
 					B = new B(user.loc)
 					user.put_in_hands(B)
 					user.visible_message("<span class='notice'>[user] finds [double_output ? "two of " : ""][B] in [src].</span>")
+					user.earn_stat(STATKEY_PER, GROWTH_CRAFT)
 					return
 			user.visible_message(span_warning("[user] searches through [src]."))
 			if(looty.len)

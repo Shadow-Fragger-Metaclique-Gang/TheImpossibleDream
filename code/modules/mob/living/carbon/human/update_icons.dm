@@ -92,7 +92,7 @@ There are several things that need to be remembered:
 		overlays_standing[SUNDER_LAYER] = new_fire_overlay
 		apply_overlay(SUNDER_LAYER)
 		return
-	else
+	else if(sunder_light_obj)
 		remove_filter(VHESLYNFIRE_FILTER)
 		remove_overlay(SUNDER_LAYER)
 		QDEL_NULL(sunder_light_obj)
@@ -124,7 +124,7 @@ There are several things that need to be remembered:
 		overlays_standing[SUNDER_LAYER] = new_fire_overlay
 		apply_overlay(SUNDER_LAYER)
 		return
-	else
+	else if(sunder_light_obj)
 		remove_filter(SUNDER_FILTER)
 		remove_overlay(SUNDER_LAYER)
 		QDEL_NULL(sunder_light_obj)
@@ -145,6 +145,9 @@ There are several things that need to be remembered:
 	QUEUE_ICON_UPDATE(PENDING_UPDATE_DAMAGE)
 	update_damage_overlays_real()
 	// [/SURREALIS-EDIT]
+
+/mob/living/carbon/human
+	var/overlaid_skull
 
 /mob/living/carbon/human/proc/update_damage_overlays_real()
 	if(dna.species)
@@ -203,7 +206,8 @@ There are several things that need to be remembered:
 		var/offset_x = offset ? offset[1] : 0
 		var/offset_y = offset ? offset[2] : 0
 		// [/SURREALIS-ADD]
-		if(BP.body_zone == BODY_ZONE_HEAD)
+		if(BP.body_zone == BODY_ZONE_HEAD && BP.skeletonized != overlaid_skull)
+			overlaid_skull = BP.skeletonized
 			update_hair()
 		var/bleed_checker = FALSE
 		var/list/wound_overlays
@@ -229,13 +233,9 @@ There are several things that need to be remembered:
 				var/mutable_appearance/armdam_overlay = mutable_appearance(limb_icon, "armdam_[BP.body_zone]_0[BP.burnstate]", -ARM_DAMAGE_LAYER)
 				armdam_overlays += armdam_overlay
 				*/
-				damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.body_zone]_[BP.brutestate]0", DAMAGE_LAYER, dna.species.blood_color, offset_x, offset_y)
-				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.body_zone]_[BP.brutestate]0", LEG_DAMAGE_LAYER, dna.species.blood_color, offset_x, offset_y)
-				armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.body_zone]_[BP.brutestate]0", ARM_DAMAGE_LAYER, dna.species.blood_color, offset_x, offset_y)
+				add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.body_zone]_[BP.brutestate]0", dna.species.blood_color, offset_x, offset_y)
 			if(BP.burnstate)
-				damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.body_zone]_0[BP.burnstate]", DAMAGE_LAYER, null, offset_x, offset_y)
-				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.body_zone]_0[BP.burnstate]", LEG_DAMAGE_LAYER, null, offset_x, offset_y)
-				armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.body_zone]_0[BP.burnstate]", ARM_DAMAGE_LAYER, null, offset_x, offset_y)
+				add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.body_zone]_0[BP.burnstate]", null, offset_x, offset_y)
 				// [/SURREALIS-EDIT]
 			if(BP.get_bleed_rate())
 				bleed_checker = TRUE
@@ -253,9 +253,7 @@ There are several things that need to be remembered:
 					armdam_overlay.color = BP.bandage.color
 					armdam_overlays += armdam_overlay
 					*/
-					damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.body_zone]_b", DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.body_zone]_b", LEG_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-					armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.body_zone]_b", ARM_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
+					add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.body_zone]_b", BP.bandage.color, offset_x, offset_y)
 					// [/SURREALIS-EDIT]
 			wound_overlays = list()
 			for(var/datum/wound/wound as anything in BP.wounds)
@@ -283,13 +281,9 @@ There are several things that need to be remembered:
 			armdam_overlay.color = BP.bandage.color
 			armdam_overlays += armdam_overlay
 				*/
-				damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.body_zone]_[wound_overlay]", DAMAGE_LAYER, null, offset_x, offset_y)
-				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.body_zone]_[wound_overlay]", LEG_DAMAGE_LAYER, null, offset_x, offset_y)
-				armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.body_zone]_[wound_overlay]", ARM_DAMAGE_LAYER, null, offset_x, offset_y)
+				add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.body_zone]_[wound_overlay]", null, offset_x, offset_y)
 		if(!bleed_checker && BP.bandage)
-			damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.body_zone]_b", DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-			legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.body_zone]_b", LEG_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-			armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.body_zone]_b", ARM_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
+			add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.body_zone]_b", BP.bandage.color, offset_x, offset_y)
 				// [/SURREALIS-EDIT]
 		if(BP.aux_zone && !((BP.body_zone == BODY_ZONE_CHEST) && hidechest))
 			if(!BP.skeletonized)
@@ -359,27 +353,17 @@ There are several things that need to be remembered:
 			apply_offset(M, used_offset)
 			limb_overlaysc += M
 					*/
-					damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.aux_zone]_[BP.brutestate]0", DAMAGE_LAYER, null, offset_x, offset_y)
-					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.aux_zone]_[BP.brutestate]0", LEG_DAMAGE_LAYER, null, offset_x, offset_y)
-					armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.aux_zone]_[BP.brutestate]0", ARM_DAMAGE_LAYER, null, offset_x, offset_y)
+					add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.aux_zone]_[BP.brutestate]0", null, offset_x, offset_y)
 				if(BP.burnstate)
-					damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.aux_zone]_0[BP.burnstate]", DAMAGE_LAYER, null, offset_x, offset_y)
-					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.aux_zone]_0[BP.burnstate]", LEG_DAMAGE_LAYER, null, offset_x, offset_y)
-					armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.aux_zone]_0[BP.burnstate]", ARM_DAMAGE_LAYER, null, offset_x, offset_y)
+					add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.aux_zone]_0[BP.burnstate]", null, offset_x, offset_y)
 				if(bleed_checker)
 					if(BP.bandage)
-						damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.aux_zone]_b", DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-						legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.aux_zone]_b", LEG_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-						armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.aux_zone]_b", ARM_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
+						add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.aux_zone]_b", BP.bandage.color, offset_x, offset_y)
 				//We got the wound overlays before, it's all good
 				for(var/wound_overlay in wound_overlays)
-					damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.aux_zone]_[wound_overlay]", DAMAGE_LAYER, null, offset_x, offset_y)
-					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.aux_zone]_[wound_overlay]", LEG_DAMAGE_LAYER, null, offset_x, offset_y)
-					armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.aux_zone]_[wound_overlay]", ARM_DAMAGE_LAYER, null, offset_x, offset_y)
+					add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.aux_zone]_[wound_overlay]", null, offset_x, offset_y)
 			if(!bleed_checker && BP.bandage)
-				damage_overlays += get_cached_damage_overlay(limb_icon, "[BP.aux_zone]_b", DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[BP.aux_zone]_b", LEG_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
-				armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[BP.aux_zone]_b", ARM_DAMAGE_LAYER, BP.bandage.color, offset_x, offset_y)
+				add_damage_overlays(damage_overlays, legdam_overlays, armdam_overlays, limb_icon, "[BP.aux_zone]_b", BP.bandage.color, offset_x, offset_y)
 
 		if(BP.body_zone == BODY_ZONE_CHEST)
 			var/datum/wound/gutwound = BP.has_wound(/datum/wound/slash/disembowel)
@@ -1234,7 +1218,7 @@ There are several things that need to be remembered:
 			if(!is_bulky_body())
 				cloak_overlay = cloak.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = 4, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 			else
-				cloak_overlay = cloak.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = 4, clip_mask = c_mask)
+				cloak_overlay = cloak.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = 4, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 
 			apply_offset(cloak_overlay, OFFSET_CLOAK, OFFSET_CLOAK_F)
 			if(cloak.alternate_worn_layer == TABARD_LAYER)
@@ -1273,7 +1257,7 @@ There are several things that need to be remembered:
 			if(!is_bulky_body())
 				cloak_overlay = backr.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 			else
-				cloak_overlay = backr.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, clip_mask = c_mask)
+				cloak_overlay = backr.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 
 			apply_offset(cloak_overlay, OFFSET_CLOAK, OFFSET_CLOAK_F)
 			if(backr.alternate_worn_layer == TABARD_LAYER)
@@ -1332,7 +1316,7 @@ There are several things that need to be remembered:
 			if(!is_bulky_body())
 				shirt_overlay = wear_shirt.build_worn_icon(default_layer = SHIRT_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = armsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 			else
-				shirt_overlay = wear_shirt.build_worn_icon(default_layer = SHIRT_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = armsindex, clip_mask = c_mask)
+				shirt_overlay = wear_shirt.build_worn_icon(default_layer = SHIRT_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = armsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 
 			apply_offset(shirt_overlay, OFFSET_SHIRT, OFFSET_SHIRT_F)
 			overlays_standing[SHIRT_LAYER] = shirt_overlay
@@ -1388,7 +1372,7 @@ There are several things that need to be remembered:
 			if(!is_bulky_body())
 				armor_overlay = wear_armor.build_worn_icon(default_layer = ARMOR_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = armsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 			else
-				armor_overlay = wear_armor.build_worn_icon(default_layer = ARMOR_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = armsindex, clip_mask = c_mask)
+				armor_overlay = wear_armor.build_worn_icon(default_layer = ARMOR_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = armsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 
 			apply_offset(armor_overlay, OFFSET_ARMOR, OFFSET_ARMOR_F)
 			overlays_standing[ARMOR_LAYER] = armor_overlay
@@ -1713,9 +1697,20 @@ generate/load female uniform sprites matching all previously decided variables
 //		for(var/mutable_appearance/MA in worn_overlays)
 //			MA.blend_mode = BLEND_MULTIPLY
 		standing.overlays.Add(worn_overlays)
+	var/boob_state
 	if(!isinhands && boobed_overlay && boobed)
-		var/mutable_appearance/boob_overlay = mutable_appearance(file2use, "[t_state]_boob", -layer2use)
-		standing.overlays.Add(boob_overlay)
+		if(icon_exists(file2use, "[t_state]_boob_[boobed_overlay]"))
+			boob_state = "[t_state]_boob_[boobed_overlay]"
+		else if(female)
+			boob_state = "[t_state]_boob"
+		if(boob_state)
+			var/mutable_appearance/boob_overlay = mutable_appearance(file2use, boob_state, -layer2use)
+			var/mob/living/carbon/human/boob_wearer = loc
+			if(boob_state != "[t_state]_boob" && istype(boob_wearer) && boob_wearer.wear_shirt == src && boob_wearer.wear_armor?.mob_overlay_icon)
+				var/boob_mask = "[boob_wearer.wear_armor.icon_state][female ? "_f" : ""][customi ? "_[customi]" : ""]_boobmask"
+				if(icon_exists(boob_wearer.wear_armor.mob_overlay_icon, boob_mask))
+					boob_overlay.filters += filter(type = "alpha", icon = icon(boob_wearer.wear_armor.mob_overlay_icon, boob_mask))
+			standing.overlays.Add(boob_overlay)
 
 	var/detail_state = get_detail_state(t_state)
 
@@ -1725,7 +1720,7 @@ generate/load female uniform sprites matching all previously decided variables
 		if(get_detail_color())
 			pic.color = get_detail_color()
 		standing.overlays.Add(pic)
-		if(!isinhands && boobed_overlay && boobed_detail && boobed)
+		if(!isinhands && female && boobed_overlay && boobed_detail && boobed)
 			pic = mutable_appearance(icon(file2use, "[detail_state]_boob[get_detail_tag()]"), -layer2use)
 			pic.appearance_flags = RESET_COLOR
 			if(get_detail_color())
@@ -1738,7 +1733,7 @@ generate/load female uniform sprites matching all previously decided variables
 		if(get_altdetail_color())
 			pic.color = get_altdetail_color()
 		standing.overlays.Add(pic)
-		if(!isinhands && boobed_overlay && boobed_detail && boobed)
+		if(!isinhands && female && boobed_overlay && boobed_detail && boobed)
 			pic = mutable_appearance(icon(file2use, "[detail_state]_boob[get_altdetail_tag()]"), -layer2use)
 			pic.appearance_flags = RESET_COLOR
 			if(get_altdetail_color())
@@ -1751,15 +1746,15 @@ generate/load female uniform sprites matching all previously decided variables
 		var/mob/living/carbon/human/wearer = loc
 		var/blood_color = item_blood?.blood_color || (ishuman(wearer) ? wearer.get_blood_color() : "#C80000")
 		var/static/list/bloody_onmob = list()
-		var/cache_key = "[index][(boobed_overlay) ? "_boob" : ""]-[blood_color]"
+		var/cache_key = "[index][boob_state]-[blood_color]"
 		var/icon/clothing_icon = bloody_onmob[cache_key]
 		if(!clothing_icon)
 			if(sleeved && sleeveindex < 4) //cut out sleeves from north/south sprites
 				clothing_icon = icon(GLOB.dismembered_clothing_icons[index])
 			else
 				clothing_icon = icon(file2use, t_state)
-			if(boobed_overlay && boobed)
-				clothing_icon.Blend(icon(file2use, "[t_state]_boob"), ICON_OVERLAY)
+			if(boob_state)
+				clothing_icon.Blend(icon(file2use, boob_state), ICON_OVERLAY)
 			clothing_icon.Blend("#fff", ICON_ADD)			//fills the icon_state with white (except where it's transparent)
 			clothing_icon.Blend(icon(bloody_icon, bloody_icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
 			clothing_icon.Blend(blood_color, ICON_MULTIPLY) //tint the white blood mask to the source colour
@@ -1963,7 +1958,7 @@ generate/load female uniform sprites matching all previously decided variables
 		if(BP.rotted)
 			. += "rotted"
 		if(BP.skeletonized)
-			. += "skeletonized"
+			. += BP.charred_bone ? "charred_bone" : "skeletonized"
 		for(var/datum/bodypart_feature/feature as anything in BP.bodypart_features)
 			. += feature.get_cache_key(BP)
 		for(var/marking_name in BP.markings)
@@ -2123,6 +2118,4 @@ generate/load female uniform sprites matching all previously decided variables
 	var/obj/item/organ/breasts/boobs = getorganslot(ORGAN_SLOT_BREASTS)
 	if(!boobs)
 		return FALSE
-	if(boobs.breast_size == 0)
-		return FALSE
-	return TRUE
+	return boobs.breast_size

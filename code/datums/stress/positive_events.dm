@@ -101,6 +101,21 @@
 	desc = list(span_green("That was a meal fit for a king!"), span_green("What an explosion of flavour \
 	I just experienced!"))
 
+/datum/stressevent/meal_quality/fine
+	timer = 10 MINUTES
+	stressadd = -1
+	desc = span_green("That was well cooked.")
+
+/datum/stressevent/meal_quality/flawless
+	timer = 15 MINUTES
+	stressadd = -2
+	desc = span_green("That was cooked perfectly.")
+
+/datum/stressevent/meal_quality/masterwork
+	timer = 20 MINUTES
+	stressadd = -3
+	desc = span_green("I have never eaten anything cooked this well.")
+
 /datum/stressevent/sweet
 	timer = 8 MINUTES
 	stressadd = -2

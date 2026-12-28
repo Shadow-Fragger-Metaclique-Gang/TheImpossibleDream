@@ -89,7 +89,7 @@
 		return TRUE
 
 	to_chat(user, span_notice("You start kneading the dough in [src]."))
-	playsound(get_turf(user), 'modular/Neu_Food/sound/kneading_alt.ogg', 90, TRUE, -1)
+	playsound(user, 'modular/Neu_Food/sound/kneading_alt.ogg', 90, TRUE, -1)
 	busy = TRUE
 	if(!do_after(user, get_knead_time(user, dough_to_make), target = src))
 		busy = FALSE
@@ -127,7 +127,7 @@
 	var/turning_out_dough = dough_amount > 0
 	if(turning_out_dough)
 		user.visible_message(span_notice("[user] starts turning dough out from [src]."), span_notice("You start turning the dough out from [src]."))
-		playsound(get_turf(user), 'modular/Neu_Food/sound/kneading.ogg', 100, TRUE, -1)
+		playsound(user, 'modular/Neu_Food/sound/kneading.ogg', 100, TRUE, -1)
 	else
 		user.visible_message(span_notice("[user] starts emptying [src]."), span_notice("You start emptying [src]."))
 	busy = TRUE
@@ -209,7 +209,7 @@
 
 	R.reagents.remove_reagent(/datum/reagent/water, water_to_add)
 	water_amount += water_to_add
-	playsound(get_turf(user), 'modular/Neu_Food/sound/splishy.ogg', 100, TRUE, -1)
+	playsound(user, 'modular/Neu_Food/sound/splishy.ogg', 100, TRUE, -1)
 	if(flour_amount)
 		to_chat(user, span_notice("You wet the flour in [src]."))
 	else

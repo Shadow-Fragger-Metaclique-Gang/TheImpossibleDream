@@ -28,11 +28,11 @@
 	playsound(T,'sound/weather/rain/thunder_1.ogg', 80, TRUE)
 	T.visible_message(span_boldwarning("The air feels crackling and charged!"))
 	sleep(30)
-	create_lightning(T)
+	create_lightning(T, user)
 	return TRUE
 
 //meteor storm and lightstorm.
-/obj/effect/proc_holder/spell/invoked/sundering_lightning/proc/create_lightning(atom/target)
+/obj/effect/proc_holder/spell/invoked/sundering_lightning/proc/create_lightning(atom/target, mob/living/caster)
 	if(!target)
 		return
 	var/turf/targetturf = get_turf(target)
@@ -46,9 +46,9 @@
 			last_dist = dist
 			sleep(2 + min(range - last_dist, 12) * 0.5) //gets faster
 		new /obj/effect/temp_visual/telegraph/targetlightning(T)
-		addtimer(CALLBACK(src, PROC_REF(lightning_strike), T), 15)
+		addtimer(CALLBACK(src, PROC_REF(lightning_strike), T, caster), 15)
 
-/obj/effect/proc_holder/spell/invoked/sundering_lightning/proc/lightning_strike(turf/T)
+/obj/effect/proc_holder/spell/invoked/sundering_lightning/proc/lightning_strike(turf/T, mob/living/caster)
 	playsound(T, 'sound/magic/lightning.ogg', 80, TRUE)
 	new /obj/effect/temp_visual/lightning(T)
 	for(var/mob/living/L in T.contents)
@@ -57,6 +57,7 @@
 		if(spell_guard_check(L, TRUE))
 			L.visible_message(span_warning("[L] weathers the lightning strike!"))
 			continue
+		L.start_harm(caster, src)
 		L.electrocute_act(65)	//a little over half the damage of thunderstrike, but doesn't degrade on each subsequent ring.
 		to_chat(L, span_userdanger("You're hit by lightning!!!"))
 		new /obj/effect/temp_visual/spell_impact(get_turf(L), glow_color, spell_impact_intensity)

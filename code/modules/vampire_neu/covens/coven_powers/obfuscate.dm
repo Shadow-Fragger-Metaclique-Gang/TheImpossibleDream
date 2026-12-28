@@ -67,7 +67,7 @@
 	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(handle_move))
 
 	owner.mob_timers[MT_INVISIBILITY] = world.time + 360000 // ten hours, it's hacky but w/e
-	owner.alpha = 0
+	owner.start_hiding()
 
 /datum/coven_power/obfuscate/cloak_of_shadows/deactivate()
 	. = ..()
@@ -75,7 +75,7 @@
 	UnregisterSignal(owner, COMSIG_MOVABLE_MOVED)
 
 	owner.mob_timers[MT_INVISIBILITY] = 0
-	owner.alpha = 255
+	owner.stop_hiding()
 
 /datum/coven_power/obfuscate/cloak_of_shadows/proc/handle_move(datum/source, atom/moving_thing, dir)
 	SIGNAL_HANDLER
@@ -105,7 +105,7 @@
 	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(handle_move))
 
 	owner.mob_timers[MT_INVISIBILITY] = world.time + 360000
-	owner.alpha = 0
+	owner.start_hiding()
 
 /datum/coven_power/obfuscate/unseen_presence/deactivate()
 	. = ..()
@@ -114,7 +114,7 @@
 	UnregisterSignal(owner, COMSIG_MOVABLE_MOVED)
 
 	owner.mob_timers[MT_INVISIBILITY] = 0
-	owner.alpha = 255
+	owner.stop_hiding()
 
 /datum/coven_power/obfuscate/unseen_presence/proc/handle_move(datum/source, atom/moving_thing, dir)
 	SIGNAL_HANDLER
@@ -145,7 +145,7 @@
 	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(handle_move))
 
 	owner.mob_timers[MT_INVISIBILITY] = world.time + 360000
-	owner.alpha = 0
+	owner.start_hiding()
 
 	// Memory wipe effect - make nearby people forget they saw you
 	for(var/mob/living/carbon/human/viewer in oviewers(7, owner))
@@ -161,7 +161,7 @@
 	UnregisterSignal(owner, COMSIG_MOVABLE_MOVED)
 
 	owner.mob_timers[MT_INVISIBILITY] = 0
-	owner.alpha = 255
+	owner.stop_hiding()
 
 /datum/coven_power/obfuscate/vanish_from_the_minds_eye/proc/handle_move(datum/source, atom/moving_thing, dir)
 	SIGNAL_HANDLER
@@ -196,7 +196,8 @@
 	RegisterSignal(owner, aggressive_signals, PROC_REF(on_combat_signal), override = TRUE)
 	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(handle_move))
 
-	owner.alpha = 0
+	owner.mob_timers[MT_INVISIBILITY] = world.time + 360000
+	owner.start_hiding()
 	cloaked_mobs = list(owner)
 
 	// Cloak nearby allies
@@ -205,7 +206,7 @@
 			// Add faction/ally checks here as appropriate
 			ADD_TRAIT(target, TRAIT_SILENT_FOOTSTEPS, TRAIT_GENERIC)
 			target.mob_timers[MT_INVISIBILITY] = world.time + 360000
-			target.alpha = 0
+			target.start_hiding()
 			cloaked_mobs += target
 			to_chat(target, span_notice("You feel a supernatural veil fall over you..."))
 			RegisterSignal(target, aggressive_signals, PROC_REF(on_ally_combat_signal), override = TRUE)
@@ -221,7 +222,7 @@
 	for(var/mob/living/target in cloaked_mobs)
 		REMOVE_TRAIT(target, TRAIT_SILENT_FOOTSTEPS, TRAIT_GENERIC)
 		target.mob_timers[MT_INVISIBILITY] = 0
-		target.alpha = 255
+		target.stop_hiding()
 		UnregisterSignal(target, aggressive_signals)
 		if(target != owner)
 			to_chat(target, span_warning("The supernatural veil fades away..."))
@@ -245,7 +246,7 @@
 
 	// Remove this ally from the cloak
 	ally.mob_timers[MT_INVISIBILITY] = 0
-	ally.alpha = 255
+	ally.stop_hiding()
 	UnregisterSignal(ally, aggressive_signals)
 	cloaked_mobs -= ally
 

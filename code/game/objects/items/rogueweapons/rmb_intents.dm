@@ -8,6 +8,7 @@
 	var/bypasses_click_cd = FALSE
 	/// Whether the rclick will try to get turfs as target.
 	var/prioritize_turfs = FALSE
+	var/offhand_click = FALSE
 
 /mob/living/carbon/human/on_cmode()
 	if(!cmode)	//We just toggled it off.
@@ -315,6 +316,7 @@
 	user.changeNext_move(CLICK_CD_FAST)	//We don't want the feint effect to be popped instantly.
 	user.apply_status_effect(/datum/status_effect/debuff/feintcd, newcd)
 	to_chat(user, span_notice("[L.p_they(TRUE)] fell for my feint attack!"))
+	user.earn_stat(STATKEY_INT, GROWTH_FEINT)
 	to_chat(L, span_danger("I fall for [user.p_their()] feint attack!"))
 	playsound(user, 'sound/combat/riposte.ogg', 100, TRUE)
 
@@ -340,6 +342,12 @@
 	name = "guarde"
 	desc = "(RMB WHILE DEFENSE IS ACTIVE) Raise your weapon, ready to attack any creature who moves onto the space you are guarding."
 	icon_state = "rmbguard"
+
+/datum/rmb_intent/dual
+	name = "dual"
+	desc = "(RMB) Acts with the hand opposite my active hand as if left clicking with it. Attacking with my non-dominant hand while the other hand is still recovering is less accurate."
+	icon_state = "rmbdual"
+	offhand_click = TRUE
 
 /datum/rmb_intent/weak
 	name = "weak"

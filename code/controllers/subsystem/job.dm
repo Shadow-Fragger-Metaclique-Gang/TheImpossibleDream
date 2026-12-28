@@ -17,6 +17,8 @@ SUBSYSTEM_DEF(job)
 
 	var/list/roll_outcomes = list()
 
+	var/datum/job/forced_job
+
 /datum/controller/subsystem/job/Initialize(timeofday)
 	SSmapping.HACK_LoadMapConfig()
 	if(!occupations.len)
@@ -81,6 +83,7 @@ SUBSYSTEM_DEF(job)
 
 	if(SSmapping.map_adjustment)
 		SSmapping.map_adjustment.job_change()
+		forced_job = type_occupations[SSmapping.map_adjustment.forced_job]
 	return 1
 
 
@@ -442,6 +445,13 @@ SUBSYSTEM_DEF(job)
 
 	JobDebug("DO, Len: [unassigned.len]")
 	if(unassigned.len == 0)
+		return validate_required_jobs(required_jobs)
+
+	if(forced_job)
+		for(var/mob/dead/new_player/player as anything in unassigned.Copy())
+			if(!can_roll_job(player, forced_job) || !AssignRole(player, forced_job.title))
+				to_chat(player, span_warning("Only [forced_job.title]s can join on this map, and my character cannot be one."))
+				RejectPlayer(player)
 		return validate_required_jobs(required_jobs)
 
 	//Scale number of open security officer slots to population

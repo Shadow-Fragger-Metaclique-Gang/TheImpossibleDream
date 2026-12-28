@@ -542,7 +542,7 @@
 		to_chat(user, span_warning("The targeted location is blocked. Eora's seed cannot sprout here."))
 		revert_cast()
 		return FALSE
-	if(!(istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/dirt)))
+	if(!(is_surface(T, /turf/open/floor/rogue/grass) || is_dirt_floor(T)))
 		to_chat(user, span_warning("The tree cannot grow here. It must be planted on dirt or grass!"))
 		revert_cast()
 		return FALSE

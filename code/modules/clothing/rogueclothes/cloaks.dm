@@ -881,22 +881,6 @@
 	GLOB.lordcolor -= src
 	return ..()
 
-/obj/item/clothing/cloak/tabard/stabard/bog/levy
-	name = "levy militia tabard"
-	desc = "A tabard colored in a glorious green of the mighty protectors of the BOG. Except you are not a TRAITOR. Yet."
-	color = CLOTHING_GREEN
-	detail_color = CLOTHING_DARK_GREEN
-
-/obj/item/clothing/cloak/tabard/stabard/bog/levy/hood
-	name = "levy militia hood"
-	desc = "A hood colored in a glorious green of the mighty protectors of the BOG. Except you are not a TRAITOR. Yet."
-	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_NECK|ITEM_SLOT_MASK|ITEM_SLOT_CLOAK
-	color = CLOTHING_GREEN
-	detail_color = CLOTHING_DARK_GREEN
-	icon_state = "guard_hood"
-	item_state = "guard_hood"
-	detail_tag = "_spl"
-
 /obj/item/clothing/cloak/tabard/stabard/bog
 	name = "bogman tabard"
 	desc = "Once a proud symbol of service to the Bog, now faded, tattered, and rotten. Its owner abandoned their duty long before the cloth began to decay."
@@ -1039,7 +1023,6 @@
 	inhand_mod = TRUE
 	allowed_race = NON_DWARVEN_RACE_TYPES
 	salvage_result = /obj/item/natural/fur
-	cold_protection = 20
 
 /obj/item/clothing/cloak/darkcloak/bear
 	name = "direbear cloak"
@@ -1835,7 +1818,6 @@
 	name = "snow cloak"
 	desc = "A cloak meant to keep one's body warm in the cold of the mountains as well as the dampness of Azuria."
 	icon_state = "snowcloak"
-	cold_protection = 15
 
 /obj/item/clothing/cloak/poncho
 	name = "cloth poncho"

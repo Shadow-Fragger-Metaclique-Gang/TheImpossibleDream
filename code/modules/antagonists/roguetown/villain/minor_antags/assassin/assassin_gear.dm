@@ -275,6 +275,7 @@
 			to_chat(user, span_cult("I can't take on this one's face."))
 
 		// they die either way. we dont get last words if they've got a pre-existing disfigurement.
+		target.start_harm(user, src)
 		die_motherfucker_die(target, get_last = face_flag)
 
 		// they get yoinked either way

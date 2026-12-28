@@ -48,17 +48,22 @@
 			user.Immobilize(30) // A very crude solution to kill any solo gamer
 			TR.last_induced_ambush_time = world.time
 
+/obj/item/signal_horn/proc/get_horn_sound(mob/living/user)
+	if(user.mind?.is_townsfolk())
+		return 'sound/items/horn/bogguardhorn.ogg'
+	switch(user.job)
+		if("Warden")
+			return 'sound/items/horn/bogguardhorn.ogg'
+		if("Watchman", "Sergeant", "Man at Arms")
+			return 'sound/items/horn/wardenhorn.ogg'
+		if("Knight", "Marshal")
+			return 'sound/items/horn/rghorn.ogg'
+	return 'sound/items/horn/signalhorn.ogg'
+
 /obj/item/signal_horn/proc/sound_horn(mob/living/user)
 	user.visible_message(span_userdanger("[user] blows the horn!"))
-	switch(user.job)
-		if("Warden", "Levy", "Towner")
-			playsound(src, 'sound/items/horn/bogguardhorn.ogg', 100, TRUE)
-		if("Watchman", "Sergeant", "Man at Arms")
-			playsound(src, 'sound/items/horn/wardenhorn.ogg', 100, TRUE)
-		if("Knight", "Marshal")
-			playsound(src, 'sound/items/horn/rghorn.ogg', 100, TRUE)
-		else
-			playsound(src, 'sound/items/horn/signalhorn.ogg', 100, TRUE)
+	var/horn_sound = get_horn_sound(user)
+	playsound(src, horn_sound, 100, TRUE)
 
 	for(var/mob/living/player in GLOB.player_list)
 		if(player.stat == DEAD)
@@ -93,15 +98,7 @@
 			else //Where ARE you.
 				dirtext = "although I cannot make out an exact direction"
 
-		switch(user.job)
-			if("Warden", "Towner", "Levy")
-				player.playsound_local(get_turf(player), 'sound/items/horn/bogguardhorn.ogg', 35, FALSE, pressure_affected = FALSE)
-			if("Watchman", "Sergeant", "Man at Arms")
-				player.playsound_local(get_turf(player), 'sound/items/horn/wardenhorn.ogg', 35, FALSE, pressure_affected = FALSE)
-			if("Knight", "Marshal")
-				player.playsound_local(get_turf(player), 'sound/items/horn/rghorn.ogg', 35, FALSE, pressure_affected = FALSE)
-			else
-				player.playsound_local(get_turf(player), 'sound/items/horn/signalhorn.ogg', 35, FALSE, pressure_affected = FALSE)
+		player.playsound_local(get_turf(player), horn_sound, 35, FALSE, pressure_affected = FALSE)
 		to_chat(player, span_warning("I hear the horn of the Wardens somewhere [dirtext]"))
 
 	// Single budget call — the budget system already scales with player count and latent threat.

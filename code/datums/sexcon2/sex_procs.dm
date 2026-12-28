@@ -28,7 +28,7 @@
 		if(EAST)
 			target_x += pixels
 
-	animate(user, pixel_x = target_x, pixel_y = target_y, time = time)
+	animate(user, pixel_x = target_x, pixel_y = target_y, time = time, tag = "thrust")
 	animate(pixel_x = oldx, pixel_y = oldy, time = time)
 
 	// and wretch after wretch....i fought....
@@ -54,9 +54,9 @@
 
 /mob/living/carbon/human/proc/make_sucking_noise(do_subtle = FALSE)
 	if(gender == FEMALE)
-		playsound(src, pick('sound/misc/mat/girlmouth (1).ogg','sound/misc/mat/girlmouth (2).ogg'), 25, TRUE, (do_subtle ? -6 : 0), ignore_walls = FALSE)
+		playsound_erp(src, pick('sound/misc/mat/girlmouth (1).ogg','sound/misc/mat/girlmouth (2).ogg'), 25, TRUE, (do_subtle ? -6 : 0))
 	else
-		playsound(src, pick('sound/misc/mat/guymouth (2).ogg','sound/misc/mat/guymouth (3).ogg','sound/misc/mat/guymouth (4).ogg','sound/misc/mat/guymouth (5).ogg'), 35, TRUE, (do_subtle ? -6 : 0), ignore_walls = FALSE)
+		playsound_erp(src, pick('sound/misc/mat/guymouth (2).ogg','sound/misc/mat/guymouth (3).ogg','sound/misc/mat/guymouth (4).ogg','sound/misc/mat/guymouth (5).ogg'), 35, TRUE, (do_subtle ? -6 : 0))
 
 /mob/living/carbon/human/proc/try_impregnate(mob/living/carbon/human/wife)
 	var/obj/item/organ/testicles/testes = getorganslot(ORGAN_SLOT_TESTICLES)

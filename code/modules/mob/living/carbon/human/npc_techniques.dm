@@ -4,20 +4,21 @@
 #define KICK_STACKED_ENEMY_CHANCE	20	// non-allied mob behind target to knock into
 #define KICK_OPPORTUNISTIC_CHANCE	10	// target is off-balanced, prone, or stunned
 #define KICK_EXHAUSTED_CHANCE		35	// target is fatigued - kick guarantees knockdown
-#define KICK_EXHAUSTED_THRESHOLD	1 // 1 = fully exhausted, guarantees knockdown per species.dm
+#define KICK_EXHAUSTED_THRESHOLD	1 // Fraction of max_stamina. At 1, the kick always knocks the target down.
 #define KICK_CHOKEPOINT_THRESHOLD	2	// minimum dense cardinal neighbors to count as chokepoint
 #define GRAB_REACTION_BASE			20	// deciseconds; reduced by (STAINT + STAPER)
-#define GRAB_REACTION_MIN			3	// floor so even maxed stats can't be frame-perfect
+#define GRAB_REACTION_MIN			3	// deciseconds; minimum reaction time
 #define GRAB_REACTION_JITTER		2	// +/- deciseconds of randomness
 
 #define LEAP_CHANCE_OBSTACLE	35	// % chance to leap when path is much longer than direct (railing/obstacle)
 #define LEAP_CHANCE_OPEN		0
 #define LEAP_MIN_DISTANCE		4		// tiles - target must be at least this far to leap
 #define LEAP_MAX_DISTANCE		8		// tiles - don't leap if target is too far (waste of stamina)
-#define LEAP_OBSTACLE_PATH_RATIO 1.5	// path must be at least this much longer than direct distance to count as "obstacle in the way"
+#define LEAP_OBSTACLE_PATH_RATIO 1.5	// if the path is at least this many times the direct distance, there is an obstacle in the way
 #define LEAP_STAMINA_RESERVE	0.5	// require at least this much stamina headroom (0-1, fraction of max)
 #define LEAP_COOLDOWN			(10 SECONDS)
 #define LEAP_WALK_RANGE			2		// without run, 2 tiles
+#define LEAP_GAP				2
 
 #define THROW_WINDUP_TIME (0.7 SECONDS)
 #define THROW_MAX_DIST 7
@@ -29,7 +30,7 @@
 		return FALSE
 	if(!Adjacent(target))
 		return FALSE
-	if(incapacitated(ignore_restraints = TRUE) || is_carried() || is_legbound())
+	if(incapacitated(ignore_restraints = TRUE) || is_carried() || is_legbound() || buckled)
 		return FALSE
 	if(IsOffBalanced())
 		return FALSE
@@ -43,7 +44,7 @@
 	if(next_kick && world.time < next_kick)
 		return FALSE
 
-	// Shared technique cooldown prevents kick/feint/special from chaining back-to-back.
+	// Kicks, feints and specials share this cooldown
 	var/next_technique = ai_bb_get(AIBLK_HUMAN_NPC_TECHNIQUE_CD)
 	if(next_technique && world.time < next_technique)
 		return FALSE
@@ -52,12 +53,10 @@
 	var/kick_dir = get_dir(src, target)
 	var/should_kick = FALSE
 
-	// Situation 0: Being passive-grabbed - instinctive self-preservation. Skill-gated
-	// reaction delay so a dim goblin (low INT+PER) is slow to respond; sharp NPCs react fast.
+	// If the target has a passive grab on us, kick after a delay based on INT and PER
 	var/mob/stored_grabber = ai_bb_get(AIBLK_GRAB_REACTION_GRABBER)
 	if(pulledby == target && pulledby.grab_state < GRAB_AGGRESSIVE)
 		if(stored_grabber != pulledby)
-			// Newly grabbed (or grabber changed) - roll a fresh reaction timer.
 			var/reaction_delay = max(GRAB_REACTION_MIN, GRAB_REACTION_BASE - (STAINT + STAPER))
 			reaction_delay += rand(-GRAB_REACTION_JITTER, GRAB_REACTION_JITTER)
 			ai_bb_set(AIBLK_GRAB_REACTION_AT, world.time + reaction_delay)
@@ -65,11 +64,10 @@
 		else if(world.time >= ai_bb_get(AIBLK_GRAB_REACTION_AT))
 			should_kick = TRUE
 	else if(stored_grabber)
-		// No longer grabbed - clear so next grab gets a fresh roll.
 		ai_bb_clear(AIBLK_GRAB_REACTION_AT)
 		ai_bb_clear(AIBLK_GRAB_REACTION_GRABBER)
 
-	// Situation 1: Chokepoint - target in a doorway/corridor (instinctive, no INT gate)
+	// Target is in a doorway or corridor
 	var/dense_neighbors = 0
 	for(var/dir in GLOB.cardinals)
 		var/turf/T = get_step(target_turf, dir)
@@ -83,7 +81,7 @@
 	if(dense_neighbors >= KICK_CHOKEPOINT_THRESHOLD && prob(KICK_CHOKEPOINT_CHANCE))
 		should_kick = TRUE
 
-	// Situation 2+: Tactical kicks require INT 8+
+	// The checks below require INT 8 or higher
 	var/turf/behind_target = get_step(target_turf, kick_dir)
 	if(!should_kick && STAINT >= 8)
 		// Target against a wall
@@ -98,7 +96,7 @@
 		if(walled && AI_INT_SCALE_PROB(src, KICK_WALLED_CHANCE))
 			should_kick = TRUE
 
-		// Two non-allied enemies stacked - kick one into the other
+		// Another enemy is behind the target
 		if(!should_kick && behind_target && !behind_target.density)
 			for(var/mob/living/M in behind_target)
 				if(M == src)
@@ -109,7 +107,7 @@
 					should_kick = TRUE
 					break
 
-		// Opportunistic - target is vulnerable (prone handled by the global gate above)
+		// Target is off balance or stunned
 		if(!should_kick)
 			if(target.IsOffBalanced() || target.IsStun())
 				if(AI_INT_SCALE_PROB(src, KICK_OPPORTUNISTIC_CHANCE))
@@ -132,7 +130,7 @@
 	if(!can_kick(target, do_message = FALSE))
 		return FALSE
 
-	// Aim low when prone - kick at feet/legs
+	// If we're prone, aim at the feet or legs
 	if(!(mobility_flags & MOBILITY_STAND))
 		aimheight_change(rand(1, 4))
 
@@ -140,8 +138,7 @@
 	ai_bb_set(AIBLK_KICK_COOLDOWN, world.time + kick_cd)
 	ai_bb_set(AIBLK_HUMAN_NPC_TECHNIQUE_CD, world.time + 3 SECONDS)
 	propagate_technique_cd(src, target, AIBLK_KICK_COOLDOWN, world.time + kick_cd)
-	// Kick is a committed action; block the next melee swing briefly so they don't immediately
-	// combo into a full attack right after.
+	// Delay the next melee swing by at least 1.2 seconds
 	if(next_click < world.time + 1.2 SECONDS)
 		next_click = world.time + 1.2 SECONDS
 
@@ -164,19 +161,22 @@
 		return FALSE
 	if(IsOffBalanced() || legcuffed)
 		return FALSE
-	if(pulledby)
+	if(pulledby || buckled)
 		return FALSE
 	if(get_num_legs() < 2)
 		return FALSE
-	if(istype(get_turf(src), /turf/open/water))
+	var/turf/standing_on = get_turf(src)
+	if(istype(standing_on, /turf/open/water) && !PLATFORM_OVER_LIQUID(standing_on))
 		return FALSE
-	// Stamina gate — don't burn ourselves out
+	// Don't leap if stamina is too low
 	if(stamina > max_stamina * (1 - LEAP_STAMINA_RESERVE))
 		return FALSE
 	var/distance = get_dist(src, target)
 	if(distance < LEAP_MIN_DISTANCE || distance > LEAP_MAX_DISTANCE)
 		return FALSE
 	if(target.z != z && !HAS_TRAIT(src, TRAIT_ZJUMP))
+		return FALSE
+	if(npc_keeps_ground(get_turf(target)))
 		return FALSE
 	// Only structures count, not mobs
 	var/has_obstacle = npc_leap_has_structural_obstacle(target) || length(current_path) >= distance * LEAP_OBSTACLE_PATH_RATIO
@@ -188,7 +188,7 @@
 	if(!our_turf || !their_turf || our_turf.z != their_turf.z)
 		return FALSE
 	var/list/line = getline(our_turf, their_turf)
-	if(length(line) <= 2) // adjacent — nothing in between
+	if(length(line) <= 2) // Adjacent
 		return FALSE
 	for(var/i in 2 to length(line) - 1) // skip the endpoints
 		var/turf/T = line[i]
@@ -205,7 +205,7 @@
 /mob/living/carbon/human/proc/npc_leap_perform(mob/living/target)
 	if(!target || QDELETED(target))
 		return FALSE
-	// Prefer a turf adjacent to the target so we land in melee range, not on top
+	// Land next to the target if possible, otherwise on its turf
 	var/turf/dest = get_step_towards(target, src)
 	if(!dest || dest.density || !dest.can_traverse_safely(src))
 		dest = get_turf(target)
@@ -225,15 +225,32 @@
 				if(S.density)
 					return FALSE
 
+	emote("battlecry", forced = TRUE)
+	return npc_jump_to(dest)
+
+/mob/living/carbon/human/nav_leap()
+	if(npc_on_patrol())
+		return 0
+	if(get_num_legs() < 2 || legcuffed || !check_armor_skill() || world.time < ai_bb_get(AIBLK_HUMAN_NPC_JUMP_COOLDOWN))
+		return 0
+	if(stamina > max_stamina * (1 - LEAP_STAMINA_RESERVE))
+		return 0
+	return LEAP_GAP
+
+/mob/living/carbon/human/ai_leap(turf/landing)
+	if(!(mobility_flags & MOBILITY_STAND) || IsOffBalanced() || pulledby)
+		return FALSE
+	return npc_jump_to(landing)
+
+/mob/living/carbon/human/proc/npc_jump_to(turf/dest)
 	var/datum/intent/old_mmb = mmb_intent
 	var/datum/intent/old_used = used_intent
 	var/old_m_intent = m_intent
 	mmb_intent = new /datum/intent/jump(src)
 	used_intent = mmb_intent
-	// Run for full 3-tile range if the gap is wide enough
+	// Walking leaps only reach LEAP_WALK_RANGE tiles
 	if(get_dist(src, dest) > LEAP_WALK_RANGE)
 		m_intent = MOVE_INTENT_RUN
-	emote("battlecry", forced = TRUE)
 	var/jumped = jump_action(dest)
 	QDEL_NULL(mmb_intent)
 	mmb_intent = old_mmb
@@ -291,7 +308,7 @@
 		return null
 	var/obj/item/held = ai_bb_get(AIBLK_HELD_CONSUMABLE)
 	if(held)
-		// Keep a winding-up throw planned
+		// Return the held item if a throw is already in progress
 		return ai_bb_get(AIBLK_THROW_WINDUP_UNTIL) ? held : null
 	var/datum/component/ai_inventory_manager/inv = GetComponent(/datum/component/ai_inventory_manager)
 	if(!inv)
@@ -334,7 +351,7 @@
 		return windup_until
 	var/obj/item/in_hand = get_active_held_item()
 	if(!istype(in_hand) || !(in_hand.flags_ai_inventory & AI_ITEM_THROWING))
-		return null // lost the throwable mid-windup, bail and restore
+		return null // No longer holding the throwable
 	throw_item(get_turf(target))
 	return TRUE
 
@@ -364,6 +381,7 @@
 #undef LEAP_STAMINA_RESERVE
 #undef LEAP_COOLDOWN
 #undef LEAP_WALK_RANGE
+#undef LEAP_GAP
 #undef THROW_WINDUP_TIME
 #undef THROW_MAX_DIST
 #undef THROW_MIN_DIST

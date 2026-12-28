@@ -1,11 +1,12 @@
 /datum/advclass/mercenary/steppesman
 	name = "Steppesman"
+	allowed_origins = list(/datum/virtue/origin/avar)
 	tutorial = "Once serving a Hetmen from the frontiers, you have been rented out as a mercenary in the distant realm of Azuria to bring coin home. There are three things you value most; saigas, freedom, and money."
 	allowed_sexes = list(MALE, FEMALE)
 
 	outfit = /datum/outfit/job/roguetown/mercenary/steppesman
-	class_select_category = CLASS_CAT_AAVNR
-	category_tags = list(CTAG_MERCENARY, CTAG_MERCPARTY_MARKSMAN)
+	class_select_category = CLASS_CAT_WARRIOR
+	category_tags = list(CTAG_ADVENTURER, CTAG_MERCENARY, CTAG_MERCPARTY_MARKSMAN)
 	cmode_music = 'sound/music/combat_steppe.ogg'
 	subclass_languages = list(/datum/language/aavnic)
 	extra_context = "This subclass has 4 loadouts with various stats, skills & equipment."
@@ -15,7 +16,7 @@
 		/datum/skill/misc/riding = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/craft/crafting = SKILL_LEVEL_NOVICE,
-		/datum/skill/craft/tanning = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/tanning = SKILL_LEVEL_NOVICE,
 		/datum/skill/labor/butchering = SKILL_LEVEL_NOVICE,
 		/datum/skill/misc/swimming = SKILL_LEVEL_NOVICE,
 		/datum/skill/craft/sewing = SKILL_LEVEL_NOVICE,
@@ -59,18 +60,17 @@
 				beltl= /obj/item/rogueweapon/scabbard/sword
 				l_hand = /obj/item/rogueweapon/sword/sabre/steppesman
 				neck = /obj/item/clothing/neck/roguetown/chaincoif
-				H.adjust_skillrank(/datum/skill/combat/swords, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/shields, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/whipsflails, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/knives, 3, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/swords, 3, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/shields, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/whipsflails, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/knives, 2, TRUE)
 				H.adjust_skillrank(/datum/skill/misc/athletics, 3, TRUE)
 				H.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
 				H.adjust_skillrank(/datum/skill/combat/unarmed, 2, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/tracking, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/tracking, 1, TRUE)
 				H.change_stat(STATKEY_STR, 2)
 				H.change_stat(STATKEY_WIL, 1)
 				H.change_stat(STATKEY_CON, 2)
-				H.change_stat(STATKEY_SPD, 1)
 				ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
 				H.dna.species.soundpack_m = GLOB.voice_packs[/datum/voicepack/male/evil]	//Fits in my head all too well.
 				var/masks = list(
@@ -92,21 +92,21 @@
 				backl = /obj/item/rogueweapon/shield/iron/steppesman
 				l_hand = /obj/item/rogueweapon/stoneaxe/battle/steppesman
 				neck = /obj/item/clothing/neck/roguetown/chaincoif
-				H.adjust_skillrank(/datum/skill/combat/axes, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/whipsflails, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/shields, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/knives, 2, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/axes, 3, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/whipsflails, 1, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/shields, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/knives, 1, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/athletics, 3, TRUE)
 				H.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
 				H.adjust_skillrank(/datum/skill/combat/unarmed, 2, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/craft/carpentry, 2, TRUE)		//To avoid virtue cheese
 				H.adjust_skillrank_up_to(/datum/skill/craft/crafting, 2, TRUE)		//Ditto
-				H.adjust_skillrank_up_to(/datum/skill/labor/mining, 3, TRUE)		//Ditto
-				H.adjust_skillrank_up_to(/datum/skill/craft/traps, 3, TRUE)			//Ditto
-				H.change_stat(STATKEY_STR, 2)		//Statblock prone to revision. Probably will be revised. Currently weighted for 7 points and not 9.
-				H.change_stat(STATKEY_WIL, 3)
+				H.adjust_skillrank_up_to(/datum/skill/labor/mining, 2, TRUE)		//Ditto
+				H.adjust_skillrank_up_to(/datum/skill/craft/traps, 2, TRUE)			//Ditto
+				H.change_stat(STATKEY_STR, 2)
+				H.change_stat(STATKEY_WIL, 2)
 				H.change_stat(STATKEY_CON, 2)
-				H.change_stat(STATKEY_PER, 2)
+				H.change_stat(STATKEY_PER, 1)
 				H.change_stat(STATKEY_SPD, -2)
 				ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
 				H.dna.species.soundpack_m = GLOB.voice_packs[/datum/voicepack/male/evil]
@@ -131,18 +131,17 @@
 				beltl = /obj/item/quiver/arrows
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve/steppesman
 				neck = /obj/item/clothing/neck/roguetown/leather
-				H.adjust_skillrank(/datum/skill/combat/bows, 5, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/knives, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/slings, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/swords, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/whipsflails, 3, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/bows, 4, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/knives, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/slings, 3, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/swords, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/whipsflails, 1, TRUE)
 				H.adjust_skillrank(/datum/skill/misc/athletics, 3, TRUE)
 				H.adjust_skillrank(/datum/skill/misc/tracking, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/unarmed, 2, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/shields, 1, TRUE)
-				H.change_stat(STATKEY_PER, 3)
-				H.change_stat(STATKEY_WIL, 2)
+				H.adjust_skillrank(/datum/skill/combat/wrestling, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/unarmed, 1, TRUE)
+				H.change_stat(STATKEY_PER, 2)
+				H.change_stat(STATKEY_WIL, 1)
 				H.change_stat(STATKEY_SPD, 2)
 				ADD_TRAIT(H, TRAIT_DODGEEXPERT, TRAIT_GENERIC)
 			if("Kozak - Light Infantry")		//Tl;dr - Old Steppesman whip build, light armor, be the glass canon you always wanted to be. Live your life, king.
@@ -157,16 +156,15 @@
 				beltr = /obj/item/rogueweapon/shield/buckler		//Doesn't get good shield skill + no armor, so they get this to compensate for no parry on whip.
 				beltl = /obj/item/rogueweapon/whip
 				neck = /obj/item/clothing/neck/roguetown/bevor		//Better neckpiece for slightly less skill variety. Based it off a cool piece of art...
-				H.adjust_skillrank(/datum/skill/combat/whipsflails, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/wrestling, 4, TRUE)		//Bit high but he doesn't get huge strength boons so makes up for it. Same as a guard.
+				H.adjust_skillrank(/datum/skill/combat/whipsflails, 3, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/athletics, 3, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
 				H.adjust_skillrank(/datum/skill/combat/unarmed, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/swords, 3, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/swords, 2, TRUE)
 				H.adjust_skillrank(/datum/skill/combat/knives, 2, TRUE)
 				H.adjust_skillrank(/datum/skill/misc/tracking, 2, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/shields, 1, TRUE)
 				H.change_stat(STATKEY_STR, 1)
-				H.change_stat(STATKEY_PER, 2)
+				H.change_stat(STATKEY_PER, 1)
 				H.change_stat(STATKEY_WIL, 1)
 				H.change_stat(STATKEY_SPD, 2)
 				ADD_TRAIT(H, TRAIT_DODGEEXPERT, TRAIT_GENERIC)

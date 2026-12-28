@@ -332,6 +332,9 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 			var/obj/effect/temp_visual/special_intent/fx = new (T, fade_delay)
 			fx.icon = _icon
 			fx.icon_state = post_icon_state
+		for(var/mob/living/struck in T)
+			if(struck != howner)
+				struck.start_harm(howner, iparent)
 		apply_hit(T)
 	if(sfx_post_delay)
 		playsound(howner, sfx_post_delay, 100, TRUE)
@@ -356,7 +359,7 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 /datum/special_intent/proc/settle_visuals(pz = 0)
 	if(QDELETED(howner))
 		return
-	animate(howner, pixel_z = pz, time = 1)
+	animate(howner, pixel_z = pz, time = 1, tag = "special_intent")
 
 /// Resolves the attacker's aimed zone against a specific target using the shared accuracy formula.
 /// Uses weapon skill as the accuracy bonus. Specials can override this for custom behavior.
@@ -394,10 +397,13 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 		if(HT.apply_damage(dam, W.damtype, affecting, armor_block))
 			affecting.bodypart_attacked_by(bclass, dam, howner, armor = armor_block, crit_message = TRUE, weapon = W)
 		*/
+		HT.start_harm(howner, W)
 		var/armor_block = HT.run_armor_check(zone, d_type, 0, damage = dam, used_weapon = W, armor_penetration = (no_pen ? AP_NONE : 0))
 		if(full_pen)
 			armor_block = 0		//You block NOTHING, sir!
+		var/raw_damage = dam
 		dam = HT.armor_reduced_damage(dam, armor_block, null)
+		HT.describe_harm(zone, raw_damage, armor_block, null, dam)
 		if(HT.apply_damage(dam, W.damtype, affecting, 0))
 			affecting.bodypart_attacked_by(bclass, dam, howner, armor_block = armor_block, crit_message = TRUE, weapon = W)
 		// [/SURREALIS-EDIT]
@@ -1421,7 +1427,7 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 	if(HAS_TRAIT(howner, TRAIT_BIGGUY))
 		return // windup
 	else
-		animate(howner, pixel_z = prev_pixel_z - 4, time = 3)
+		animate(howner, pixel_z = prev_pixel_z - 4, time = 3, tag = "special_intent")
 
 
 /datum/special_intent/upper_cut/apply_hit(turf/T)
@@ -1451,7 +1457,7 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 		return
 	else
 		var/matrix/tf = matrix(howner.transform)
-		animate(howner, pixel_z = prev_pixel_z + 12, time = 2) //shoryuken
+		animate(howner, pixel_z = prev_pixel_z + 12, time = 2, tag = "special_intent") //shoryuken
 		animate(pixel_z = prev_pixel_z, transform = turn(tf, pick(-12, 0, 12)), time=2)
 		animate(transform = tf, time = 0)
 
@@ -1485,12 +1491,12 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 	howner.visible_message(span_warning("[howner] rises on a surge of arcyne force!"), span_warning("I rise on a surge of arcyne force!"))
 	playsound(howner, 'sound/magic/charging.ogg', 100, TRUE)
 	if(!HAS_TRAIT(howner, TRAIT_BIGGUY))
-		animate(howner, pixel_z = prev_pixel_z + 16, time = 4)
+		animate(howner, pixel_z = prev_pixel_z + 16, time = 4, tag = "special_intent")
 
 /datum/special_intent/arcyne_descent/apply_hit(turf/T)
 	playsound(T, 'sound/magic/whiteflame.ogg', 100, TRUE)
 	if(!HAS_TRAIT(howner, TRAIT_BIGGUY))
-		animate(howner, pixel_z = prev_pixel_z - 2, time = 2)
+		animate(howner, pixel_z = prev_pixel_z - 2, time = 2, tag = "special_intent")
 		animate(pixel_z = prev_pixel_z, time = 2)
 
 	for(var/mob/living/L in T)
@@ -1555,7 +1561,7 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 	W.possible_item_intents = W.active_intents
 	howner.update_a_intents()
 	howner.regenerate_icons()
-	playsound(W.loc, 'sound/items/firelight.ogg', 100)
+	playsound(W, 'sound/items/firelight.ogg', 100)
 
 /datum/special_intent/ignite_dagger/proc/effect_expire()
 	howner?.visible_message(span_warning("[iparent]'s blade cools down!"))
@@ -1565,7 +1571,7 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 	W.possible_item_intents = W.inactive_intents
 	howner?.update_a_intents()
 	howner?.regenerate_icons()
-	playsound(W.loc, 'sound/items/firesnuff.ogg', 100)
+	playsound(W, 'sound/items/firesnuff.ogg', 100)
 
 /datum/special_intent/coat_blade
 	name = "Coat Blade"
@@ -1583,7 +1589,7 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 	W.update_force_dynamic()
 	W.icon_state = "poisonsabre_active"
 	howner.regenerate_icons()
-	playsound(W.loc, 'sound/misc/lava_death.ogg', 100)
+	playsound(W, 'sound/misc/lava_death.ogg', 100)
 
 /datum/special_intent/coat_blade/proc/effect_expire()
 	howner?.visible_message(span_warning("[iparent]'s coating of toxins falls to the dirt!"))
@@ -1592,7 +1598,7 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 	W.force += 15
 	W.update_force_dynamic()
 	W.icon_state = "poisonsabre"
-	playsound(W.loc, 'sound/magic/bladescrape.ogg', 100)
+	playsound(W, 'sound/magic/bladescrape.ogg', 100)
 
 /datum/special_intent/permafrost
 	name = "Permafrost"
@@ -1613,7 +1619,7 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 	W.gripped_intents = W.active_gripped_intents
 	howner.update_a_intents()
 	howner.regenerate_icons()
-	playsound(W.loc, 'sound/magic/blade_burst.ogg', 100)
+	playsound(W, 'sound/magic/blade_burst.ogg', 100)
 
 /datum/special_intent/permafrost/proc/effect_expire()
 	howner?.visible_message(span_warning("The ice covering [iparent]'s blade thaws out!"))
@@ -1624,4 +1630,4 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 	W.gripped_intents = W.inactive_gripped_intents
 	howner?.update_a_intents()
 	howner?.regenerate_icons()
-	playsound(W.loc, 'sound/foley/waterenter.ogg', 100)
+	playsound(W, 'sound/foley/waterenter.ogg', 100)

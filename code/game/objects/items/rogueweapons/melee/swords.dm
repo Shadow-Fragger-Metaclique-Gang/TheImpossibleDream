@@ -96,7 +96,6 @@
 	name = "stalker falx"
 	desc = "A jagged blade with an in inward edge. Once a reputable weapon, now little more than a thug's tool."
 	icon_state = "spiderfalx"
-	wbalance = WBALANCE_SWIFT
 	smeltresult = /obj/item/ingot/drow
 	smelt_bar_num = 1
 
@@ -263,7 +262,7 @@
 	master_trainable = uses_stock_longsword_kit()
 	// The master's skill and the master's intents go together. No master skill unless using master intents.
 	if(master_trainable)
-		AddComponent(/datum/component/skill_blessed, TRAIT_LONGSWORDSMAN, /datum/skill/combat/swords, SKILL_LEVEL_MASTER)
+		AddComponent(/datum/component/skill_blessed, TRAIT_LONGSWORDSMAN, /datum/skill/combat/swords, SKILL_LEVEL_EXPERT)
 
 /// Whether this sword is still a plain longsword. Special swords like the greatkopesh don't count.
 /obj/item/rogueweapon/sword/long/proc/uses_stock_longsword_kit()
@@ -464,7 +463,7 @@
 
 /obj/item/rogueweapon/sword/long/training/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/skill_blessed, TRAIT_LONGSWORDSMAN, /datum/skill/combat/swords, SKILL_LEVEL_MASTER)
+	AddComponent(/datum/component/skill_blessed, TRAIT_LONGSWORDSMAN, /datum/skill/combat/swords, SKILL_LEVEL_EXPERT)
 
 /obj/item/rogueweapon/sword/long/cleric
 	name = "anointed longsword"
@@ -537,10 +536,6 @@
 	icon_state = "elongsword"
 	sheathe_icon = "elongsword"
 	icon = 'icons/roguetown/weapons/special/freifechter.dmi'
-	wdefense = 5
-	wdefense_wbonus = 3
-	max_blade_int = 300
-	max_integrity = 225
 
 /obj/item/rogueweapon/sword/long/etruscan/freifechter
 	name = "psydonic reformist longsword"
@@ -568,7 +563,7 @@
 			return FALSE
 		if(obj_broken)
 			return FALSE
-		if((owner.client?.chargedprog == 100 && owner.used_intent?.tranged) || prob(40)) // let's give it a 40% coverage, it's still something thinner than a shield
+		if(owner.holding_ranged_charge() || prob(40)) // let's give it a 40% coverage, it's still something thinner than a shield
 			owner.visible_message(span_danger("[owner] expertly blocks [hitby] with [src]!"))
 			src.take_damage(floor(damage / 4))
 			return TRUE
@@ -750,19 +745,13 @@
 	name = "shalal sabre"
 	desc = "A large yet surprisingly agile curved blade meant to be wielded in two hands. It has a similar composition to northwestern \
 	Psydonian longswords, but it's notably lighter."
-	force = 26
-	force_wielded = 31
-	possible_item_intents = list(/datum/intent/sword/cut/arming, /datum/intent/sword/strike)
-	gripped_intents = list(/datum/intent/sword/cut/long, /datum/intent/sword/strike, /datum/intent/sword/chop)
 	alt_grips = list()
 	icon_state = "marlin"
 	item_state = "marlin"
 	parrysound = list('sound/combat/parry/bladed/bladedthin (1).ogg', 'sound/combat/parry/bladed/bladedthin (2).ogg', 'sound/combat/parry/bladed/bladedthin (3).ogg')
 	swingsound = BLADEWOOSH_SMALL
 	wlength = WLENGTH_LONG
-	minstr = 6
 	sellprice = 42
-	wdefense = 5
 
 /obj/item/rogueweapon/sword/long/marlin/getonmobprop(tag)
 	. = ..()
@@ -1176,14 +1165,8 @@
 /obj/item/rogueweapon/sword/short/kazengun
 	name = "steel kodachi"
 	desc = "A razor-edged sword with a wavy pattern weld apparent on its blade."
-	possible_item_intents = list(
-		/datum/intent/sword/cut/short,
-		/datum/intent/sword/thrust/short,
-		/datum/intent/sword/chop/short,
-		)
 	icon_state = "eastshortsword"
 	sheathe_icon = "kodachi"
-	wbalance = WBALANCE_SWIFT
 
 /obj/item/rogueweapon/sword/short/iron
 	name = "iron shortsword"
@@ -1522,9 +1505,6 @@
 	name = "aavnic shashka"
 	desc = "A single-edged, single-handed, and guardless blade of northern Aavnic make with a brass pommel in the shape of a zad's head. The gentle curve of its \
 	blade puts it midway between a radically curved sabre and a straight sword, effective for both cutting and thrusting but lacking raw defense potential."
-	possible_item_intents = list(/datum/intent/sword/cut/sabre, /datum/intent/sword/thrust/sabre, /datum/intent/sword/chop, /datum/intent/rend)
-	wdefense = 5
-	minstr = 6
 	icon_state = "shashka"
 	sheathe_icon = "shashka"
 
@@ -1563,20 +1543,17 @@
 	with a cross-shaped guard formed from quillons and langets and a heavy curved blade. A chain is attached to the crossguard and into the \
 	pommel, protecting the hand. Unlike shorter and ligther sabres, it's large enough to reach the feet."
 	icon = 'icons/roguetown/weapons/special/freifechter.dmi'
-	possible_item_intents = list(/datum/intent/sword/cut/sabre/master, /datum/intent/sword/thrust/sabre, /datum/intent/effect/daze/freisabre, /datum/intent/rend)
 	wdefense = 7
-	minstr = 8
 	icon_state = "szabla"
 	sheathe_icon = "szabla"
+	possible_item_intents = list(/datum/intent/sword/cut/sabre/master, /datum/intent/sword/thrust/sabre, /datum/intent/effect/daze/freisabre, /datum/intent/rend)
 	bigboy = 1
-	max_integrity = 215
-	max_blade_int = 275		//Similarly statted to the longswords
 	inhand_x_dimension = 64
 	inhand_y_dimension = 64
 
 /obj/item/rogueweapon/sword/sabre/freifechter/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/skill_blessed, TRAIT_SABRIST, /datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
+	AddComponent(/datum/component/skill_blessed, TRAIT_SABRIST, /datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 
 //Unique church sword - slightly better than regular sabre due to falx chop.
 /obj/item/rogueweapon/sword/sabre/nockhopesh
@@ -1635,21 +1612,14 @@
 	name = "stalker sabre"
 	desc = "A once-elegant blade of ketryl, whose sunless edge now menaces with obsidian-hued mirth."
 	icon_state = "spidersabre"
-	force = 23
-	force_wielded = 23
-	minstr = 7
-	wdefense = 8
 	smeltresult = /obj/item/ingot/drow
 	smelt_bar_num = 1
 
 /obj/item/rogueweapon/sword/sabre/shamshir
 	name = "shamshir"
 	desc = "A curved one-handed sword. This type of scimitar is the quintessential armament of Ranesheni horsemen, its name derived from Sama'glos for \"Tiger's claw\"."
-	force = 24
-	wdefense = 6	//Loses 1 wdef for that extra 2 force
 	icon_state = "tabi"
 	icon = 'icons/roguetown/weapons/swords64.dmi'
-	possible_item_intents = list(/datum/intent/sword/cut/sabre, /datum/intent/sword/chop, /datum/intent/sword/cut/sabre/heavy, /datum/intent/sword/strike)
 	bigboy = TRUE
 	pixel_y = -16
 	pixel_x = -16
@@ -1700,8 +1670,6 @@
 	name = "cup-hilt rapier"
 	desc = "A special variant of an Etruscan rapier. The cup hilt of this weapon is both simpler to produce and more protective than the type of traditional design of current rapiers."
 	icon_state = "cup_hilt_rapier"
-	wdefense = 8
-	force = 25
 
 /obj/item/rogueweapon/sword/rapier/getonmobprop(tag)
 	. = ..()
@@ -2261,7 +2229,6 @@
 	icon = 'icons/roguetown/weapons/swords64.dmi'
 	icon_state = "ssangsudo"
 	sheathe_icon = "ssangsudo"
-	gripped_intents = list(/datum/intent/sword/cut/krieg, /datum/intent/sword/thrust/long/deep, /datum/intent/rend, /datum/intent/sword/strike) // better rend by .05
 
 /obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo/attackby(obj/item/W, mob/living/user, params)
 	..()
@@ -2308,18 +2275,12 @@
 	name = "ruma hwando"
 	desc = "A foreign steel single-edged sword with cloud patterns on the groove. The Ruma Clan's insignia is engraved on the blade."
 	icon_state = "eastsword2"
-	force = 27
-	max_integrity = 200
-	sharpness_mod = 1.5
 	sellprice = 50
 
 /obj/item/rogueweapon/sword/sabre/mulyeog/rumacaptain
 	name = "samjeongdo"
 	desc = "A gold-stained sword with cloud patterns on the groove. Exceedingly rare. It is a symbol of status within the Ruma clan."
 	icon_state = "eastsword3"
-	force = 27
-	max_integrity = 200
-	sharpness_mod = 1.5
 	sellprice = 100
 
 /obj/item/rogueweapon/sword/sabre/wodao
@@ -2569,15 +2530,11 @@
 	name = "gronnic hinterblade"
 	desc = "Due to the shortage of forged steel in Gronn, their iron blades have become hardier and thicker than what one may see elsewhere. The \
 	favoured weapon of choice for any able-bodied northman of Gronn, the hinterblade is the heftier, unwieldy cousin of the arming sword."
-	possible_item_intents = list(/datum/intent/sword/cut/militia, /datum/intent/sword/chop/militia, /datum/intent/sword/thrust/short, /datum/intent/sword/strike/bad)
 	icon_state = "gronnsword"
 	sheathe_icon = "swordshort"
 	gripped_intents = null
-	minstr = 10 //NO TWINKS!!
-	wdefense = 3 // Use it with a shield jackass
 	wlength = WLENGTH_SHORT
 	w_class = WEIGHT_CLASS_NORMAL
-	wbalance = WBALANCE_HEAVY
 
 	grid_width = 32
 	grid_height = 96
@@ -2589,8 +2546,6 @@
 	icon_state = "elfsword"
 	sellprice = 40
 	sheathe_icon = "elfsword"
-	wbalance = WBALANCE_SWIFT //Elven designs tend to be light and swift
-	max_blade_int = 220
 
 /obj/item/rogueweapon/sword/long/elvish
 	name = "elvish longsword"
@@ -2599,7 +2554,6 @@
 	icon_state = "elflongsword"
 	sellprice = 50
 	sheathe_icon = "elfsword"
-	max_blade_int = 300
 
 //Banded iron sword that I don't want to chuck in the middle of the file again
 /obj/item/rogueweapon/sword/short/iron/banded

@@ -624,7 +624,7 @@
 			next_yap = world.time + 30 SECONDS
 			return
 
-		if((user.job in GLOB.peasant_positions) || (user.job in GLOB.sidefolk_positions) || (user.job in GLOB.inquisition_positions) || (user.job == "Shophand")) //Peasants and unimportant people to the crown.
+		if(user.mind?.is_townsfolk() || (user.job in GLOB.peasant_positions) || (user.job in GLOB.sidefolk_positions) || (user.job in GLOB.inquisition_positions) || (user.job == "Shophand")) //Peasants and unimportant people to the crown.
 			say("Salutations, [user.real_name]. I can spare some time por votre gueuserie.")
 			playsound(loc, 'sound/misc/gold_menu.ogg', 100, TRUE, -1)
 			next_yap = world.time + 30 SECONDS

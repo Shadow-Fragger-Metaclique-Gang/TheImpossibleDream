@@ -15,6 +15,7 @@
 #include "code\open_fractures.dm"
 #include "code\bandage_coverage.dm"
 #include "code\elemental_burns.dm"
+#include "code\damage_wounds.dm"
 #include "code\infections.dm"
 #include "code\corpse_rot.dm"
 #include "code\rotten_flesh.dm"

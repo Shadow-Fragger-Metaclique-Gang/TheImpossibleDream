@@ -2,6 +2,8 @@
 	login_fade()
 	..()
 	if(client)
+		for(var/mob/living/sneaker in spotted_sneakers)
+			client.show_sneak_image(sneaker.sneak_seen_image)
 		client.update_ooc_verb_visibility()
 		if(stat == DEAD)
 			add_verb(client, GLOB.ghost_verbs)
@@ -11,6 +13,7 @@
 	mind.show_memory(src, 0)
 
 	update_a_intents()
+	preload_combat_music()
 	update_damage_hud()
 	update_health_hud()
 //	update_tod_hud()
@@ -18,6 +21,7 @@
 
 	update_sight()
 	RegisterSignal(src, GLOB.sight_trait_signals, PROC_REF(on_sight_trait_change), override = TRUE)
+	watch_cartography()
 //	if (client && (stat == DEAD))
 //		client.ghostize()
 

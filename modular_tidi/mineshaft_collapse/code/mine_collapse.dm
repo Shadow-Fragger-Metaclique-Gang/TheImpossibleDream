@@ -1,19 +1,30 @@
 #define SUPPORT_BEAM_DISTANCE_CHECK 7 // passive check for any surrounding support beams
 #define SUPPORT_BEAM_ACTIVE_COLLAPSE_CHECK 3 // when there is a active collapse, lower the distance check for support beams
-#define MINESHAFT_FLOOR_TYPE /turf/open/floor/rogue/stone/naturalstone // why? its so if players were to mine out their den and replace the floor with carpet/twigs/etc, they will be immune to cave-in
 
 GLOBAL_VAR_INIT(mine_collapse_active, 0)
 
+/turf/open/floor/rogue
+	var/mineshaft_floor = FALSE
+
+/proc/is_mineshaft_floor(turf/open/floor/rogue/T)
+	return istype(T) && T.mineshaft_floor
+
 // spawn cave-in invisible trap when actively picked away at a closed turf wall
 /turf/closed/mineral/turf_destruction(damage_flag)
+	var/mined_out = FALSE
 	if(istype(src, /turf/closed) && (damage_flag == "stab" || damage_flag == "blunt")) // should these intents ever change, the checks here will also need to be updated
 		if(istype(src, /turf/closed/mineral/rogue) || istype(src, /turf/closed/mineral/random/rogue)) // if a natural stone wall was destroyed, spawn a trigger trap for mine shaft collapsing
+			mined_out = TRUE
 			var/turf/targeted_turf = get_turf(src)
 			if(!isnull(targeted_turf) && !locate(/obj/structure/mine_collapse) in targeted_turf) // there isn't a trap here, add to turf
 				var/obj/structure/mine_collapse/new_trap = new /obj/structure/mine_collapse(targeted_turf)
 				if(new_trap)
 					new_trap.respawn_rock = src.type
-	return ..()
+	. = ..()
+	if(mined_out)
+		var/turf/open/floor/rogue/shaft_floor = locate(x, y, z)
+		if(istype(shaft_floor))
+			shaft_floor.mineshaft_floor = TRUE
 
 /obj/structure/mine_collapse
 	name = "mineshaft collapse trigger"
@@ -48,6 +59,9 @@ GLOBAL_VAR_INIT(mine_collapse_active, 0)
 	if(!absorb_rocks_typecache)
 		absorb_rocks_typecache = typecacheof(list(/obj/item/natural/rock, /obj/item/natural/stone))
 	last_trigger = world.time
+	if(mapload && istype(loc, /turf/open/floor/rogue/stone/naturalstone))
+		var/turf/open/floor/rogue/shaft_floor = loc
+		shaft_floor.mineshaft_floor = TRUE
 
 /obj/structure/mine_collapse/Crossed(atom/movable/AM)
 	. = ..()
@@ -60,7 +74,7 @@ GLOBAL_VAR_INIT(mine_collapse_active, 0)
 	if(!prob(4))
 		return
 	var/turf/T = get_turf(src)
-	if(!T || !istype(T, MINESHAFT_FLOOR_TYPE))
+	if(!T || !is_mineshaft_floor(T))
 		return
 	if(found_near_support_beam(SUPPORT_BEAM_DISTANCE_CHECK))
 		return
@@ -93,7 +107,7 @@ GLOBAL_VAR_INIT(mine_collapse_active, 0)
 
 /obj/structure/mine_collapse/proc/trigger_collapse(triggered_by_neighbor = FALSE, do_sfx = TRUE)
 	var/turf/T = get_turf(src)
-	if(!T || !istype(T, MINESHAFT_FLOOR_TYPE))
+	if(!T || !is_mineshaft_floor(T))
 		return FALSE
 	rolling_rocks = TRUE
 	last_trigger = world.time
@@ -117,7 +131,7 @@ GLOBAL_VAR_INIT(mine_collapse_active, 0)
 	rolling_rocks = FALSE
 	GLOB.mine_collapse_active--
 	var/turf/T = get_turf(src)
-	if(!T || !istype(T, MINESHAFT_FLOOR_TYPE))
+	if(!T || !is_mineshaft_floor(T))
 		return
 
 	if(found_near_support_beam(0)) // they managed to put up a support beam in time, abort
@@ -190,4 +204,3 @@ GLOBAL_VAR_INIT(mine_collapse_active, 0)
 
 #undef SUPPORT_BEAM_DISTANCE_CHECK
 #undef SUPPORT_BEAM_ACTIVE_COLLAPSE_CHECK
-#undef MINESHAFT_FLOOR_TYPE

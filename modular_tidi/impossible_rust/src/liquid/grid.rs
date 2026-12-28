@@ -1,7 +1,8 @@
 pub const EDGE_MASK: u8 = 0x0F;
 pub const BLOCKS: u8 = 0x10;
 pub const OPENSPACE: u8 = 0x20;
-pub const TERRAIN_MASK: u8 = 0x3F;
+pub const BREACHED: u8 = 0x40;
+pub const TERRAIN_MASK: u8 = 0x7F;
 
 pub const NORTH: u8 = 1;
 pub const SOUTH: u8 = 2;
@@ -161,6 +162,10 @@ impl Grid {
 
     pub fn is_openspace(&self, x: i32, y: i32, z: i32) -> bool {
         self.terrain(x, y, z) & OPENSPACE != 0
+    }
+
+    pub fn is_breached(&self, x: i32, y: i32, z: i32) -> bool {
+        self.terrain(x, y, z) & BREACHED != 0
     }
 
     pub fn edge_blocked(&self, fx: i32, fy: i32, fz: i32, tx: i32, ty: i32, tz: i32) -> bool {

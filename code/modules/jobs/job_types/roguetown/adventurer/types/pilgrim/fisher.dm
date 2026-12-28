@@ -6,7 +6,8 @@
 
 	outfit = /datum/outfit/job/roguetown/adventurer/fisher
 
-	category_tags = list(CTAG_PILGRIM, CTAG_TOWNER)
+	category_tags = list(CTAG_PILGRIM, CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_PEASANT
 	traits_applied = list(TRAIT_EXPERT_FISHER, TRAIT_HOMESTEAD_EXPERT)
 	subclass_spells = list(/obj/effect/proc_holder/spell/self/run_for_it)
 	subclass_stats = list(

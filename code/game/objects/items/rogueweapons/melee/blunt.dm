@@ -44,7 +44,7 @@
 	var/knockback_tiles = scaling // 1 to 4 tiles based on strength
 	if(H.resting)
 		knockback_tiles = max(1, knockback_tiles / 2)
-	if(user?.client?.chargedprog < 100)
+	if(chargedprog < 100)
 		knockback_tiles = 1 // Minimal knockback on non-charged smash.
 	var/turf/edge_target_turf = get_edge_target_turf(H, get_dir(user, H))
 	if(istype(edge_target_turf))
@@ -57,7 +57,7 @@
 // Do not call handle_knockback like in knockback cuz that means it will hardstun.
 
 /datum/intent/mace/smash/prewarning()
-	if(!mastermob || mastermob.next_move > world.time)
+	if(owner_busy())
 		return
 	if(last_prewarning_sound > world.time)
 		return
@@ -752,7 +752,6 @@
 	desc = "A steel-banded wooden club, made to break the enemy in spirit as much as in flesh. One of the outliers among the many more elegant weapons of Kazengun."
 	icon_state = "kanabo"
 	slot_flags = ITEM_SLOT_BACK
-	gripped_intents = list(/datum/intent/mace/strike/grand, /datum/intent/mace/smash/grand, /datum/intent/effect/daze)
 
 /obj/item/rogueweapon/mace/goden/steel/ravox
 	name = "duel settler"
@@ -797,7 +796,6 @@
 	name = "morning star"
 	icon_state = "morningstar"
 	desc = "Royalty. </br>An uncommon derivative of the mace, studded with spikes and seated upon a serpentine shaft. When raised aloft, the macehead mimics a stylized imitation of Astrata's glare; ergo, 'morning star'."
-	wdefense = 5
 
 /obj/item/rogueweapon/mace/warhammer
 	force = 20
@@ -1059,11 +1057,7 @@
 	desc = "Covered in spikes, such is the weapon of a Dwarvish smith. \
 	This one has been well balanced, allowing for a weaker wielder to make use of it."
 	icon_state = "spiky"
-	gripped_intents = list(/datum/intent/maul/spiked, /datum/intent/mace/smash/grand, /datum/intent/mace/sweep, /datum/intent/effect/hobble)
-	wdefense_wbonus = 2 //4
-	minstr = 10 //+1 STR from Grudgebearer Smith. It should be fine.
 	smelt_bar_num = 3 //Please don't...
-	max_integrity = 370
 
 //Psydonite reliquary maul. Intended for FUCKING SHIT UP.
 /obj/item/rogueweapon/mace/maul/grand/psy

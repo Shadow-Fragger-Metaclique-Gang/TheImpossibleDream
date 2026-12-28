@@ -18,9 +18,9 @@
 	extra_context = "Choose a bow, crossbow, or paired drow weapons, then a summonable drider or an Athletics bonus. Female drow gain Nutcracker and Bedbreaker; males lose one Strength and Fortune and gain one Speed and Willpower."
 	subclass_stats = list(
 		STATKEY_WIL = 2,
-		STATKEY_PER = 2,
+		STATKEY_PER = 1,
 		STATKEY_INT = 1,
-		STATKEY_SPD = 3,
+		STATKEY_SPD = 2,
 		STATKEY_STR = -1
 	)
 
@@ -28,67 +28,67 @@
 	..()
 	H.faction |= FACTION_SPIDER_LOWERS
 	if(H.mind)
-		var/weapons = list("Sabre","Shotel","Aruval","Hooksword","Falx","Greatsabre","Thrusting Longsword","Kriegmesser","Whip","Urumi","Bardiche","Spined Greatflail - 12 STR MIN","Hefty Greatflail - 13 STR MIN")
+		var/weapons = list("Sabre","Shotel","Aruval","Hooksword","Falx","Greatsabre","Thrusting Longsword","Kriegmesser","Whip","Urumi","Bardiche","Spined Greatflail - 12 STR MIN","Hefty Greatflail - 12 STR MIN")
 		var/weapon_choice = input(H, "Choose your weapon.", "How do you kill?") as anything in weapons
 		switch(weapon_choice)
 			if("Sabre")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/shield/tower/spidershield
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword/sabre/stalker
 			if("Shotel")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/shield/tower/spidershield
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword/long/shotel/stalker
 			if("Aruval")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/shield/tower/spidershield
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword/long/rhomphaia/stalker
 			if("Hooksword")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/shield/tower/spidershield
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword/sabre/hook/stalker
 			if("Falx")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/shield/tower/spidershield
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword/falx/stalker
 			if("Greatsabre")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/shield/tower/spidershield
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword/long/elf/stalker
 			if("Thrusting Longsword")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/shield/tower/spidershield
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword/long/stalker
 			if("Kriegmesser")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/shield/tower/spidershield
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword/long/kriegmesser/stalker
 			if("Whip")
-				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/shield/tower/spidershield
 				r_hand = /obj/item/rogueweapon/whip/spiderwhip
 			if("Urumi")
-				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/shield/tower/spidershield
 				r_hand = /obj/item/rogueweapon/whip/urumi/spider
 			if("Bardiche")
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/shield/tower/spidershield//intentionally not the gwstrap, the bardiche pairs well with shield, much the same as nomad spear
 				r_hand = /obj/item/rogueweapon/halberd/bardiche/stalker
 			if("Spined Greatflail - 12 STR MIN")
-				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/scabbard/gwstrap
 				r_hand = /obj/item/rogueweapon/flail/peasantwarflail/stalker
-			if("Hefty Greatflail - 13 STR MIN")
-				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
+			if("Hefty Greatflail - 12 STR MIN")
+				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backr = /obj/item/rogueweapon/scabbard/gwstrap
 				r_hand = /obj/item/rogueweapon/flail/peasantwarflail/stalker/alt
 		var/riding = list("I'm a spider-rider", "I'm a foot-soldier")
@@ -97,7 +97,7 @@
 			if("I'm a spider-rider")
 				apply_virtue(H, new /datum/virtue/utility/riding)
 			if("I'm a foot-soldier")
-				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_MASTER, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
 		var/helmets = list("Full Chain Coif + Mantle", "Smiling Bascinet", "Winged Armet")
 		var/helmet_choice = input(H, "How do you dress?", "Get dressed.") as anything in helmets
 		switch(helmet_choice)
@@ -152,7 +152,7 @@
 	..()
 	H.faction |= FACTION_SPIDER_LOWERS
 	if(H.mind)
-		var/weapons = list("Slurbow","Shortbow","Dual Daggers","Dual Sabres","Dual Hookswords","Dual Falx","Dual Shotel","Dual Whips - 10 STR Min", "Dual Urumi - 10 STR Min")
+		var/weapons = list("Slurbow","Shortbow","Dual Daggers","Dual Sabres","Dual Hookswords","Dual Falx","Dual Shotel","Dual Whips - 10 STR Min", "Dual Urumi")
 		var/weapon_choice = input(H, "Choose your weapon.", "How do you kill?") as anything in weapons
 		switch(weapon_choice)
 			if("Slurbow")
@@ -195,12 +195,12 @@
 				r_hand = /obj/item/rogueweapon/sword/long/shotel/stalker
 			if("Dual Whips - 10 STR Min")//hilarious
 				ADD_TRAIT(H, TRAIT_DUALWIELDER, TRAIT_GENERIC)
-				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				beltr = /obj/item/rogueweapon/whip/spiderwhip
 				beltl = /obj/item/rogueweapon/whip/spiderwhip
-			if("Dual Urumi - 10 STR Min")
+			if("Dual Urumi")
 				ADD_TRAIT(H, TRAIT_DUALWIELDER, TRAIT_GENERIC)
-				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				beltr = /obj/item/rogueweapon/whip/urumi/spider
 				beltl = /obj/item/rogueweapon/whip/urumi/spider
 		var/riding = list("I'm a spider-rider", "I'm a foot-soldier")
@@ -209,7 +209,7 @@
 			if("I'm a spider-rider")
 				apply_virtue(H, new /datum/virtue/utility/riding)
 			if("I'm a foot-soldier")
-				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_MASTER, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
 		var/helmets = list("Full Chain Coif + Mantle", "Smiling Bascinet")
 		var/helmet_choice = input(H, "How do you dress?", "Get dressed.") as anything in helmets
 		switch(helmet_choice)

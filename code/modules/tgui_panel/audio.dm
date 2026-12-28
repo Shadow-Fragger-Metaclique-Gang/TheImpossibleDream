@@ -31,6 +31,13 @@
 	payload["url"] = url
 	window.send_message("audio/playMusic", payload)
 
+/datum/tgui_panel/proc/set_streamed_volume()
+	if(!is_ready() || !client?.prefs)
+		return
+	window.send_message("audio/setVolume", list(
+		"volume" = client.prefs.at_overall(client.prefs.streamedmusicvol) / 100,
+	))
+
 /**
  * public
  *

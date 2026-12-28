@@ -9,7 +9,13 @@ SUBSYSTEM_DEF(ParticleWeather)
 	// var/list/next_hit = list() //Used by barometers to know when the next storm is coming
 
 	var/particles/weather/particleEffect
-	var/obj/weatherEffect
+	var/list/atom/movable/screen/plane_master/weather_particles/weather_screens = list()
+	var/particle_blend = BLEND_DEFAULT
+	var/particle_color
+	var/particle_filter
+	var/particle_secondary_filter
+	var/follow_x = 1
+	var/follow_y = 1
 
 	var/list/turfs_to_process = list()
 	var/list/weathered_turfs = list()
@@ -96,33 +102,34 @@ SUBSYSTEM_DEF(ParticleWeather)
 	elligble_weather = possible_weather
 //	next_hit = null
 
-/datum/controller/subsystem/ParticleWeather/proc/getweatherEffect()
-	if(!weatherEffect)
-		weatherEffect = new /obj()
-		weatherEffect.particles = particleEffect
-		weatherEffect.filters += filter(type="alpha", render_source=WEATHER_RENDER_TARGET)
-		weatherEffect.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	return weatherEffect
-
-/datum/controller/subsystem/ParticleWeather/proc/SetparticleEffect(particles/P, blend_type, filter_type, color, secondary_filter_type)
+/datum/controller/subsystem/ParticleWeather/proc/SetparticleEffect(particles/weather/P, blend_type, filter_type, color, secondary_filter_type)
 	particleEffect = P
-	weatherEffect.particles = particleEffect
-	if(color)
-		weatherEffect.color = color
-	if(!blend_type)
-		weatherEffect.blend_mode = BLEND_DEFAULT
-	else
-		weatherEffect.blend_mode = blend_type
-	weatherEffect.filters = list()
-	weatherEffect.filters += filter(type="alpha", render_source=WEATHER_RENDER_TARGET)
-	if(filter_type)
-		weatherEffect.filters += filter_type
-	if(secondary_filter_type)
-		weatherEffect.filters += secondary_filter_type
+	P.measure()
+	follow_x = P.follow_x
+	follow_y = P.follow_y
+	particle_blend = blend_type || BLEND_DEFAULT
+	particle_color = color
+	particle_filter = filter_type
+	particle_secondary_filter = secondary_filter_type
+	for(var/atom/movable/screen/plane_master/weather_particles/screen in weather_screens)
+		style_screen(screen)
+		screen.scroll.refresh()
+
+/datum/controller/subsystem/ParticleWeather/proc/style_screen(atom/movable/screen/plane_master/weather_particles/screen)
+	screen.filters = list(filter(type="alpha", render_source=WEATHER_RENDER_TARGET))
+	if(particle_filter)
+		screen.filters += particle_filter
+	if(particle_secondary_filter)
+		screen.filters += particle_secondary_filter
+
+/datum/controller/subsystem/ParticleWeather/proc/update_rates()
+	for(var/atom/movable/screen/plane_master/weather_particles/screen in weather_screens)
+		screen.scroll.update_rates()
 
 /datum/controller/subsystem/ParticleWeather/proc/stopWeather()
 	for(var/obj/act_on as anything in GLOB.weather_act_upon_list)
 		act_on.weather = FALSE
-	weatherEffect.particles = null
 	QDEL_NULL(runningWeather)
 	QDEL_NULL(particleEffect)
+	for(var/atom/movable/screen/plane_master/weather_particles/screen in weather_screens)
+		screen.scroll.clear()

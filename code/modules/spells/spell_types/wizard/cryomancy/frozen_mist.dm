@@ -2,7 +2,7 @@
 	button_icon = 'icons/mob/actions/mage_cryomancy.dmi'
 	name = "Frozen Mist"
 	desc = "Conjure a persistent cloud of freezing mist over a large area. \
-	Everyone caught within is immediately afflicted with full frost stacks and takes burn damage every second. \
+	Everyone caught within loses body heat and takes burn damage every second. \
 	The mist lingers for 10 seconds."
 	button_icon_state = "frozen_mist"
 	sound = 'sound/spellbooks/crystal.ogg'
@@ -115,7 +115,8 @@
 		for(var/mob/living/L in T.contents)
 			if(L.anti_magic_check())
 				continue
-			apply_frost_stack(L, 1)
+			L.start_harm(caster, src)
+			L.chill()
 
 /obj/effect/frozen_mist/Destroy()
 	caster = null
@@ -144,7 +145,8 @@
 		for(var/mob/living/L in T.contents)
 			if(L.anti_magic_check())
 				continue
-			apply_frost_stack(L, 1)
+			L.start_harm(caster, src)
+			L.chill()
 			var/actual_damage = SPELL_DMG(rand(5, tick_damage))
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// SURREALIS-EDIT - ORIGINAL

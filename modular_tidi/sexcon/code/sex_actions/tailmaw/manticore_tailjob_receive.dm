@@ -8,7 +8,7 @@
 
 /datum/sex_action/manticore_tailjob_receive/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] grabs [target]'s tail and pushes [user.p_their()] cock into the blooming maw, gasping as the feelers latch on."))
-	playsound(user, 'sound/misc/mat/insert (1).ogg', 25, TRUE, ignore_walls = FALSE)
+	playsound_erp(user, 'sound/misc/mat/insert (1).ogg', 25, TRUE, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_action/manticore_tailjob_receive/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	..()

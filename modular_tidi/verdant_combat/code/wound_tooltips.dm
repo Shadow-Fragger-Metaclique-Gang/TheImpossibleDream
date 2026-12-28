@@ -25,10 +25,10 @@
 #define WOUND_TIP_DISLOCATION "The joint is out of its socket. Someone must force the bone back into place."
 #define WOUND_TIP_DISLOCATION_NECK "My neck is out of joint. Someone must carefully force it back into place."
 #define WOUND_TIP_DISMEMBERMENT "A ragged stump where my limb once was! It must be sewn or seared shut."
-#define WOUND_TIP_FRACTURE "My bone is broken and will not knit on its own. I need surgery to set the bone."
+#define WOUND_TIP_FRACTURE "My bone is broken and will not knit on its own. It must be set, and mended with surgery. I can also keep a broken limb in a splint until it heals."
 #define WOUND_TIP_FRACTURE_HEAD "My skull is cracked! A surgeon must open the scalp and set the bone, if I live that long."
 #define WOUND_TIP_FRACTURE_HEAD_SHATTER "My skull is shattered! My body will not answer me! I need surgery to set the bone."
-#define WOUND_TIP_FRACTURE_HEAD_BRAIN_SHATTER "My skull is shattered and my body will not answer me. I need surgery to set the bone."
+#define WOUND_TIP_FRACTURE_HEAD_BRAIN_SHATTER "My skull is shattered and my body will not answer me. I need surgery to set the bone, if I live that long."
 #define WOUND_TIP_FRACTURE_MOUTH "My jaw is broken and I cannot bite or speak clearly. A surgeon must set the bone."
 #define WOUND_TIP_FRACTURE_NECK "A bone in my neck is broken! I need surgery to set the bone."
 #define WOUND_TIP_FRACTURE_NECK_SHATTER "My neck is shattered and I cannot move! I need surgery to set the bone, if I live that long."
@@ -77,14 +77,15 @@
 		return STATUS_TIP_SKELETON_UNDEAD
 	return STATUS_TIP_SKELETON
 
-/datum/wound/infection/get_check_name(mob/user)
-	if(!check_name)
-		return null
+/datum/wound/proc/get_check_tip(mob/user)
+	return check_tip
+
+/datum/wound/infection/get_check_tip(mob/user)
 	var/vital = (bodypart_owner?.body_zone in GLOB.vital_body_zones)
 	switch(infection_stage)
 		if(INFECTION_STAGE_FESTERING)
-			return wound_tooltip(vital ? WOUND_TIP_INFECTION_FESTERING_VITAL : WOUND_TIP_INFECTION_FESTERING, check_name)
-	return wound_tooltip(vital ? WOUND_TIP_INFECTION_VITAL : WOUND_TIP_INFECTION, check_name)
+			return vital ? WOUND_TIP_INFECTION_FESTERING_VITAL : WOUND_TIP_INFECTION_FESTERING
+	return vital ? WOUND_TIP_INFECTION_VITAL : WOUND_TIP_INFECTION
 
 /datum/wound/artery
 	check_tip = WOUND_TIP_ARTERY

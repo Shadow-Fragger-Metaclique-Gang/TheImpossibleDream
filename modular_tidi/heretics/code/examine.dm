@@ -5,5 +5,6 @@
 	if(heart?.monolith_maker && heart.monolith_maker.resolve() == user)
 		. += span_userdanger("THEY HAVE SEEN IT!")
 
-	var/mob/living/carbon/human/examiner = user
-	examiner.last_examined = src
+	if(ishuman(user))
+		var/mob/living/carbon/human/examiner = user
+		examiner.last_examined = src

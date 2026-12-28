@@ -97,8 +97,8 @@ SUBSYSTEM_DEF(role_class_handler)
 	H.pending_class_setup = null
 	// [/SURREALIS-ADD]
 	if(!register_id)
-		if(H.job == "Towner")
-			register_id = "towner"
+		if(H.job == "Adventurer")
+			register_id = "townsfolk"
 	// insure they somehow aren't closing the datum they got and opening a new one w rolls
 	var/datum/class_select_handler/GOT_IT = class_select_handlers[H.client.ckey]
 	if(GOT_IT)
@@ -182,7 +182,7 @@ SUBSYSTEM_DEF(role_class_handler)
 	if(plus_factor)
 		picked_class.boost_by_plus_power(plus_factor, H)
 
-	if(related_handler.register_id)
+	if(related_handler.register_id && picked_class.is_townsfolk_class())
 		add_class_register_msg(related_handler.register_id, "[H.real_name] is the [picked_class.name]", related_handler.linked_client.mob)
 
 

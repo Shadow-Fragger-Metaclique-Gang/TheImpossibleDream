@@ -22,9 +22,3 @@
 	if(prob(5) && !stat)
 		emote("painscream")
 		to_chat(src, span_warning("My insides burn with horrible agony!"))
-
-/mob/living/carbon/proc/missing_organ_slots()
-	. = list()
-	for(var/slot in list(ORGAN_SLOT_HEART, ORGAN_SLOT_LIVER, ORGAN_SLOT_STOMACH))
-		if(species_has_organ(slot) && !getorganslot(slot))
-			. += slot

@@ -28,6 +28,7 @@
 			if(SW.is_disrupted()) // you got whacked, why are you trying to hardkill someone midfight with their allies!
 				return
 		user.visible_message(span_warning("[user] drives [parent] through [rev]'s heart!"))
+		rev.start_harm(user, parent)
 		rev.death(FALSE)
 		playsound(user, 'sound/surgery/cautery2.ogg', 100)
 		return COMPONENT_NO_ATTACK

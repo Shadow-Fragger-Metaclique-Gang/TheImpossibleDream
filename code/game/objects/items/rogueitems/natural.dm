@@ -98,13 +98,13 @@
 	var/base_height = 32
 	var/list/unit_states
 
-/obj/item/natural/proc/get_bundle_state()
+/obj/item/proc/get_bundle_state()
 	return null
 
-/obj/item/natural/proc/apply_bundle_state(list/state)
+/obj/item/proc/apply_bundle_state(list/state)
 	return
 
-/obj/item/natural/bundle/proc/store_unit_state(obj/item/natural/unit)
+/obj/item/natural/bundle/proc/store_unit_state(obj/item/unit)
 	var/list/state = unit?.get_bundle_state()
 	if(!state)
 		return
@@ -112,7 +112,7 @@
 	unit_states += list(state)
 
 /obj/item/natural/bundle/proc/make_unit(atom/location)
-	var/obj/item/natural/unit = new stacktype(location)
+	var/obj/item/unit = new stacktype(location)
 	if(length(unit_states) && length(unit_states) >= amount)
 		var/list/state = unit_states[length(unit_states)]
 		unit_states.len--

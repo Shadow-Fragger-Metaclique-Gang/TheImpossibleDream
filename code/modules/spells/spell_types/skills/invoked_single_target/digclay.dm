@@ -15,7 +15,7 @@
 	var/digtime = 50 SECONDS
 	var/digamount = 5
 	var/turf/T = get_turf(user)
-	if(istype(T, /turf/open/floor/rogue/dirt) || istype(T, /turf/open/floor/rogue/dirt/road) || istype(T, /turf/open/floor/rogue/dirt/ambush))
+	if(is_dirt_floor(T))
 		digtime = pick(10 SECONDS, 15 SECONDS, 20 SECONDS, 25 SECONDS, 30 SECONDS) //randomize times
 		digamount = pick(5, 10, 15, 20, 25) //randomized amounts
 		playsound(user, 'sound/items/dig_shovel.ogg', 25, TRUE)

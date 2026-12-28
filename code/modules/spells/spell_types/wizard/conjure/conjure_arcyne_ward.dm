@@ -147,7 +147,7 @@
 /datum/action/cooldown/spell/conjure_arcyne_ward/dragonhide
 	name = "Conjure Dragonhide Ward"
 	desc = "Conjure a dragonhide ward - an upgraded arcyne ward hardened with draconic scales. \
-	Grants fire resistance, halving fire damage and causing flames to burn out faster. 300 integrity. \
+	Halves fire damage, and neither I nor my clothing can catch fire until the ward breaks or is dismissed. 300 integrity. \
 	Otherwise functions as a standard arcyne ward - yields coverage to real armor, does not regenerate. \
 	Cast again to dismiss. Cooldown begins when dismissed or destroyed."
 	button_icon_state = "conjure_dragonhide"
@@ -409,7 +409,7 @@
 	if(ward_owner && damage_amount > 0)
 		var/turf/T = get_turf(ward_owner)
 		new /obj/effect/temp_visual/spell_impact(T, GLOW_COLOR_ARCANE, SPELL_IMPACT_LOW)
-		playsound(T, 'sound/magic/clang.ogg', 50, TRUE)
+		playsound(ward_owner, 'sound/magic/clang.ogg', 50, TRUE)
 		flash_ward()
 		if(prob(50))
 			do_sparks(2, FALSE, T)
@@ -463,10 +463,31 @@
 /obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/dragonhide/setup_ward(mob/living/carbon/human/H)
 	..()
 	H.apply_status_effect(/datum/status_effect/buff/dragonhide)
+	start_fireproofing()
+
+/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/dragonhide/proc/start_fireproofing()
+	if(!ward_owner)
+		return
+	ADD_TRAIT(ward_owner, TRAIT_NO_IGNITE, REF(src))
+	ward_owner.extinguish_mob()
+	for(var/obj/item/clothing/worn in ward_owner.gear_layers())
+		if(worn.resistance_flags & ON_FIRE)
+			worn.extinguish()
+
+/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/dragonhide/obj_break(damage_flag)
+	..()
+	if(ward_owner)
+		REMOVE_TRAIT(ward_owner, TRAIT_NO_IGNITE, REF(src))
+
+/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/dragonhide/obj_fix(mob/user, full_repair = TRUE)
+	..()
+	if(!obj_broken)
+		start_fireproofing()
 
 /obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/dragonhide/cleanup_ward()
 	if(ward_owner)
 		ward_owner.remove_status_effect(/datum/status_effect/buff/dragonhide)
+		REMOVE_TRAIT(ward_owner, TRAIT_NO_IGNITE, REF(src))
 	..()
 
 // --- Crystalhide Ward Item ---
@@ -499,6 +520,7 @@
 	for(var/mob/living/target in oview(1, wearer))
 		var/throwtarget = get_edge_target_turf(wearer, get_dir(wearer, get_step_away(target, wearer)))
 		target.safe_throw_at(throwtarget, 2, 1, wearer, spin = FALSE, force = MOVE_FORCE_EXTREMELY_STRONG)
+		target.start_harm(wearer, src)
 		target.adjustBruteLoss(SPELL_DMG_VS(target, SPELL_DMG(20)))
 
 #undef ARCYNE_WARD_FILTER

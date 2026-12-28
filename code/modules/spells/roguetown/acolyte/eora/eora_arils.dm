@@ -313,7 +313,7 @@
 	if(!isopenturf(T))
 		to_chat(user, span_warning("The seed needs open space to grow!"))
 		return
-	if(!(istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/dirt)))
+	if(!(is_surface(T, /turf/open/floor/rogue/grass) || is_dirt_floor(T)))
 		to_chat(user, span_warning("The seed must be planted on dirt or grass!"))
 		return
 
@@ -324,7 +324,7 @@
 		return
 
 	// Re-check conditions after delay
-	if(!isopenturf(T) || !(istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/dirt)))
+	if(!isopenturf(T) || !(is_surface(T, /turf/open/floor/rogue/grass) || is_dirt_floor(T)))
 		to_chat(user, span_warning("The ground is no longer suitable!"))
 		return
 

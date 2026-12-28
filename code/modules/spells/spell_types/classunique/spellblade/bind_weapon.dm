@@ -44,7 +44,7 @@
 			if(old_conduit)
 				qdel(old_conduit)
 			to_chat(H, span_notice("The arcyne bond on [unbind_M.bound_weapon] fades. I am unbound."))
-			playsound(get_turf(H), 'sound/magic/charging.ogg', 30, TRUE)
+			playsound(H, 'sound/magic/charging.ogg', 30, TRUE)
 			unbind_M.bound_weapon = null
 			return TRUE
 		to_chat(H, span_warning("I have no bound weapon to release!"))
@@ -90,6 +90,6 @@
 	if(M)
 		M.bound_weapon = weapon
 	to_chat(H, span_notice("I bind [weapon] as my arcyne conduit. Its strikes will build momentum."))
-	playsound(get_turf(H), 'sound/magic/charged.ogg', 50, TRUE)
+	playsound(H, 'sound/magic/charged.ogg', 50, TRUE)
 	H.visible_message(span_notice("[H] passes a hand over [weapon], which begins to glow faintly."))
 	return TRUE

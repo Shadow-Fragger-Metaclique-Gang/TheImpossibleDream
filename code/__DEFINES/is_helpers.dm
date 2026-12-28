@@ -37,6 +37,8 @@ GLOBAL_LIST_INIT(our_forest_sex, typecacheof(list(
 
 #define isopenturf(A) (istype(A, /turf/open))
 
+#define SURFACE_OF(T) (T.surface || T.type)
+
 #define isindestructiblefloor(A) (istype(A, /turf/open/indestructible))
 
 #define isspaceturf(A) (istype(A, /turf/open/space))

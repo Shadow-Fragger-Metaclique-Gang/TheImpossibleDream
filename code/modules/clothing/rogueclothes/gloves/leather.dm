@@ -14,7 +14,6 @@
 	unarmed_bonus = 1
 	color = "#66584c"
 	salvage_result = /obj/item/natural/hide/cured // this arbitrary nonsense was removed, only 1 glove is made per craft now
-	cold_protection = 3
 
 /obj/item/clothing/gloves/roguetown/leather/ComponentInitialize()
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)
@@ -50,7 +49,6 @@
 	desc = "Cloth gloves to absorb palm sweat while leaving the fingers free for fine manipulation."
 	icon_state = "shadowgloves"
 	armor = ARMOR_MAILLE
-	max_integrity = ARMOR_INT_SIDE_HARDLEATHER
 	allowed_race = NON_DWARVEN_RACE_TYPES
 
 /obj/item/clothing/gloves/roguetown/fingerless/shadowgloves/elflock/loadout
@@ -83,7 +81,6 @@
 	armor = ARMOR_MAILLE
 	resistance_flags = FIRE_PROOF
 	blocksound = SOFTHIT
-	max_integrity = ARMOR_INT_SIDE_HARDLEATHER
 	break_sound = 'sound/foley/cloth_rip.ogg'
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	anvilrepair = null
@@ -192,7 +189,6 @@
 	sewrepair = TRUE
 	unarmed_bonus = 1
 	salvage_result = /obj/item/natural/cloth
-	cold_protection = 6
 
 /obj/item/clothing/gloves/roguetown/cloth/ComponentInitialize()
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)

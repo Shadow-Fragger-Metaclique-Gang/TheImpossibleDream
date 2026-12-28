@@ -9,10 +9,53 @@ pub struct Value {
     data: u32,
 }
 
-#[link(name = "kernel32")]
-extern "system" {
-    fn GetModuleHandleA(name: *const c_char) -> *mut c_void;
-    fn GetProcAddress(module: *mut c_void, name: *const c_char) -> *mut c_void;
+#[cfg(windows)]
+mod host {
+    use std::ffi::{c_char, c_void};
+
+    pub const NAME: &str = "byondcore.dll";
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetModuleHandleA(name: *const c_char) -> *mut c_void;
+        fn GetProcAddress(module: *mut c_void, name: *const c_char) -> *mut c_void;
+    }
+
+    pub unsafe fn open() -> *mut c_void {
+        unsafe { GetModuleHandleA(c"byondcore.dll".as_ptr()) }
+    }
+
+    pub unsafe fn find(core: *mut c_void, name: *const c_char) -> *mut c_void {
+        unsafe { GetProcAddress(core, name) }
+    }
+}
+
+#[cfg(not(windows))]
+mod host {
+    use std::ffi::{c_char, c_int, c_void};
+
+    pub const NAME: &str = "libbyond.so";
+    const LAZY: c_int = 0x1;
+    const NOLOAD: c_int = 0x4;
+
+    #[link(name = "dl")]
+    extern "C" {
+        fn dlopen(name: *const c_char, flags: c_int) -> *mut c_void;
+        fn dlsym(handle: *mut c_void, name: *const c_char) -> *mut c_void;
+    }
+
+    pub unsafe fn open() -> *mut c_void {
+        let loaded = unsafe { dlopen(c"libbyond.so".as_ptr(), LAZY | NOLOAD) };
+        if loaded.is_null() {
+            unsafe { dlopen(std::ptr::null(), LAZY) }
+        } else {
+            loaded
+        }
+    }
+
+    pub unsafe fn find(core: *mut c_void, name: *const c_char) -> *mut c_void {
+        unsafe { dlsym(core, name) }
+    }
 }
 
 struct Api {
@@ -32,7 +75,7 @@ static API: OnceLock<Result<Api, String>> = OnceLock::new();
 
 macro_rules! resolve {
     ($core:expr, $missing:expr, $name:literal) => {{
-        let symbol = unsafe { GetProcAddress($core, concat!($name, "\0").as_ptr().cast()) };
+        let symbol = unsafe { host::find($core, concat!($name, "\0").as_ptr().cast()) };
         if symbol.is_null() {
             $missing.push($name);
         }
@@ -45,9 +88,9 @@ unsafe fn cast<F: Copy>(symbol: *mut c_void) -> F {
 }
 
 fn load() -> Result<Api, String> {
-    let core = unsafe { GetModuleHandleA(c"byondcore.dll".as_ptr()) };
+    let core = unsafe { host::open() };
     if core.is_null() {
-        return Err("byondcore.dll is not loaded in this process".into());
+        return Err(format!("{} is not loaded in this process", host::NAME));
     }
     let mut missing: Vec<&str> = Vec::new();
     let symbols = [
@@ -63,7 +106,7 @@ fn load() -> Result<Api, String> {
         resolve!(core, missing, "Byond_GetVersion"),
     ];
     if !missing.is_empty() {
-        return Err(format!("byondcore.dll is missing {}", missing.join(", ")));
+        return Err(format!("{} is missing {}", host::NAME, missing.join(", ")));
     }
     unsafe {
         Ok(Api {

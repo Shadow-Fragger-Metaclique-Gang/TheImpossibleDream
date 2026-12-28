@@ -13,7 +13,9 @@
 	pickprob = 5
 	age_mod = /datum/class_age_mod/fisher
 
-	category_tags = list(CTAG_TOWNER)
+	category_tags = list(CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_PEASANT
+	master_of = /datum/advclass/fisher
 	subclass_spells = list(/obj/effect/proc_holder/spell/self/run_for_it)
 	subclass_stats = list(
 		STATKEY_CON = 2,

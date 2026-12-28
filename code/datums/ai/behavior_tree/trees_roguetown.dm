@@ -1,5 +1,3 @@
-/datum/behavior_tree/node/decorator/observer/pain_crit
-
 /datum/behavior_tree/node/sequence/combat_volf
 	my_nodes = list(
 		/datum/behavior_tree/node/action/has_current_target,
@@ -337,64 +335,6 @@
 	idle_walk_chance = 10
 	initial_blackboard = alist(
 		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic/allow_items(),
-	)
-
-/datum/behavior_tree/node/selector/reiver_rider_inner
-	my_nodes = list(
-		/datum/behavior_tree/node/decorator/fall_through/obstruction_bash,
-		/datum/behavior_tree/node/action/melee/opportunistic/event_loc,
-		/datum/behavior_tree/node/action/travel/and_clear_target,
-		/datum/behavior_tree/node/selector/appended_tails,
-	)
-
-/datum/behavior_tree/node/selector/reiver_rider_tree
-	parent_type = /datum/behavior_tree/node/decorator/service/target_scan/closest
-	child = /datum/behavior_tree/node/selector/reiver_rider_inner
-	sync_dispatch = TRUE
-	initial_blackboard = alist(
-		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic(),
-	)
-
-/datum/behavior_tree/node/selector/reiver_rider_lance_inner
-	my_nodes = list(
-		/datum/behavior_tree/node/decorator/fall_through/obstruction_bash,
-		/datum/behavior_tree/node/action/melee/opportunistic/event_loc,
-		/datum/behavior_tree/node/action/travel/and_clear_target,
-		/datum/behavior_tree/node/action/spacing/melee,
-		/datum/behavior_tree/node/action/melee/static,
-		/datum/behavior_tree/node/selector/appended_tails,
-	)
-
-/datum/behavior_tree/node/selector/reiver_rider_lance_tree
-	parent_type = /datum/behavior_tree/node/decorator/service/target_scan/closest
-	child = /datum/behavior_tree/node/selector/reiver_rider_lance_inner
-	sync_dispatch = TRUE
-	initial_blackboard = alist(
-		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic(),
-	)
-
-/datum/behavior_tree/node/decorator/service/aggro_scan/reiver_crossbow_after_1
-	child = /datum/behavior_tree/node/selector/reiver_crossbow_after_1_logic
-
-/datum/behavior_tree/node/selector/reiver_crossbow_after_1_logic
-	my_nodes = list(
-		/datum/behavior_tree/node/action/ranged,
-	)
-
-/datum/behavior_tree/node/selector/reiver_crossbow_logic
-	my_nodes = list(
-		/datum/behavior_tree/node/action/minion,
-		/datum/behavior_tree/node/decorator/service/aggro_scan/reiver_crossbow_after_1,
-		/datum/behavior_tree/node/selector/appended_tails,
-	)
-
-/datum/behavior_tree/node/selector/reiver_crossbow_tree
-	my_nodes = list(
-		/datum/behavior_tree/node/selector/reiver_crossbow_logic,
-	)
-	sync_dispatch = TRUE
-	initial_blackboard = alist(
-		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic(),
 	)
 
 /datum/behavior_tree/node/selector/deepone_ranged_inner
@@ -1064,120 +1004,6 @@
 		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic/allow_items(),
 	)
 
-/datum/behavior_tree/node/decorator/service/aggro_scan/simple_skeleton_after_1
-	child = /datum/behavior_tree/node/selector/simple_skeleton_after_1_logic
-
-/datum/behavior_tree/node/sequence/simple_skeleton_after_1_x_combat_0
-	my_nodes = list(
-		/datum/behavior_tree/node/action/has_current_target,
-		/datum/behavior_tree/node/action/melee,
-	)
-
-/datum/behavior_tree/node/selector/simple_skeleton_after_1_logic
-	my_nodes = list(
-		/datum/behavior_tree/node/sequence/simple_skeleton_after_1_x_combat_0,
-		/datum/behavior_tree/node/decorator/fall_through/obstruction_bash,
-	)
-
-/datum/behavior_tree/node/selector/simple_skeleton_logic
-	my_nodes = list(
-		/datum/behavior_tree/node/action/minion,
-		/datum/behavior_tree/node/decorator/service/aggro_scan/simple_skeleton_after_1,
-		/datum/behavior_tree/node/selector/appended_tails,
-	)
-
-/datum/behavior_tree/node/selector/simple_skeleton_tree
-	my_nodes = list(
-		/datum/behavior_tree/node/selector/simple_skeleton_logic,
-	)
-	sync_dispatch = TRUE
-	initial_blackboard = alist(
-		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic(),
-	)
-
-/datum/behavior_tree/node/decorator/service/aggro_scan/skeleton_spear_after_1
-	child = /datum/behavior_tree/node/selector/skeleton_spear_after_1_logic
-
-/datum/behavior_tree/node/selector/skeleton_spear_after_1_logic
-	my_nodes = list(
-		/datum/behavior_tree/node/decorator/fall_through/obstruction_bash,
-		/datum/behavior_tree/node/action/spacing/melee,
-		/datum/behavior_tree/node/action/melee/static,
-	)
-
-/datum/behavior_tree/node/selector/skeleton_spear_logic
-	my_nodes = list(
-		/datum/behavior_tree/node/action/minion,
-		/datum/behavior_tree/node/decorator/service/aggro_scan/skeleton_spear_after_1,
-		/datum/behavior_tree/node/selector/appended_tails,
-	)
-
-/datum/behavior_tree/node/selector/skeleton_spear_tree
-	my_nodes = list(
-		/datum/behavior_tree/node/selector/skeleton_spear_logic,
-	)
-	sync_dispatch = TRUE
-	initial_blackboard = alist(
-		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic(),
-	)
-
-/datum/behavior_tree/node/decorator/service/aggro_scan/skeleton_ranged_after_1
-	child = /datum/behavior_tree/node/selector/skeleton_ranged_after_1_logic
-
-/datum/behavior_tree/node/selector/skeleton_ranged_after_1_logic
-	my_nodes = list(
-		/datum/behavior_tree/node/action/ranged,
-	)
-
-/datum/behavior_tree/node/selector/skeleton_ranged_logic
-	my_nodes = list(
-		/datum/behavior_tree/node/action/minion,
-		/datum/behavior_tree/node/decorator/service/aggro_scan/skeleton_ranged_after_1,
-		/datum/behavior_tree/node/selector/appended_tails,
-	)
-
-/datum/behavior_tree/node/selector/skeleton_ranged_tree
-	my_nodes = list(
-		/datum/behavior_tree/node/selector/skeleton_ranged_logic,
-	)
-	sync_dispatch = TRUE
-	initial_blackboard = alist(
-		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic(),
-	)
-
-/datum/behavior_tree/node/selector/simple_skeleton_event_inner
-	my_nodes = list(
-		/datum/behavior_tree/node/decorator/fall_through/obstruction_bash,
-		/datum/behavior_tree/node/action/melee/opportunistic/event_loc,
-		/datum/behavior_tree/node/action/travel/and_clear_target,
-		/datum/behavior_tree/node/selector/appended_tails,
-	)
-
-/datum/behavior_tree/node/selector/simple_skeleton_event_tree
-	parent_type = /datum/behavior_tree/node/decorator/service/target_scan/closest
-	child = /datum/behavior_tree/node/selector/simple_skeleton_event_inner
-	sync_dispatch = TRUE
-	initial_blackboard = alist(
-		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic(),
-	)
-
-/datum/behavior_tree/node/selector/skeleton_spear_event_inner
-	my_nodes = list(
-		/datum/behavior_tree/node/decorator/fall_through/obstruction_bash,
-		/datum/behavior_tree/node/action/melee/opportunistic/event_loc,
-		/datum/behavior_tree/node/action/travel/and_clear_target,
-		/datum/behavior_tree/node/action/spacing/melee,
-		/datum/behavior_tree/node/selector/appended_tails,
-	)
-
-/datum/behavior_tree/node/selector/skeleton_spear_event_tree
-	parent_type = /datum/behavior_tree/node/decorator/service/target_scan/closest
-	child = /datum/behavior_tree/node/selector/skeleton_spear_event_inner
-	sync_dispatch = TRUE
-	initial_blackboard = alist(
-		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic(),
-	)
-
 /datum/behavior_tree/node/decorator/service/target_scan/closest/skeleton_ranged_event_after_1
 	child = /datum/behavior_tree/node/selector/skeleton_ranged_event_after_1_logic
 
@@ -1416,6 +1242,7 @@
 	parent_type = /datum/behavior_tree/node/decorator/service/retaliate_scan/nearest
 	child = /datum/behavior_tree/node/selector/generic_logic
 	sync_dispatch = TRUE
+	passive = TRUE
 	can_climb_structures = FALSE
 	idle_walk_chance = 5
 	initial_blackboard = alist(
@@ -1434,6 +1261,7 @@
 	parent_type = /datum/behavior_tree/node/decorator/service/retaliate_scan
 	child = /datum/behavior_tree/node/selector/generic_goat_logic
 	sync_dispatch = TRUE
+	passive = TRUE
 	idle_walk_chance = 5
 	initial_blackboard = alist(
 		AIBLK_TARGETTING_DATUM = new /datum/targetting_datum/basic(),

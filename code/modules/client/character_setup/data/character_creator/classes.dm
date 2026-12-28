@@ -12,6 +12,8 @@
 
 	var/list/classes_data = list()
 	for(var/datum/job/job as anything in SSjob.occupations)
+		if(SSjob.forced_job)
+			break
 		if(!job.spawn_positions && !job.always_show_on_latechoices)
 			continue
 

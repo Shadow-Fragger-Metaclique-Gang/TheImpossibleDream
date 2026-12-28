@@ -46,7 +46,6 @@
 		"Guildmaster",\
 		"Guildsman",\
 		"Head Physician",\
-		"Mercenary",\
 		"Adventurer",\
 		"Court Agent",\
 		"Assassin",\

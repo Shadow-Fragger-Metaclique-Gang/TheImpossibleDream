@@ -14,6 +14,7 @@
 	invocation_type = INVOCATION_EMOTE
 
 /obj/projectile/magic/flashpowder
+	light_outer_range = 0
 	name = "flashpowder"
 	icon = 'icons/obj/projectiles.dmi'
 	icon_state = "spark"

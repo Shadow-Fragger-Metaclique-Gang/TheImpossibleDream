@@ -76,6 +76,6 @@
 	else
 		to_chat(H, span_notice("My bound weapon flies back to my hand."))
 
-	playsound(get_turf(H), 'sound/magic/blink.ogg', 40, TRUE)
+	playsound(H, 'sound/magic/blink.ogg', 40, TRUE)
 	H.visible_message(span_notice("[bound_weapon] materializes in [H]'s hand."))
 	return TRUE

@@ -73,7 +73,7 @@
 	user.make_sucking_noise(do_subtle)
 	// you want to know how i got these scars?
 	if(istype(user.head, /obj/item/clothing/head/roguetown/jester))
-		playsound(user, SFX_JINGLE_BELLS, 30, TRUE, -2, ignore_walls = FALSE)
+		playsound_erp(user, SFX_JINGLE_BELLS, 30, TRUE, -2)
 	if(!do_subtle)
 		do_thrust_animate(user, target)
 

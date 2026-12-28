@@ -53,7 +53,7 @@
 /datum/action/cooldown/spell/telegraphed_strike/mob_ability/minotaur_charge/strike(mob/living/H, facing, list/indicator, atom/cast_on)
 	clear_indicators(indicator)
 	if(strike_sound)
-		playsound(get_turf(H), strike_sound, 100, TRUE)
+		playsound(H, strike_sound, 100, TRUE)
 	H.visible_message(span_danger("<b>[H]</b> hurls itself forward!"))
 	INVOKE_ASYNC(src, PROC_REF(charge_run), H, facing)
 
@@ -113,7 +113,7 @@
 /datum/action/cooldown/spell/telegraphed_strike/mob_ability/minotaur_charge/proc/gore(mob/living/bull, mob/living/victim, facing)
 	if(brace_charge(bull, victim, brace_damage, brace_recovery))
 		return FALSE
-	playsound(get_turf(victim), 'sound/combat/brutal_impalement.ogg', 100, TRUE)
+	playsound(victim, 'sound/combat/brutal_impalement.ogg', 100, TRUE)
 	victim.visible_message(span_userdanger("[bull] gores [victim] on its horns!"))
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// if(arcyne_strike(bull, victim, null, gore_damage, pick(BODY_ZONE_CHEST, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG), BCLASS_STAB, armor_penetration = PEN_HEAVY, spell_name = name, skip_animation = TRUE, exact_zone = TRUE) == ARCYNE_STRIKE_WARDED) // SURREALIS-EDIT - ORIGINAL

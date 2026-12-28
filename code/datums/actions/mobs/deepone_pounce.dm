@@ -27,7 +27,7 @@
 	INVOKE_ASYNC(src, PROC_REF(pounce_run), H, facing)
 
 /datum/action/cooldown/spell/telegraphed_strike/mob_ability/deepone_pounce/proc/pounce_run(mob/living/hound, facing)
-	playsound(get_turf(hound), 'sound/combat/ground_smash_start.ogg', 70, TRUE)
+	playsound(hound, 'sound/combat/ground_smash_start.ogg', 70, TRUE)
 
 	for(var/i in 1 to npc_max_range)
 		if(QDELETED(hound) || hound.stat != CONSCIOUS || hound.incapacitated())

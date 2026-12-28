@@ -77,9 +77,12 @@
 					remove_status_effect(/datum/status_effect/debuff/bleeding)
 					apply_status_effect(/datum/status_effect/debuff/bleedingworst)
 			if(blood_volume <= BLOOD_VOLUME_BAD)
+				var/blamed = blame_blood_loss()
 				adjustOxyLoss(1)
 				if(blood_volume <= BLOOD_VOLUME_SURVIVE)
 					adjustOxyLoss(2)
+				if(blamed)
+					pause_harm()
 		else
 			remove_status_effect(/datum/status_effect/debuff/bleeding)
 			remove_status_effect(/datum/status_effect/debuff/bleedingworse)
@@ -122,7 +125,10 @@
 			// handle just the oxyloss, and then abort. nothing else in here is relevant to us
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// adjustOxyLoss(blood_volume <= BLOOD_VOLUME_SURVIVE ? 3 : 1) // SURREALIS-EDIT - ORIGINAL
+			var/blamed = blame_blood_loss()
 			adjust_dying_oxyloss(blood_volume <= BLOOD_VOLUME_SURVIVE ? 3 : 1)
+			if(blamed)
+				pause_harm()
 			// [/SURREALIS-EDIT]
 			return
 
@@ -201,7 +207,7 @@
 			// [/SURREALIS-ADD]
 			// [SURREALIS-EDIT] - VRCOMBAT
 			// if(blood_volume <= BLOOD_VOLUME_BAD) // SURREALIS-EDIT - ORIGINAL
-			// Health is now maxHealth - max(tox, oxy), so blood-loss oxy damage is lethal; bloodloss-immune mobs must skip it entirely.
+			// Oxygen damage from blood loss can kill, so mobs with TRAIT_BLOODLOSS_IMMUNE must not take it.
 			if(blood_volume <= BLOOD_VOLUME_BAD && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE))
 			// [/SURREALIS-EDIT]
 				if(mind && !has_status_effect(/datum/status_effect/debuff/critwounded)) //check if we have a mind and lack the status effect before we do our trait condition check. - So every NPC isn't running this.
@@ -221,12 +227,15 @@
 						oxy_amt *= 6
 				adjustOxyLoss(oxy_amt)
 				*/
+				var/blamed = blame_blood_loss()
 				if(blood_volume <= 40)
 					adjust_dying_oxyloss(2)
 				else if(blood_volume <= soft_crit_threshold)
 					adjust_dying_oxyloss(0.4)
 				else
 					adjust_dying_oxyloss(0.2)
+				if(blamed)
+					pause_harm()
 				// [/SURREALIS-EDIT]
 				if(world.time >= last_gasp)
 					last_gasp = world.time + rand(3 SECONDS, 9 SECONDS)
@@ -330,7 +339,7 @@
 		return 0
 	var/inner_factor = 1
 	if(in_hypotensive_shock())
-		// Shock slows bleeding to a trickle.
+		// Bleeding is reduced during hypotensive shock.
 		external_bleed *= SHOCK_BLEED_FRACTION
 		inner_factor = SHOCK_INTERNAL_BLEED_FRACTION
 		if(critical_bleed + internal_bleed > 0)
@@ -348,7 +357,7 @@
 	internal_bleed_rate = internal_bleed * inner_factor
 	return total_bleed
 
-/// Checks for hypotensive shock.
+/// Returns TRUE if the mob is in hypotensive shock.
 /mob/living/carbon/proc/in_hypotensive_shock()
 	return (blood_volume <= BLOOD_VOLUME_SURVIVE) || HAS_TRAIT(src, TRAIT_BP_CRASH)
 
@@ -426,6 +435,7 @@
 	blood_volume = max(blood_volume - amt, 0)
 	if(old_volume > 0 && !blood_volume && stat != DEAD && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NODEATH))
 		to_chat(src, span_userdanger("The last of my lyfeblood ebbs from my ravaged body and soaks the cold earth below..."))
+		blame_blood_loss()
 		death()
 	// [/SURREALIS-EDIT]
 	// [SURREALIS-ADD] - VRCOMBAT
@@ -445,7 +455,7 @@
 	if(!(mobility_flags & MOBILITY_STAND))
 		vol2use = null
 	if(vol2use)
-		playsound(get_turf(src), vol2use, 100, FALSE)
+		playsound(src, vol2use, 100, FALSE)
 
 	return TRUE
 
@@ -787,4 +797,4 @@
 		gaspnoise = pick('sound/vo/female/gen/femchoke1.ogg', 'sound/vo/female/gen/femchoke2.ogg', 'sound/vo/female/gen/femchoke3.ogg', 'sound/vo/female/gen/femchoke4.ogg')
 
 	if(gaspnoise && !(HAS_TRAIT(src, TRAIT_NOBREATH)))
-		playsound(get_turf(src), gaspnoise, vol = 50, ignore_walls = FALSE, quiet = TRUE) //Only if you can SEE said-dying person.
+		playsound(src, gaspnoise, vol = 50, ignore_walls = FALSE, quiet = TRUE) //Only if you can SEE said-dying person.

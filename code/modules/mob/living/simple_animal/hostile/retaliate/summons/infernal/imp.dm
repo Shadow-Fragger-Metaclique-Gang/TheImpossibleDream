@@ -39,6 +39,7 @@
 	simple_detect_bonus = 20
 	deaggroprob = 0
 	candodge = TRUE
+	canparry = TRUE
 	// del_on_deaggro = 44 SECONDS
 	retreat_health = 0
 	food = 0
@@ -57,6 +58,8 @@
 	spit.Grant(src)
 
 /obj/projectile/magic/firebolt
+	light_outer_range = 2
+	light_color = LIGHT_COLOR_FIRE
 	name = "ball of fire"
 	icon_state = "fireball"
 	damage = 20
@@ -73,6 +76,8 @@
 			qdel(src)
 			return BULLET_ACT_BLOCK
 	. = ..()
+	var/turf/struck = get_turf(target)
+	struck?.light_fire(1, firer)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/infernal/imp/death(gibbed)
 	..()

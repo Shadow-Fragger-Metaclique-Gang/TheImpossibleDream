@@ -35,8 +35,6 @@
 	// [/SURREALIS-REMOVE]
 	var/draw_str_baseline = RANGED_DRAW_STR_BASELINE
 	var/uncharged_spread = RANGED_UNCHARGED_SPREAD
-	var/npc_spread_baseline_per = ARCHER_NPC_SPREAD_BASELINE
-	var/npc_spread_per_point = 0
 	var/early_release_acc_penalty = RANGED_EARLY_RELEASE_ACC_PENALTY
 	var/early_release_embed_mult = RANGED_EARLY_RELEASE_EMBED_MULT
 	var/release_drain = 0
@@ -70,6 +68,15 @@
 	if(!draw_base)
 		return ARCHER_NPC_SIMULATED_CHARGETIME
 	return (get_draw_time(user, npc_force_arc) + ARCHER_NPC_MIN_AIM_TIME + ARCHER_NPC_NOCK_TIME) * ARCHER_NPC_ROF_PENALTY
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/proc/get_npc_arc_delay(mob/living/user)
+	return max(0, get_draw_time(user, TRUE) - get_draw_time(user)) * ARCHER_NPC_ROF_PENALTY
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/proc/has_arc_mode()
+	for(var/intent_type in possible_item_intents)
+		if(ispath(intent_type, /datum/intent/arc))
+			return TRUE
+	return FALSE
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/proc/can_quick_load(mob/user)
 	return TRUE
@@ -112,10 +119,15 @@
 	if(!user)
 		return 0
 	if(!user.client)
-		return max(0, (npc_spread_baseline_per - user.STAPER) * npc_spread_per_point)
-	if(user.client.chargedprog >= 100)
-		return user.client.charge_hold_instability * RANGED_HOLD_SPREAD_MAX
-	return uncharged_spread - (uncharged_spread * (user.client.chargedprog / 100))
+		if(HAS_TRAIT(user, TRAIT_CONJURED_SUMMON))
+			return 0
+		return max(0, ARCHER_NPC_BASE_SPREAD - (ranged_skill ? user.get_skill_level(ranged_skill) : 0) * ARCHER_NPC_SPREAD_PER_SKILL)
+	if(user.used_intent?.chargedprog >= 100)
+		return user.used_intent.charge_hold_instability * RANGED_HOLD_SPREAD_MAX
+	return uncharged_spread - (uncharged_spread * (user.used_intent?.chargedprog / 100))
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/proc/get_npc_arc_miss_chance(mob/living/user)
+	return max(0, ARCHER_NPC_ARC_MISS_CHANCE - (ranged_skill ? user.get_skill_level(ranged_skill) : 0) * ARCHER_NPC_ARC_MISS_PER_SKILL)
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/proc/apply_ranged_accuracy(obj/projectile/BB, mob/living/user)
 	if(!BB || !user)
@@ -125,9 +137,9 @@
 	BB.steady_aim = steady_aim
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/proc/apply_early_release_penalty(obj/projectile/BB, mob/living/user)
-	if(!BB || !user?.client || user.client.chargedprog >= 100)
+	if(!BB || !user?.client || user.used_intent?.chargedprog >= 100)
 		return
-	BB.damage *= (user.client.chargedprog / 100)
+	BB.damage *= (user.used_intent?.chargedprog / 100)
 	BB.embedchance *= early_release_embed_mult
 	BB.aim_peak -= early_release_acc_penalty
 

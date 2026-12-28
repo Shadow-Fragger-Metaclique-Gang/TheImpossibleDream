@@ -811,8 +811,7 @@
 			if(migrant.show_wanderer_examine)
 				display_as_wanderer = TRUE
 		else if(job)
-			var/datum/job/J = SSjob.GetJob(job)
-			if(!J || (J.wanderer_examine && !(HAS_TRAIT(src, TRAIT_RESIDENT))))
+			if(!SSjob.GetJob(job) || looks_like_wanderer())
 				display_as_wanderer = TRUE
 		if(src.mind?.has_antag_datum(/datum/antagonist/lich))
 			display_as_wanderer = FALSE

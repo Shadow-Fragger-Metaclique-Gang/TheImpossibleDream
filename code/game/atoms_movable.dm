@@ -397,7 +397,11 @@
 						. = step(src, direction_to_move)
 */
 			if(allow_diagonal_movement)
-				. = ..() //right here
+				var/atom/corner_blocker = get_corner_blocker(newloc, direct)
+				if(corner_blocker)
+					Bump(corner_blocker)
+				else
+					. = ..() //right here
 			else if(lastcardinal & direct)
 				direction_to_move = direct ^ lastcardinal
 				. = step(src, direction_to_move)
@@ -461,6 +465,30 @@
 		setDir(direction_to_move)
 	if(. && has_buckled_mobs() && !handle_buckled_mob_movement(loc,direct, glide_size_override)) //movement failed due to buckled mob(s)
 		return FALSE
+
+/atom/movable/proc/get_corner_blocker(turf/destination, direct)
+	if(!isturf(loc) || !isturf(destination))
+		return null
+	var/atom/vertical_blocker = get_corner_side_blocker(destination, direct & (NORTH|SOUTH))
+	if(!vertical_blocker)
+		return null
+	if(!get_corner_side_blocker(destination, direct & (EAST|WEST)))
+		return null
+	return vertical_blocker
+
+/atom/movable/proc/get_corner_side_blocker(turf/destination, side)
+	var/turf/corner = get_step(src, side)
+	if(!corner)
+		return destination
+	if(corner.density && !corner.CanPass(src, corner))
+		return corner
+	for(var/obj/obstacle in corner)
+		if(obstacle != src && obstacle.density && !obstacle.CanPass(src, loc))
+			return obstacle
+	for(var/obj/obstacle in destination)
+		if(obstacle != src && obstacle.density && obstacle.CanPass(src, loc) && !obstacle.CanPass(src, corner))
+			return obstacle
+	return null
 
 //Called after a successful Move(). By this point, we've already moved
 /atom/movable/proc/Moved(atom/OldLoc, Dir, Forced = FALSE)
@@ -852,7 +880,7 @@ GLOBAL_VAR_INIT(pixel_diff_time, 1)
 
 	if(dist <= 1)
 		var/image/attack_image = image(icon = used_item, icon_state = used_item.icon_state)
-		attack_image.plane = A.plane + 1
+		attack_image.plane = A.plane == WALL_PLANE ? GAME_PLANE_LOWER : A.plane + 1
 		attack_image.pixel_w = used_item.pixel_x + used_item.pixel_w
 		attack_image.pixel_z = used_item.pixel_y + used_item.pixel_z
 		// Scale the icon.
@@ -1110,10 +1138,10 @@ GLOBAL_VAR_INIT(pixel_diff_time, 1)
 		float_bob()
 	else if(!on && (movement_type & FLOATING))
 		setMovetype(movement_type & ~FLOATING)
-		animate(src, pixel_y = base_pixel_y, time = 5)
+		animate(src, pixel_y = base_pixel_y, time = 5, tag = "float")
 
 /atom/movable/proc/float_bob()
-	animate(src, pixel_y = base_pixel_y + 2, time = 10, easing = SINE_EASING, loop = -1)
+	animate(src, pixel_y = base_pixel_y + 2, time = 10, easing = SINE_EASING, loop = -1, tag = "float")
 	animate(pixel_y = base_pixel_y - 2, time = 10, easing = SINE_EASING)
 
 /* Language procs */

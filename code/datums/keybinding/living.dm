@@ -165,6 +165,10 @@
 	var/mob/living/L = user.mob
 	if(!istype(L))
 		return FALSE
+	if(L.look_levels)
+		L.stop_looking()
+		if(!L.pulledby && !L.buckled && !L.on_fire && !L.restrained())
+			return TRUE
 	L.resist()
 	return TRUE
 
@@ -253,17 +257,14 @@
 	hotkey_keys = list("ShiftF")
 	name = "lookup"
 	full_name = "Look up"
-	description = "Look at what's above you, if you are under an open space."
-	var/lastrest = 0
+	description = "Look at what's above you, if you are under an open space. Press again to look higher. Resist stops looking."
 
 /datum/keybinding/living/lookup/down(client/user)
 	var/mob/living/L = user.mob
-	if(!lastrest || world.time > lastrest + 15)
-		L.look_up()
-		lastrest = world.time
-		return TRUE
-	else
+	if(!istype(L))
 		return FALSE
+	L.look_up()
+	return TRUE
 
 /datum/keybinding/living/search
 	hotkey_keys = list() // Unbound by default; ShiftG was freed for the spell alt-mode toggle. Rebind to taste.

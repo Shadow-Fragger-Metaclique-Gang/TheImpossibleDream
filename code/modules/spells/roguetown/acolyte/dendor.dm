@@ -121,7 +121,8 @@
 		if((animal.mob_biotypes & MOB_UNDEAD))
 			continue
 		if(faction_check(animal.faction, beast_tameable_factions))
-			animal.tamed(TRUE)
+			animal.tamed(user)
+			animal.pet_passive = FALSE
 			animal.aggressive = FALSE
 			if(animal.has_ai_brain())
 				animal.ai_bb_clear(AIBLK_BASIC_MOB_CURRENT_TARGET)

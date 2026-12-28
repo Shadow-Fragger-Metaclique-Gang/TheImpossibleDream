@@ -25,7 +25,8 @@ GLOBAL_LIST_INIT(dwarfskeleton_aggro, world.file2list("strings/rt/dskeletonaggro
 	cut_overlays()
 	if(!npc_archetype)
 		spawn(10)
-			after_creation()
+			if(!QDELETED(src))
+				after_creation()
 
 /mob/living/carbon/human/species/dwarfskeleton/after_creation()
 	var/obj/item/organ/eyes/eyes = src.getorganslot(ORGAN_SLOT_EYES)

@@ -239,7 +239,8 @@ GLOBAL_LIST_EMPTY(heretical_players)
 		for(var/mob/living/carbon/human/HL in GLOB.human_list)
 			if(HL.mind)
 				if(HL.mind.assigned_role == "Grand Duke")
-					HL.mind.assigned_role = "Towner" //So they don't get the innate traits of the king
+					HL.mind.assigned_role = "Adventurer" //So they don't get the innate traits of the king
+					ADD_TRAIT(HL, TRAIT_RESIDENT, TRAIT_GENERIC)
 			if(HL.job == "Grand Duke")
 				HL.job = emeritus_title
 
@@ -332,7 +333,7 @@ GLOBAL_LIST_EMPTY(heretical_players)
 		return
 
 	src.visible_message(span_notice("[src] finishes the sermon, inspiring those nearby!"))
-	playsound(src.loc, 'sound/magic/bless.ogg', 80, TRUE)
+	playsound(src, 'sound/magic/bless.ogg', 80, TRUE)
 	COOLDOWN_START(src, priest_sermon, PRIEST_SERMON_COOLDOWN)
 
 	for (var/mob/living/carbon/human/H in view(7, src))

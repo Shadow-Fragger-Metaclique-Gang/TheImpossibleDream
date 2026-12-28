@@ -202,7 +202,7 @@
 	tutorial = "You have crossed forests, marshes, and open country, learning to find food, shelter, and a way through each. Your weapons and armor suit the dangers you expect to face."
 	outfit = /datum/outfit/job/roguetown/adventurer/bwanderer
 	cmode_music = 'sound/music/cmode/adventurer/combat_outlander4.ogg'
-	traits_applied = list(TRAIT_OUTDOORSMAN, TRAIT_SURVIVAL_EXPERT, TRAIT_EXPERT_HUNTER)
+	traits_applied = list(TRAIT_OUTDOORSMAN, TRAIT_SURVIVAL_EXPERT, TRAIT_EXPERT_HUNTER, TRAIT_CARTOGRAPHER)
 	subclass_stats = list(
 		STATKEY_PER = 2,
 		STATKEY_CON = 1,
@@ -255,6 +255,8 @@
 		/obj/item/flint = 1,
 		/obj/item/bait = 1,
 		/obj/item/rope = 1,
+		/obj/item/terrain_map = 1,
+		/obj/item/natural/feather = 1,
 		)
 	H.set_blindness(0)
 	if(H.mind)

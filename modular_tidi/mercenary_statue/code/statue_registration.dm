@@ -43,8 +43,9 @@
 	return ..()
 
 /obj/structure/roguemachine/talkstatue/mercenary/proc/register_mercenary(mob/living/carbon/human/H)
-	if(!H || QDELETED(H) || !H.mind || role_title(H) != "Mercenary")
+	if(!H || QDELETED(H) || !H.mind?.is_mercenary())
 		return FALSE
+	adventurer_status -= H.real_name
 	var/datum/preferences/P = statue_prefs_of(H)
 	mercenary_status[H.real_name] = list(
 		"status" = "Available",
@@ -92,7 +93,7 @@
 	return TRUE
 
 /obj/structure/roguemachine/talkstatue/mercenary/proc/register_adventurer(mob/living/carbon/human/H)
-	if(!H || QDELETED(H) || !H.mind)
+	if(!H || QDELETED(H) || !H.mind || H.mind.is_mercenary())
 		return FALSE
 	var/datum/preferences/P = statue_prefs_of(H)
 	if(!P?.statue_adv_optin)
@@ -123,7 +124,7 @@
 		statue = SSroguemachine.mercenary_statues[1]
 	statue?.unregister_far_traveler(H)
 
-/// Called from /datum/advclass/mercenary/post_equip. Returns TRUE if the core code should go on to post the statue advertisement.
+/// Called from /datum/advclass/mercenary/post_equip.
 /datum/advclass/mercenary/proc/statue_post_equip(mob/living/carbon/human/H)
 	var/datum/job/assigned_job
 	if(H.mind)
@@ -133,18 +134,17 @@
 			assigned_job = SSjob.GetJob(H.mind.assigned_role)
 	if(assigned_job?.title == "Merchant Mercenary")
 		give_merchant_keyring(H)
-		return FALSE
-	if(assigned_job?.title != "Mercenary")
-		return FALSE
+		return
+	if(!H.mind?.is_mercenary())
+		return
 	var/obj/structure/roguemachine/talkstatue/mercenary/statue = SSroguemachine.mercenary_statue
 	if(!statue && length(SSroguemachine.mercenary_statues))
 		statue = SSroguemachine.mercenary_statues[1]
 		SSroguemachine.mercenary_statue = statue
 	if(!statue)
 		to_chat(H, span_warning("No mercenary statue can be found; I could not be entered on its roster."))
-		return FALSE
+		return
 	statue.register_mercenary(H)
-	return TRUE
 
 /datum/advclass/wretch/post_equip(mob/living/carbon/human/H)
 	. = ..()

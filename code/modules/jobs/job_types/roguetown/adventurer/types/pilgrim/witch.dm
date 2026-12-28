@@ -4,7 +4,8 @@
 	allowed_sexes = list(MALE, FEMALE)
 
 	outfit = /datum/outfit/job/roguetown/adventurer/witch
-	category_tags = list(CTAG_PILGRIM, CTAG_TOWNER)
+	category_tags = list(CTAG_PILGRIM, CTAG_ADVENTURER)
+	class_select_category = CLASS_CAT_PEASANT
 	traits_applied = list(TRAIT_DEATHSIGHT, TRAIT_WITCH, TRAIT_ALCHEMY_EXPERT)
 	townie_contract_gate_exempt = TRUE
 	subclass_stats = list(
@@ -39,7 +40,7 @@
 	var/list/prefs = H.client?.prefs?.job_subprefs
 	var/list/witchprefs
 	if(prefs)
-		witchprefs = prefs["Towner"]
+		witchprefs = prefs["Adventurer"]
 	var/classchoice
 	var/shapeshiftchoice
 	var/skillchoice

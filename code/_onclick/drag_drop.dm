@@ -54,24 +54,17 @@
 	var/middragtime = 0
 	var/atom/middragatom
 	var/tcompare
+	var/off_tcompare
 	var/charging = 0
-	var/chargedprog = 0
-	var/sections
-	var/lastplayed
-	var/part
-	var/goal
-	var/progress
-	var/doneset
+	var/datum/intent/main_charge
+	var/datum/intent/off_charge
+	var/held_buttons = 0
 	var/aghost_toggle
 	var/show_lobby_ooc = TRUE // Admin preference: see lobby OOC even when not in lobby
-	var/charge_start_time = 0
-	var/charge_start_timeofday = 0
-	var/charge_done_time = 0
-	var/charge_hold_instability = 0
-	var/charge_strain_warned = FALSE
 	var/last_cooldown_warn = 0
 	var/charge_was_blocked_by_cooldown = FALSE
 	var/blocked_lmb = FALSE
+	var/blocked_offhand = FALSE
 
 /atom
 	var/blockscharging = FALSE
@@ -79,9 +72,35 @@
 /atom/movable/screen
 	blockscharging = TRUE
 
+/proc/changed_mouse_button(list/modifiers)
+	var/button = modifiers[BUTTON_CHANGED]
+	if(button)
+		return button
+	if(modifiers["right"])
+		return RIGHT_CLICK
+	if(modifiers["middle"])
+		return MIDDLE_CLICK
+	if(modifiers["left"])
+		return LEFT_CLICK
+
+/proc/mouse_swing_bit(button)
+	switch(button)
+		if(LEFT_CLICK)
+			return SWING_LEFT
+		if(RIGHT_CLICK)
+			return SWING_RIGHT
+		if(MIDDLE_CLICK)
+			return SWING_MIDDLE
+	return 0
+
 /client/MouseDown(object, location, control, params)
 	charge_was_blocked_by_cooldown = FALSE
 	var/list/modifiers = params2list(params)
+	var/held_before = held_buttons
+	held_buttons |= mouse_swing_bit(changed_mouse_button(modifiers))
+	var/dual = mob.offhand_click_active()
+	if(dual)
+		isolate_mouse_button(modifiers)
 	var/lmb_blocked = FALSE
 
 	if(modifiers["left"])
@@ -96,9 +115,7 @@
 
 	if(mob.stat != CONSCIOUS)
 		mob.atkswinging = null
-		charging = null
-		STOP_PROCESSING(SSmousecharge, src)
-		mouse_pointer_icon = 'icons/effects/mousemice/human.dmi'
+		end_charges()
 		return
 
 	// New spell system intercepted this click — skip old cursor/intent handling
@@ -108,19 +125,26 @@
 	if(lmb_blocked)
 		return
 
-	tcompare = object
+	if(modifiers["right"])
+		off_tcompare = object
+	else
+		tcompare = object
 
 	if(mouse_down_icon)
 		mouse_pointer_icon = mouse_down_icon
 
 	var/delay = mob.CanMobAutoclick(object, location, params)
 
-	if(charging)
+	var/kept = 0
+	if(dual && !modifiers["middle"])
+		kept = mob.atkswinging & held_before & (modifiers["right"] ? SWING_LEFT : SWING_RIGHT)
+
+	if(charging && !kept)
 		mob.stop_attack()
 		return
 
-	mob.atkswinging = null
-	chargedprog = 0
+	mob.atkswinging = kept
+	mob.reset_charge_progress()
 
 	if(!mob.fixedeye)
 		mob.tempfixeye = TRUE
@@ -149,27 +173,27 @@
 /client/proc/handle_right_click(atom/object, location, control, params, list/modifiers)
 	mob.face_atom(object, location, control, params)
 
-	mob.atkswinging = "right"
-	if(mob.oactive)
-		var/cooldown = (mob.active_hand_index == 2) ? mob.next_lmove : mob.next_rmove
-		if(cooldown > world.time)
-			charge_was_blocked_by_cooldown = TRUE
-			return
-		mob.used_intent = mob.o_intent
-		if(mob.used_intent.get_chargetime() && !object.blockscharging && !mob.in_throw_mode)
-			mob.face_atom(object, location, control, params)
-			updateprogbar(object)
-		else
-			mouse_pointer_icon = 'icons/effects/mousemice/human_attack.dmi'
-	else
+	mob.atkswinging |= SWING_RIGHT
+	if(!mob.offhand_click_active())
 		mouse_pointer_icon = 'icons/effects/mousemice/human_looking.dmi'
+		return
+	if(!istype(mob.o_intent) || !mob.hand_ready(mob.get_inactive_hand_index()))
+		charge_was_blocked_by_cooldown = TRUE
+		blocked_offhand = TRUE
+		mob.atkswinging &= ~SWING_RIGHT
+		return
+	mob.used_intent = mob.o_intent
+	if(mob.o_intent.get_chargetime() && !object.blockscharging && !mob.in_throw_mode)
+		start_charge(object, mob.o_intent, TRUE)
+	else
+		mouse_pointer_icon = 'icons/effects/mousemice/human_attack.dmi'
 
 /client/proc/handle_middle_click(atom/object, params, list/modifiers)
 	if(mob.next_move > world.time)
 		charge_was_blocked_by_cooldown = TRUE
 		return
 
-	mob.atkswinging = "middle"
+	mob.atkswinging |= SWING_MIDDLE
 	if(mob.mmb_intent)
 		mob.used_intent = mob.mmb_intent
 		if(mob.used_intent.type == INTENT_SPELL && mob.ranged_ability)
@@ -181,25 +205,23 @@
 		mouse_pointer_icon = 'icons/effects/mousemice/human_looking.dmi'
 	else
 		if(mob.mmb_intent.get_chargetime() && !object.blockscharging)
-			updateprogbar(object)
+			start_charge(object, mob.mmb_intent, FALSE)
 		else
 			mouse_pointer_icon = mob.mmb_intent.pointer
 
 /client/proc/handle_left_click(atom/object, location, control, params, list/modifiers)
-	var/cooldown = (mob.active_hand_index == 1) ? mob.next_lmove : mob.next_rmove
-
 	if(modifiers["right"])
 		return
 
-	if(cooldown > world.time)
+	if(!mob.hand_ready(mob.active_hand_index))
 		charge_was_blocked_by_cooldown = TRUE
 		blocked_lmb = TRUE
 		return
 
-	mob.atkswinging = "left"
+	mob.atkswinging |= SWING_LEFT
 	mob.used_intent = mob.a_intent
 	if(mob.used_intent.get_chargetime() && !object.blockscharging && !mob.in_throw_mode)
-		updateprogbar(object)
+		start_charge(object, mob.a_intent, FALSE)
 	else
 		mouse_pointer_icon = 'icons/effects/mousemice/human_attack.dmi'
 
@@ -210,8 +232,7 @@
 		return TRUE
 	if(modifiers["right"])
 		return FALSE
-	var/cooldown = (mob.active_hand_index == 1) ? mob.next_lmove : mob.next_rmove
-	if(cooldown > world.time)
+	if(!mob.hand_ready(mob.active_hand_index))
 		charge_was_blocked_by_cooldown = TRUE
 		blocked_lmb = TRUE
 		return TRUE
@@ -226,8 +247,14 @@
 
 /client/MouseUp(object, location, control, params)
 	var/list/modifiers = params2list(params)
+	held_buttons &= ~mouse_swing_bit(changed_mouse_button(modifiers))
+	var/dual = mob?.offhand_click_active()
+	if(dual)
+		isolate_mouse_button(modifiers)
 	if(modifiers["left"])
 		blocked_lmb = FALSE
+	if(modifiers["right"])
+		blocked_offhand = FALSE
 
 	if(SEND_SIGNAL(src, COMSIG_CLIENT_MOUSEUP, object, location, control, params) & COMPONENT_CLIENT_MOUSEUP_INTERCEPT)
 		click_intercept_time = world.time
@@ -236,14 +263,16 @@
 		charging = 0
 		return
 
-	if(charging && isliving(mob))
-		update_to_mob(mob, 0)
+	if(dual)
+		release_charge(modifiers["right"])
+	else
+		release_charge(FALSE)
+		release_charge(TRUE)
 
-	charging = 0
+	if(!charging)
+		mouse_pointer_icon = 'icons/effects/mousemice/human.dmi'
 
-	mouse_pointer_icon = 'icons/effects/mousemice/human.dmi'
-
-	if(mob.curplaying)
+	if(mob.curplaying && !mob.curplaying.charging)
 		mob.curplaying.on_mouse_up()
 
 	if(!mob.targetting)
@@ -259,18 +288,18 @@
 	if(!mob.atkswinging)
 		return
 
-	if(modifiers["left"])
-		if(mob.atkswinging != "left")
-			mob.atkswinging = null
-			return
-	if(modifiers["right"])
-		if(mob.oactive)
-			if(mob.atkswinging != "right")
-				mob.atkswinging = null
-				return
+	var/partner = 0
+	if(dual)
+		partner = mob.atkswinging & (modifiers["right"] ? SWING_LEFT : SWING_RIGHT)
+	if(modifiers["left"] && !(mob.atkswinging & SWING_LEFT))
+		mob.atkswinging = partner
+		return
+	if(modifiers["right"] && dual && !(mob.atkswinging & SWING_RIGHT))
+		mob.atkswinging = partner
+		return
 
 	if(mob.stat != CONSCIOUS)
-		chargedprog = 0
+		mob.reset_charge_progress()
 		mob.atkswinging = null
 		mouse_pointer_icon = 'icons/effects/mousemice/human.dmi'
 		return
@@ -279,11 +308,18 @@
 		mouse_pointer_icon = mouse_up_icon
 	selected_target[1] = null
 
-	if(tcompare)
+	var/atom/pressed_on = modifiers["right"] ? off_tcompare : tcompare
+	if(pressed_on)
 		var/atom/target_atom = object
-		if(istype(target_atom) && tcompare != mob && (mob.atkswinging == "middle" || mob.used_intent?.tranged || (mob.atkswinging && object != tcompare)))
+		var/datum/intent/released_intent = mob.used_intent
+		if(dual && !modifiers["middle"])
+			released_intent = modifiers["right"] ? mob.o_intent : mob.a_intent
+		if(istype(target_atom) && pressed_on != mob && ((mob.atkswinging & SWING_MIDDLE) || (istype(released_intent) && released_intent.tranged) || (mob.atkswinging && object != pressed_on)))
 			target_atom.Click(location, control, params)
-		tcompare = null
+		if(modifiers["right"])
+			off_tcompare = null
+		else
+			tcompare = null
 
 	if(active_mousedown_item)
 		active_mousedown_item.onMouseUp(object, location, params, mob)
@@ -292,31 +328,84 @@
 	if(!isliving(mob))
 		return
 
-/client/proc/updateprogbar(atom/clicked_object)
-	if(!mob)
-		return
+/client/proc/start_charge(atom/clicked_object, datum/intent/held, offhand)
 	if(!isliving(mob))
 		return
 	var/mob/living/L = mob
-	if(!L.used_intent.can_charge(clicked_object))
+	if(!held.can_charge(clicked_object))
 		return
-	L.used_intent.prewarning()
+	held.prewarning()
+	if(offhand ? off_charge : main_charge)
+		return
+	if(offhand)
+		off_charge = held
+	else
+		main_charge = held
+	charging = 1
+	held.begin_charge()
+	held.on_charge_start()
+	L.update_charging_movespeed()
+	show_charge('icons/effects/mousemice/swang/acharging.dmi')
+	START_PROCESSING(SSmousecharge, src)
 
-	if(!charging) //This is for spell charging
-		charging = 1
-		L.used_intent.on_charge_start()
-		L.update_charging_movespeed(L.used_intent)
-		progress = 0
-		charge_start_time = world.time
-		charge_start_timeofday = REALTIMEOFDAY
-		sections = null //commented //From what I can tell, this used to be for the mouse icon changing per % of the cast.
-		goal = L.used_intent.get_chargetime() //How much charge to get in order to cast
-		part = 1
-		lastplayed = 0
-		doneset = 0
-		chargedprog = 0
-		mouse_pointer_icon = 'icons/effects/mousemice/swang/acharging.dmi'
-		START_PROCESSING(SSmousecharge, src)
+/client/proc/show_charge(cursor)
+	if(main_charge && off_charge)
+		if(mob.active_hand_index % 2)
+			cursor = SSmousecharge.paired_cursor(main_charge.paired_gauge_step(), off_charge.paired_gauge_step())
+		else
+			cursor = SSmousecharge.paired_cursor(off_charge.paired_gauge_step(), main_charge.paired_gauge_step())
+	if(mouse_pointer_icon != cursor)
+		mouse_pointer_icon = cursor
+
+/client/proc/release_charge(offhand)
+	var/datum/intent/held = offhand ? off_charge : main_charge
+	if(!held)
+		return
+	if(isliving(mob))
+		tick_charge(mob, held, offhand)
+	if((offhand ? off_charge : main_charge) != held)
+		return
+	drop_charge(offhand)
+	if(held.chargedloop)
+		held.on_mouse_up()
+
+/client/proc/drop_charge(offhand)
+	var/datum/intent/held = offhand ? off_charge : main_charge
+	if(offhand)
+		off_charge = null
+	else
+		main_charge = null
+	if(held)
+		held.charging = FALSE
+	charging = (main_charge || off_charge) ? 1 : 0
+	if(isliving(mob))
+		var/mob/living/L = mob
+		L.update_charging_movespeed()
+
+/client/proc/end_charges()
+	drop_charge(FALSE)
+	drop_charge(TRUE)
+	charging = 0
+	tcompare = null
+	off_tcompare = null
+	mouse_pointer_icon = 'icons/effects/mousemice/human.dmi'
+	STOP_PROCESSING(SSmousecharge, src)
+
+/client/proc/cancel_charges()
+	main_charge?.on_charge_cancel()
+	off_charge?.on_charge_cancel()
+	end_charges()
+	mob?.reset_charge_progress()
+
+/mob/proc/reset_charge_progress()
+	if(istype(a_intent) && !a_intent.charging)
+		a_intent.chargedprog = 0
+	if(istype(o_intent) && !o_intent.charging)
+		o_intent.chargedprog = 0
+	if(mmb_intent && !mmb_intent.charging)
+		mmb_intent.chargedprog = 0
+	if(used_intent && !used_intent.charging)
+		used_intent.chargedprog = 0
 
 /client/Destroy()
 	STOP_PROCESSING(SSmousecharge, src)
@@ -335,56 +424,54 @@
 		L.update_charging_movespeed()
 		return PROCESS_KILL
 
-/client/proc/handle_charge_strain(mob/living/L, instability)
-	charge_hold_instability = instability
-	var/new_icon = SSmousecharge.access(100 - (instability * 100))
-	if(mouse_pointer_icon != new_icon)
-		mouse_pointer_icon = new_icon
-	if(!charge_strain_warned)
-		charge_strain_warned = TRUE
+/client/proc/handle_charge_strain(mob/living/L, datum/intent/held, instability, offhand)
+	held.charge_hold_instability = instability
+	show_charge(SSmousecharge.access(100 - (instability * 100)))
+	if(!held.charge_strain_warned)
+		held.charge_strain_warned = TRUE
 		to_chat(L, span_warning("My arm begins to tremble."))
 		L.emote("strain", forced = TRUE)
 
 /client/proc/update_to_mob(mob/living/L, seconds_per_tick)
-	if(charging)
-		progress = min(max(world.time - charge_start_time, REALTIMEOFDAY - charge_start_timeofday), goal)
-		if(progress < goal)
-			chargedprog = ((progress / goal) * 100)
-			var/new_icon = SSmousecharge.access(chargedprog)
-			if(mouse_pointer_icon != new_icon)
-				mouse_pointer_icon = new_icon
-		else //Fully charged
-			if(!doneset)
-				doneset = 1
-				charge_done_time = world.time
-				charge_hold_instability = 0
-				charge_strain_warned = FALSE
-				if(L.used_intent?.warnie == "aimwarn")
-					L.stop_sound_channel(CHANNEL_WEAPON_DRAW)
-				var/charge_ready_sound = L.used_intent?.get_ready_sound()
-				if(charge_ready_sound)
-					L.playsound_local(L, charge_ready_sound, 70, TRUE)
-				if(L.curplaying && !L.used_intent.keep_looping)
-					L.curplaying.on_mouse_up()
-				chargedprog = 100
-				var/new_icon = 'icons/effects/mousemice/swang/acharged.dmi'
-				if(mouse_pointer_icon != new_icon)
-					mouse_pointer_icon = new_icon
-			else
-				var/datum/intent/held = L.used_intent
-				if(held)
-					var/held_for = world.time - charge_done_time
-					if(held_for >= held.get_hold_grace())
-						if(held.hold_ramp)
-							handle_charge_strain(L, held.get_hold_instability(held_for))
-						// [SURREALIS-EDIT] - VRCOMBAT
-						// if(!L.stamina_add(held.get_chargedrain(held_for))) // SURREALIS-EDIT - ORIGINAL
-						if(!L.stamina_add(held.get_chargedrain(held_for), skill_used = L.fatigue_skill_for(L.get_active_held_item())))
-						// [/SURREALIS-EDIT]
-							L.stop_attack()
-		return TRUE
-	else
+	if(!charging)
 		return FALSE
+	if(main_charge)
+		tick_charge(L, main_charge, FALSE)
+	if(off_charge)
+		tick_charge(L, off_charge, TRUE)
+	return TRUE
+
+/client/proc/tick_charge(mob/living/L, datum/intent/held, offhand)
+	held.charge_progress = min(max(world.time - held.charge_start_time, REALTIMEOFDAY - held.charge_start_timeofday), held.charge_goal)
+	if(held.charge_progress < held.charge_goal)
+		held.chargedprog = ((held.charge_progress / held.charge_goal) * 100)
+		show_charge(SSmousecharge.access(held.chargedprog))
+		return
+	if(!held.charge_done)
+		held.charge_done = TRUE
+		held.charge_done_time = world.time
+		held.charge_hold_instability = 0
+		held.charge_strain_warned = FALSE
+		if(held.warnie == "aimwarn")
+			L.stop_sound_channel(CHANNEL_WEAPON_DRAW)
+		var/charge_ready_sound = held.get_ready_sound()
+		if(charge_ready_sound)
+			L.playsound_local(L, charge_ready_sound, 70, TRUE)
+		if(held.chargedloop && !held.keep_looping)
+			held.on_mouse_up()
+		held.chargedprog = 100
+		show_charge('icons/effects/mousemice/swang/acharged.dmi')
+		return
+	var/held_for = world.time - held.charge_done_time
+	if(held_for < held.get_hold_grace())
+		return
+	if(held.hold_ramp)
+		handle_charge_strain(L, held, held.get_hold_instability(held_for), offhand)
+	// [SURREALIS-EDIT] - VRCOMBAT
+	// if(!L.stamina_add(held.get_chargedrain(held_for))) // SURREALIS-EDIT - ORIGINAL
+	if(!L.stamina_add(held.get_chargedrain(held_for), skill_used = L.fatigue_skill_for(offhand ? L.get_inactive_held_item() : L.get_active_held_item())))
+	// [/SURREALIS-EDIT]
+		L.stop_attack()
 
 /mob/proc/CanMobAutoclick(object, location, params)
 	pass()

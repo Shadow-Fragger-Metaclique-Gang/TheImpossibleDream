@@ -99,7 +99,6 @@
 /mob/living/proc/Knockdown(amount, updating = TRUE, ignore_canstun = FALSE) //Can't go below remaining duration
 	if(SEND_SIGNAL(src, COMSIG_LIVING_STATUS_KNOCKDOWN, amount, updating, ignore_canstun) & COMPONENT_NO_STUN)
 		return
-	dualwield_attack_count = 0
 	if(((status_flags & CANKNOCKDOWN) && !HAS_TRAIT(src, TRAIT_STUNIMMUNE)) || ignore_canstun)
 		if(absorb_stun(amount, ignore_canstun))
 			return
@@ -560,9 +559,6 @@
 /mob/living/proc/ignore_slowdown(source)
 	ADD_TRAIT(src, TRAIT_IGNORESLOWDOWN, source)
 	update_movespeed(FALSE)
-
-/mob/living/proc/cure_holdbreath(source)
-	REMOVE_TRAIT(src, TRAIT_HOLDBREATH, source)
 
 /mob/living/proc/cure_paralysis(source)
 	REMOVE_TRAIT(src, TRAIT_PARALYSIS, source)

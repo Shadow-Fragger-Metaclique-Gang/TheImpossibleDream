@@ -115,11 +115,11 @@
 	force_wielded = 35
 
 /obj/item/rogueweapon/greatsword/grenz
+	max_blade_int = 220
 	name = "zweihander"
 	icon_state = "steelzwei"
 	smeltresult = /obj/item/ingot/steel
 	smelt_bar_num = 3
-	max_blade_int = 240
 	wdefense = 4
 	force = 14
 	force_wielded = 35
@@ -310,14 +310,10 @@
 /obj/item/rogueweapon/greatsword/elvish
 	possible_item_intents = list(/datum/intent/sword/chop,/datum/intent/sword/strike) //bash is for nonlethal takedowns, only targets limbs
 	// Design Intent: It is pretty purely a two-handed weapon. In one hand it's a bit clumsy.
-	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/rend, /datum/intent/sword/thrust/zwei, /datum/intent/sword/strike/bad)
 	alt_grips = null // can't be alt-gripped
 	name = "elvish curveblade"
 	desc = "The Elven Curveblade is a traditional weapon, its practice as much a dance as a method of death. Flowing like the water's current, let its path lead to your enemy's throat."
 	icon_state = "elfcurveblade"
-	wlength = WLENGTH_LONG// Less reach than greatsword!
-	minstr = 7// Lighter
-	wdefense = 8// Better defence than greatsword
 	sellprice = 60
 
 // Design intent: A greatsword, for 2 handed use only and focused entirely on cutting and AOE

@@ -40,10 +40,10 @@
 	var/clustering = 0
 	var/skipLoopIteration = FALSE
 
-	if(excluded_turfs[T.type])
+	if(excluded_turfs[SURFACE_OF(T)])
 		return
 
-	if(allowed_turfs.len && !allowed_turfs[T.type])
+	if(allowed_turfs.len && !allowed_turfs[SURFACE_OF(T)])
 		return
 
 	if(allowed_areas.len)
@@ -61,7 +61,7 @@
 			if(clusterCheckFlags & CLUSTER_CHECK_SAME_TURFS)
 				clustering = rand(clusterMin,clusterMax)
 				for(var/turf/F as anything in RANGE_TURFS(clustering,T))
-					if(istype(F,turfPath))
+					if(is_surface(F, turfPath))
 						skipLoopIteration = TRUE
 						break
 				if(skipLoopIteration)
@@ -72,7 +72,7 @@
 			if(clusterCheckFlags & CLUSTER_CHECK_DIFFERENT_TURFS)
 				clustering = rand(clusterMin,clusterMax)
 				for(var/turf/F as anything in RANGE_TURFS(clustering,T))
-					if(!(istype(F,turfPath)))
+					if(!is_surface(F, turfPath))
 						skipLoopIteration = TRUE
 						break
 				if(skipLoopIteration)

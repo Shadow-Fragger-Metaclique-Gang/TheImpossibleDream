@@ -166,7 +166,6 @@
 		return
 
 	var/obj/container = parent
-	var/turf/T = get_turf(container)
 
 	// Final smoke effect if enabled
 	if(create_smoke)
@@ -176,7 +175,7 @@
 
 	SEND_SIGNAL(container, COMSIG_TRY_STORAGE_TAKE, food, get_turf(container))
 	// Visual and sound effects
-	playsound(T, 'sound/foley/dropsound/food_drop.ogg', 50, TRUE)
+	playsound(container, 'sound/foley/dropsound/food_drop.ogg', 50, TRUE)
 	container.visible_message(span_danger("[food] inside [container] has burned to a crisp!"))
 
 	// Create the burned food item

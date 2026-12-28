@@ -2,7 +2,6 @@
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_TWIST)
 
 /obj/item/clothing/gloves/roguetown/angle/grenzelgloves
-	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT)
 
 /obj/item/clothing/gloves/roguetown/chain
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT)
@@ -14,10 +13,8 @@
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT)
 
 /obj/item/clothing/gloves/roguetown/eastgloves2
-	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT)
 
 /obj/item/clothing/gloves/roguetown/elven_gloves
-	prevent_crits = list(BCLASS_BLUNT, BCLASS_SMASH, BCLASS_PICK)
 
 /obj/item/clothing/gloves/roguetown/fingerless_leather
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT)
@@ -26,13 +23,11 @@
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT)
 
 /obj/item/clothing/gloves/roguetown/otavan
-	prevent_crits = list(BCLASS_CHOP, BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST)
 
 /obj/item/clothing/gloves/roguetown/plate
 	prevent_crits = list(BCLASS_CHOP, BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST)
 
 /obj/item/clothing/gloves/roguetown/plate/dwarven
-	prevent_crits = list(BCLASS_TWIST)
 
 /obj/item/clothing/head/inqarticles/blackbag
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST, BCLASS_PIERCE, BCLASS_CHOP, BCLASS_LASHING, BCLASS_STAB)
@@ -59,10 +54,8 @@
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 
 /obj/item/clothing/head/roguetown/helmet/heavy/dwarven
-	prevent_crits = list(BCLASS_TWIST)
 
 /obj/item/clothing/head/roguetown/helmet/heavy/elven_helm
-	prevent_crits = list(BCLASS_BLUNT, BCLASS_SMASH, BCLASS_TWIST, BCLASS_PICK)
 
 /obj/item/clothing/head/roguetown/helmet/heavy/guard/aalloy
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
@@ -146,7 +139,6 @@
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 
 /obj/item/clothing/shoes/roguetown/boots/armor/dwarven
-	prevent_crits = list(BCLASS_TWIST)
 
 /obj/item/clothing/shoes/roguetown/boots/armor/vampire
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST, BCLASS_PIERCE, BCLASS_CHOP, BCLASS_LASHING, BCLASS_STAB)
@@ -206,10 +198,8 @@
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 
 /obj/item/clothing/suit/roguetown/armor/plate/elven_plate
-	prevent_crits = list(BCLASS_BLUNT, BCLASS_TWIST, BCLASS_PICK, BCLASS_SMASH)
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/dwarven
-	prevent_crits = list(BCLASS_TWIST)
 
 /obj/item/clothing/suit/roguetown/armor/plate/vampire
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST, BCLASS_PIERCE, BCLASS_CHOP, BCLASS_LASHING, BCLASS_STAB)
@@ -257,7 +247,6 @@
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT)
 
 /obj/item/clothing/under/roguetown/heavy_leather_pants/eastpants2
-	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT)
 
 /obj/item/clothing/under/roguetown/platelegs
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT)
@@ -281,7 +270,6 @@
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST)
 
 /obj/item/clothing/under/roguetown/trou/leather/gronn
-	prevent_crits = list(BCLASS_CUT, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_SMASH)
 
 /obj/item/clothing/wrists/roguetown/bracers
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)

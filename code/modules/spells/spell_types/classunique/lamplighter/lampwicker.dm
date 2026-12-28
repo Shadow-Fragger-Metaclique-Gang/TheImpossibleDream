@@ -175,22 +175,23 @@
 	if(defend == 0)
 		owner.remove_status_effect(/datum/status_effect/buff/bulwark_of_oil)
 		return
+	H.start_harm(owner, "bulwark of oil")
 	if(H.has_status_effect(/datum/status_effect/debuff/oil_stack))
 		var/datum/status_effect/debuff/oil_stack/o = H.has_status_effect(/datum/status_effect/debuff/oil_stack)
-		apply_scorch_stack(H, 1)
+		H.set_alight(1)
 		o.add_stacks(1)
 		H.adjustFireLoss(10)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
 		return COMPONENT_ITEM_NO_ATTACK
 	else
-		apply_scorch_stack(H, 1)
+		H.set_alight(1)
 		H.adjustFireLoss(10)
 		H.apply_status_effect(/datum/status_effect/debuff/oil_stack)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
 		return COMPONENT_ITEM_NO_ATTACK
 
 /datum/status_effect/buff/bulwark_of_oil/proc/unarmed_defend(mob/living/parent, mob/living/attacker, mob/living/defender)
@@ -200,21 +201,22 @@
 	if(defend == 0)
 		owner.remove_status_effect(/datum/status_effect/buff/bulwark_of_oil)
 		return
+	H.start_harm(owner, "bulwark of oil")
 	if(H.has_status_effect(/datum/status_effect/debuff/oil_stack))
 		var/datum/status_effect/debuff/oil_stack/o = H.has_status_effect(/datum/status_effect/debuff/oil_stack)
 		o.add_stacks(1)
 		H.adjustFireLoss(10)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
 		return COMPONENT_HAND_NO_ATTACK
 	else
 		H.adjustFireLoss(10)
 		H.apply_status_effect(/datum/status_effect/debuff/oil_stack)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/clash_struck.ogg', 40, TRUE)
-		playsound(get_turf(owner), 'sound/surgery/cautery2.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/clash_struck.ogg', 40, TRUE)
+		playsound(owner, 'sound/surgery/cautery2.ogg', 40, TRUE)
 		return COMPONENT_HAND_NO_ATTACK
 
 /datum/status_effect/buff/bulwark_of_oil/proc/simple_defend(mob/user)
@@ -222,21 +224,22 @@
 	if(defend == 0)
 		owner.remove_status_effect(/datum/status_effect/buff/bulwark_of_oil)
 		return
+	H.start_harm(owner, "bulwark of oil")
 	if(H.has_status_effect(/datum/status_effect/debuff/oil_stack))
 		var/datum/status_effect/debuff/oil_stack/o = H.has_status_effect(/datum/status_effect/debuff/oil_stack)
 		o.add_stacks(1)
 		H.adjustFireLoss(10)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/parry/deflect_6.ogg', 40, TRUE)
 		return
 	else
 		H.adjustFireLoss(10)
 		H.apply_status_effect(/datum/status_effect/debuff/oil_stack)
 		defend = defend - 1
 		owner.balloon_alert_to_viewers("<font color='#FF4500'>blocked! [defend]/3</font>")
-		playsound(get_turf(owner), 'sound/combat/clash_struck.ogg', 40, TRUE)
-		playsound(get_turf(owner), 'sound/surgery/cautery2.ogg', 40, TRUE)
+		playsound(owner, 'sound/combat/clash_struck.ogg', 40, TRUE)
+		playsound(owner, 'sound/surgery/cautery2.ogg', 40, TRUE)
 		return
 
 #undef BULWARK_FILTER
@@ -287,7 +290,7 @@
 
 /datum/action/cooldown/spell/lamplighter/anoint_foe
 	name = "Anoint Foe"
-	desc = "Swing your staff forward, splashing oil in an arc and applying 2 oil stacks. Can be alt cast to open the lamptern instead and activate the oil stacks of those it hits. Any amount of stacks will apply a stack of scorched, but at five stacks you will apply two stacks of scorched and vulnerable, and at twenty you will apply three stacks and expose the target."
+	desc = "Swing your staff forward, splashing oil in an arc and applying 2 oil stacks. Can be alt cast to open the lamptern instead and activate the oil stacks of those it hits. Any amount of stacks will set the target alight, but at five stacks the flames are stronger and leave the target vulnerable, and at twenty they are strongest and expose the target."
 	button_icon_state = "oilsplash"
 	invocations = list("Splash!")
 	blade_class = BCLASS_BURN
@@ -324,7 +327,7 @@
 	return flat
 
 /datum/action/cooldown/spell/lamplighter/anoint_foe/on_hit_target(mob/living/carbon/human/H, mob/living/L, facing)
-	apply_scorch_stack(L, 1)
+	L.set_alight(1)
 	var/datum/status_effect/debuff/oil_stack/o = L.has_status_effect(/datum/status_effect/debuff/oil_stack)
 	if(ignite && L.has_status_effect(/datum/status_effect/debuff/oil_stack))
 		o.activate()
@@ -447,7 +450,7 @@
 	var/end_time = world.time + channel_duration
 
 	H.visible_message(span_danger("<b>[H] unleashes a wave of restoring warmth!</b>"))
-	playsound(get_turf(H), 'sound/misc/smelter_sound3.ogg', 100, TRUE)
+	playsound(H, 'sound/misc/smelter_sound3.ogg', 100, TRUE)
 	H.add_movespeed_modifier(PROVIDE_BEACON_SLOWDOWN_ID, update = TRUE, priority = 100, multiplicative_slowdown = channel_slowdown, movetypes = GROUND)
 	H.add_filter(BEACON_FILTER, 2, list("type" = "outline", "color" = "#ff7300", "alpha" = 100, "size" = 2))
 	StartCooldown(get_adjusted_cooldown())
@@ -461,7 +464,7 @@
 		H.adjust_fire_stacks(5)
 		H.ignite_mob()
 		H.balloon_alert_to_viewers("<font color='#FF4500'>channeling!</font>")
-		playsound(get_turf(H), 'sound/misc/smelter_sound3.ogg', 100, TRUE)
+		playsound(H, 'sound/misc/smelter_sound3.ogg', 100, TRUE)
 
 		new /obj/effect/temp_visual/spell_impact(get_turf(H), spell_color, spell_impact_intensity)
 		sleep(pulse_interval)

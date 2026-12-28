@@ -334,7 +334,7 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 		playsound(loc, pick('sound/items/stonestone.ogg'), 100)
 		user.visible_message(span_info("[user] strikes the stones together."))
 		if(prob(10))
-			var/datum/effect_system/spark_spread/S = new()
+			var/datum/effect_system/spark_spread/tinder/S = new()
 			var/turf/front = get_step(user,user.dir)
 			S.set_up(1, 1, front)
 			S.start()
@@ -429,6 +429,8 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 		return ..()
 
 /obj/item/natural/rock/attacked_by(obj/item/I, mob/living/user)
+	if(!I.mining_power)
+		return
 	var/was_destroyed = obj_destroyed
 	. = ..()
 	if(.)
@@ -466,7 +468,7 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 		user.visible_message(span_info("[user] strikes the stone against the boulder."))
 		playsound(loc, 'sound/items/stonestone.ogg', 100)
 		if(prob(35))
-			var/datum/effect_system/spark_spread/S = new()
+			var/datum/effect_system/spark_spread/tinder/S = new()
 			var/turf/front = get_turf(src)
 			S.set_up(1, 1, front)
 			S.start()
@@ -475,7 +477,7 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 		playsound(loc, pick('sound/items/stonestone.ogg'), 100)
 		user.visible_message(span_info("[user] strikes the boulders together."))
 		if(prob(10))
-			var/datum/effect_system/spark_spread/S = new()
+			var/datum/effect_system/spark_spread/tinder/S = new()
 			var/turf/front = get_turf(src)
 			S.set_up(1, 1, front)
 			S.start()

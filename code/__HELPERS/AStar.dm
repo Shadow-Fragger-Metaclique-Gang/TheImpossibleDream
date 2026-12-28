@@ -162,7 +162,7 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 			if(source_stairs)
 				T = source_stairs.get_transit_destination(dir_to_check)
 			// AI paths stop next to the target and avoid standing mobs
-			if(claimant && ((mintargetdist && T == end) || (T in avoid_turfs)))
+			if(claimant && ((mintargetdist && T == end) || avoid_turfs?[T]))
 				continue
 			if(T != exclude)
 				var/datum/PathNode/CN = openc[T]	//current checking turf

@@ -3,6 +3,7 @@
 	tutorial = "Hailing from Kazengun you were once a sacred guardian, dedicating your lyfe to protecting your chosen shrine of the twelve against brigands and fiends from beyond alike... now? Your sacred home has fallen, claimed by ruinous forces and you are banished to wander the realm. What will you find in your search for purpose?"
 	allowed_sexes = list(MALE, FEMALE)
 	forbidden_races = list(RACES_CONSTRUCT RACES_OOZE) //I did in fact regret letting them be revs
+	allowed_origins = list(/datum/virtue/origin/kazengun, /datum/virtue/origin/lingyue)
 	allowed_patrons = ALL_KAZENGUN_PATRONS //guardian of the twelve... and saidon but no undivided
 	outfit = /datum/outfit/job/roguetown/wretch/mistwalker
 	class_select_category = CLASS_CAT_WARRIOR
@@ -39,12 +40,6 @@
 	)
 	extra_context = "This subclass gains addition stat points from weapon selection, and is race-limited from: Constructs. It may only be picked by characters originating from: Kazengun, Lingyue. This class is incompatible with the following Virtue: Rotcured."
 	adv_stat_ceiling = list(STAT_STRENGTH = 14, STAT_CONSTITUTION = 14, STAT_SPEED = 14) //WIL does basically nothing, so we cap SPD instead
-
-/datum/advclass/wretch/mistwalker/check_requirements(mob/living/carbon/human/H)
-	var/client/player = H?.client
-	if(!istype(player.prefs.virtue_origin, /datum/virtue/origin/kazengun) && !istype(player.prefs.virtue_origin, /datum/virtue/origin/lingyue))
-		return FALSE
-	return ..()
 
 /datum/outfit/job/roguetown/wretch/mistwalker/pre_equip(mob/living/carbon/human/H)
 	..()

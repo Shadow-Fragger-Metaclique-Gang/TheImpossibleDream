@@ -140,12 +140,12 @@
 	var/do_subtle = sex_session.doing_subtly
 	var/skill_level = user.get_skill_level(/datum/skill/magic/holy)
 
-	playsound(user, 'sound/misc/mat/fingering.ogg', 30, TRUE, (do_subtle ? -6 : -2), ignore_walls = FALSE)
+	playsound_erp(user, 'sound/misc/mat/fingering.ogg', 30, TRUE, (do_subtle ? -6 : -2), travel = SOUND_TRAVEL_LEAKING)
 
 	var/list/data = get_patron_data(user.patron?.type)
 
 	if(data["jingle"])
-		playsound(user, SFX_JINGLE_BELLS, 30, TRUE, -2, ignore_walls = FALSE)
+		playsound_erp(user, SFX_JINGLE_BELLS, 30, TRUE, -2)
 
 	sex_session.perform_sex_action(
 		target,

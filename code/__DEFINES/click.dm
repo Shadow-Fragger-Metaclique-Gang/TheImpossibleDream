@@ -54,3 +54,10 @@
 
 /* Custom Params */
 #define CLICK_CATCHER "catcher"
+#define OFFHAND_CLICK "offhand"
+
+#define SWING_LEFT (1<<0)
+#define SWING_RIGHT (1<<1)
+#define SWING_MIDDLE (1<<2)
+
+#define PAIRED_GAUGE_FULL 4

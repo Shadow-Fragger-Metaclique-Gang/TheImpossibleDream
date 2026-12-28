@@ -44,6 +44,7 @@
 	simple_detect_bonus = 20
 	deaggroprob = 0
 	candodge = TRUE
+	canparry = TRUE
 	// del_on_deaggro = 44 SECONDS
 	retreat_health = 0
 	food = 0
@@ -71,7 +72,7 @@
 		return
 	next_scorch = world.time + scorch_cooldown
 	var/mob/living/seared = target
-	apply_scorch_stack(seared, 1)
+	seared.set_alight(1)
 	seared.visible_message(span_danger("[src] sears [seared] with hellfire!"))
 
 /datum/intent/simple/bite/hellhound

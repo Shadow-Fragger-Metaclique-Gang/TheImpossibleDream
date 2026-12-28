@@ -1,6 +1,6 @@
 /mob/living/proc/is_drawing_ranged()
 	if(client)
-		return client.charging && used_intent?.tranged && !used_intent.tshield
+		return drawing_ranged_charge()
 	var/list/board = ai_blackboard()
 	if(!board || !board[AIBLK_ARCHER_NPC_BOW])
 		return FALSE
@@ -74,6 +74,19 @@
 			return attempt_parry(attack_intent, user)
 		if(INTENT_DODGE)
 			return attempt_dodge(attack_intent, user)
+
+/mob/living/simple_animal/checkdefense(datum/intent/attack_intent, mob/living/user)
+	if(!client)
+		if(!canparry)
+			d_intent = INTENT_DODGE
+		else if(!candodge)
+			d_intent = INTENT_PARRY
+		else
+			var/parry_modifier = skill_combat_bonus(get_skill_level(/datum/skill/combat/unarmed))
+			if(!HAS_TRAIT(src, TRAIT_CIVILIZEDBARBARIAN))
+				parry_modifier -= UNARMED_BARE_PARRY_PENALTY
+			d_intent = STAT_MOD(STASPD) + dodge_bonus >= parry_modifier ? INTENT_DODGE : INTENT_PARRY
+	return ..()
 
 /mob/living/proc/start_climb()
 	if(doing || mid_climb)

@@ -118,7 +118,7 @@ MEDITATION will provide a brief but potent mental boost.
 Certain polearm intents have a SWEET-SPOT. A spear's STAB requires two-tiles between you and your target for max penetration. A spear's CUT does not, however.
 Press 'STOP SOUNDS' in your preferences tab if a sound keeps looping and won't stop.
 STEWARDS are often in need of various craftsman goods! From gambesons to ingots, to even apples! Towners, stop by and see if anything is needed!
-TOWNERS can claim a house by ALT-CLICKING on a town-house door.
+TOWNSFOLK can claim a house by ALT-CLICKING on a town-house door.
 LEECHTICKS can be removed from your person by "GRABBING" at where they are on your actor's sprite.
 If your ACTOR has unspent DREAM-POINTS, or you simply misclicked, you can RE-OPEn the DREAM TAB while sleeping through "OPEN DREAM MENU" in the IC TAB!
 ZIGS and PIPES can be put out with RIGHT-CLICK. This will reduce their smoke-ability, however.

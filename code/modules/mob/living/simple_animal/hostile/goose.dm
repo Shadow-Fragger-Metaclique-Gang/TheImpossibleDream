@@ -112,7 +112,7 @@
 	if (prob(50) && consumed)
 		barf_food(consumed)
 	else
-		playsound(T, 'sound/blank.ogg', 50, TRUE)
+		playsound(src, 'sound/blank.ogg', 50, TRUE)
 		T.add_vomit_floor(src)
 
 /mob/living/simple_animal/hostile/retaliate/goose/vomit/proc/barf_food(atom/A, hard = FALSE)

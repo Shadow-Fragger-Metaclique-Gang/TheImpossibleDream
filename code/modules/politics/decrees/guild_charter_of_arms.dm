@@ -22,7 +22,7 @@ Yeven under the seal of the Crown and the mark of the Guild."}
 		return FALSE
 	if(HAS_TRAIT(payer, TRAIT_OUTLAW))
 		return FALSE
-	return payer.job == "Mercenary"
+	return payer.mind?.is_mercenary()
 
 /datum/decree/guild_charter_of_arms/apply_charge_cap(mob/living/payer, charge_category, current)
 	if(charge_category != TAX_CATEGORY_POLL_LEVY)

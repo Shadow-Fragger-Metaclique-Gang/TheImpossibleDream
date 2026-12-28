@@ -44,7 +44,10 @@
 		if("fae") // faerie movement, inherits spell
 			to_chat(src, span_notice("As you absorb the essence of the faewyld, you take on some of its nature. You can now fly, and you've gained the ability to retrieve objects at a distance."))
 			src.pass_flags = PASSTABLE | PASSMOB
-			src.movement_type = FLYING
+			// [SURREALIS-EDIT] - LIQUIDS
+			// src.movement_type = FLYING // SURREALIS-EDIT - ORIGINAL
+			src.setMovetype(FLYING)
+			// [/SURREALIS-EDIT]
 			TryAddFlight()
 			src.mind.AddSpell(new /datum/action/cooldown/spell/projectile/fetch/fae/void)
 			src.mind.AddSpell(new /datum/action/cooldown/spell/invisibility/fae)
@@ -60,5 +63,8 @@
 /mob/living/carbon/human/species/familiar/void/revive(full_heal, admin_revive)
 	if(..()) // successful revive
 		if(essences_consumed.Find("fae")) // flight is lost on death
-			movement_type = FLYING
+			// [SURREALIS-EDIT] - LIQUIDS
+			// movement_type = FLYING // SURREALIS-EDIT - ORIGINAL
+			setMovetype(FLYING)
+			// [/SURREALIS-EDIT]
 		. = TRUE

@@ -4,6 +4,8 @@ import { AudioPlayer } from './player';
 
 export const player = new AudioPlayer();
 
+let serverVolume: number | null = null;
+
 player.onPlay(() => {
   store.set(playingAtom, true);
   store.set(visibleAtom, true);
@@ -35,5 +37,10 @@ export function stopMusic(): void {
 
 // settings/update and settings/load
 export function setMusicVolume(volume: number): void {
-  player.setVolume(volume);
+  player.setVolume(serverVolume ?? volume);
+}
+
+export function setStreamedVolume(payload: { volume: number }): void {
+  serverVolume = payload.volume;
+  player.setVolume(payload.volume);
 }

@@ -55,7 +55,7 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			usr.put_in_hands(I)
 			if (hort)
 				emote("pain", TRUE)
-			playsound(loc, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
+			playsound(src, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
 			if(usr == src)
 				usr.visible_message("<span class='notice'>[usr] rips [I] out of [usr.p_their()] [L.name]!</span>", "<span class='notice'>I successfully remove [I] from my [L.name].</span>")
 			else
@@ -91,6 +91,14 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 				return
 			L.remove_bandage()
 			usr.put_in_hands(I)
+
+	if(href_list["splinted_limb"] && usr.canUseTopic(src, BE_CLOSE, NO_DEXTERITY))
+		var/obj/item/bodypart/limb = locate(href_list["splinted_limb"]) in bodyparts
+		if(!limb?.splint || !usr.Adjacent(src) || !do_after(usr, 5 SECONDS, target = src))
+			return
+		if(QDELETED(limb) || limb.owner != src || !limb.splint)
+			return
+		usr.put_in_hands(limb.remove_splint())
 
 	if(href_list["item"]) //canUseTopic check for this is handled by mob/Topic()
 		var/slot = text2num(href_list["item"])

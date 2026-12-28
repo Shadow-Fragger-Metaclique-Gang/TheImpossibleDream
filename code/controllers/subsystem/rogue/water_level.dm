@@ -1,3 +1,5 @@
+// [SURREALIS-REMOVE] - LIQUIDS
+/*
 // Smooth HUD updates, but low priority
 SUBSYSTEM_DEF(waterlevel)
 	name = "waterlevel"
@@ -30,3 +32,5 @@ SUBSYSTEM_DEF(waterlevel)
 			STOP_PROCESSING(SSwaterlevel, thing)
 		if(MC_TICK_CHECK)
 			return
+*/
+// [/SURREALIS-REMOVE]

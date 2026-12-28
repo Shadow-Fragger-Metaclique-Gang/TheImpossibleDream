@@ -12,6 +12,8 @@ const UBEND_EPSILON: i32 = 10;
 const CLEANUP_INTERVAL: u32 = 50;
 const VIS_REGION_INTERVAL: u32 = 4;
 const DEFAULT_BAND_EDGES: [i32; 6] = [20, 30, 40, 55, 60, 95];
+pub const SOFT_KIND: u32 = 1 << 8;
+pub const ALL_KINDS: u32 = 0xFFFF;
 
 pub const OP_ADD: i32 = 1;
 pub const OP_SET: i32 = 2;
@@ -26,6 +28,7 @@ pub const OP_SET_TERRAIN: i32 = 10;
 pub const OP_TAKE: i32 = 11;
 pub const OP_PUT: i32 = 12;
 pub const OP_SET_BASIN: i32 = 13;
+pub const OP_SET_AQUIFER: i32 = 14;
 
 #[derive(Clone, Default)]
 struct Cell {
@@ -52,6 +55,7 @@ pub fn accepts_edit(op: i32, valid_mat: bool, b: i32) -> bool {
         OP_SET => valid_mat && b >= 0,
         OP_SET_SOURCE => valid_mat,
         OP_CLEAR | OP_CLEAR_SOURCE | OP_SET_SINK | OP_CLEAR_SINK | OP_SET_FLOW_DIR | OP_SET_TERRAIN | OP_SET_BASIN => true,
+        OP_SET_AQUIFER => valid_mat || b <= 0,
         _ => false,
     }
 }
@@ -76,6 +80,14 @@ fn unkey(k: u32) -> (i32, i32, i32) {
     (key_x(k), key_y(k), key_z(k))
 }
 
+#[derive(Clone, Copy)]
+struct Seep {
+    mat: u16,
+    every: u16,
+    due: u32,
+    pulses: u32,
+}
+
 #[derive(Default)]
 pub struct Engine {
     pub grid: Grid,
@@ -88,12 +100,25 @@ pub struct Engine {
     last_fall_tick: HashMap<u32, u32>,
     sources: BTreeSet<u32>,
     sinks: BTreeSet<u32>,
+    seeps: BTreeMap<u32, Seep>,
+    seep_head: i32,
+    seep_pulse: i32,
+    seeps_open: bool,
     basins: BTreeSet<u32>,
     wet: BTreeSet<u32>,
     last_reported: HashMap<u32, i32>,
     band_pending: BTreeMap<u32, u32>,
     report_queue: VecDeque<u32>,
     report_queued: HashSet<u32>,
+    report_forced: HashSet<u32>,
+    report_edges: Vec<(i32, u32)>,
+    soft_hold: i32,
+    soft_margin: i32,
+    soft_held: VecDeque<(u32, u32)>,
+    soft_holding: HashSet<u32>,
+    soft_due: HashSet<u32>,
+    vis_floor: i32,
+    vis_stale: HashSet<u32>,
     mats: Vec<String>,
     mat_ids: HashMap<String, usize>,
     mat_rgb: Vec<u32>,
@@ -135,6 +160,8 @@ impl Engine {
             mat_rgb: vec![0],
             mat_flow: vec![1000],
             evap_rate: 1,
+            seep_head: MAX,
+            seep_pulse: MAX / 7,
             fall_min_amt: 10,
             fall_cooldown_ticks: 20,
             ubend_rate: 10,
@@ -225,6 +252,12 @@ impl Engine {
                 }
             }
             "max_deltas" => self.max_deltas = v,
+            "vis_floor" => self.vis_floor = v.max(0),
+            "seep_head" => self.seep_head = v.clamp(1, MAX),
+            "seep_pulse" => self.seep_pulse = v.clamp(1, MAX),
+            "report_edge" => self.add_report_edge(v),
+            "soft_hold" => self.soft_hold = v.max(0),
+            "soft_margin" => self.soft_margin = v.max(0),
             "fixed_mats" => self.fixed_mats = v.max(0) as usize,
             _ => match name.strip_prefix("band").and_then(|n| n.parse::<usize>().ok()) {
                 Some(n @ 1..=6) if name.len() == 5 => self.band_edges[n - 1] = v,
@@ -475,6 +508,7 @@ impl Engine {
                 }
                 OP_CLEAR => {
                     self.cell_mut(k).mix.clear_vol();
+                    self.report_forced.insert(k);
                 }
                 OP_SET_SOURCE => {
                     let c = self.cell_mut(k);
@@ -509,6 +543,23 @@ impl Engine {
                 }
                 OP_PUT => {
                     self.cell_mut(k).mix.put(a as usize, b);
+                }
+                OP_SET_AQUIFER => {
+                    if valid_a && b > 0 {
+                        let due = self.seeps.get(&k).map_or(self.tick_count.wrapping_add(1), |seep| seep.due);
+                        let pulses = self.seeps.get(&k).map_or(0, |seep| seep.pulses);
+                        self.seeps.insert(
+                            k,
+                            Seep {
+                                mat: a as u16,
+                                every: b.min(u16::MAX as i32) as u16,
+                                due,
+                                pulses,
+                            },
+                        );
+                    } else {
+                        self.seeps.remove(&k);
+                    }
                 }
                 OP_SET_BASIN => {
                     let c = self.cell_mut(k);
@@ -572,8 +623,7 @@ impl Engine {
             if bz != 0
                 && self.in_bounds(x, y, bz)
                 && !self.grid.blocks_flow(x, y, bz)
-                && self.grid.is_openspace(x, y, z)
-                && !self.leaks(k, key(x, y, bz))
+                && (self.grid.is_breached(x, y, z) || (self.grid.is_openspace(x, y, z) && !self.leaks(k, key(x, y, bz))))
             {
                 let bk = key(x, y, bz);
                 let below = self.cell(bk);
@@ -624,7 +674,7 @@ impl Engine {
                 let (dx, dy) = step(dir);
                 let (nx, ny) = (x + dx, y + dy);
                 if !self.in_bounds(nx, ny, z) {
-                    if self.edge_drain && !self.grid.edge_blocked(x, y, z, nx, ny, z) && !self.is_basin(k) {
+                    if self.edge_drain && !self.grid.edge_blocked(x, y, z, nx, ny, z) && !self.is_basin(k) && !self.cell(k).is_source {
                         low.push((None, dir));
                     }
                     continue;
@@ -957,6 +1007,115 @@ impl Engine {
             self.touch(k);
             self.update_cell(k);
         }
+    }
+
+    fn absorb(&mut self, k: u32, amount: i32) {
+        let total = self.cell(k).fluidsum;
+        let amount = amount.min(total);
+        if amount <= 0 {
+            return;
+        }
+        let mut removed = 0;
+        let mut next = self.cell(k).mix.next_with_vol(0);
+        while let Some(m) = next {
+            next = self.cell(k).mix.next_with_vol(m);
+            let share = (amount * self.cell(k).mix.vol(m) as i32) / total;
+            if share > 0 {
+                removed += self.cell_mut(k).mix.reduce(m, share);
+            }
+        }
+        let mut next = self.cell(k).mix.next_with_vol(0);
+        while let Some(m) = next {
+            next = self.cell(k).mix.next_with_vol(m);
+            if removed >= amount {
+                break;
+            }
+            removed += self.cell_mut(k).mix.reduce(m, amount - removed);
+        }
+        self.drained_mass += removed as i64;
+        self.recompute_sum(k);
+        self.activate(k);
+        self.touch(k);
+        self.wake_neighbors(k);
+    }
+
+    fn landing_room(&self, x: i32, y: i32, z: i32) -> Option<i32> {
+        let mut landing = None;
+        let mut level = z;
+        loop {
+            let bz = self.grid.z_below(level);
+            if bz == 0 || !self.in_bounds(x, y, bz) || self.grid.blocks_flow(x, y, bz) {
+                break;
+            }
+            landing = Some(key(x, y, bz));
+            if !self.grid.is_openspace(x, y, bz) {
+                break;
+            }
+            level = bz;
+        }
+        landing.map(|k| {
+            let c = self.cell(k);
+            (MAX - (c.fluidsum + c.buf_sum)).max(0)
+        })
+    }
+
+    fn seep_interval(k: u32, seep: Seep) -> u32 {
+        let (low, high) = ((seep.every as u32 / 7).max(1), seep.every as u32 * 2);
+        let mut h = k
+            .wrapping_mul(374761393)
+            .wrapping_add(seep.pulses.wrapping_mul(668265263));
+        h = (h ^ (h >> 13)).wrapping_mul(1274126177);
+        h ^= h >> 16;
+        low + h % (high - low + 1)
+    }
+
+    fn process_seeps(&mut self) {
+        let keys: Vec<u32> = self.seeps.keys().copied().collect();
+        let mut open = false;
+        for k in keys {
+            let (x, y, z) = unkey(k);
+            if self.grid.blocks_flow(x, y, z) || self.is_basin(k) || self.cell(k).is_source {
+                continue;
+            }
+            let falls = self.grid.is_openspace(x, y, z).then(|| self.landing_room(x, y, z)).flatten();
+            let keep = match falls {
+                Some(room) if room > 0 => None,
+                Some(_) => Some(0),
+                None => Some(self.seep_head),
+            };
+            if let Some(keep) = keep {
+                let sum = self.cell(k).fluidsum;
+                if sum > keep {
+                    self.absorb(k, sum - keep);
+                }
+                if self.cell(k).fluidsum >= keep {
+                    if let Some(above) = self.open_above(x, y, z) {
+                        let stacked = self.cell(above).fluidsum;
+                        self.absorb(above, stacked);
+                    }
+                }
+            }
+            let c = self.cell(k);
+            let room = keep.map_or(self.seep_pulse, |keep| keep - c.fluidsum).min(MAX - (c.fluidsum + c.buf_sum));
+            open |= room > 0;
+            let seep = self.seeps[&k];
+            if self.tick_count.wrapping_sub(seep.due) >= 1 << 31 {
+                continue;
+            }
+            let due = self.tick_count.wrapping_add(Self::seep_interval(k, seep));
+            if let Some(entry) = self.seeps.get_mut(&k) {
+                entry.due = due;
+                entry.pulses = entry.pulses.wrapping_add(1);
+            }
+            let amount = self.seep_pulse.min(room);
+            if amount > 0 {
+                self.cell_mut(k).mix.add_vol(seep.mat as usize, amount);
+                self.recompute_sum(k);
+                self.activate(k);
+                self.touch(k);
+            }
+        }
+        self.seeps_open = open;
     }
 
     fn sink_mats(&self, k: u32) -> Vec<usize> {
@@ -1311,7 +1470,7 @@ impl Engine {
             .filter(|&k| {
                 let c = self.cell(k);
                 let (x, y, z) = unkey(k);
-                let open = self.grid.is_openspace(x, y, z);
+                let open = self.grid.is_openspace(x, y, z) || self.grid.is_breached(x, y, z);
                 let keep = (open && c.fluidsum > 0) || (!open && (c.moved || c.buf_sum > 1));
                 !keep
             })
@@ -1461,11 +1620,17 @@ impl Engine {
             let rgb = self.blend_rgb(c);
             let sent = self.vis_sent.get(&k).copied().unwrap_or(-1);
             let wanted = over.unwrap_or(-1);
-            if live == vis_band && dom == vis_mat && sent == wanted {
+            let shown = if sent >= 0 { sent } else { c.fluidsum };
+            let display = over.unwrap_or(c.fluidsum);
+            let alike = self.vis_floor > 0 && self.display_class(shown) == self.display_class(display);
+            if live == vis_band && dom == vis_mat && (sent == wanted || alike) {
+                if sent != wanted {
+                    self.vis_stale.insert(k);
+                }
                 self.band_pending.remove(&k);
                 continue;
             }
-            let snap = vis_band == 0 && live > 0;
+            let snap = (vis_band == 0 && live > 0) || (!alike && self.vis_stale.contains(&k));
             if !snap {
                 let held = self.band_pending.get_mut(&k).expect("pending band");
                 *held += 1;
@@ -1484,6 +1649,7 @@ impl Engine {
                 dom as f32,
                 rgb as f32,
             ]);
+            self.vis_stale.remove(&k);
             if self.vis_regions {
                 bands.push(wanted as f32);
                 if wanted >= 0 {
@@ -1499,12 +1665,103 @@ impl Engine {
         }
     }
 
-    fn sum_changed(&self, k: u32) -> bool {
+    fn report_class(&self, sum: i32) -> usize {
+        self.report_edges.partition_point(|edge| edge.0 <= sum)
+    }
+
+    fn edges_between(&self, low: i32, high: i32) -> &[(i32, u32)] {
+        let from = self.report_edges.partition_point(|edge| edge.0 <= low);
+        let to = self.report_edges.partition_point(|edge| edge.0 <= high);
+        &self.report_edges[from..to.max(from)]
+    }
+
+    fn soft_crossed(&self, last: i32, sum: i32) -> bool {
+        let (low, high) = if sum > last {
+            (last, sum - self.soft_margin)
+        } else {
+            (sum + self.soft_margin, last)
+        };
+        self.edges_between(low, high).iter().any(|edge| edge.1 == SOFT_KIND)
+    }
+
+    fn crossing(&self, k: u32, soft_due: bool) -> Option<u32> {
+        let last = self.last_reported.get(&k).copied().unwrap_or(0);
         let sum = self.cell(k).fluidsum;
-        match self.last_reported.get(&k) {
-            None => sum != 0,
-            Some(last) => sum != *last,
+        if sum == last {
+            return None;
         }
+        if self.report_edges.is_empty() {
+            return Some(0);
+        }
+        let mut kinds = 0;
+        let mut hard = false;
+        for edge in self.edges_between(last.min(sum), last.max(sum)) {
+            kinds |= edge.1;
+            hard |= edge.1 != SOFT_KIND;
+        }
+        (hard || (soft_due && self.soft_crossed(last, sum))).then_some(kinds)
+    }
+
+    fn hold_soft(&mut self, k: u32) {
+        let last = self.last_reported.get(&k).copied().unwrap_or(0);
+        if self.soft_crossed(last, self.cell(k).fluidsum) && self.soft_holding.insert(k) {
+            self.soft_held
+                .push_back((self.tick_count.wrapping_add(self.soft_hold as u32), k));
+        }
+    }
+
+    fn display_class(&self, depth: i32) -> usize {
+        if depth <= self.vis_floor {
+            0
+        } else {
+            self.report_class(depth)
+        }
+    }
+
+    fn add_report_edge(&mut self, packed: i32) {
+        let (depth, kinds) = (packed & 0xFF, (packed >> 8) as u32);
+        match self.report_edges.binary_search_by_key(&depth, |edge| edge.0) {
+            Ok(at) => {
+                let before = self.report_edges[at].1;
+                self.report_edges[at].1 |= kinds;
+                if before != SOFT_KIND || self.report_edges[at].1 == SOFT_KIND {
+                    return;
+                }
+            }
+            Err(at) => {
+                self.report_edges.insert(at, (depth, kinds));
+                if kinds == SOFT_KIND {
+                    return;
+                }
+            }
+        }
+        let known: Vec<u32> = self.last_reported.keys().copied().chain(self.wet.iter().copied()).collect();
+        for k in known {
+            if self.crossing(k, false).is_some() {
+                self.queue_report(k);
+            }
+            if self.vis_sent.contains_key(&k) {
+                self.band_pending.entry(k).or_insert(0);
+            }
+        }
+    }
+
+    fn queue_report(&mut self, k: u32) {
+        if self.report_queued.insert(k) {
+            self.report_queue.push_back(k);
+        }
+    }
+
+    pub fn held_count(&self) -> usize {
+        self.soft_held.len()
+    }
+
+    pub fn display_depth(&self, x: i32, y: i32, z: i32) -> i32 {
+        if !self.in_bounds(x, y, z) {
+            return 0;
+        }
+        let k = key(x, y, z);
+        self.vis_override(k).unwrap_or(self.cell(k).fluidsum)
     }
 
     pub fn tick(&mut self, out: &mut Vec<f32>) {
@@ -1531,6 +1788,7 @@ impl Engine {
         let pressure_order: Vec<u32> = self.active.iter().copied().collect();
         self.process_pressure(&pressure_order, &mut events);
         self.process_sources();
+        self.process_seeps();
         self.process_sinks();
         self.process_basins();
         self.equalize_columns();
@@ -1547,10 +1805,24 @@ impl Engine {
 
         let emit: Vec<u32> = self.touched.iter().copied().collect();
         for k in emit {
-            if self.sum_changed(k) && self.report_queued.insert(k) {
-                self.report_queue.push_back(k);
+            if self.report_forced.contains(&k) || self.crossing(k, self.soft_hold == 0).is_some() {
+                self.queue_report(k);
+            } else if self.soft_hold > 0 {
+                self.hold_soft(k);
             }
         }
+        while let Some(&(due, k)) = self.soft_held.front() {
+            if self.tick_count.wrapping_sub(due) >= 1 << 31 {
+                break;
+            }
+            self.soft_held.pop_front();
+            self.soft_holding.remove(&k);
+            if self.crossing(k, true).is_some() {
+                self.soft_due.insert(k);
+                self.queue_report(k);
+            }
+        }
+        let wide = !self.report_edges.is_empty();
         let mut reported: Vec<f32> = Vec::new();
         let mut budget = if self.max_deltas > 0 { self.max_deltas } else { -1 };
         while budget != 0 {
@@ -1558,9 +1830,13 @@ impl Engine {
                 break;
             };
             self.report_queued.remove(&k);
-            if !self.sum_changed(k) {
-                continue;
-            }
+            let forced = self.report_forced.remove(&k);
+            let due = self.soft_due.remove(&k) || self.soft_hold == 0;
+            let kinds = match self.crossing(k, due) {
+                _ if forced => ALL_KINDS,
+                Some(kinds) => kinds,
+                None => continue,
+            };
             if budget > 0 {
                 budget -= 1;
             }
@@ -1571,12 +1847,15 @@ impl Engine {
                 self.last_reported.insert(k, sum);
             }
             reported.extend_from_slice(&[key_x(k) as f32, key_y(k) as f32, key_z(k) as f32, sum as f32]);
+            if wide {
+                reported.push(kinds as f32);
+            }
         }
         self.refresh_vis_regions();
         let mut bands: Vec<f32> = Vec::new();
         self.update_vis_bands(&mut bands);
 
-        out.push((reported.len() / 4) as f32);
+        out.push((reported.len() / if wide { 5 } else { 4 }) as f32);
         out.extend_from_slice(&reported);
         out.push((events.len() / 7) as f32);
         out.extend_from_slice(&events);
@@ -1687,6 +1966,8 @@ impl Engine {
 
     pub fn is_idle(&self) -> bool {
         self.active.is_empty()
+            && self.soft_held.is_empty()
+            && !self.seeps_open
             && self.edited.is_empty()
             && self.report_queue.is_empty()
             && self.band_pending.is_empty()

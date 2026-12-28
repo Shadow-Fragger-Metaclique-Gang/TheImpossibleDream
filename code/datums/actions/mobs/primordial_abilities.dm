@@ -22,7 +22,7 @@
 	damage = SPELL_DMG(60)
 	cone_range = 4
 	push_dist = 2
-	scorch_stacks = 1
+	ignite_strength = 1
 	vuln_on_hit = 3 SECONDS
 
 /*
@@ -42,7 +42,7 @@
 	// [/SURREALIS-EDIT]
 	cone_range = 3
 	push_dist = 0
-	scorch_stacks = 0
+	ignite_strength = 0
 	ignite_pattern = FALSE
 	strike_sound = 'sound/misc/undertow.ogg'
 	detonate_sound = null
@@ -87,7 +87,7 @@
 	sweep_by_ring = TRUE
 	sweep_step = 2
 	push_dist = 3
-	scorch_stacks = 0
+	ignite_strength = 0
 	ignite_pattern = FALSE
 	strike_sound = 'sound/weather/rain/wind_6.ogg'
 	detonate_sound = null

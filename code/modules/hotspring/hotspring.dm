@@ -42,7 +42,11 @@
 	turf.turf_flags |= TURF_NO_LIQUID_SPREAD
 	if(!edge)
 		turf.path_weight += 1
+		// [SURREALIS-REMOVE] - LIQUIDS
+		/*
 		AddElement(/datum/element/mob_overlay_effect, 2, -2, 100)
+		*/
+		// [/SURREALIS-REMOVE]
 
 /obj/structure/hotspring/Destroy()
 	var/turf/turf = get_turf(src)

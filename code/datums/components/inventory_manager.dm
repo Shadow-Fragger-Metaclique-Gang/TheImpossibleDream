@@ -12,6 +12,9 @@
 	var/obj/item/cached_inactive_hand
 	var/obj/item/cached_active_hand
 
+	var/datum/weakref/melee_weapon_ref
+	var/datum/weakref/melee_offhand_ref
+
 /datum/component/ai_inventory_manager/Initialize(mapload)
 	if(!iscarbon(parent))
 		return COMPONENT_INCOMPATIBLE
@@ -285,6 +288,138 @@
 	STR.handle_item_insertion(it, prevent_warning = TRUE, user = H)
 	_classify_item(it, slot_flag)
 	return TRUE
+
+/datum/component/ai_inventory_manager/proc/is_launcher(obj/item/it)
+	return istype(it, /obj/item/gun/ballistic/revolver/grenadelauncher)
+
+/datum/component/ai_inventory_manager/proc/is_melee_weapon(obj/item/it)
+	return istype(it, /obj/item/rogueweapon) && !istype(it, /obj/item/rogueweapon/shield) && !istype(it, /obj/item/rogueweapon/scabbard) && !(it.flags_ai_inventory & AI_ITEM_THROWING)
+
+/datum/component/ai_inventory_manager/proc/wear_item(obj/item/it)
+	var/static/list/launcher_slots = list(SLOT_BACK_R, SLOT_BACK_L, SLOT_BELT_R, SLOT_BELT_L, SLOT_WRISTS)
+	var/static/list/weapon_slots = list(SLOT_BELT_R, SLOT_BELT_L, SLOT_BACK_R, SLOT_BACK_L)
+	var/mob/living/carbon/human/H = parent
+	for(var/slot in (is_launcher(it) ? launcher_slots : weapon_slots))
+		if(!H.get_item_by_slot(slot) && H.equip_to_slot_if_possible(it, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
+			return TRUE
+	return FALSE
+
+/datum/component/ai_inventory_manager/proc/put_away(obj/item/it)
+	if(HAS_TRAIT(it, TRAIT_NODROP))
+		return FALSE
+	if(it.wielded)
+		it.ungrip(parent)
+	return wear_item(it) || stow_item(it)
+
+/datum/component/ai_inventory_manager/proc/take_in_hand(obj/item/it)
+	var/mob/living/carbon/human/H = parent
+	if(H.is_holding(it))
+		return TRUE
+	if(H.get_active_held_item() && H.get_inactive_held_item())
+		return FALSE
+	if(it.loc == H)
+		if(!H.temporarilyRemoveItemFromInventory(it, force = TRUE))
+			return FALSE
+	else if(!isturf(it.loc))
+		for(var/slot_flag in container_refs)
+			var/obj/item/container = container_refs[slot_flag]
+			var/datum/component/storage/STR = container?.GetComponent(/datum/component/storage)
+			if(STR && (it in STR.contents()))
+				STR.remove_from_storage(it, H)
+				break
+	return H.put_in_hands(it)
+
+/datum/component/ai_inventory_manager/proc/find_melee_weapon()
+	var/mob/living/carbon/human/H = parent
+	for(var/obj/item/held in H.held_items)
+		if(is_melee_weapon(held))
+			return held
+	var/obj/item/remembered = melee_weapon_ref?.resolve()
+	if(remembered?.loc == H)
+		return remembered
+	var/obj/item/best
+	for(var/slot in list(SLOT_BELT_R, SLOT_BELT_L, SLOT_BACK_R, SLOT_BACK_L))
+		var/obj/item/worn = H.get_item_by_slot(slot)
+		if(is_melee_weapon(worn) && (!best || worn.force > best.force))
+			best = worn
+	if(best)
+		return best
+	for(var/slot_flag in container_refs)
+		var/obj/item/container = container_refs[slot_flag]
+		var/datum/component/storage/STR = container?.GetComponent(/datum/component/storage)
+		for(var/obj/item/packed in STR?.contents())
+			if(is_melee_weapon(packed) && (!best || packed.force > best.force))
+				best = packed
+	return best
+
+/datum/component/ai_inventory_manager/proc/find_weapon_in_reach()
+	var/mob/living/carbon/human/H = parent
+	var/obj/item/remembered = melee_weapon_ref?.resolve()
+	if(isturf(remembered?.loc) && H.CanReach(remembered))
+		return remembered
+	var/obj/item/best
+	for(var/obj/item/rogueweapon/lying in range(1, H))
+		if(isturf(lying.loc) && !lying.anchored && is_melee_weapon(lying) && (!best || lying.force > best.force) && H.CanReach(lying))
+			best = lying
+	return best
+
+/datum/component/ai_inventory_manager/proc/ready_launcher(obj/item/launcher)
+	var/mob/living/carbon/human/H = parent
+	var/keeps_offhand = istype(launcher, /obj/item/gun/ballistic/revolver/grenadelauncher/sling)
+	var/obj/item/offhand = H.get_inactive_held_item()
+	var/obj/item/active = H.get_active_held_item()
+	var/list/homeless = list()
+	for(var/obj/item/held in list(offhand, active))
+		if(held == launcher)
+			continue
+		if(HAS_TRAIT(held, TRAIT_NODROP))
+			return FALSE
+		if(is_melee_weapon(held) && (held == active || !is_melee_weapon(active)))
+			melee_weapon_ref = WEAKREF(held)
+		else
+			melee_offhand_ref = WEAKREF(held)
+		if(keeps_offhand && held == offhand)
+			continue
+		if(held.wielded)
+			held.ungrip(H)
+		if(!wear_item(held))
+			homeless += held
+	if(length(homeless) > 1)
+		if(!stow_item(homeless[1]))
+			H.dropItemToGround(homeless[1])
+		homeless.Cut(1, 2)
+	if(!take_in_hand(launcher))
+		return FALSE
+	for(var/obj/item/held as anything in homeless)
+		if(!put_away(held))
+			H.dropItemToGround(held)
+	if(H.get_active_held_item() != launcher)
+		H.swap_hand()
+	return H.get_active_held_item() == launcher
+
+/datum/component/ai_inventory_manager/proc/ready_melee()
+	var/mob/living/carbon/human/H = parent
+	var/obj/item/launcher
+	for(var/obj/item/held in H.held_items)
+		if(is_launcher(held))
+			launcher = held
+	var/obj/item/weapon = find_melee_weapon()
+	if(weapon)
+		take_in_hand(weapon)
+	if(launcher)
+		put_away(launcher)
+	if(weapon && !H.is_holding(weapon))
+		take_in_hand(weapon)
+	if(!weapon)
+		weapon = find_weapon_in_reach()
+		if(weapon)
+			take_in_hand(weapon)
+	if(weapon && H.get_active_held_item() != weapon && H.is_holding(weapon))
+		H.swap_hand()
+	var/obj/item/offhand = melee_offhand_ref?.resolve()
+	if(offhand && !H.is_holding(offhand) && (offhand.loc == H || (isturf(offhand.loc) && H.CanReach(offhand))) && !H.get_inactive_held_item() && weapon && !weapon.wielded)
+		take_in_hand(offhand)
+	return weapon
 
 /// Returns the actual usable item (may differ from what's in inventory_map)
 /datum/component/ai_inventory_manager/proc/draw_usable_item(obj/item/it, category)

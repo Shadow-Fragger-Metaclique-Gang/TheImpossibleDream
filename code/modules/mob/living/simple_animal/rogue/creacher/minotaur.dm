@@ -3,7 +3,7 @@
 	anatomy_type = /datum/anatomy/biped/tough
 	icon = 'icons/mob/newminotaur.dmi'
 	name = "Minotaur"
-	mob_size = MOB_SIZE_LARGE
+	mob_size = MOB_SIZE_HUGE
 	desc = "An unusually giant relative of the more familiar manners of Wild-Kin. This one looks aggressive."
 	icon_state = "MinotaurMale"
 	icon_living = "MinotaurMale"
@@ -39,6 +39,7 @@
 	maxHealth = MINOTAUR_HEALTH
 	melee_damage_lower = 55
 	melee_damage_upper = 80
+	blunt_intent = /datum/intent/simple/minotaur_unarmed/pummel
 	vision_range = 3
 	aggro_vision_range = 8
 	limb_destroyer = 0 // seems strong
@@ -93,6 +94,7 @@
 	icon_living = "MinotaurMale_Axe"
 	icon_dead = "MinotaurMale_dead"
 	base_intents = list(/datum/intent/simple/minotaur_axe)
+	blunt_intent = /datum/intent/simple/minotaur_axe/hilt
 	sweep_ability = /datum/action/cooldown/spell/telegraphed_strike/mob_ability/minotaur_sweep/axe
 	melee_damage_lower = 65
 	melee_damage_upper = 85
@@ -166,6 +168,22 @@
 	reach = 2
 	item_d_type = "stab"
 	clickcd = MINOTAUR_AXE_ATTACK_SPEED
+
+/datum/intent/simple/minotaur_unarmed/pummel
+	name = "minotaur pummel"
+	attack_verb = list("pummels", "pounds", "stomps on", "crushes")
+	animname = "strike"
+	blade_class = BCLASS_BLUNT
+	hitsound = "punch_hard"
+	item_d_type = "blunt"
+
+/datum/intent/simple/minotaur_axe/hilt
+	name = "minotaur axe hilt"
+	attack_verb = list("bashes the hilt of its axe into", "clubs", "hammers")
+	animname = "strike"
+	blade_class = BCLASS_BLUNT
+	hitsound = "punch_hard"
+	item_d_type = "blunt"
 
 /mob/living/simple_animal/hostile/retaliate/rogue/minotaur/original
 	AIStatus = AI_ON

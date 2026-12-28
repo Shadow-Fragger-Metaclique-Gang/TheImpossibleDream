@@ -83,9 +83,13 @@ SUBSYSTEM_DEF(throwing)
 	src.extra = extra
 
 /datum/thrownthing/Destroy()
-	SSthrowing.processing -= thrownthing
-	thrownthing.throwing = null
-	thrownthing = null
+	if(thrownthing)
+		if(SSthrowing.processing[thrownthing] == src)
+			SSthrowing.processing -= thrownthing
+		if(thrownthing.throwing == src)
+			thrownthing.throwing = null
+			thrownthing.allow_diagonal_movement = FALSE
+		thrownthing = null
 	target = null
 	thrower = null
 	if(callback)
@@ -164,7 +168,7 @@ SUBSYSTEM_DEF(throwing)
 //		AM.Move(step, get_dir(AM, step), DELAY_TO_GLIDE_SIZE(1 / speed))
 		AM.Move(step, get_dir(AM, step), MOVEMENT_ADJUSTED_GLIDE_SIZE(1 / speed,  MC_AVERAGE_FAST(1, max((world.time-SSthrowing.last_fire) / SSthrowing.wait, 1))))
 // [/SURREALIS-EDIT]
-		if (!AM.throwing) // we hit something during our move
+		if (!AM.throwing || QDELETED(src)) // we hit something during our move
 			finalize(hit = TRUE)
 			return
 
@@ -223,9 +227,12 @@ SUBSYSTEM_DEF(throwing)
 		var/atom/movable/AM = thing
 		if (AM == thrownthing || (AM == thrower && !ismob(thrownthing)))
 			continue
-		if (AM.density && !(AM.pass_flags & LETPASSTHROW) && !(AM.flags_1 & ON_BORDER_1))
+		if (AM.blocks_throw(thrownthing))
 			finalize(hit=TRUE, target=AM)
 			return TRUE
+
+/atom/movable/proc/blocks_throw(atom/movable/thrown)
+	return density && !((pass_flags | pass_flags_self) & LETPASSTHROW) && !(flags_1 & ON_BORDER_1)
 
 #undef MAX_THROWING_DIST
 #undef MAX_TICKS_TO_MAKE_UP

@@ -59,7 +59,7 @@ It will also call down lightning strikes from the sky, and fling people with it'
 
 /mob/living/simple_animal/hostile/retaliate/rogue/voiddragon
 	name = "void drake"
-	mob_size = MOB_SIZE_LARGE
+	mob_size = MOB_SIZE_HUGE
 	desc = "An ancient creature from a bygone age. Now would be a good time to run."
 	health = 5000
 	maxHealth = 5000
@@ -241,6 +241,7 @@ It will also call down lightning strikes from the sky, and fling people with it'
 	var/mob/living/target = victim
 	src.visible_message(span_notice("[src] slams [target] with its tail, knocking them to the floor!"))
 	target.Paralyze(5)
+	target.start_harm(src, "tail swipe")
 	target.apply_damage(20, BRUTE)
 	shake_camera(target, 2, 1)
 
@@ -315,6 +316,7 @@ It will also call down lightning strikes from the sky, and fling people with it'
 				to_chat(hit_mob, span_userdanger("[owner]'s ground slam shockwave sends you flying!"))
 				var/turf/thrownat = get_ranged_target_turf_direct(owner, hit_mob, throw_range, rand(-10, 10))
 				hit_mob.throw_at(thrownat, 8, 2, null, TRUE, force = MOVE_FORCE_OVERPOWERING)
+				hit_mob.start_harm(owner, "ground slam")
 				hit_mob.apply_damage(20, BRUTE)
 				shake_camera(hit_mob, 2, 1)
 			all_turfs -= stomp_turf
@@ -364,10 +366,10 @@ It will also call down lightning strikes from the sky, and fling people with it'
 		GiveTarget(manual_target)
 	if(!target)
 		return
-	playsound(loc, 'sound/vo/mobs/vdragon/drgnroar.ogg', 50, TRUE, -1)
+	playsound(src, 'sound/vo/mobs/vdragon/drgnroar.ogg', 50, TRUE, -1)
 	stop_automated_movement = TRUE
 	swooping |= SWOOP_DAMAGEABLE
-	movement_type = FLYING
+	setMovetype(FLYING)
 	density = FALSE
 	icon_state = "shadow"
 	visible_message("<span class='boldwarning'>[src] swoops up high!</span>")
@@ -423,6 +425,7 @@ It will also call down lightning strikes from the sky, and fling people with it'
 	icon_state = "[initial(icon_state)]"
 	playsound(loc, 'sound/misc/meteorimpact.ogg', 200, TRUE)
 	for(var/mob/living/L in orange(1, src))
+		L.start_harm(src, "swoop")
 		L.adjustBruteLoss(75)
 		if(L && !QDELETED(L)) // Some mobs are deleted on death
 			var/throw_dir = get_dir(src, L)
@@ -433,7 +436,7 @@ It will also call down lightning strikes from the sky, and fling people with it'
 			visible_message(span_warning("[L] is thrown clear of [src]!</span>"))
 	for(var/mob/M in range(7, src))
 		shake_camera(M, 15, 1)
-	movement_type = GROUND
+	setMovetype(GROUND)
 	density = TRUE
 	SLEEP_CHECK_DEATH(1)
 	swooping &= ~SWOOP_DAMAGEABLE
@@ -498,7 +501,7 @@ It will also call down lightning strikes from the sky, and fling people with it'
 	// changes turf to lava temporarily
 	if(!T.density && !islava(T))
 		var/lava_turf = /turf/open/lava
-		var/reset_turf = T.type
+		var/reset_turf = SURFACE_OF(T)
 		T.ChangeTurf(lava_turf)
 		sleep(reset_time)
 		T.ChangeTurf(reset_turf)
@@ -593,6 +596,7 @@ It will also call down lightning strikes from the sky, and fling people with it'
 /mob/living/simple_animal/hostile/retaliate/rogue/voiddragon/proc/Bolt(mob/origin,mob/target,bolt_energy,bounces,mob/user = usr)
 	origin.Beam(target,icon_state="lightning[rand(1,12)]",time=5)
 	var/mob/living/carbon/current = target
+	current.start_harm(user, src)
 	if(current.anti_magic_check())
 		current.visible_message(span_warning("[current] absorbs the spell, remaining unharmed!"), span_danger("I absorb the spell, remaining unharmed!"))
 	else if(bounces < 1)

@@ -9,6 +9,7 @@
 	var/subclass_tutorial
 	var/list/allowed_sexes
 	var/list/forbidden_races
+	var/list/allowed_origins
 	var/list/allowed_patrons
 	var/list/allowed_ages
 	var/pickprob = 100
@@ -72,6 +73,8 @@
 
 	var/datum/class_age_mod/age_mod = null
 
+	var/master_of
+
 	// [SURREALIS-REMOVE] - VRCOMBAT
 	/*
 	var/class_tempo_faction = null
@@ -87,6 +90,10 @@
 		age_mod = newmod
 	. = ..()
 
+/mob/living/carbon/human/proc/origin_virtue()
+	RETURN_TYPE(/datum/virtue/origin)
+	return client?.prefs?.virtue_origin
+
 /mob/living/carbon/human/proc/get_advclass_datum()
 	RETURN_TYPE(/datum/advclass)
 	if(mind?.picked_advclass)
@@ -99,6 +106,10 @@
 	set waitfor = FALSE
 	if(!H)
 		return FALSE
+
+	if(!dummy && H.mind?.is_townsfolk())
+		H.advjob = name
+		H.settle_as_townsfolk()
 
 	if(outfit)
 		H.equipOutfit(outfit, dummy)
@@ -175,16 +186,17 @@
 		apply_character_post_equipment(H)
 	H.set_advsetup(FALSE)
 	H.mind?.refresh_spell_buttons()
+	H.mind?.note_class_skills()
 //======== Massive shitcode, that works at least.
 /datum/advclass/proc/get_vice_limits(mob/living/carbon/human/H)
-	if(length(vice_limits))
-		return vice_limits.Copy()
-	return list()
+	. = length(vice_limits) ? vice_limits.Copy() : list()
+	if(is_townsfolk_class() && H?.mind?.assigned_role == "Adventurer")
+		. += /datum/charflaw/wanted
 
 /datum/advclass/proc/get_prefs_vice_limits(client/player)
-	if(length(vice_limits))
-		return vice_limits.Copy()
-	return list()
+	. = length(vice_limits) ? vice_limits.Copy() : list()
+	if(is_townsfolk_class())
+		. += /datum/charflaw/wanted
 
 /datum/advclass/proc/is_vice_limited(vice, list/limited_vices)
 	if(isnull(limited_vices))
@@ -264,6 +276,9 @@
 	if(length(forbidden_races) && (H.dna.species.type in forbidden_races))
 		return FALSE
 
+	if(!from_allowed_origin(H.origin_virtue()))
+		return FALSE
+
 	if(length(allowed_ages) && !(H.age in allowed_ages))
 		return FALSE
 
@@ -280,9 +295,8 @@
 		if(has_limited_vice(H.charflaws, current_vice_limits))
 			return FALSE
 
-	if(maximum_possible_slots > -1)
-		if(total_slots_occupied >= maximum_possible_slots)
-			return FALSE
+	if(!has_open_slot())
+		return FALSE
 
 	#ifdef USES_PQ
 	if(min_pq != -100) // If someone sets this we actually do the check.
@@ -292,6 +306,14 @@
 
 	if(prob(pickprob))
 		return TRUE
+
+/datum/advclass/proc/from_allowed_origin(datum/virtue/origin/origin)
+	if(!length(allowed_origins))
+		return TRUE
+	return origin && (origin.type in allowed_origins)
+
+/datum/advclass/proc/has_open_slot()
+	return maximum_possible_slots <= -1 || total_slots_occupied < maximum_possible_slots
 
 /datum/advclass/proc/prefs_lock_reason(datum/preferences/prefs)
 	if(!prefs)
@@ -312,6 +334,9 @@
 
 	if(length(forbidden_races) && (pref_species?.type in forbidden_races))
 		return "species"
+
+	if(!from_allowed_origin(prefs.virtue_origin))
+		return "origin"
 
 	if(length(allowed_ages) && !(prefs.age in allowed_ages))
 		return "age"

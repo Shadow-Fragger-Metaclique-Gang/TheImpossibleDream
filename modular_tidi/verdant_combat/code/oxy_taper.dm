@@ -2,7 +2,7 @@
 	return 1
 
 /mob/living/carbon/dying_oxy_mult()
-	if(vital_organ_lost(ORGAN_SLOT_HEART) || vital_organ_lost(ORGAN_SLOT_BRAIN))
+	if(vital_organ_lost(ORGAN_SLOT_HEART) || vital_organ_lost(ORGAN_SLOT_BRAIN) || vital_organ_lost(ORGAN_SLOT_LUNGS))
 		return 1
 	if(is_dying_crit())
 		var/depth = clamp((crit_threshold - health) / (crit_threshold - HEALTH_THRESHOLD_DEAD), 0, 1)

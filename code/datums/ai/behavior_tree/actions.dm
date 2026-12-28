@@ -49,9 +49,7 @@
 /bt_action/proc/abort(mob/living/user, list/blackboard)
 	return
 
-/// Helper to simulate carbon NPC ClickOn with less overhead for AI
-/// Note that this is only for adjacent targets
-/// At range, clicks should probably be bypassed entirely
+/// Simplified ClickOn for NPCs. Only works on adjacent targets unless the NPC is in throw mode.
 /proc/npc_click_on(mob/living/user, atom/target, params)
 	var/list/modifiers = params2list(params)
 	if(!user || !user.ai_root || !target)
@@ -85,10 +83,6 @@
 		user.face_atom(target)
 
 	if(user.in_throw_mode)
-		if(modifiers["right"])
-			if(user.oactive)
-				user.throw_item(target, TRUE)
-				return
 		user.throw_item(target)
 		return
 
@@ -97,16 +91,15 @@
 
 	var/obj/item/W = user.get_active_held_item()
 	
-	// Simulate cooldowns based on intent
+	// Set the click cooldown from the intent
 	if(W)
 		var/adf = user.used_intent.clickcd
 		if(istype(user.rmb_intent, /datum/rmb_intent/aimed))
 			adf = round(adf * CLICK_CD_MOD_AIMED)
 		else if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 			adf = max(round(adf * CLICK_CD_MOD_SWIFT), CLICK_CD_INTENTCAP)
-		user.changeNext_move(adf)
+		user.changeNext_move(adf, user.active_hand_index)
 
-	// Attack animation
 	if(W && ismob(target))
 		if(!user.used_intent.noaa)
 			user.do_attack_animation(get_turf(target), user.used_intent.animname, W, used_intent = user.used_intent)
@@ -122,7 +115,7 @@
 		return NODE_FAILURE
 	if(user.client || user.incapacitated())
 		return NODE_FAILURE
-	if(!isturf(user.loc) || !(user.mobility_flags & MOBILITY_MOVE))
+	if(!isturf(user.loc) || !user.npc_can_move())
 		return NODE_FAILURE
 	if(user.pulledby?.grab_state > GRAB_PASSIVE)
 		return NODE_FAILURE
@@ -130,6 +123,9 @@
 
 /bt_action/process_movement/evaluate(mob/living/user, atom/target, list/blackboard)
 	var/datum/behavior_tree/node/parallel/root/root = user.ai_root
+	if(user.throwing)
+		root.advance_next_move_tick()
+		return NODE_SUCCESS
 	var/turf/current_turf = get_turf(user)
 	var/turf/next_step = root.path[1]
 	if(current_turf == next_step)
@@ -139,23 +135,68 @@
 			return NODE_SUCCESS
 		next_step = root.path[1]
 	root.advance_next_move_tick()
+	if(user.climbing && isopenspace(current_turf))
+		if(user.mid_climb)
+			return NODE_SUCCESS
+		if(user.grip_failing() || (next_step.density && user.way_in_beside(next_step)))
+			user.npc_let_go()
+			return NODE_SUCCESS
+		if(next_step.density && next_step.z == current_turf.z)
+			if(world.time >= user.next_door_bash && !user.break_in(user.weakest_wall(next_step)))
+				user.clear_ai_path()
+				step_failed(user, root)
+				return NODE_FAILURE
+			return NODE_SUCCESS
 	if(get_dist(current_turf, next_step) > 1)
+		if(current_turf.z == next_step.z && user.can_leap_gap(current_turf, next_step) && user.ai_leap(next_step))
+			root.path_failures = 0
+			return NODE_SUCCESS
+		user.clear_ai_path()
+		step_failed(user, root)
+		return NODE_FAILURE
+	if(root.short_sighted && next_step.z < current_turf.z && !(locate(/obj/structure/stairs) in current_turf))
+		var/step_dir = get_dir(current_turf, next_step) & ~(UP|DOWN)
+		if(current_turf.pit_floor(step_dir) == next_step)
+			var/turf/open/transparent/openspace/gap = get_step(current_turf, step_dir)
+			if(!user.can_zTravel(next_step, DOWN, gap))
+				user.clear_ai_path()
+				step_failed(user, root)
+				return NODE_FAILURE
+			INVOKE_ASYNC(gap, TYPE_PROC_REF(/turf/open/transparent/openspace, climb_down), user)
+			return NODE_SUCCESS
+	if(next_step.z > current_turf.z && !(locate(/obj/structure/stairs) in current_turf))
+		var/scale_dir = get_dir(current_turf, next_step) & ~(UP|DOWN)
+		if(current_turf.pit_rim(scale_dir) == next_step)
+			var/turf/hold = GET_TURF_ABOVE(current_turf)
+			if(!(next_step.density ? user.clings_walls() : user.scales_walls()) || !user.can_zTravel(hold, UP))
+				user.clear_ai_path()
+				step_failed(user, root)
+				return NODE_FAILURE
+			if(!user.mid_climb && (!next_step.density || (user.grip_ready() && !(locate(/mob/living) in hold))))
+				INVOKE_ASYNC(get_step(current_turf, scale_dir), TYPE_PROC_REF(/atom, attack_hand), user)
+			return NODE_SUCCESS
+	if(!next_step.can_traverse_safely(user))
 		user.clear_ai_path()
 		step_failed(user, root)
 		return NODE_FAILURE
 	if(step(user, get_dir(current_turf, next_step) & ~(UP|DOWN)) || get_turf(user) == next_step)
 		root.path_failures = 0
+		user.npc_shut_door_behind(current_turf)
 		var/turf/landed = get_turf(user)
 		if(landed.z == current_turf.z && landed.x != current_turf.x && landed.y != current_turf.y)
 			root.next_move_tick += root.next_move_delay
 			user.set_glide_size(DELAY_TO_GLIDE_SIZE(root.next_move_delay * 2))
 		return NODE_SUCCESS
-	if(root.can_climb_structures && world.time >= root.next_climb && climb(user, next_step, current_turf))
+	if((root.short_sighted || user.smashes_walls() || user.digs_rock()) && user.break_in(next_step))
+		return NODE_FAILURE
+	if(root.can_climb_structures && !user.npc_on_patrol() && world.time >= root.next_climb && climb(user, next_step, current_turf))
 		root.next_climb = world.time + AI_CLIMB_INTERVAL
 	step_failed(user, root)
 	return NODE_FAILURE
 
 /bt_action/process_movement/proc/step_failed(mob/living/user, datum/behavior_tree/node/parallel/root/root)
+	if(world.time < user.next_door_bash)
+		return
 	root.path_failures++
 	if(root.path_failures < AI_MAX_PATH_FAILURES)
 		return
@@ -165,7 +206,8 @@
 /bt_action/process_movement/proc/climb(mob/living/user, turf/next_step, turf/current_turf)
 	for(var/turf/climb_turf as anything in list(next_step, current_turf))
 		for(var/obj/structure/climbed in climb_turf)
-			if(climbed.climbable)
+			var/turf/landing = climbed.climb_landing(user)
+			if(climbed.climbable && landing?.can_traverse_safely(user))
 				INVOKE_ASYNC(climbed, TYPE_PROC_REF(/obj/structure, climb_structure), user)
 				return TRUE
 		for(var/obj/machinery/climbed in climb_turf)
@@ -225,10 +267,17 @@
 		return TRUE
 	return npc_hears(target)
 
+/mob/living/proc/npc_aggroed()
+	var/list/board = ai_root?.blackboard
+	return board && (isliving(board[AIBLK_BASIC_MOB_CURRENT_TARGET]) || board[AIBLK_PURSUIT_LAST_KNOWN_LOC])
+
+/mob/living/proc/npc_smells(atom/target)
+	return scent_range && isliving(target) && target.z == z && get_dist(src, target) <= scent_range
+
 /mob/living/proc/npc_perceives(atom/target, range)
 	if(QDELETED(target) || target.z != z || get_dist(src, target) > range)
 		return FALSE
-	return npc_notices(target) && !los_blocked(src, target, TRUE)
+	return npc_smells(target) || (npc_notices(target) && !los_blocked(src, target, TRUE))
 
 /datum/behavior_tree/node/parallel/root/proc/sight_range()
 	return blackboard[AIBLK_AGGRO_RANGE] || 9
@@ -244,7 +293,10 @@
 	if(pawn.npc_perceives(tracked, sight_range()))
 		note_sighting(tracked)
 		return TRUE
-	return blackboard[AIBLK_PURSUIT_SEEN_TARGET] == tracked && world.time - blackboard[AIBLK_PURSUIT_LAST_SEEN_AT] <= 3 SECONDS
+	return just_saw(tracked)
+
+/datum/behavior_tree/node/parallel/root/proc/just_saw(atom/seen)
+	return blackboard[AIBLK_PURSUIT_SEEN_TARGET] == seen && world.time - blackboard[AIBLK_PURSUIT_LAST_SEEN_AT] <= 3 SECONDS
 
 /datum/behavior_tree/node/parallel/root/proc/refresh_target_memory()
 	var/atom/held = blackboard[AIBLK_BASIC_MOB_CURRENT_TARGET]
@@ -288,14 +340,15 @@
 	if(!blackboard[AIBLK_PURSUIT_LOST_AT])
 		blackboard[AIBLK_PURSUIT_LOST_AT] = world.time
 		root.path_request_refused = null
-	if(!blackboard[AIBLK_PURSUIT_HOLD] && (root.path_request_refused == last_known || (blackboard[AIBLK_FAILED_PATH_DEST] == last_known && blackboard[AIBLK_FAILED_PATH_TIME] >= blackboard[AIBLK_PURSUIT_LOST_AT])))
+	if(!blackboard[AIBLK_PURSUIT_HOLD] && (user.npc_keeps_ground(last_known) || root.path_request_refused == last_known || (blackboard[AIBLK_FAILED_PATH_DEST] == last_known && blackboard[AIBLK_FAILED_PATH_TIME] >= blackboard[AIBLK_PURSUIT_LOST_AT])))
 		blackboard[AIBLK_PURSUIT_HOLD] = TRUE
 	if(blackboard[AIBLK_PURSUIT_HOLD])
 		if(root.path || root.move_destination)
 			user.clear_ai_path()
 		if(world.time - blackboard[AIBLK_PURSUIT_LOST_AT] < 20 SECONDS)
-			if(!(user.dir & get_dir(user, last_known)))
-				user.setDir(get_dir(user, last_known))
+			var/facing = get_dir(user, last_known) & ~(UP|DOWN)
+			if(facing && !(user.dir & facing))
+				user.setDir(facing)
 			return NODE_RUNNING
 		forget(user, blackboard)
 		return NODE_FAILURE

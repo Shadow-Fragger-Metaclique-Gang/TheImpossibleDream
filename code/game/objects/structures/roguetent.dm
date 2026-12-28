@@ -8,6 +8,8 @@
 	density = TRUE
 	anchored = TRUE
 	opacity = TRUE
+	sound_door = TRUE
+	sound_opening = TRUE
 	max_integrity = 100
 	var/base_state = "tent_door"
 	blade_dulling = DULLING_BASHCHOP

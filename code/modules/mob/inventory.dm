@@ -234,7 +234,7 @@
 
 //Puts the item into our active hand if possible. returns TRUE on success.
 /mob/proc/put_in_active_hand(obj/item/I, forced = FALSE, ignore_animation = TRUE)
-	return put_in_hand(I, active_hand_index, forced, ignore_animation)
+	return put_in_hand(I, get_acting_hand_index(), forced, ignore_animation)
 
 
 //Puts the item into our inactive hand if possible, returns TRUE on success

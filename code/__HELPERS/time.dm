@@ -20,6 +20,8 @@ GLOBAL_LIST_INIT(time_change_quotes, world.file2list("strings/rt/timechangequote
 	return time2text(wtime - GLOB.timezoneOffset, format)
 
 /proc/station_time(display_only = FALSE, wtime=world.time)
+	if(SSticker.station_clock_held_at)
+		wtime = min(wtime, SSticker.station_clock_held_at)
 	return ((((wtime - SSticker.round_start_time) * SSticker.station_time_rate_multiplier) + SSticker.gametime_offset) % 864000) - (display_only? GLOB.timezoneOffset : 0)
 
 /proc/station_time_timestamp(format = "hh:mm:ss", wtime)

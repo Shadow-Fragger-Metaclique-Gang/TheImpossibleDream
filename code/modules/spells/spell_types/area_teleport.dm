@@ -86,8 +86,8 @@
 			if("shout")
 				user.say(words, forced = "spell")
 				if(user.gender==MALE)
-					playsound(user.loc, pick('sound/blank.ogg'), 100, TRUE)
+					playsound(user, pick('sound/blank.ogg'), 100, TRUE)
 				else
-					playsound(user.loc, pick('sound/blank.ogg'), 100, TRUE)
+					playsound(user, pick('sound/blank.ogg'), 100, TRUE)
 			if("whisper")
 				user.whisper(words, forced = "spell")

@@ -1,6 +1,9 @@
 /mob/living/Moved(atom/OldLoc, Dir)
 	. = ..()
-	stop_looking()
+	if(look_levels)
+		follow_look()
+	else
+		stop_looking()
 	update_turf_movespeed(loc)
 	update_pixel_shifting(TRUE)
 
@@ -95,9 +98,12 @@
 /turf/open/proc/get_mob_overlay()
 	return mob_overlay
 
-/mob/living/proc/update_charging_movespeed(datum/intent/I)
-	if(I)
-		add_movespeed_modifier(MOVESPEED_ID_CHARGING, update=TRUE, priority=100, override=TRUE, multiplicative_slowdown=I.charging_slowdown, movetypes=GROUND)
+/mob/living/proc/update_charging_movespeed()
+	var/datum/intent/slowest = client?.main_charge
+	if(client?.off_charge && (!slowest || client.off_charge.charging_slowdown > slowest.charging_slowdown))
+		slowest = client.off_charge
+	if(slowest)
+		add_movespeed_modifier(MOVESPEED_ID_CHARGING, update=TRUE, priority=100, override=TRUE, multiplicative_slowdown=slowest.charging_slowdown, movetypes=GROUND)
 	else
 		remove_movespeed_modifier(MOVESPEED_ID_CHARGING)
 

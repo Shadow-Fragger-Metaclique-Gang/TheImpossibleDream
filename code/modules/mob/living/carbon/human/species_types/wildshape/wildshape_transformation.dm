@@ -56,11 +56,11 @@
 	W.regenerate_icons()
 	W.stored_mob = src
 	W.cmode_music = 'sound/music/cmode/garrison/combat_warden.ogg'
-	playsound(W.loc, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
+	playsound(W, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
 	if (W.dna.species?.gibs_on_shapeshift)
-		playsound(W.loc, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
+		playsound(W, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
 		W.spawn_gibs(FALSE)
-	playsound(W.loc, 'sound/body/shapeshift-start.ogg', 100, FALSE, 3)
+	playsound(W, 'sound/body/shapeshift-start.ogg', 100, FALSE, 3)
 	src.forceMove(W)
 	// re-equip our stored neck and ring items, if we have them
 	if (stored_ring)
@@ -107,6 +107,7 @@
 	src.adjustOxyLoss(-src.getOxyLoss())
 
 	W.blood_volume = blood_volume
+	W.adopt_damage_record(src)
 	W.set_nutrition(nutrition)
 	W.set_hydration(hydration)
 
@@ -168,6 +169,7 @@
 
 	if (stored_neck)
 		W.equip_to_slot_if_possible(stored_neck, SLOT_NECK)
+	W.adopt_damage_record(src, dead)
 	if(dead)
 		W.death()
 
@@ -209,7 +211,7 @@
 	W.copy_known_languages_from(WA.stored_language)
 	skills?.known_skills = WA.stored_skills.Copy()
 	skills?.skill_experience = WA.stored_experience.Copy()
-	playsound(W.loc, 'sound/body/shapeshift-end.ogg', 100, FALSE, 3)
+	playsound(W, 'sound/body/shapeshift-end.ogg', 100, FALSE, 3)
 	//Compares the list of spells we had before transformation with those we do now. If there are any that don't match, we remove them
 	for(var/obj/effect/proc_holder/spell/self/originspell in WA.stored_spells)
 		for(var/obj/effect/proc_holder/spell/self/wildspell in W.mind.spell_list)

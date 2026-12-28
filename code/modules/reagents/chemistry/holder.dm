@@ -205,6 +205,7 @@
 			if(preserve_data)
 				trans_data = copy_data(T)
 			R.add_reagent(T.type, transfer_amount * multiplier, trans_data, chem_temp, no_react = 1) //we only handle reaction after every reagent has been transfered.
+			R.trace_poison(T, transfered_by)
 			if(method)
 				R.react_single(T, target_atom, method, part, show_message)
 				T.on_transfer(target_atom, method, transfer_amount * multiplier)
@@ -225,6 +226,7 @@
 			if(amount > T.volume)
 				transfer_amount = T.volume
 			R.add_reagent(T.type, transfer_amount * multiplier, trans_data, chem_temp, no_react = 1)
+			R.trace_poison(T, transfered_by)
 			to_transfer = max(to_transfer - transfer_amount , 0)
 			if(method)
 				R.react_single(T, target_atom, method, transfer_amount, show_message)
@@ -243,6 +245,15 @@
 		R.handle_reactions()
 		src.handle_reactions()
 	return amount
+
+/datum/reagents/proc/trace_poison(datum/reagent/poured, mob/living/pourer)
+	if(!poured.harmful)
+		return
+	var/datum/reagent/received = get_reagent(poured.type)
+	if(!received)
+		return
+	var/datum/harm_source/poisoner = (isliving(pourer) && pourer != my_atom) ? pourer.get_harm_source() : poured.harm_source
+	received.harm_source = poisoner || received.harm_source
 
 /datum/reagents/proc/copy_to(obj/target, amount=1, multiplier=1, preserve_data=1)
 	var/list/cached_reagents = reagent_list
@@ -344,7 +355,12 @@
 							var/datum/reagent/A = addiction
 							if(istype(R, A))
 								A.addiction_stage = -15 // you're satisfied for a good while.
+				var/blamed = R.harm_source && C.resume_harm(R.harm_source, "poison: [R.name]")
+				if(blamed)
+					C.damage_record.delivered_by = R.harm_means
 				need_mob_update += R.on_mob_life(C)
+				if(blamed)
+					C.pause_harm()
 
 	if(can_overdose)
 		if(addiction_tick == 6)
@@ -555,7 +571,7 @@
 			if(cached_my_atom)
 				if(!ismob(cached_my_atom)) // No bubbling mobs
 					if(selected_reaction.mix_sound)
-						playsound(get_turf(cached_my_atom), selected_reaction.mix_sound, 80, TRUE)
+						playsound(cached_my_atom, selected_reaction.mix_sound, 80, TRUE)
 
 					if(selected_reaction.mix_message)
 						for(var/mob/M in seen)
@@ -726,6 +742,7 @@
 		var/datum/reagent/R = A
 		if (R.type == reagent)
 			R.volume += amount
+			R.blame_attacker(my_atom)
 			update_total()
 			if(my_atom)
 				my_atom.on_reagent_change(ADD_REAGENT)
@@ -739,6 +756,7 @@
 	cached_reagents += R
 	R.holder = src
 	R.volume = amount
+	R.blame_attacker(my_atom)
 	if(data)
 		R.data = data
 		R.on_new(data)

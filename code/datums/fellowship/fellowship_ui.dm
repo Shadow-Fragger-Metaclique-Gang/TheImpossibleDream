@@ -212,7 +212,7 @@
 			continue
 		if(F.has_member(H))
 			continue
-		if(H.rogue_sneaking || (H.name == "Unknown"))
+		if(H.hidden_from(holder) || (H.name == "Unknown"))
 			continue
 		var/display = H.get_visible_name()
 		var/label = display

@@ -70,7 +70,7 @@
 		icon_state = I.w_class >= WEIGHT_CLASS_NORMAL ? "ration_large" : "ration_small"
 		dropshrink = 1
 		update_icon()
-		playsound(get_turf(user), 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
+		playsound(user, 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
 		to_chat(user, span_notice("You wrap [I] in the parcel wrapper."))
 
 /obj/item/parcel/attack_self(mob/user)
@@ -83,7 +83,7 @@
 	if(!do_after(user, 2 SECONDS, target = src))
 		return
 
-	playsound(get_turf(user), 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
+	playsound(user, 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
 	var/datum/component/quest_object/courier_component = GetComponent(/datum/component/quest_object/courier)
 	var/datum/quest/quest = courier_component?.quest_ref?.resolve()
 	if(length(contained_items) == 1)

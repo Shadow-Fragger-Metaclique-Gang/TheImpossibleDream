@@ -63,7 +63,7 @@
 	var/owner_ref = owner ? REF(owner) : REF(src)
 	if(observer_privilege || location_accessible)
 		if(skeletonized)
-			bodypart_status += "[src] is skeletonized."
+			bodypart_status += charred_bone ? "[src] is nothing but charred bone." : "[src] is skeletonized."
 		// [SURREALIS-EDIT] - VRCOMBAT
 		// else if(rotted) // SURREALIS-EDIT - ORIGINAL
 		else if(rotted && (observer_privilege || !bandage))
@@ -78,6 +78,9 @@
 			if(prob(30))
 				burn += rand(20,40)
 
+		if(can_hold_flesh_wounds())
+			brute = 0
+			burn = 0
 		if(brute >= DAMAGE_PRECISION)
 			switch(brute/max_damage)
 				if(0.75 to INFINITY)
@@ -98,6 +101,8 @@
 		if(!location_accessible)
 			bodypart_status += "Obscured by clothing."
 
+		if(splint)
+			bodypart_status += "<a href='?src=[owner_ref];splinted_limb=[REF(src)]' class='notice'>Splinted</a>"
 		if(bandage || length(wounds))
 			bodypart_status += "<B>Wounds:</B>"
 			if(bandage)
@@ -149,12 +154,17 @@
 		if(prob(30))
 			burn += rand(20,40)
 
+	if(can_hold_flesh_wounds())
+		var/pain = describe_pain(user)
+		if(pain)
+			status += pain
+
 	if(advanced)
 		if(brute)
 			status += brute >= 10 ? span_danger("[brute] BRUTE") : span_warning("[brute] BRUTE")
 		if(burn)
 			status += burn >= 10 ? span_danger("[burn] BURN") : span_warning("[burn] BURN")
-	else
+	else if(!can_hold_flesh_wounds())
 		if(brute >= DAMAGE_PRECISION)
 			switch(brute/max_damage)
 				if(0.75 to INFINITY)
@@ -187,27 +197,30 @@
 			status += wound_tooltip(STATUS_TIP_BLEEDING, span_bloody("BLEEDING"))
 
 	var/crazy_infection = FALSE
-	var/list/wound_strings = list()
-	for(var/datum/wound/wound as anything in wounds)
-		if(wound)
-			if(wound == null)
-				continue
-			crazy_infection ||= wound?.has_special_infection()
-			if(!wound.check_name)
-				continue
-			// [SURREALIS-EDIT] - VRCOMBAT
-			// wound_strings |= wound.get_check_name(user) // SURREALIS-EDIT - ORIGINAL
-			var/wound_check_name = wound.get_check_name(user)
-			if(wound_check_name)
-				wound_strings |= wound_check_name
-			// [/SURREALIS-EDIT]
-	status += wound_strings
+	var/list/wound_tips = list()
+	for(var/datum/wound/wound in wounds)
+		crazy_infection ||= wound.has_special_infection()
+		if(!wound.check_name)
+			continue
+		// [SURREALIS-EDIT] - VRCOMBAT
+		// wound_strings |= wound.get_check_name(user) // SURREALIS-EDIT - ORIGINAL
+		var/list/tips = wound_tips[wound.check_name]
+		if(!tips)
+			tips = list()
+			wound_tips[wound.check_name] = tips
+		var/tip = wound.get_check_tip(user)
+		if(tip)
+			tips |= tip
+		// [/SURREALIS-EDIT]
+	for(var/label in wound_tips)
+		var/list/label_tips = wound_tips[label]
+		status += wound_tooltip(label_tips.Join(" "), label)
 
 	if(crazy_infection)
 		status += wound_tooltip(STATUS_TIP_CURSED, span_infection("CURSED"))
 
 	if(skeletonized)
-		status += wound_tooltip(skeleton_tip(), span_dead("SKELETON"))
+		status += wound_tooltip(skeleton_tip(), charred_bone ? span_charred("<B>CHARRED BONE</B>") : span_dead("SKELETON"))
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// else if(rotted) // SURREALIS-EDIT - ORIGINAL
 	else if(rotted)
@@ -232,6 +245,9 @@
 			if(!extra_text && cloth.medicine_amount)
 				extra_text = " (medicated)"
 		status += "<a href='?src=[owner_ref];bandaged_limb=[REF(src)];bandage=[REF(bandage)]' class='[usedclass]'>[bandage_label][extra_text]</a>"
+
+	if(splint)
+		status += "<a href='?src=[owner_ref];splinted_limb=[REF(src)]' class='info'>SPLINT</a>"
 
 	if(disabled)
 		status += wound_tooltip(STATUS_TIP_CRIPPLED, span_deadsay("CRIPPLED"))

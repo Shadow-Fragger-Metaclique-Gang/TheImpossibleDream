@@ -4,9 +4,6 @@
 /datum/advclass
 	var/heretic_awakening_chance
 
-/datum/job/roguetown/villager
-	heretic_awakening_chance = 100
-
 /datum/job/roguetown/lunatic
 	heretic_awakening_chance = 100
 
@@ -152,6 +149,8 @@ GLOBAL_LIST_EMPTY(heretic_awakened_players)
 /datum/mind/proc/heretic_awakening_chance()
 	var/datum/job/assigned_job = SSjob.GetJob(assigned_role)
 	. = assigned_job ? assigned_job.heretic_awakening_chance : 0
+	if(is_townsfolk())
+		. = 100
 	if(!isnull(picked_advclass?.heretic_awakening_chance))
 		. = picked_advclass.heretic_awakening_chance
 

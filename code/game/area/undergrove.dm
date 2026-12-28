@@ -5,6 +5,7 @@
 	icon_state = "cavewet"
 	warden_area = TRUE
 	first_time_text = "The Undergrove"
+	river_ambience = TRUE
 	ambientsounds = AMB_CAVEWATER
 	ambientnight = AMB_CAVEWATER
 	spookysounds = SPOOKY_CAVE

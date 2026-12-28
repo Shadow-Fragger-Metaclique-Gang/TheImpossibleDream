@@ -134,6 +134,7 @@
 					record_round_statistic(STATS_POTIONS_BREWED)
 					//give xp for /datum/skill/craft/alchemy
 					add_sleep_experience(lastuser, /datum/skill/craft/alchemy, amt2raise)
+					lastuser?.earn_stat(STATKEY_INT, GROWTH_BREW)
 					playsound(src, "bubbles", 100, TRUE)
 					playsound(src,'sound/misc/smelter_fin.ogg', 30, FALSE)
 					ingredients = list()

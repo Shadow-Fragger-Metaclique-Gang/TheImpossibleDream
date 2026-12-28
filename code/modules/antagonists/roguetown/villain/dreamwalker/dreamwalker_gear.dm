@@ -46,7 +46,7 @@
 				H.ignite_mob()
 			target.visible_message(span_warning("[source] ignites [target] with strange flame!"))
 		if("frost")
-			apply_frost_stack(H, 2)
+			H.chill(2)
 			target.visible_message(span_warning("[source] freezes [target] with scalding ice!"))
 		if("poison")
 			var/datum/status_effect/black_rot/R = H.has_status_effect(/datum/status_effect/black_rot)

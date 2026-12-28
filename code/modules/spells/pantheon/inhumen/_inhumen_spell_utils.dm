@@ -53,6 +53,7 @@
 				continue
 
 			if(!M.mind && M.resting && M.stat != CONSCIOUS)
+				M.start_harm(caster, "bone cataclysm")
 				M.gib(TRUE, TRUE, TRUE, FALSE)
 
 			if(!M.mind)
@@ -97,6 +98,7 @@
 		var/splinter_count = rand(min_splinters, max_splinters)
 		var/brute_damage = rand(10, 20)
 
+		C.start_harm(caster, "bone cataclysm")
 		C.adjustBruteLoss(brute_damage)
 
 		for(var/i in 1 to splinter_count)
@@ -222,12 +224,12 @@
 
 		part.skeletonize(FALSE)
 		user.update_body_parts()
-		playsound(user.loc, 'sound/misc/smelter_sound.ogg', 50, FALSE)
+		playsound(user, 'sound/misc/smelter_sound.ogg', 50, FALSE)
 		new /obj/effect/temp_visual/zizorite(get_turf(user))
 		sleep(15)
 
 	var/obj/item/bodypart/torso = user.get_bodypart(BODY_ZONE_CHEST)
-	playsound(user.loc, 'sound/misc/lava_death.ogg', 100, FALSE)
+	playsound(user, 'sound/misc/lava_death.ogg', 100, FALSE)
 	torso?.skeletonize(FALSE)
 	ADD_TRAIT(user, TRAIT_BONE_CURSED, TRAIT_GENERIC)
 
@@ -427,7 +429,7 @@
 	owner.visible_message(span_boldwarning("[target] suddenly contorts and twists as gilded flames light them up--!"), span_notice("BEHOLD! THE WEIGHT OF THINE GREED!"))
 	target.emote("superagony")
 	mammon_coin_burst(get_turf(target))
-	playsound(get_turf(target), 'sound/combat/hits/burn (2).ogg', 60, TRUE)
+	playsound(target, 'sound/combat/hits/burn (2).ogg', 60, TRUE)
 	target.fire_act(20, 20)
 	target.Stun(100)
 	target.safe_throw_at(target, 3, 1, owner, force = MOVE_FORCE_EXTREMELY_STRONG)
@@ -453,13 +455,13 @@
 	arcyne_strike(owner, target, weapon, damage, owner.zone_selected, bclass, apen, "Mammonite", FALSE, FALSE, FALSE, damtype, npc_mult, 1)
 	owner.visible_message(span_danger("[owner]'s strike crashes down with the weight of greed!"), span_notice("My investment pays off in full!"))
 	mammon_coin_burst(get_turf(target))
-	playsound(get_turf(target), 'sound/combat/hits/burn (2).ogg', 60, TRUE)
+	playsound(target, 'sound/combat/hits/burn (2).ogg', 60, TRUE)
 
 /datum/status_effect/buff/mammonite/proc/consume()
 	if(owner)
-		playsound(get_turf(owner), 'sound/magic/antimagic.ogg', 20, TRUE)
-		playsound(get_turf(owner), 'sound/misc/coininsert.ogg', 40, TRUE)
-		playsound(get_turf(owner), 'sound/effects/matth_barter.ogg', 40, TRUE)
+		playsound(owner, 'sound/magic/antimagic.ogg', 20, TRUE)
+		playsound(owner, 'sound/misc/coininsert.ogg', 40, TRUE)
+		playsound(owner, 'sound/effects/matth_barter.ogg', 40, TRUE)
 		owner.remove_status_effect(/datum/status_effect/buff/mammonite)
 
 /proc/mammon_coin_burst(turf/T)

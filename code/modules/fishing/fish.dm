@@ -99,6 +99,8 @@
 	var/matrix/M = matrix(base_transform)
 	if(dropshrink)
 		M.Scale(dropshrink, dropshrink)
+	if(!dead && swim_dir != sprite_faces)
+		M.Scale(-1, 1)
 	transform = M
 
 ///Set the maximum size and weight a fish can reach from base size and weight args.

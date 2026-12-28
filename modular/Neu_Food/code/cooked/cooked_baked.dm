@@ -1107,7 +1107,7 @@
 		if(syrup_kind == "chocolate")
 			to_chat(user, span_warning("[src] is already topped with [I]."))
 			return TRUE
-		playsound(get_turf(user), 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
+		playsound(user, 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
 		to_chat(user, span_notice("You place [I] atop [src] and let it melt..."))
 		syrup_kind = "chocolate"
 		syrup_overlay_state = TRUE
@@ -1120,7 +1120,7 @@
 		if(syrup_kind == "honey")
 			to_chat(user, span_warning("[src] is already topped with [I]."))
 			return TRUE
-		playsound(get_turf(user), 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
+		playsound(user, 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
 		to_chat(user, span_notice("You place [I] atop [src] and let it melt..."))
 		syrup_kind = "honey"
 		syrup_overlay_state = TRUE
@@ -1130,7 +1130,7 @@
 		if(butter)
 			to_chat(user, span_warning("[src] is already topped with [I]."))
 			return TRUE
-		playsound(get_turf(user), 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
+		playsound(user, 'sound/foley/dropsound/food_drop.ogg', 40, TRUE, -1)
 		to_chat(user, span_notice("You place [I] atop [src] and let it melt..."))
 		butter = TRUE
 		finish_topping(I)

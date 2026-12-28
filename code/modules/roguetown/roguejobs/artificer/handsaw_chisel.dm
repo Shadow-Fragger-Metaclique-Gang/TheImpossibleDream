@@ -124,7 +124,7 @@
 	if(!tool_suffix)
 		return ..()
 
-	playsound(get_turf(user.loc), 'sound/foley/brickdrop.ogg', 100, TRUE)
+	playsound(user, 'sound/foley/brickdrop.ogg', 100, TRUE)
 	user.visible_message(span_info("[user] adds a striking tool to the chisel set."))
 
 	var/obj/item/rogueweapon/chisel/assembly/A = new(src.loc)
@@ -160,7 +160,7 @@
 	var/obj/item/chisel_item = new chisel_type(user.loc)
 	var/obj/item/striking_item = new striking_tool_type(user.loc)
 
-	playsound(get_turf(user.loc), 'sound/foley/brickdrop.ogg', 100, TRUE)
+	playsound(user, 'sound/foley/brickdrop.ogg', 100, TRUE)
 	user.put_in_hands(striking_item)
 	user.put_in_hands(chisel_item)
 	qdel(src)

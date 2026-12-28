@@ -84,6 +84,7 @@
 				alpha = 255
 				C.visible_message(span_notice("[C] disarms \the [src]."), \
 						span_notice("I disarm \the [src]."))
+				C.earn_stat(STATKEY_PER, GROWTH_FIND)
 				return FALSE
 			trap_effect(C)
 	if(iscarbon(user) && !armed && isturf(loc))
@@ -254,6 +255,7 @@
 /obj/structure/trap/fire/trap_effect(mob/living/L)
 	to_chat(L, span_danger("<B>Spontaneous combustion!</B>"))
 	L.Paralyze(20)
+	L.face_hazard("trap")
 	new /obj/effect/hotspot(get_turf(src))
 
 /obj/structure/trap/chill
@@ -276,6 +278,7 @@
 /obj/structure/trap/damage/trap_effect(mob/living/L)
 	to_chat(L, span_danger("<B>The ground quakes beneath your feet!</B>"))
 	L.Paralyze(100)
+	L.face_hazard("trap")
 	L.adjustBruteLoss(35)
 	var/obj/structure/flora/rock/giant_rock = new(get_turf(src))
 	QDEL_IN(giant_rock, 200)
@@ -300,6 +303,7 @@
 
 /obj/structure/trap/saw_blades/trap_effect(mob/living/L)
 	to_chat(L, span_danger("<B>A whirling blade erupts from beneath your feet!</B>"))
+	L.face_hazard("trap")
 	def_zone = pick(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// L.apply_damage(trap_damage, BRUTE, def_zone, L.run_armor_check(def_zone, "stab", armor_penetration = PEN_NONE, damage = trap_damage)) // SURREALIS-EDIT - ORIGINAL
@@ -341,6 +345,7 @@
 /obj/structure/trap/flame/trap_effect(mob/living/L)
 	..()
 	to_chat(L,span_danger("The ground suddenly erupts in flame!"))
+	L.face_hazard("trap")
 	new /obj/effect/hotspot(get_turf(src))
 
 /obj/structure/trap/shock
@@ -424,6 +429,7 @@
 
 /obj/structure/trap/rock_fall/trap_effect(mob/living/L)
 	to_chat(L, span_danger("<B>The ground above you shakes violently!</B>"))
+	L.face_hazard("trap")
 	def_zone = BODY_ZONE_HEAD
 	// [SURREALIS-EDIT] - VRCOMBAT
 	// L.apply_damage(trap_damage, BRUTE, def_zone, L.run_armor_check(def_zone, "stab", armor_penetration = PEN_NONE, damage = trap_damage)) // SURREALIS-EDIT - ORIGINAL

@@ -9,13 +9,74 @@ pub mod cell {
     pub const CLASS_DOOR_LOCKED: u8 = 2;
     pub const CLASS_CLIMB: u8 = 3;
     pub const CLASS_WINDOW: u8 = 4;
+    pub const CLASS_SWIM: u8 = 4;
     pub const CLASS_DENSE_OBJECT: u8 = 5;
     pub const CLASS_UNSAFE: u8 = 6;
+    pub const CLASS_BREAKABLE: u8 = 7;
     pub const TURF_DENSE: u8 = 1 << 3;
     pub const LOS_HARD: u8 = 1 << 4;
     pub const LOS_SOFT: u8 = 1 << 5;
     pub const Z_MOVER: u8 = 1 << 6;
+    pub const SCALABLE: u8 = 1 << 6;
     pub const OPENSPACE: u8 = 1 << 7;
+
+    pub const SOLID: u8 = 4;
+
+    pub fn barrier(code: u8) -> u8 {
+        if code & (TURF_DENSE | OPENSPACE) != 0 {
+            return SOLID;
+        }
+        match code & CLASS_MASK {
+            CLASS_NONE => 0,
+            CLASS_CLIMB => 1,
+            CLASS_DOOR => 2,
+            CLASS_DOOR_LOCKED => 3,
+            _ => SOLID,
+        }
+    }
+
+    pub fn swim(code: u8) -> bool {
+        code & OPENSPACE != 0 && code & CLASS_MASK == CLASS_SWIM
+    }
+
+    pub fn gap(code: u8) -> bool {
+        let class = code & CLASS_MASK;
+        if code & TURF_DENSE != 0 {
+            return false;
+        }
+        if code & OPENSPACE != 0 {
+            return class == CLASS_NONE || class == CLASS_SWIM;
+        }
+        class == CLASS_UNSAFE
+    }
+
+    pub fn footing(code: u8) -> bool {
+        code & (TURF_DENSE | OPENSPACE) == 0 && code & CLASS_MASK == CLASS_NONE
+    }
+
+    pub fn breakable(code: u8) -> bool {
+        code & OPENSPACE == 0 && code & CLASS_MASK == CLASS_BREAKABLE
+    }
+
+    pub fn rock(code: u8) -> bool {
+        code & TURF_DENSE != 0 && code & CLASS_MASK == CLASS_DENSE_OBJECT
+    }
+
+    pub fn dry_gap(code: u8) -> bool {
+        code & TURF_DENSE == 0 && code & OPENSPACE != 0 && code & CLASS_MASK == CLASS_NONE
+    }
+
+    pub fn z_mover(code: u8) -> bool {
+        code & (TURF_DENSE | Z_MOVER) == Z_MOVER
+    }
+
+    pub fn scalable(code: u8) -> bool {
+        code & (TURF_DENSE | SCALABLE) == TURF_DENSE | SCALABLE
+    }
+
+    pub fn can_open(code: u8) -> bool {
+        code & OPENSPACE == 0 && code & CLASS_MASK != CLASS_UNSAFE
+    }
 
     pub fn decode_nibble(c: u8) -> i32 {
         let v = c as i32 - '0' as i32;
@@ -52,6 +113,12 @@ struct Plane {
     annotations: [HashMap<u32, u16>; ANNOTATION_KINDS],
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Opening {
+    pub was: u8,
+    pub serial: u32,
+}
+
 #[derive(Default, Clone)]
 pub struct GridMirror {
     width: i32,
@@ -61,6 +128,8 @@ pub struct GridMirror {
     z_above: Vec<i32>,
     z_below: Vec<i32>,
     stair_links: HashMap<u32, [u32; 2]>,
+    openings: HashMap<u32, Opening>,
+    openings_made: u32,
 }
 
 impl GridMirror {
@@ -82,6 +151,7 @@ impl GridMirror {
         self.z_above = vec![0; levels as usize + 1];
         self.z_below = vec![0; levels as usize + 1];
         self.stair_links.clear();
+        self.openings.clear();
         true
     }
 
@@ -129,7 +199,7 @@ impl GridMirror {
         }
     }
 
-    /// Replaces a stair cell's links; links are kept on both ends because stair pairs are symmetric
+    /// Replaces a stair cell's links and updates the linked cells to match
     pub fn set_stair_links(&mut self, x: i32, y: i32, z: i32, targets: &[(i32, i32, i32)]) -> bool {
         if !self.in_bounds(x, y, z) || targets.len() > 2 || targets.iter().any(|&(tx, ty, tz)| !self.in_bounds(tx, ty, tz)) {
             return false;
@@ -181,6 +251,28 @@ impl GridMirror {
         x >= 1 && x <= self.width && y >= 1 && y <= self.height && z >= 1 && z <= self.levels
     }
 
+    pub fn openings(&self) -> &HashMap<u32, Opening> {
+        &self.openings
+    }
+
+    fn write_cell(&mut self, x: i32, y: i32, z: i32, code: u8) {
+        let index = self.index(x, y);
+        let old = std::mem::replace(&mut self.planes[(z - 1) as usize].cells[index], code);
+        if old == code {
+            return;
+        }
+        let here = key(x, y, z);
+        if let Some(opening) = self.openings.get(&here) {
+            if cell::barrier(code) >= cell::barrier(opening.was) {
+                self.openings.remove(&here);
+            }
+        } else if cell::can_open(old) && cell::barrier(code) < cell::barrier(old) {
+            self.openings_made += 1;
+            let serial = self.openings_made;
+            self.openings.insert(here, Opening { was: old, serial });
+        }
+    }
+
     fn index(&self, x: i32, y: i32) -> usize {
         (y - 1) as usize * self.width as usize + (x - 1) as usize
     }
@@ -221,10 +313,9 @@ impl GridMirror {
                 if high < 0 || low < 0 || mask < 0 {
                     return Err(format!("bad encoding at x={x} y={y}"));
                 }
+                self.write_cell(x, y, z, ((high << 4) | low) as u8);
                 let index = self.index(x, y);
-                let plane = &mut self.planes[(z - 1) as usize];
-                plane.cells[index] = ((high << 4) | low) as u8;
-                plane.edges[index] = mask as u8;
+                self.planes[(z - 1) as usize].edges[index] = mask as u8;
             }
         }
         Ok(())
@@ -289,8 +380,7 @@ impl GridMirror {
         if !self.in_bounds(x, y, z) {
             return false;
         }
-        let index = self.index(x, y);
-        self.planes[(z - 1) as usize].cells[index] = code;
+        self.write_cell(x, y, z, code);
         true
     }
 

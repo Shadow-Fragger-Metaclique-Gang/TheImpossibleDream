@@ -71,7 +71,7 @@
 			steps++
 			if(steps&2 == 2) // Hrrghn... Colonel, I'm trying to sneak around, but I'm dummy thicc, and the clap of my asscheeks keeps ALERTING THE GUARDS
 				C.last_audible_step = world.time
-				playsound(C, pick(list('sound/misc/mat/thicc (1).ogg','sound/misc/mat/thicc (2).ogg','sound/misc/mat/thicc (3).ogg','sound/misc/mat/thicc (4).ogg')), 15 * volume)
+				playsound(T, pick(list('sound/misc/mat/thicc (1).ogg','sound/misc/mat/thicc (2).ogg','sound/misc/mat/thicc (3).ogg','sound/misc/mat/thicc (4).ogg')), 15 * volume)
 			if(steps >= 6)
 				steps = 0
 			return// uhm... stealth?
@@ -131,6 +131,11 @@
 	// decide between normal or bare step sounds based on shoe and armor coverage
 	var/list/used_step_list = feet_covered ? GLOB.footstep : GLOB.barefootstep
 	var/turf_used_step = feet_covered ? step_location.footstep : step_location.barefootstep
+	// [SURREALIS-ADD] - LIQUIDS
+	var/liquid_level = LIQUID_LEVEL(step_location)
+	if(liquid_level > FLUID_EMPTY && !step_location.liquid_art && !PLATFORM_OVER_LIQUID(step_location))
+		turf_used_step = liquid_level > FLUID_VERY_HIGH ? FOOTSTEP_WATER : FOOTSTEP_SHALLOW
+	// [/SURREALIS-ADD]
 	var/list/step_data = used_step_list[turf_used_step]
 	//SANITY CHECK, WILL NOT PLAY A SOUND IF THE LIST IS INVALID
 	if((LAZYLEN(step_data) < 3))
@@ -140,8 +145,15 @@
 	used_volume = step_data[2]
 	used_extra_range = step_data[3]
 	do_vary = !feet_covered // only barefoot gets the pitch variation
-	// this is fine without an explicit copy because it doesn't mutate the existing list
-	used_sound = pick(used_footsteps - last_sound) || last_sound
+	// Exclude the previous footstep by index, avoiding a temporary list while keeping other choices equally likely
+	var/count = length(used_footsteps)
+	if(!count)
+		return
+	var/last_index = (count > 1) ? used_footsteps.Find(last_sound) : 0
+	var/index = rand(1, last_index ? count - 1 : count)
+	if(last_index && index >= last_index)
+		index++
+	used_sound = used_footsteps[index]
 	last_sound = used_sound
 
 	if(humshoes)

@@ -94,9 +94,6 @@
 	tick_interval = 2 SECONDS
 	alert_type = /atom/movable/screen/alert/status_effect/buff/natural_communion
 	var/energy_cooldown = 0
-	var/static/list/natural_turfs = list(/turf/open/floor/rogue/dirt, /turf/open/floor/rogue/snow,
-									/turf/open/floor/rogue/grass,
-									/turf/open/water/swamp,)
 
 /atom/movable/screen/alert/status_effect/buff/natural_communion
 	name = "Natural Communion"
@@ -106,7 +103,7 @@
 /datum/status_effect/buff/hag_boon/natural_communion/tick()
 	var/turf/T = get_turf(owner)
 
-	if(!is_type_in_list(T, natural_turfs))
+	if(!is_natural_floor(T))
 		return
 
 	if(ishuman(owner))
@@ -146,8 +143,6 @@
 	var/heal_treshhold = 200
 	var/image/moss_image
 
-	var/static/list/natural_turfs = list(/turf/open/floor/rogue/dirt, /turf/open/floor/rogue/snow,
-									/turf/open/floor/rogue/grass)
 
 /atom/movable/screen/alert/status_effect/buff/creeping_moss
 	name = "Healing Moss"
@@ -176,7 +171,7 @@
 			return
 
 	var/turf/T = get_turf(owner)
-	if(!is_type_in_list(T, natural_turfs))
+	if(!is_natural_floor(T))
 		return
 
 	// Only heal if we actually have brute damage or wounds

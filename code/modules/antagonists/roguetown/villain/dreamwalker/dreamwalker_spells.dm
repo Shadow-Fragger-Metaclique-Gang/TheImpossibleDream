@@ -26,7 +26,6 @@
 		"Men-at-arms",
 		"Knight",
 		"Squire",
-		"Mercenary",
 		"Warden",
 	)
 
@@ -89,14 +88,14 @@
 	for(var/mob/living/carbon/human/player in GLOB.player_list)
 		if(player == user || player.stat == DEAD || !player.mind || !player.client || player == marked_target)
 			continue
-		if(player.mind.assigned_role in valid_target_roles)
+		if((player.mind.assigned_role in valid_target_roles) || player.mind.is_mercenary())
 			valid_targets += player
 	return valid_targets
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/is_valid_target(mob/living/target)
 	if(!ishuman(target) || target.stat == DEAD || !target.mind || !target.client)
 		return FALSE
-	return (target.mind.assigned_role in valid_target_roles)
+	return (target.mind.assigned_role in valid_target_roles) || target.mind.is_mercenary()
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/remove_mark()
 	if(marked_target)

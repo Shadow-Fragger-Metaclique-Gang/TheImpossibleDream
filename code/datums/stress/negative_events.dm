@@ -122,6 +122,16 @@
 	stressadd = 2
 	desc = span_red("That tasted VILE!")
 
+/datum/stressevent/meal_quality/crude
+	timer = 10 MINUTES
+	stressadd = 2
+	desc = span_red("That was badly cooked.")
+
+/datum/stressevent/meal_quality/rough
+	timer = 10 MINUTES
+	stressadd = 1
+	desc = span_red("That could have been cooked better.")
+
 /datum/stressevent/vomit
 	timer = 3 MINUTES
 	stressadd = 2

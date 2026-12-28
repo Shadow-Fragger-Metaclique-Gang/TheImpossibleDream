@@ -8,6 +8,7 @@
 	density = TRUE
 	anchored = TRUE
 	on = FALSE
+	point_ambience_category = /datum/point_ambience_category/fire
 	roundstart_forbid = TRUE
 	climbable = TRUE
 	climb_time = 0

@@ -154,7 +154,7 @@ SUBSYSTEM_DEF(polling)
 
 		if(!duplicate_message_check(alert_poll)) //Only notify people once. They'll notice if there are multiple and we don't want to spam people.
 
-			SEND_SOUND(candidate_mob, 'sound/misc/updatebook.ogg')
+			SEND_SOUND(candidate_mob, sound('sound/misc/updatebook.ogg', volume = overall_volume(candidate_mob)))
 
 			var/surrounding_icon
 			if(chat_text_border_icon)

@@ -1,0 +1,65 @@
+.TerrainMap > .Window__contentPadding {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0.5rem;
+}
+
+.TerrainMap__frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--p-ink-faint);
+  border-radius: 2px;
+  background: var(--p-card-bg);
+}
+
+.TerrainMap__sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+}
+
+.TerrainMap__layer {
+  image-rendering: pixelated;
+}
+
+.TerrainMap__picked {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.TerrainMap__here {
+  fill: #35c13b;
+  stroke: #10290f;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.TerrainMap__name {
+  position: absolute;
+  padding: 0.1rem 0.5rem;
+  color: var(--p-ink);
+  white-space: nowrap;
+  background: var(--p-bg);
+  border: 1px solid var(--p-ink-soft);
+  border-radius: 2px;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+.TerrainMap__controls {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}

@@ -201,6 +201,7 @@
 	var/armor_block = target.run_armor_check(def_zone, "slash", armor_penetration = PEN_NONE, damage = RHYTHM_RESONATING_DAMAGE)
 	target.apply_damage(RHYTHM_RESONATING_DAMAGE, BRUTE, def_zone, armor_block)
 	*/
+	target.start_harm(user, src)
 	var/armor_block = target.run_armor_check(def_zone, "slash", armor_penetration = AP_NONE, damage = RHYTHM_RESONATING_DAMAGE)
 	target.apply_damage(target.armor_reduced_damage(RHYTHM_RESONATING_DAMAGE, armor_block, null), BRUTE, def_zone, 0)
 	// [/SURREALIS-EDIT]
@@ -238,13 +239,13 @@
 
 /datum/action/cooldown/spell/rhythm/frigid
 	name = "Frigid"
-	desc = "Applies a frost stack to the target, slowing and eventually freezing them."
+	desc = "Drains the target's body heat, slowing and eventually freezing them."
 	button_icon_state = "rhythm_frigid"
 	rhythm_type = RHYTHM_FRIGID
 	prime_alert = "Rhythm: Chill!"
 
 /datum/action/cooldown/spell/rhythm/frigid/apply_rhythm(mob/living/target, mob/living/user)
-	apply_frost_stack(target)
+	target.chill()
 	new /obj/effect/temp_visual/snap_freeze(get_turf(target))
 	..()
 
@@ -272,6 +273,7 @@
 
 // Rhythm Regenerating - minor heal-over-time, worse than a miracle
 /datum/status_effect/buff/healing/rhythm_regen
+	mends_organs = FALSE
 	id = "rhythm_regen"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/healing
 	duration = RHYTHM_REGEN_DURATION

@@ -28,7 +28,12 @@
 /turf/open/lava/Initialize(mapload)
 	. = ..()
 	dir = pick(GLOB.cardinals)
+	// [SURREALIS-REMOVE] - LIQUIDS
+	/*
 	AddElement(/datum/element/mob_overlay_effect, 2, -2,100)
+	*/
+	// [/SURREALIS-REMOVE]
+
 /turf/open/lava/ex_act(severity, target)
 	contents_explosion(severity, target)
 
@@ -108,52 +113,8 @@
 	if (AM)
 		thing_to_check = list(AM)
 	for(var/thing in thing_to_check)
-		if(!will_burn(thing))
-			continue
-		if(isobj(thing))
-			var/obj/O = thing
+		if(lava_scorch(thing))
 			. = TRUE
-			if((O.resistance_flags & (ON_FIRE))) // already on fire, don't bother. why do we do this exactly...? is this bad copypasta?
-				continue
-			if(!(O.resistance_flags & FLAMMABLE))
-				O.resistance_flags |= FLAMMABLE //Even fireproof things burn up in lava
-			if(O.resistance_flags & FIRE_PROOF)
-				O.resistance_flags &= ~FIRE_PROOF
-			if(O.armor.fire > 50) //obj with 100% fire armor still get slowly burned away.
-				O.armor = O.armor.setRating(fire = 50)
-			qdel(O)
-
-		else if (isliving(thing))
-			. = TRUE
-			var/mob/living/L = thing
-
-			if(iscarbon(L))
-				var/mob/living/carbon/C = L
-				var/obj/item/clothing/S = C.get_item_by_slot(SLOT_ARMOR)
-				var/obj/item/clothing/H = C.get_item_by_slot(SLOT_HEAD)
-
-				// we still catch fire if wearing lavaproof armor, but we don't get dusted when dead
-				// is this really the intended behaviour, or was it just badly coded? idk
-				if(S && H && S.clothing_flags & LAVAPROTECT && H.clothing_flags & LAVAPROTECT)
-					continue
-
-			if("lava" in L.weather_immunities)
-				continue
-
-			if(L)
-				var/def_zone_random = pick(BODY_ZONE_CHEST, BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_ARM, BODY_ZONE_R_LEG)
-				L.adjustFireLoss(30)
-				L.adjustOxyLoss(30)
-				L.fire_act(99, 99)
-				// [SURREALIS-EDIT] - VRCOMBAT
-				// arcyne_strike(L, L, null, 70, def_zone_random, BCLASS_BURN, PEN_BSTEEL, "acid", TRUE, FALSE, FALSE, BURN, 0, 0, 10) // SURREALIS-EDIT - ORIGINAL
-				arcyne_strike(L, L, null, 70, def_zone_random, BCLASS_BURN, AP_BSTEEL, "acid", TRUE, FALSE, FALSE, BURN, 0, 0, 10)
-				// [/SURREALIS-EDIT]
-				to_chat(L, span_userdanger("THE LAVA BURNS!"))
-				if(prob(50))
-					L.emote("superagony")
-				if(!L.mind && L.getFireLoss() > 300)
-					L.dust(TRUE, FALSE, TRUE)
 
 /turf/open/lava/onbite(mob/user)
 	if(isliving(user))
@@ -171,6 +132,7 @@
 			to_chat(C, span_userdanger("OH SWEET PSYDON, WHY DID I THINK THIS WAS A GOOD IDEA?!"))
 			C.flash_fullscreen("redflash3")
 			C.emote("superagony", forced = TRUE)
+			C.face_hazard("drinking lava")
 			C.adjust_fire_stacks(500) //you deserve this.
 			C.ignite_mob()
 			C.adjustFireLoss(1000) //you, literally, deserve this.
@@ -194,9 +156,7 @@
 	name = "acid"
 	desc = "Thick, viscous bubbles swell and burst, spewing clouds of choking fumes. What once lay dormant now seethes and gurgles, eating away at all it touches with a merciless hiss. If you touch it, you will regret it."
 	icon_state = "acid"
-	light_outer_range =	4
-	light_power = 1
-	light_color = "#56ff0d"
+	light_outer_range = 0
 
 /turf/open/lava/acid/burn_stuff(AM)
 	. = 0
@@ -208,51 +168,8 @@
 	if (AM)
 		thing_to_check = list(AM)
 	for(var/thing in thing_to_check)
-		if(isobj(thing))
-			var/obj/O = thing
-			if((O.resistance_flags & (ACID_PROOF|INDESTRUCTIBLE)) || O.throwing)
-				continue
-			O.obj_integrity -= O.max_integrity * 0.1
-			if(O.obj_integrity <= 0)
-				qdel(O)
+		if(acid_scorch(thing))
 			. = 1
-
-		else if (isliving(thing))
-			. = 1
-			var/mob/living/L = thing
-			if(L.movement_type & FLYING)
-				continue	//YOU'RE FLYING OVER IT
-			var/buckle_check = L.buckling
-			if(!buckle_check)
-				buckle_check = L.buckled
-			if(isobj(buckle_check))
-				var/obj/O = buckle_check
-				if(O.resistance_flags & ACID_PROOF)
-					continue
-			else if(isliving(buckle_check))
-				var/mob/living/live = buckle_check
-				if("lava" in live.weather_immunities)
-					continue
-			for(var/obj/item/clothing/C in L.contents)
-				if(C.resistance_flags & (ACID_PROOF|INDESTRUCTIBLE))
-					continue
-				C.obj_integrity -= C.max_integrity * 0.1
-				if(C.obj_integrity <= 0)
-					to_chat(L, span_danger("Your [C.name] is destroyed by the acid!"))
-					qdel(C)
-			var/def_zone_random = pick(BODY_ZONE_CHEST, BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_ARM, BODY_ZONE_R_LEG)
-			L.adjustFireLoss(30)
-			L.adjustToxLoss(15)
-			L.adjustOxyLoss(15)
-			// [SURREALIS-EDIT] - VRCOMBAT
-			// arcyne_strike(L, L, null, 70, def_zone_random, BCLASS_BURN, PEN_BSTEEL, "acid", TRUE, FALSE, FALSE, BURN, 0, 0, 10) // SURREALIS-EDIT - ORIGINAL
-			arcyne_strike(L, L, null, 70, def_zone_random, BCLASS_BURN, AP_BSTEEL, "acid", TRUE, FALSE, FALSE, BURN, 0, 0, 10)
-			// [/SURREALIS-EDIT]
-			to_chat(L, span_userdanger("THE ACID BURNS!"))
-			if(prob(50))
-				L.emote("superagony")
-			if(!L.mind && L.getFireLoss() > 300)
-				L.dust(TRUE, FALSE, TRUE)
 
 /turf/open/lava/acid/onbite(mob/user)
 	if(isliving(user))
@@ -270,4 +187,5 @@
 			to_chat(C, span_userdanger("OH SWEET PSYDON, WHY DID I THINK THIS WAS A GOOD IDEA???"))
 			C.flash_fullscreen("redflash3")
 			C.emote("superagony", forced = TRUE)
+			C.face_hazard("drinking acid")
 			C.gib() //YOU. LITERALLY. DESERVE THIS.

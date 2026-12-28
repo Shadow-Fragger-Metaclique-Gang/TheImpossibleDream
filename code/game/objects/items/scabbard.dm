@@ -594,7 +594,6 @@
 	icon_state = "kazscab_steel"
 	item_state = "kazscab_steel"
 	valid_blade = /obj/item/rogueweapon/sword/sabre/mulyeog/rumahench
-	max_integrity = 220
 
 
 /obj/item/rogueweapon/scabbard/sword/kazengun/gold
@@ -603,7 +602,6 @@
 	icon_state = "kazscab_gold"
 	item_state = "kazscab_gold"
 	valid_blade = /obj/item/rogueweapon/sword/sabre/mulyeog/rumacaptain
-	max_integrity = 220
 	sellprice = 50
 
 /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi

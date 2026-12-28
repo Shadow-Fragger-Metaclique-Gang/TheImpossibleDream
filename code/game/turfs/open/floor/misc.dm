@@ -13,6 +13,8 @@
 
 
 /turf/open/floor/rogue/twig
+	worked = TRUE
+	max_integrity = 100
 	name = "twig flooring"
 	desc = "Bundles of twigs have been laid flat against the ground. They creak and crackle with the slightest weight."
 	icon_state = "twig"
@@ -25,6 +27,8 @@
 	prettifyturf = TRUE
 	track_prob = 5
 /turf/open/floor/rogue/twig/platform
+	demolition_only = TRUE
+	worked = FALSE
 	name = "twig platform"
 	desc = "A destructible platform."
 	damage_deflection = 4
@@ -81,6 +85,7 @@
 
 
 /turf/open/floor/rogue/AzureSand
+	parent_type = /turf/open/floor/rogue/soil
 	name = "sand"
 	desc = "Warm sand that, sadly, has been mixed with dirt."
 	icon_state = "grimshart"

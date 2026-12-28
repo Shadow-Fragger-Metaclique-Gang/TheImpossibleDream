@@ -61,6 +61,7 @@
 			L.forceMove(drop_location())
 			L.emote("scream")
 			L.add_splatter_floor()
+			L.start_harm(user, src)
 			L.adjustBruteLoss(30)
 			L.setDir(2)
 			buckle_mob(L, force=1)

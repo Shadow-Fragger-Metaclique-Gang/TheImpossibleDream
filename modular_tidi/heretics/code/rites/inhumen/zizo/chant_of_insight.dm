@@ -21,6 +21,6 @@
 	circle.zizolightsnuff(circle)
 	addtimer(VARSET_CALLBACK(circle, icon_state, "zizo_chalky"), 12 SECONDS)
 	sleep(1 SECONDS)
-	playsound(circle.loc, 'sound/magic/shadowstep.ogg', 200, FALSE, -1)
+	playsound(circle, 'sound/magic/shadowstep.ogg', 200, FALSE, -1)
 	circle.knowledgerituos(circle)
 	return TRUE
