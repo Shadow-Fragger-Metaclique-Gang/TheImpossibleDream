@@ -178,7 +178,7 @@
 			icon_state = "w-[base_state]"
 
 /obj/structure/roguewindow/openclose/attack_right(mob/user)
-	if(get_dir(src,user) == lockdir)
+	if(get_dir(src, user) & lockdir)
 		if(brokenstate)
 			to_chat(user, span_warning("It's broken, that would be foolish."))
 			return
